@@ -1,5 +1,6 @@
 import type { ToastInfo, ModalInfo } from '@/plugins';
 import { ContainerStore } from './container-store';
+import { ModalHistoryStore } from './modal-history-store';
 import { OptionsStore } from './options-store';
 import { OverlayCallbackStore } from './overlay-callback-store';
 import { OverlayContainerStore } from './overlay-container-store';
@@ -9,6 +10,7 @@ let optionsStore: OptionsStore | undefined;
 let overlayCallbackStore: OverlayCallbackStore | undefined;
 let overlayContainerStore: OverlayContainerStore | undefined;
 let scrollLockStore: ScrollLockStore | undefined;
+let modalHistoryStore: ModalHistoryStore | undefined;
 let modalContainerStore: ContainerStore<ModalInfo> | undefined;
 let toastContainerStore: ContainerStore<ToastInfo> | undefined;
 
@@ -18,6 +20,13 @@ export function useModalContainerStore() {
         modalContainerStore = new ContainerStore<ModalInfo>();
     }
     return modalContainerStore;
+}
+
+export function useModalHistoryStore() {
+    if (!modalHistoryStore) {
+        modalHistoryStore = new ModalHistoryStore(useOverlayCallbackStore());
+    }
+    return modalHistoryStore;
 }
 
 export function useOptionsStore() {

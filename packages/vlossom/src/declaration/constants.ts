@@ -7,6 +7,8 @@ export const FORM_INNER_INPUT_KEY = 'vlossom:form-inner-input';
 export const OVERLAY_OPEN = 'vlossom:overlay-open';
 export const OVERLAY_CLOSE = 'vlossom:overlay-close';
 
+export const MODAL_BACK = 'vlossom:modal-back';
+
 export const ALERT_OK = 'vlossom:alert-ok';
 
 export const CONFIRM_OK = 'vlossom:confirm-ok';
