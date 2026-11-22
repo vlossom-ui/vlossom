@@ -21,7 +21,7 @@ export function createConfirmPlugin(modalPlugin: ModalPlugin): ConfirmPlugin {
                 swapButtons,
                 ...modalOptions
             } = options;
-            const { colorScheme, styleSet, escClose = true } = modalOptions;
+            const { colorScheme, styleSet, escClose = true, backClose = true } = modalOptions;
 
             const baseStyleSet: Ref<Partial<VsConfirmStyleSet>> = ref({
                 $okButton: { minWidth: '8rem', flex: '1' },
@@ -64,7 +64,7 @@ export function createConfirmPlugin(modalPlugin: ModalPlugin): ConfirmPlugin {
             });
             const confirm = h('div', { class: contentClass }, [contents, buttons]);
 
-            return dialog.open(confirm, modalOptions, {
+            return dialog.open(confirm, { ...modalOptions, backClose }, {
                 actions: {
                     [CONFIRM_OK]: () => true,
                     [CONFIRM_CANCEL]: () => false,
