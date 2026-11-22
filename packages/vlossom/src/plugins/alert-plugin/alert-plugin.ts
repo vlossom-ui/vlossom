@@ -13,7 +13,7 @@ export function createAlertPlugin(modalPlugin: ModalPlugin): AlertPlugin {
             const dialog = dialogUtils.createDialog<void>(modalPlugin);
             const { getMessage } = useMessages();
             const { componentProps, okText = getMessage('VS_ALERT_OK'), ...modalOptions } = options;
-            const { colorScheme, styleSet, escClose = true } = modalOptions;
+            const { colorScheme, styleSet, escClose = true, backClose = true } = modalOptions;
 
             const baseStyleSet: Ref<Partial<VsAlertStyleSet>> = ref({
                 $okButton: { minWidth: '8rem', flex: '1' },
@@ -46,7 +46,7 @@ export function createAlertPlugin(modalPlugin: ModalPlugin): AlertPlugin {
             const buttons = dialogUtils.createButtons([okButton], { style: componentStyleSet.value.$buttons });
             const alert = h('div', { class: contentClass }, [contents, buttons]);
 
-            return dialog.open(alert, modalOptions, {
+            return dialog.open(alert, { ...modalOptions, backClose }, {
                 actions: {
                     [ALERT_OK]: () => undefined,
                     ...(escClose && { 'key-Escape': () => undefined }),
