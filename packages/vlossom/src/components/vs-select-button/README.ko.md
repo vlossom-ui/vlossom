@@ -1,0 +1,309 @@
+> For English documentation, see [README.md](./README.md).
+
+# VsSelectButton
+
+옵션을 붙어 있는 버튼 그룹으로 보여 주는 폼 입력 컴포넌트입니다. 떠 있는 pill이 선택한 옵션으로 이동합니다.
+
+**Available Version**: 2.4.0+
+
+## Feature
+
+- 한 컴포넌트에서 단일 선택과 다중 선택(`multiple`)을 지원
+- 선택한 옵션으로 미끄러지는 떠 있는 pill과 `prefers-reduced-motion`을 따르는 모션
+- 선택한 옵션을 다시 눌러 단일 선택을 해제하는 `allowEmpty`
+- `optionsDisabled`로 옵션별 비활성화
+- `required`, `min`, `max`, 커스텀 규칙을 쓰는 내장 유효성 검사와 `VsForm` 지원
+- 단일 선택과 다중 선택에 맞는 키보드 이동과 ARIA 역할
+
+## Basic Usage
+
+```html live
+<template>
+    <vs-select-button v-model="view" label="보기" :options="['일', '주', '월']" />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const view = ref('주');
+</script>
+```
+
+### 다중 선택
+
+`multiple`을 설정하면 옵션을 여러 개 선택합니다. `v-model` 값은 배열입니다. 클릭할 때마다 옵션 하나를 토글합니다.
+
+```html live
+<template>
+    <vs-select-button v-model="styles" label="글자 스타일" :options="['굵게', '기울임', '밑줄']" multiple />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const styles = ref(['굵게']);
+</script>
+```
+
+### 선택 해제 허용
+
+단일 선택에서는 기본적으로 클릭으로 값을 해제하지 못합니다. `allowEmpty`를 설정하면 선택한 옵션을 다시 클릭할 때 값을 해제합니다.
+
+```html live
+<template>
+    <vs-select-button v-model="filter" label="필터" :options="['열림', '닫힘']" allow-empty />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const filter = ref(null);
+</script>
+```
+
+### 비활성화된 옵션
+
+`optionsDisabled`로 모든 옵션이나 특정 옵션을 비활성화합니다. 키보드 이동은 비활성화된 옵션을 건너뜁니다.
+
+```html live
+<template>
+    <vs-select-button
+        v-model="plan"
+        label="요금제"
+        :options="plans"
+        option-label="label"
+        option-value="value"
+        :options-disabled="(option) => option.soldOut"
+    />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const plan = ref('basic');
+const plans = [
+    { label: '베이직', value: 'basic', soldOut: false },
+    { label: '프로', value: 'pro', soldOut: true },
+    { label: '팀', value: 'team', soldOut: false },
+];
+</script>
+```
+
+### Primary
+
+`primary`를 설정하면 pill을 primary 색으로 채웁니다.
+
+```html live
+<template>
+    <vs-select-button v-model="size" label="사이즈" :options="['S', 'M', 'L', 'XL']" primary />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const size = ref('M');
+</script>
+```
+
+### 세로 배치
+
+`vertical`을 설정하면 옵션을 세로로 쌓습니다. 위쪽과 아래쪽 화살표 키로 옵션 사이를 이동합니다.
+
+```html live
+<template>
+    <vs-select-button v-model="sort" label="정렬" :options="['최신순', '오래된순', '인기순']" vertical />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const sort = ref('최신순');
+</script>
+```
+
+### 전체 너비
+
+`width`를 설정하면 정한 너비를 채웁니다. `responsive`를 설정하면 컨테이너가 768px보다 좁을 때 컨테이너를 채웁니다. 두 경우 모두 옵션이 너비를 같게 나눕니다.
+
+```html live
+<template>
+    <vs-select-button v-model="period" label="기간" :options="['1D', '1W', '1M', '1Y']" width="100%" />
+    <vs-select-button v-model="period" label="반응형" :options="['1D', '1W', '1M', '1Y']" responsive />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const period = ref('1W');
+</script>
+```
+
+### 유효성 검사
+
+`required`는 단일 선택과 다중 선택에서 동작합니다. `min`과 `max`는 다중 선택에서만 동작합니다.
+
+```html live
+<template>
+    <vs-select-button v-model="delivery" label="배송" :options="['일반', '빠른 배송']" required />
+    <vs-select-button
+        v-model="toppings"
+        label="토핑 (2~3개)"
+        :options="['치즈', '올리브', '양파', '피망', '베이컨']"
+        multiple
+        :min="2"
+        :max="3"
+    />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const delivery = ref(null);
+const toppings = ref([]);
+</script>
+```
+
+### 커스텀 옵션 콘텐츠
+
+`option` slot으로 각 옵션의 콘텐츠를 바꿉니다. `option` slot을 쓰면 각 옵션은 옵션 label을 `aria-label`로 받습니다. 그래서 아이콘만 보여 주는 옵션도 접근 가능한 이름을 가집니다.
+
+```html live
+<template>
+    <vs-select-button
+        v-model="align"
+        label="텍스트 정렬"
+        :options="aligns"
+        option-label="label"
+        option-value="value"
+    >
+        <template #option="{ option }">
+            <span aria-hidden="true">{{ option.icon }}</span>
+        </template>
+    </vs-select-button>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const align = ref('left');
+const aligns = [
+    { label: '왼쪽 정렬', value: 'left', icon: '⇤' },
+    { label: '가운데 정렬', value: 'center', icon: '↔' },
+    { label: '오른쪽 정렬', value: 'right', icon: '⇥' },
+];
+</script>
+```
+
+## Props
+
+| Prop              | Type                                                                   | Default                   | Required | Description                                                                  |
+| ----------------- | ---------------------------------------------------------------------- | ------------------------- | -------- | ---------------------------------------------------------------------------- |
+| `colorScheme`     | `ColorScheme`                                                          |                           |          | 컴포넌트 색상 테마                                                           |
+| `styleSet`        | `string \| VsSelectButtonStyleSet`                                     |                           |          | 커스텀 스타일 설정                                                           |
+| `width`           | `string \| number \| Breakpoints`                                      |                           |          | 컴포넌트 너비. 설정하면 옵션이 너비를 같게 나눔                              |
+| `grid`            | `string \| number \| Breakpoints`                                      |                           |          | 그리드 컬럼 span                                                             |
+| `allowEmpty`      | `boolean`                                                              | `false`                   |          | 단일 선택에서 선택한 옵션을 클릭하면 값을 해제                               |
+| `beforeChange`    | `(from, to, optionValue) => Promise<boolean> \| null`                  | `null`                    |          | 값 변경 전에 호출되는 비동기 훅                                              |
+| `disabled`        | `boolean`                                                              | `false`                   |          | 모든 옵션을 비활성화                                                         |
+| `hidden`          | `boolean`                                                              | `false`                   |          | 컴포넌트를 숨김                                                              |
+| `id`              | `string`                                                               | `''`                      |          | HTML id 속성                                                                 |
+| `label`           | `string`                                                               | `''`                      |          | 필드 라벨                                                                    |
+| `loading`         | `boolean`                                                              | `false`                   |          | 옵션 대신 skeleton을 표시                                                    |
+| `max`             | `number \| string`                                                     | `Number.MAX_SAFE_INTEGER` |          | 선택할 수 있는 최대 옵션 수. 다중 선택에서만 동작                            |
+| `messages`        | `Message[]`                                                            | `[]`                      |          | 유효성 검사 메시지                                                           |
+| `min`             | `number \| string`                                                     | `0`                       |          | 선택해야 하는 최소 옵션 수. 다중 선택에서만 동작                             |
+| `modelValue`      | `any`                                                                  | `null`                    |          | v-model 값. 단일 선택에서는 옵션 값 하나, `multiple`에서는 옵션 값의 배열    |
+| `multiple`        | `boolean`                                                              | `false`                   |          | 다중 선택을 켬                                                               |
+| `name`            | `string`                                                               | `''`                      |          | 설정하면 선택한 값마다 이 name의 hidden input을 그려 native form 전송에 포함 |
+| `noDefaultRules`  | `boolean`                                                              | `false`                   |          | 기본 유효성 검사 규칙을 끔                                                   |
+| `noLabel`         | `boolean`                                                              | `false`                   |          | 라벨을 숨김                                                                  |
+| `noMessages`      | `boolean`                                                              | `false`                   |          | 유효성 검사 메시지를 숨김                                                    |
+| `options`         | `any[]`                                                                | `[]`                      |          | 버튼으로 표시할 옵션 배열                                                    |
+| `optionLabel`     | `string`                                                               | `''`                      |          | 객체 옵션에서 라벨로 쓸 키                                                   |
+| `optionValue`     | `string`                                                               | `''`                      |          | 객체 옵션에서 값으로 쓸 키                                                   |
+| `optionsDisabled` | `boolean \| ((option: any, index: number, options: any[]) => boolean)` | `false`                   |          | 모든 옵션이나 특정 옵션을 비활성화                                           |
+| `primary`         | `boolean`                                                              | `false`                   |          | pill을 primary 색으로 채움                                                   |
+| `readonly`        | `boolean`                                                              | `false`                   |          | 값 변경을 막음. 옵션은 보통 모양을 유지                                      |
+| `required`        | `boolean`                                                              | `false`                   |          | 필수 입력으로 표시                                                           |
+| `responsive`      | `boolean`                                                              | `false`                   |          | 컨테이너가 768px보다 좁으면 컨테이너 너비를 채움                             |
+| `rules`           | `Rule[]`                                                               | `[]`                      |          | 커스텀 유효성 검사 규칙                                                      |
+| `size`            | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                                 | `'md'`                    |          | 옵션의 높이, 패딩, 폰트 크기                                                 |
+| `state`           | `UIState`                                                              | `'idle'`                  |          | 유효성 검사 상태. 트랙 테두리가 상태 색을 표시                               |
+| `vertical`        | `boolean`                                                              | `false`                   |          | 옵션을 세로로 쌓음                                                           |
+| `changed`         | `boolean`                                                              | `false`                   |          | 읽기 전용 `v-model:changed` (출력 전용). 외부에서 설정한 값은 무시됩니다.    |
+| `valid`           | `boolean`                                                              | `false`                   |          | 읽기 전용 `v-model:valid` (출력 전용). 외부에서 설정한 값은 무시됩니다.      |
+
+## Types
+
+```typescript
+interface VsSelectButtonStyleSet extends CSSProperties {
+    $item?: Omit<VsButtonStyleSet, '$loading'> & {
+        $selected?: Omit<VsButtonStyleSet, '$loading'>;
+    };
+    $indicator?: CSSProperties;
+    $skeleton?: VsSkeletonStyleSet;
+    $wrapper?: VsInputWrapperStyleSet;
+}
+```
+
+> [!NOTE]
+> 루트 속성은 트랙에 적용됩니다. `$item`은 [`VsButtonStyleSet`](../vs-button/README.md#types)(`$loading` 제외)을 사용하고 각 옵션에 적용됩니다. `$item.$selected`는 선택한 옵션에 적용됩니다. `$indicator`는 pill에 적용됩니다. `$skeleton`은 [VsSkeletonStyleSet](../vs-skeleton/README.md#types)을 사용합니다. `$wrapper`는 `VsInputWrapperStyleSet`을 사용합니다. 자세한 내용은 [VsInputWrapper 문서](../vs-input-wrapper/README.md)를 참고하세요.
+
+### StyleSet 사용 예시
+
+```html live
+<template>
+    <vs-select-button
+        v-model="theme"
+        label="테마"
+        :options="['라이트', '다크', '시스템']"
+        :style-set="{
+            backgroundColor: '#f1f5f9',
+            $item: {
+                $content: { padding: '0 1.25rem' },
+                $selected: { color: '#ffffff', fontWeight: '600' },
+            },
+            $indicator: { backgroundColor: '#1e293b' },
+        }"
+    />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const theme = ref('시스템');
+</script>
+```
+
+## Events
+
+| Event               | Payload           | Description                                            |
+| ------------------- | ----------------- | ------------------------------------------------------ |
+| `update:modelValue` | `any`             | 값이 변경될 때 발생                                    |
+| `update:changed`    | `boolean`         | 변경 상태가 업데이트될 때 발생                         |
+| `update:valid`      | `boolean`         | 유효성 검사 상태가 업데이트될 때 발생                  |
+| `change`            | `any`             | 값 변경 시 발생                                        |
+| `focus`             | `any, FocusEvent` | 옵션이 포커스를 받을 때 발생. 페이로드는 옵션과 이벤트 |
+| `blur`              | `any, FocusEvent` | 옵션이 포커스를 잃을 때 발생. 페이로드는 옵션과 이벤트 |
+| `clear`             | `any`             | 값이 초기화될 때 초기화 직전 값과 함께 발생            |
+
+## Slots
+
+| Slot       | Description                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------ |
+| `label`    | 커스텀 라벨 콘텐츠                                                                         |
+| `option`   | 커스텀 옵션 콘텐츠. `{ option: any, value: any, label: string, selected: boolean }`를 받음 |
+| `messages` | 커스텀 유효성 검사 메시지 콘텐츠                                                           |
+
+## Methods
+
+| Method     | Parameters | Description                                                                                      |
+| ---------- | ---------- | ------------------------------------------------------------------------------------------------ |
+| `clear`    | —          | 값을 비웁니다. 단일 선택에서는 `null`, 다중 선택에서는 `[]`이 됩니다                             |
+| `reset`    | —          | 값을 초기값으로 되돌립니다                                                                       |
+| `validate` | —          | 유효성 검사를 실행하고, 대기 중인 비동기 규칙이 끝난 뒤 결과를 `Promise<boolean>`으로 반환합니다 |
+| `focus`    | —          | 선택한 옵션에 포커스를 줍니다. 선택한 옵션이 없으면 첫 번째 활성 옵션에 포커스를 줍니다          |
+| `blur`     | —          | 포커스를 가진 옵션의 포커스를 제거합니다                                                         |
+
+## Caution
+
+- 각 옵션은 `type="button"`인 `VsButton`입니다. 옵션을 클릭해도 `VsForm`을 submit하지 않습니다.
+- 단일 선택은 트랙에 `role="radiogroup"`을, 각 옵션에 `role="radio"`와 `aria-checked`를 씁니다. 탭 순서에는 옵션 하나만 들어갑니다. 화살표 키는 포커스를 옮기고 옵션을 선택합니다.
+- 다중 선택은 트랙에 `role="group"`을, 각 옵션에 `aria-pressed`를 씁니다. Tab 키로 옵션 사이를 이동합니다. Space 키와 Enter 키는 포커스를 가진 옵션을 토글합니다.
+- `readonly`는 클릭과 키보드로 값을 바꾸지 못하게 합니다. 옵션은 계속 포커스를 받을 수 있습니다.
+- 옵션이 너비 안에 들어가지 않으면 트랙이 가로로 스크롤됩니다. 옵션은 줄바꿈하지 않습니다.
+- `prefers-reduced-motion`이 설정되어 있으면 pill이 transition 없이 이동합니다.
+- 다중 선택에서는 클릭할 때마다 옵션 하나를 토글하므로 `allowEmpty`가 효과가 없습니다.
+- `allowEmpty`가 없는 단일 선택에서는 클릭으로 값을 해제하지 못합니다. `clear()`와 `VsForm`의 clear는 값을 `null`로 설정합니다.
+- `modelValue`에 `options`에 없는 값이 있으면 컴포넌트가 그 값을 제거하고 콘솔 경고를 출력합니다. 단일 선택에서는 값이 `null`이 됩니다. `options`가 변경될 때도 같은 정리가 일어납니다.
+- `options`가 비어 있는 동안에는 컴포넌트가 값을 `options`와 비교하지 않습니다. 그래서 options를 비동기로 불러오기 전에 설정한 값이 유지됩니다. options를 불러오는 동안에는 `loading`(또는 `disabled`)을 사용하세요. 그동안 검증은 선택된 옵션이 없는 것으로 판단하므로 `required`와 `min`은 실패합니다.
