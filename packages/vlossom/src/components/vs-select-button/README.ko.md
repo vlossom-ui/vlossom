@@ -2,14 +2,14 @@
 
 # VsSelectButton
 
-옵션을 붙어 있는 버튼 그룹으로 보여 주는 폼 입력 컴포넌트입니다. 떠 있는 pill이 선택한 옵션으로 이동합니다.
+옵션을 붙어 있는 버튼 그룹으로 보여 주는 폼 입력 컴포넌트입니다. 선택한 옵션은 배경과 글자 색이 달라집니다.
 
 **Available Version**: 2.4.0+
 
 ## Feature
 
 - 한 컴포넌트에서 단일 선택과 다중 선택(`multiple`)을 지원
-- 선택한 옵션으로 미끄러지는 떠 있는 pill과 `prefers-reduced-motion`을 따르는 모션
+- 선택한 옵션에 나타나는 선택 애니메이션
 - 선택한 옵션을 다시 눌러 단일 선택을 해제하는 `allowEmpty`
 - `optionsDisabled`로 옵션별 비활성화
 - `required`, `min`, `max`, 커스텀 규칙을 쓰는 내장 유효성 검사와 `VsForm` 지원
@@ -87,7 +87,7 @@ const plans = [
 
 ### Primary
 
-`primary`를 설정하면 pill을 primary 색으로 채웁니다.
+`primary`를 설정하면 선택한 옵션을 primary 색으로 채웁니다.
 
 ```html live
 <template>
@@ -155,6 +155,21 @@ const toppings = ref([]);
 </script>
 ```
 
+### 오류 상태
+
+`state`를 설정하면 그룹 테두리에 상태 색을 표시합니다. 유효성 검사 규칙이 실패해도 그룹 테두리에 오류 색을 표시합니다.
+
+```html live
+<template>
+    <vs-select-button v-model="answer" label="답변" :options="['예', '아니요']" state="error" />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const answer = ref(null);
+</script>
+```
+
 ### 커스텀 옵션 콘텐츠
 
 `option` slot으로 각 옵션의 콘텐츠를 바꿉니다. `option` slot을 쓰면 각 옵션은 옵션 label을 `aria-label`로 받습니다. 그래서 아이콘만 보여 주는 옵션도 접근 가능한 이름을 가집니다.
@@ -213,13 +228,13 @@ const aligns = [
 | `optionLabel`     | `string`                                                               | `''`                      |          | 객체 옵션에서 라벨로 쓸 키                                                   |
 | `optionValue`     | `string`                                                               | `''`                      |          | 객체 옵션에서 값으로 쓸 키                                                   |
 | `optionsDisabled` | `boolean \| ((option: any, index: number, options: any[]) => boolean)` | `false`                   |          | 모든 옵션이나 특정 옵션을 비활성화                                           |
-| `primary`         | `boolean`                                                              | `false`                   |          | pill을 primary 색으로 채움                                                   |
+| `primary`         | `boolean`                                                              | `false`                   |          | 선택한 옵션을 primary 색으로 채움                                            |
 | `readonly`        | `boolean`                                                              | `false`                   |          | 값 변경을 막음. 옵션은 보통 모양을 유지                                      |
 | `required`        | `boolean`                                                              | `false`                   |          | 필수 입력으로 표시                                                           |
 | `responsive`      | `boolean`                                                              | `false`                   |          | 컨테이너가 768px보다 좁으면 컨테이너 너비를 채움                             |
 | `rules`           | `Rule[]`                                                               | `[]`                      |          | 커스텀 유효성 검사 규칙                                                      |
 | `size`            | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                                 | `'md'`                    |          | 옵션의 높이, 패딩, 폰트 크기                                                 |
-| `state`           | `UIState`                                                              | `'idle'`                  |          | 유효성 검사 상태. 트랙 테두리가 상태 색을 표시                               |
+| `state`           | `UIState`                                                              | `'idle'`                  |          | 유효성 검사 상태. 그룹 테두리가 상태 색을 표시                               |
 | `vertical`        | `boolean`                                                              | `false`                   |          | 옵션을 세로로 쌓음                                                           |
 | `changed`         | `boolean`                                                              | `false`                   |          | 읽기 전용 `v-model:changed` (출력 전용). 외부에서 설정한 값은 무시됩니다.    |
 | `valid`           | `boolean`                                                              | `false`                   |          | 읽기 전용 `v-model:valid` (출력 전용). 외부에서 설정한 값은 무시됩니다.      |
@@ -231,16 +246,17 @@ interface VsSelectButtonStyleSet extends CSSProperties {
     $item?: Omit<VsButtonStyleSet, '$loading'> & {
         $selected?: Omit<VsButtonStyleSet, '$loading'>;
     };
-    $indicator?: CSSProperties;
     $skeleton?: VsSkeletonStyleSet;
     $wrapper?: VsInputWrapperStyleSet;
 }
 ```
 
 > [!NOTE]
-> 루트 속성은 트랙에 적용됩니다. `$item`은 [`VsButtonStyleSet`](../vs-button/README.md#types)(`$loading` 제외)을 사용하고 각 옵션에 적용됩니다. `$item.$selected`는 선택한 옵션에 적용됩니다. `$indicator`는 pill에 적용됩니다. `$skeleton`은 [VsSkeletonStyleSet](../vs-skeleton/README.md#types)을 사용합니다. `$wrapper`는 `VsInputWrapperStyleSet`을 사용합니다. 자세한 내용은 [VsInputWrapper 문서](../vs-input-wrapper/README.md)를 참고하세요.
+> 루트 속성은 옵션을 담는 그룹에 적용됩니다. `$item`은 [`VsButtonStyleSet`](../vs-button/README.md#types)(`$loading` 제외)을 사용하고 각 옵션에 적용됩니다. `$item.$selected`는 선택한 옵션에 적용됩니다. `$skeleton`은 [VsSkeletonStyleSet](../vs-skeleton/README.md#types)을 사용합니다. `$wrapper`는 `VsInputWrapperStyleSet`을 사용합니다. 자세한 내용은 [VsInputWrapper 문서](../vs-input-wrapper/README.md)를 참고하세요.
 
 ### StyleSet 사용 예시
+
+이 예시는 StyleSet으로 선택한 옵션을 떠 있는 pill처럼 보여 줍니다.
 
 ```html live
 <template>
@@ -249,12 +265,16 @@ interface VsSelectButtonStyleSet extends CSSProperties {
         label="테마"
         :options="['라이트', '다크', '시스템']"
         :style-set="{
+            padding: '3px',
             backgroundColor: '#f1f5f9',
             $item: {
-                $content: { padding: '0 1.25rem' },
-                $selected: { color: '#ffffff', fontWeight: '600' },
+                borderRadius: '0.375rem',
+                $selected: {
+                    backgroundColor: '#ffffff',
+                    boxShadow: '0 1px 2px rgba(0, 0, 0, 0.12)',
+                    color: '#0f172a',
+                },
             },
-            $indicator: { backgroundColor: '#1e293b' },
         }"
     />
 </template>
@@ -298,11 +318,10 @@ const theme = ref('시스템');
 ## Caution
 
 - 각 옵션은 `type="button"`인 `VsButton`입니다. 옵션을 클릭해도 `VsForm`을 submit하지 않습니다.
-- 단일 선택은 트랙에 `role="radiogroup"`을, 각 옵션에 `role="radio"`와 `aria-checked`를 씁니다. 탭 순서에는 옵션 하나만 들어갑니다. 화살표 키는 포커스를 옮기고 옵션을 선택합니다.
-- 다중 선택은 트랙에 `role="group"`을, 각 옵션에 `aria-pressed`를 씁니다. Tab 키로 옵션 사이를 이동합니다. Space 키와 Enter 키는 포커스를 가진 옵션을 토글합니다.
+- 단일 선택은 그룹에 `role="radiogroup"`을, 각 옵션에 `role="radio"`와 `aria-checked`를 씁니다. 탭 순서에는 옵션 하나만 들어갑니다. 화살표 키는 포커스를 옮기고 옵션을 선택합니다.
+- 다중 선택은 그룹에 `role="group"`을, 각 옵션에 `aria-pressed`를 씁니다. Tab 키로 옵션 사이를 이동합니다. Space 키와 Enter 키는 포커스를 가진 옵션을 토글합니다.
 - `readonly`는 클릭과 키보드로 값을 바꾸지 못하게 합니다. 옵션은 계속 포커스를 받을 수 있습니다.
-- 옵션이 너비 안에 들어가지 않으면 트랙이 가로로 스크롤됩니다. 옵션은 줄바꿈하지 않습니다.
-- `prefers-reduced-motion`이 설정되어 있으면 pill이 transition 없이 이동합니다.
+- 옵션이 너비 안에 들어가지 않으면 그룹이 가로로 스크롤됩니다. 옵션은 줄바꿈하지 않습니다.
 - 다중 선택에서는 클릭할 때마다 옵션 하나를 토글하므로 `allowEmpty`가 효과가 없습니다.
 - `allowEmpty`가 없는 단일 선택에서는 클릭으로 값을 해제하지 못합니다. `clear()`와 `VsForm`의 clear는 값을 `null`로 설정합니다.
 - `modelValue`에 `options`에 없는 값이 있으면 컴포넌트가 그 값을 제거하고 콘솔 경고를 출력합니다. 단일 선택에서는 값이 `null`이 됩니다. `options`가 변경될 때도 같은 정리가 일어납니다.

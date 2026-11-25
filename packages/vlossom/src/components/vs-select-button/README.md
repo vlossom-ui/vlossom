@@ -2,14 +2,14 @@
 
 # VsSelectButton
 
-A form input component that shows options as a connected button group. A floating pill moves to the selected option.
+A form input component that shows options as a connected button group. The selected options show a different background and text color.
 
 **Available Version**: 2.4.0+
 
 ## Feature
 
 - Single selection and multiple selection (`multiple`) in one component
-- A floating pill that slides to the selected option, with motion that follows `prefers-reduced-motion`
+- A selection animation on the selected options
 - `allowEmpty` to clear the single selection when you click the selected option again
 - Per-option disabled state with `optionsDisabled`
 - Built-in validation with `required`, `min`, `max`, and custom rules, and support for `VsForm`
@@ -87,7 +87,7 @@ const plans = [
 
 ### Primary
 
-Set `primary` to fill the pill with the primary color.
+Set `primary` to fill the selected options with the primary color.
 
 ```html live
 <template>
@@ -155,6 +155,21 @@ const toppings = ref([]);
 </script>
 ```
 
+### Error State
+
+Set `state` to show a state color on the group border. When a validation rule fails, the group border also shows the error color.
+
+```html live
+<template>
+    <vs-select-button v-model="answer" label="Answer" :options="['Yes', 'No']" state="error" />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const answer = ref(null);
+</script>
+```
+
 ### Custom Option Content
 
 Use the `option` slot to change the content of each option. When you use the `option` slot, each option gets its label as `aria-label`. Thus an option that shows only an icon still has an accessible name.
@@ -213,13 +228,13 @@ const aligns = [
 | `optionLabel`     | `string`                                                               | `''`                      |          | Key to use as the label of each object option                                                     |
 | `optionValue`     | `string`                                                               | `''`                      |          | Key to use as the value of each object option                                                     |
 | `optionsDisabled` | `boolean \| ((option: any, index: number, options: any[]) => boolean)` | `false`                   |          | Disables all options or specific options                                                          |
-| `primary`         | `boolean`                                                              | `false`                   |          | Fills the pill with the primary color                                                             |
+| `primary`         | `boolean`                                                              | `false`                   |          | Fills the selected options with the primary color                                                 |
 | `readonly`        | `boolean`                                                              | `false`                   |          | Blocks value changes. The options keep their normal look                                          |
 | `required`        | `boolean`                                                              | `false`                   |          | Marks field as required                                                                           |
 | `responsive`      | `boolean`                                                              | `false`                   |          | Fills the container width when the container is narrower than 768px                               |
 | `rules`           | `Rule[]`                                                               | `[]`                      |          | Custom validation rules                                                                           |
 | `size`            | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                                 | `'md'`                    |          | Height, padding, and font size of the options                                                     |
-| `state`           | `UIState`                                                              | `'idle'`                  |          | Validation state. The track border shows the state color                                          |
+| `state`           | `UIState`                                                              | `'idle'`                  |          | Validation state. The group border shows the state color                                          |
 | `vertical`        | `boolean`                                                              | `false`                   |          | Stacks the options vertically                                                                     |
 | `changed`         | `boolean`                                                              | `false`                   |          | Read-only `v-model:changed` (output only). Externally set values are ignored.                     |
 | `valid`           | `boolean`                                                              | `false`                   |          | Read-only `v-model:valid` (output only). Externally set values are ignored.                       |
@@ -231,16 +246,17 @@ interface VsSelectButtonStyleSet extends CSSProperties {
     $item?: Omit<VsButtonStyleSet, '$loading'> & {
         $selected?: Omit<VsButtonStyleSet, '$loading'>;
     };
-    $indicator?: CSSProperties;
     $skeleton?: VsSkeletonStyleSet;
     $wrapper?: VsInputWrapperStyleSet;
 }
 ```
 
 > [!NOTE]
-> The root properties apply to the track. `$item` uses [`VsButtonStyleSet`](../vs-button/README.md#types) (excluding `$loading`) and applies to each option. `$item.$selected` applies to the selected options. `$indicator` applies to the pill. `$skeleton` uses [VsSkeletonStyleSet](../vs-skeleton/README.md#types). `$wrapper` uses `VsInputWrapperStyleSet`. See the [VsInputWrapper documentation](../vs-input-wrapper/README.md) for details.
+> The root properties apply to the group that holds the options. `$item` uses [`VsButtonStyleSet`](../vs-button/README.md#types) (excluding `$loading`) and applies to each option. `$item.$selected` applies to the selected options. `$skeleton` uses [VsSkeletonStyleSet](../vs-skeleton/README.md#types). `$wrapper` uses `VsInputWrapperStyleSet`. See the [VsInputWrapper documentation](../vs-input-wrapper/README.md) for details.
 
 ### StyleSet Example
+
+This example uses the StyleSet to show each selected option as a floating pill.
 
 ```html live
 <template>
@@ -249,12 +265,16 @@ interface VsSelectButtonStyleSet extends CSSProperties {
         label="Theme"
         :options="['Light', 'Dark', 'System']"
         :style-set="{
+            padding: '3px',
             backgroundColor: '#f1f5f9',
             $item: {
-                $content: { padding: '0 1.25rem' },
-                $selected: { color: '#ffffff', fontWeight: '600' },
+                borderRadius: '0.375rem',
+                $selected: {
+                    backgroundColor: '#ffffff',
+                    boxShadow: '0 1px 2px rgba(0, 0, 0, 0.12)',
+                    color: '#0f172a',
+                },
             },
-            $indicator: { backgroundColor: '#1e293b' },
         }"
     />
 </template>
@@ -298,11 +318,10 @@ const theme = ref('System');
 ## Caution
 
 - Each option is a `VsButton` with `type="button"`. A click on an option does not submit a `VsForm`.
-- Single selection uses `role="radiogroup"` on the track and `role="radio"` with `aria-checked` on each option. Only one option is in the tab order. The arrow keys move the focus and select the option.
-- Multiple selection uses `role="group"` on the track and `aria-pressed` on each option. The Tab key moves between the options. The Space and Enter keys toggle the focused option.
+- Single selection uses `role="radiogroup"` on the group and `role="radio"` with `aria-checked` on each option. Only one option is in the tab order. The arrow keys move the focus and select the option.
+- Multiple selection uses `role="group"` on the group and `aria-pressed` on each option. The Tab key moves between the options. The Space and Enter keys toggle the focused option.
 - `readonly` blocks value changes by click and keyboard. The options can still get focus.
-- When the options do not fit in the width, the track scrolls horizontally. The options do not wrap.
-- When `prefers-reduced-motion` is set, the pill moves without a transition.
+- When the options do not fit in the width, the group scrolls horizontally. The options do not wrap.
 - `allowEmpty` has no effect in multiple selection, because each click always toggles one option.
 - In single selection without `allowEmpty`, a click cannot clear the value. `clear()` and `VsForm` clear still set the value to `null`.
 - If `modelValue` has a value that is not in `options`, the component removes the value and prints a console warning. In single selection, the value becomes `null`. The same cleanup occurs when `options` changes.
