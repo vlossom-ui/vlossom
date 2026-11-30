@@ -14,6 +14,12 @@ if not key:
     raise SystemExit("Missing ANTHROPIC_API_KEY")
 
 
+docs_scope = """For component and library API docs, use the affected README.md and README.ko.md
+under packages/vlossom. VitePress renders these files directly. Scope searches to the affected
+package. Inspect packages/vlossom-docs only for site-specific work (e.g. routing, theme,
+demo rendering), a change there in the diff, or a failure pointing there."""
+
+
 def claude(prompt, statuses, edit=False):
     tools = "Read,Glob,Grep" + (",Edit,Write" if edit else "")
     schema = {"type": "object", "required": ["status", "summary"], "properties": {
@@ -23,7 +29,7 @@ def claude(prompt, statuses, edit=False):
                "--allowedTools", tools, "--max-turns", "50"]
     if edit:
         command.extend(["--permission-mode", "acceptEdits"])
-    output = subprocess.check_output(command, input=prompt, text=True,
+    output = subprocess.check_output(command, input=docs_scope + "\n" + prompt, text=True,
                                      env={**os.environ, "ANTHROPIC_API_KEY": key})
     response = json.loads(output)
     if response.get("is_error"):
