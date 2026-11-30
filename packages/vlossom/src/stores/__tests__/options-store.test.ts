@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { OptionsStore } from './../options-store';
 
 describe('options-store', () => {
@@ -152,12 +152,32 @@ describe('options-store', () => {
             expect(result).toEqual(componentStyle);
         });
 
-        it('존재하지 않는 styleSet은 빈 객체를 반환해야 한다', () => {
+        it('존재하지 않는 styleSet은 빈 객체를 반환하고, 이름마다 한 번만 경고한다', () => {
+            // given
+            const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
             // when
             const result = store.getComponentStyleSet('nonexistent', 'VsButton');
+            store.getComponentStyleSet('nonexistent', 'VsChip');
 
             // then
             expect(result).toEqual({});
+            expect(warnSpy).toHaveBeenCalledTimes(1);
+            expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('"nonexistent" is not defined'));
+            warnSpy.mockRestore();
+        });
+
+        it('styleSet 이름은 있지만 해당 컴포넌트 항목이 없으면 경고하지 않는다', () => {
+            // given
+            const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+            store.setStyleSet({ myStyle: { VsButton: { backgroundColor: 'red' } } });
+
+            // when
+            store.getComponentStyleSet('myStyle', 'VsChip');
+
+            // then
+            expect(warnSpy).not.toHaveBeenCalled();
+            warnSpy.mockRestore();
         });
 
         it('존재하지 않는 컴포넌트는 빈 객체를 반환해야 한다', () => {

@@ -90,5 +90,6 @@ interface ExampleStyleSet extends CSSProperties {
 
 - **루트 레벨**의 `$X` primitive 키만 CSS 커스텀 속성으로 변환됩니다. `$X` object 값은 `componentStyleSet`을 통해 노출되며 직접 `:style` / `:style-set`로 바인딩해야 합니다.
 - `componentInlineStyle`은 **루트 레벨**의 non-`$` 키만 모읍니다. 중첩된 CSSProperties (예: `componentStyleSet.$content`)는 해당 요소/슬롯에 직접 바인딩해야 합니다.
+- `styleSet`에 `createVlossom`의 `styleSet` 옵션에 없는 이름을 주면 이름마다 한 번 콘솔 경고를 남기고 기본 스타일로 렌더링합니다.
 - `objectUtil.shake`는 병합 전 `baseStyleSet`과 `additionalStyleSet`에 적용되어 `undefined` 및 빈 값을 제거합니다.
 - 이미 병합된 style-set을 자식 컴포넌트로 전달하는 경우(예: `VsSelectTrigger`가 `VsSelect`로부터 `componentStyleSet`을 받는 경우), 그 prop에 대해 `useStyleSet`을 다시 호출해 `componentInlineStyle`을 재추출하세요. 별도 헬퍼는 필요 없습니다.

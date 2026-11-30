@@ -58,10 +58,18 @@ export class OptionsStore {
         this._radiusRatio.value = numberUtil.clamp(radiusRatio, 0, 1);
     }
 
+    private _warnedStyleSetNames = new Set<string>();
+
     public getComponentStyleSet<T extends { [key: string]: any }>(
         styleSetName: string,
         component: VsComponent | string,
     ): Partial<T> {
-        return this._styleSet.value[styleSetName]?.[component] || {};
+        const namedStyleSet = this._styleSet.value[styleSetName];
+        // 이름 오타는 조용히 기본 스타일로 렌더링되어 찾기 어려우므로, 이름마다 한 번만 경고한다
+        if (!namedStyleSet && !this._warnedStyleSetNames.has(styleSetName)) {
+            this._warnedStyleSetNames.add(styleSetName);
+            logUtil.warning('styleSet', `"${styleSetName}" is not defined in the styleSet option of createVlossom.`);
+        }
+        return namedStyleSet?.[component] || {};
     }
 }
