@@ -1,16 +1,29 @@
 import type { App } from 'vue';
 import { createApp, h } from 'vue';
 import OverlayWrapper from './OverlayWrapper.vue';
-import { domUtil } from '@/utils';
+import { domUtil, logUtil } from '@/utils';
+import { useModalContainerStore, useToastContainerStore } from '@/stores';
 
 let overlayApp: App | null = null;
+let overlayParentApp: App | null = null;
+let overlayContainer: HTMLElement | null = null;
 
 export function mountOverlayApp(parentApp: App) {
-    if (overlayApp || !domUtil.isBrowser()) {
+    if (!domUtil.isBrowser()) {
+        return;
+    }
+    if (overlayApp) {
+        // overlay store가 전역이라 overlay 앱은 하나만 띄울 수 있으므로, 먼저 설치한 앱의 context를 계속 쓴다
+        if (overlayParentApp !== parentApp) {
+            logUtil.warning(
+                'overlay',
+                'Vlossom is installed on multiple apps. Overlays keep using the first app context.',
+            );
+        }
         return;
     }
 
-    const overlayContainer = document.createElement('div');
+    overlayContainer = document.createElement('div');
     overlayContainer.id = 'vs-overlay-container';
     overlayContainer.style.position = 'absolute';
     overlayContainer.style.top = '0';
@@ -32,6 +45,20 @@ export function mountOverlayApp(parentApp: App) {
 
     // 마운트
     overlayApp.mount(overlayContainer);
+    overlayParentApp = parentApp;
+    parentApp.onUnmount(unmountOverlayApp);
+}
+
+function unmountOverlayApp() {
+    overlayApp?.unmount();
+    overlayContainer?.remove();
+    overlayApp = null;
+    overlayParentApp = null;
+    overlayContainer = null;
+
+    // 다음에 설치되는 앱의 overlay에 이전 앱의 모달/토스트가 다시 나타나지 않도록 비운다
+    useModalContainerStore().clear();
+    useToastContainerStore().clear();
 }
 
 export function inheritAppContext(parent: App, overlay: App) {
