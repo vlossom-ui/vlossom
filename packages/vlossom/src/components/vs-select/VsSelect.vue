@@ -95,7 +95,7 @@
                                 :color-scheme="computedColorScheme"
                                 :style-set="componentStyleSet.$selectAllCheckbox"
                                 :size
-                                check-label="Select All"
+                                :check-label="getMessage('VS_SELECT_ALL')"
                                 readonly
                                 no-label
                                 no-messages
