@@ -16,7 +16,7 @@ export default defineConfig({
     ],
     build: {
         outDir: 'dist-playground',
-        rollupOptions: {
+        rolldownOptions: {
             input: {
                 main: fileURLToPath(new URL('./index.html', import.meta.url)),
             },
