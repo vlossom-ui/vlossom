@@ -3,6 +3,7 @@ import type { ColorScheme, OverlayCallbacks, SizeProp } from '@/declaration';
 import type { VsModalNodeStyleSet } from '@/components/vs-modal/types';
 
 export interface ModalOptions {
+    attrs?: Record<string, unknown>;
     beforeClose?: () => Promise<boolean> | boolean;
     container?: string;
     colorScheme?: ColorScheme;

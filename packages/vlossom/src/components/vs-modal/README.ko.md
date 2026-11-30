@@ -182,7 +182,7 @@ const isOpen = ref(false);
 | `dimClose`    | `boolean`                                                                                             | `false`  | -        | 딤드 영역 클릭 시 모달을 닫습니다.                                                                                |
 | `dimmed`      | `boolean`                                                                                             | `false`  | -        | 모달 뒤에 딤드 오버레이를 표시합니다.                                                                             |
 | `focusLock`   | `boolean`                                                                                             | `false`  | -        | 모달이 열려 있는 동안 포커스를 내부에 고정합니다.                                                                 |
-| `hideScroll`  | `boolean`                                                                                             | `false`  | -        | 모달이 열려 있을 때 컨테이너의 스크롤을 숨깁니다.                                                                 |
+| `hideScroll`  | `boolean`                                                                                             | `false`  | -        | 모달 콘텐츠의 스크롤바를 숨깁니다(스크롤은 동작).                                                                 |
 | `scrollLock`  | `boolean \| string`                                                                                   | `false`  | -        | 모달이 열려 있는 동안 스크롤을 잠급니다. CSS 선택자를 전달하면 `container` 대신 해당 요소를 잠급니다.             |
 | `id`          | `string`                                                                                              | `''`     | -        | 모달 오버레이 인스턴스의 커스텀 ID.                                                                               |
 
