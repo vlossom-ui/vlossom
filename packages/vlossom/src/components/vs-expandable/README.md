@@ -50,7 +50,8 @@ const isOpen = ref(false);
 | Prop       | Type                             | Default | Required | Description                              |
 | ---------- | -------------------------------- | ------- | -------- | ---------------------------------------- |
 | `styleSet` | `string \| VsExpandableStyleSet` |         |          | Custom style set for the component       |
-| `open`     | `boolean`                        | `false` | ✓        | Controls whether the content is expanded |
+| `open`     | `boolean`                        | `false` |          | Controls whether the content is expanded |
+| `size`     | `Size`                           | `'md'`  |          | Size of the content padding and font     |
 
 ## Types
 
