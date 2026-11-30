@@ -12,6 +12,7 @@
         :primary
         :responsive
         :size
+        :aria-pressed="isToggled"
         @click.prevent.stop="toggle"
     >
         <slot />
@@ -67,6 +68,7 @@ export default defineComponent({
         });
 
         return {
+            isToggled,
             colorSchemeClass,
             componentStyleSet,
             styleSetVariables,

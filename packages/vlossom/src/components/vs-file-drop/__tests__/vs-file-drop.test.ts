@@ -1147,7 +1147,7 @@ describe('vs-file-drop', () => {
             expect(input.attributes('disabled')).toBeDefined();
         });
 
-        it('전체 파일 제거 버튼으로 탭 이동이 불가능하다', async () => {
+        it('전체 파일 제거 버튼은 키보드로 접근할 수 있고 접근 가능한 이름을 가진다', async () => {
             // given
             const wrapper = mount(VsFileDrop, { props: { modelValue: [createFile()] } });
             await flushPromises();
@@ -1156,7 +1156,20 @@ describe('vs-file-drop', () => {
             const clearBtn = wrapper.find('.vs-file-drop-close-button');
 
             // then
-            expect(clearBtn.attributes('tabindex')).toBe('-1');
+            expect(clearBtn.attributes('tabindex')).toBeUndefined();
+            expect(clearBtn.attributes('aria-label')).toBe('Clear');
+        });
+
+        it('여러 파일을 선택하면 선택 개수 문구를 메시지로 표시하고, 칩에 파일명 기반 id를 붙이지 않는다', async () => {
+            // given, when
+            const wrapper = mount(VsFileDrop, {
+                props: { modelValue: [createFile('a b.png'), createFile('c.png')], multiple: true },
+            });
+            await flushPromises();
+
+            // then
+            expect(wrapper.find('.vs-file-drop-file-count').text()).toBe('2 files selected');
+            expect(wrapper.findAll('.vs-file-drop-file').every((chip) => !chip.attributes('id'))).toBe(true);
         });
     });
 
