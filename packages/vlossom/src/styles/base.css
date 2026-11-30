@@ -28,7 +28,7 @@ body {
     font-size: var(--vs-font-size-md);
 }
 
-/* 스크롤바 너비를 8px로 고정 -> 변경 시 scroll-lock-composable.ts 수정 필요 */
+/* 스크롤바 너비를 8px로 고정 */
 *::-webkit-scrollbar {
     width: 8px;
     height: 8px;
