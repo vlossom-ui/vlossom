@@ -3,6 +3,8 @@
     "include": [
         "src/**/__tests__/*",
         "src/**/__stories__/*",
+        "src/storybook/**/*",
+        "src/test/**/*",
         ".storybook/**/*",
         "shims.d.ts",
         "vitest-shims.d.ts"
