@@ -14,25 +14,43 @@ let toastContainerStore: ContainerStore<ToastInfo> | undefined;
 
 // 모듈 top-level에서 생성하면 사용처 번들에서 tree shaking되지 않으므로 첫 사용 시점에 생성한다
 export function useModalContainerStore() {
-    return (modalContainerStore ??= new ContainerStore<ModalInfo>());
+    if (!modalContainerStore) {
+        modalContainerStore = new ContainerStore<ModalInfo>();
+    }
+    return modalContainerStore;
 }
 
 export function useOptionsStore() {
-    return (optionsStore ??= new OptionsStore());
+    if (!optionsStore) {
+        optionsStore = new OptionsStore();
+    }
+    return optionsStore;
 }
 
 export function useOverlayCallbackStore() {
-    return (overlayCallbackStore ??= new OverlayCallbackStore());
+    if (!overlayCallbackStore) {
+        overlayCallbackStore = new OverlayCallbackStore();
+    }
+    return overlayCallbackStore;
 }
 
 export function useOverlayContainerStore() {
-    return (overlayContainerStore ??= new OverlayContainerStore());
+    if (!overlayContainerStore) {
+        overlayContainerStore = new OverlayContainerStore();
+    }
+    return overlayContainerStore;
 }
 
 export function useScrollLockStore() {
-    return (scrollLockStore ??= new ScrollLockStore());
+    if (!scrollLockStore) {
+        scrollLockStore = new ScrollLockStore();
+    }
+    return scrollLockStore;
 }
 
 export function useToastContainerStore() {
-    return (toastContainerStore ??= new ContainerStore<ToastInfo>());
+    if (!toastContainerStore) {
+        toastContainerStore = new ContainerStore<ToastInfo>();
+    }
+    return toastContainerStore;
 }
