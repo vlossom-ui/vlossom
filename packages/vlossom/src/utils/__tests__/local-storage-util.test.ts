@@ -1,15 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
-import { storageUtil } from './../storage-util';
+import { localStorageUtil } from './../local-storage-util';
 
-describe('storage-util', () => {
+describe('local-storage-util', () => {
     it('localStorage 값을 읽고 저장한다', () => {
         // given
         localStorage.getItem = vi.fn().mockReturnValue('value');
         localStorage.setItem = vi.fn();
 
         // when
-        const value = storageUtil.getItem('key');
-        const saved = storageUtil.setItem('key', 'next');
+        const value = localStorageUtil.getItem('key');
+        const saved = localStorageUtil.setItem('key', 'next');
 
         // then
         expect(value).toBe('value');
@@ -26,7 +26,7 @@ describe('storage-util', () => {
         localStorage.setItem = vi.fn().mockImplementation(throwing);
 
         // when & then
-        expect(storageUtil.getItem('key')).toBeNull();
-        expect(storageUtil.setItem('key', 'value')).toBe(false);
+        expect(localStorageUtil.getItem('key')).toBeNull();
+        expect(localStorageUtil.setItem('key', 'value')).toBe(false);
     });
 });

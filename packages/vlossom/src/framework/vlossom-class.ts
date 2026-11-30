@@ -7,7 +7,7 @@ import {
     type VlossomOptions,
 } from '@/declaration';
 import { useOptionsStore } from '@/stores';
-import { domUtil, storageUtil } from '@/utils';
+import { domUtil, localStorageUtil } from '@/utils';
 import {
     createToastPlugin,
     createModalPlugin,
@@ -113,11 +113,11 @@ export class Vlossom {
 
     public toggleTheme() {
         this.theme = this._optionsStore.theme.value === 'light' ? 'dark' : 'light';
-        storageUtil.setItem(THEME_KEY, this.theme);
+        localStorageUtil.setItem(THEME_KEY, this.theme);
     }
 
     private setDefaultTheme(optionTheme: Theme) {
-        const savedTheme = storageUtil.getItem(THEME_KEY);
+        const savedTheme = localStorageUtil.getItem(THEME_KEY);
         const prefersDark = domUtil.isBrowser() && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
         if (savedTheme === 'dark' || (!savedTheme && (prefersDark || optionTheme === 'dark'))) {
             this.theme = 'dark';

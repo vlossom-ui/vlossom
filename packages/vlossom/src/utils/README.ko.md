@@ -15,11 +15,11 @@ import {
     deviceUtil,
     domUtil,
     functionUtil,
+    localStorageUtil,
     logUtil,
     numberUtil,
     objectUtil,
     propsUtil,
-    storageUtil,
     stringUtil,
 } from 'vlossom';
 ```
@@ -70,6 +70,13 @@ const size = stringUtil.toStringSize(100); // '100px'
 | functionUtil | `debounce`   | _(radash에서 가져옴)_ `fn, delay`                                | 마지막 호출 후 `delay` 밀리초가 지날 때까지 실행을 지연하는 디바운스된 버전의 함수를 반환합니다.                                       |
 | functionUtil | `toCallable` | `maybeFn: undefined \| TResult \| ((...args: TArgs) => TResult)` | 값 또는 함수를 호출 가능한 함수로 정규화합니다. `undefined`이면 `undefined`를 반환하는 함수를 반환합니다. 일반 값이면 함수로 감쌉니다. |
 
+### localStorageUtil
+
+| 카테고리         | 메서드    | 파라미터                     | 설명                                                                                                     |
+| ---------------- | --------- | ---------------------------- | -------------------------------------------------------------------------------------------------------- |
+| localStorageUtil | `getItem` | `key: string`                | `localStorage`에서 값을 읽습니다. 브라우저가 아니거나 storage 접근에서 예외가 나면 `null`을 반환합니다.  |
+| localStorageUtil | `setItem` | `key: string, value: string` | `localStorage`에 값을 저장합니다. 성공하면 `true`, 브라우저가 아니거나 예외가 나면 `false`를 반환합니다. |
+
 ### logUtil
 
 | 카테고리 | 메서드        | 파라미터                                                   | 설명                                                          |
@@ -104,13 +111,6 @@ const size = stringUtil.toStringSize(100); // '100px'
 | --------- | ------------------ | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
 | propsUtil | `checkValidNumber` | `componentName: string, property: string, value: number \| string` | 값이 안전한 JavaScript 숫자인지 유효성을 검사합니다. 유효하지 않으면 `logUtil`을 통해 prop 오류를 기록하고 `false`를 반환합니다. |
 
-### storageUtil
-
-| 카테고리    | 메서드    | 파라미터                     | 설명                                                                                                     |
-| ----------- | --------- | ---------------------------- | -------------------------------------------------------------------------------------------------------- |
-| storageUtil | `getItem` | `key: string`                | `localStorage`에서 값을 읽습니다. 브라우저가 아니거나 storage 접근에서 예외가 나면 `null`을 반환합니다.  |
-| storageUtil | `setItem` | `key: string, value: string` | `localStorage`에 값을 저장합니다. 성공하면 `true`, 브라우저가 아니거나 예외가 나면 `false`를 반환합니다. |
-
 ### stringUtil
 
 | 카테고리   | 메서드             | 파라미터                    | 설명                                                                                                            |
@@ -127,7 +127,7 @@ const size = stringUtil.toStringSize(100); // '100px'
 
 - `clipboardUtil.copy`는 보안 컨텍스트(HTTPS 또는 localhost)가 필요합니다. Clipboard API를 사용할 수 없는 경우 `false`를 반환하고 오류를 기록합니다.
 - `functionUtil.throttle`과 `functionUtil.debounce`는 [radash](https://radash-docs.vercel.app/)에서 재내보내집니다. 전체 API는 radash 문서를 참고하세요.
+- `localStorageUtil`은 storage 접근이 차단된 환경(Safari 프라이빗 모드, sandbox iframe 등)에서도 예외를 던지지 않습니다.
 - `objectUtil` 메서드는 [radash](https://radash-docs.vercel.app/)에서 재내보내집니다. 자세한 동작은 radash 문서를 참고하세요.
-- `storageUtil`은 storage 접근이 차단된 환경(Safari 프라이빗 모드, sandbox iframe 등)에서도 예외를 던지지 않습니다.
 - `stringUtil.kebabCase`는 [change-case](https://github.com/blakeembrey/change-case)에서 재내보내집니다.
 - `stringUtil.sanitizeHtml`은 [DOMPurify](https://github.com/cure53/DOMPurify)의 기본 설정을 사용합니다. DOM 환경이 필요합니다.

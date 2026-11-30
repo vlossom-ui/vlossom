@@ -15,11 +15,11 @@ import {
     deviceUtil,
     domUtil,
     functionUtil,
+    localStorageUtil,
     logUtil,
     numberUtil,
     objectUtil,
     propsUtil,
-    storageUtil,
     stringUtil,
 } from 'vlossom';
 ```
@@ -70,6 +70,13 @@ const size = stringUtil.toStringSize(100); // '100px'
 | functionUtil | `debounce`   | _(from radash)_ `fn, delay`                                      | Returns a debounced version of the function that delays execution until `delay` milliseconds after the last invocation.                                         |
 | functionUtil | `toCallable` | `maybeFn: undefined \| TResult \| ((...args: TArgs) => TResult)` | Normalizes a value or function into a callable function. If `undefined`, returns a function that returns `undefined`. If a plain value, wraps it in a function. |
 
+### localStorageUtil
+
+| Category         | Method    | Parameters                   | Description                                                                                                      |
+| ---------------- | --------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| localStorageUtil | `getItem` | `key: string`                | Reads a value from `localStorage`. Returns `null` outside the browser or when storage access throws.             |
+| localStorageUtil | `setItem` | `key: string, value: string` | Writes a value to `localStorage`. Returns `true` on success, `false` outside the browser or when storage throws. |
+
 ### logUtil
 
 | Category | Method        | Parameters                                                 | Description                                                 |
@@ -104,13 +111,6 @@ const size = stringUtil.toStringSize(100); // '100px'
 | --------- | ------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
 | propsUtil | `checkValidNumber` | `componentName: string, property: string, value: number \| string` | Validates that the value is a safe JavaScript number. Logs a prop error via `logUtil` and returns `false` if invalid. |
 
-### storageUtil
-
-| Category    | Method    | Parameters                   | Description                                                                                                      |
-| ----------- | --------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| storageUtil | `getItem` | `key: string`                | Reads a value from `localStorage`. Returns `null` outside the browser or when storage access throws.             |
-| storageUtil | `setItem` | `key: string, value: string` | Writes a value to `localStorage`. Returns `true` on success, `false` outside the browser or when storage throws. |
-
 ### stringUtil
 
 | Category   | Method             | Parameters                   | Description                                                                                                                            |
@@ -127,7 +127,7 @@ const size = stringUtil.toStringSize(100); // '100px'
 
 - `clipboardUtil.copy` requires a secure context (HTTPS or localhost). It returns `false` and logs an error when the Clipboard API is unavailable.
 - `functionUtil.throttle` and `functionUtil.debounce` are re-exported from [radash](https://radash-docs.vercel.app/). Refer to the radash documentation for the full API.
+- `localStorageUtil` never throws, even where storage access is blocked (e.g. Safari private mode, sandboxed iframes).
 - `objectUtil` methods are re-exported from [radash](https://radash-docs.vercel.app/). Refer to the radash documentation for detailed behavior.
-- `storageUtil` never throws, even where storage access is blocked (e.g. Safari private mode, sandboxed iframes).
 - `stringUtil.kebabCase` is re-exported from [change-case](https://github.com/blakeembrey/change-case).
 - `stringUtil.sanitizeHtml` uses [DOMPurify](https://github.com/cure53/DOMPurify) with its default configuration. It requires a DOM environment.
