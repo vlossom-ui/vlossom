@@ -61,7 +61,7 @@ export function useSelectValue({
     }
 
     function deselectOption(optionId: string) {
-        if (!isSelected(optionId)) {
+        if (isSelectUnavailable.value || !isSelected(optionId)) {
             return;
         }
 

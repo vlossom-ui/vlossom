@@ -1236,6 +1236,43 @@ describe('VsSelect', () => {
             // then
             expect(wrapper.props('modelValue')).toEqual(['Banana']);
         });
+
+        it.each([['disabled'], ['readonly']])('%s 상태에서는 선택된 옵션을 해제하지 않는다', async (prop) => {
+            // given
+            const wrapper = mount(VsSelect, {
+                props: { options: basicOptions, modelValue: ['Apple', 'Banana'], multiple: true, [prop]: true },
+            });
+            await nextTick();
+            const appleOption = wrapper.vm.filteredOptions.find((o: any) => o.value === 'Apple');
+
+            // when
+            wrapper.vm.deselectOption(appleOption?.id ?? '');
+            await nextTick();
+
+            // then
+            expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+        });
+
+        it.each([['disabled'], ['readonly']])(
+            '%s 상태에서는 closableChips여도 칩의 닫기 버튼을 표시하지 않는다',
+            async (prop) => {
+                // given, when
+                const wrapper = mount(VsSelect, {
+                    props: {
+                        options: basicOptions,
+                        modelValue: ['Apple'],
+                        multiple: true,
+                        closableChips: true,
+                        [prop]: true,
+                    },
+                });
+                await nextTick();
+
+                // then
+                expect(wrapper.findComponent(VsChip).exists()).toBe(true);
+                expect(wrapper.findComponent(VsChip).props('closable')).toBe(false);
+            },
+        );
     });
 
     describe('invalid modelValue warning', () => {
