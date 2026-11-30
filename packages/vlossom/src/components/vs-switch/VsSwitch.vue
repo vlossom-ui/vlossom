@@ -24,15 +24,18 @@
                 <input
                     ref="switchRef"
                     type="checkbox"
+                    role="switch"
                     class="vs-switch-input"
                     :id="computedId"
-                    :disabled="computedDisabled || computedReadonly"
+                    :disabled="computedDisabled"
+                    :aria-readonly="computedReadonly || undefined"
                     :name
                     :value="String(trueValue)"
                     :checked="isChecked"
                     :aria-required="required"
                     @focus.stop="onFocus"
                     @blur.stop="onBlur"
+                    @click="computedReadonly && $event.preventDefault()"
                     @change.stop="onChange"
                 />
 

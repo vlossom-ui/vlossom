@@ -73,7 +73,6 @@
                 type="button"
                 class="vs-file-input-clear"
                 :aria-label="optionMessages.VS_ARIA_FILE_INPUT_CLEAR"
-                tabindex="-1"
                 @click.prevent.stop="clear"
             >
                 <XIcon class="vs-file-input-clear-icon" />
