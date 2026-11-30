@@ -1,11 +1,12 @@
 import type { App } from 'vue';
 import { createApp, h } from 'vue';
 import OverlayWrapper from './OverlayWrapper.vue';
+import { domUtil } from '@/utils';
 
 let overlayApp: App | null = null;
 
 export function mountOverlayApp(parentApp: App) {
-    if (overlayApp) {
+    if (overlayApp || !domUtil.isBrowser()) {
         return;
     }
 

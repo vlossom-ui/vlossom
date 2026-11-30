@@ -242,4 +242,25 @@ describe('Vlossom class', () => {
             expect(vlossom.theme).toBe('light');
         });
     });
+
+    describe('storage가 차단된 환경', () => {
+        it('localStorage 접근이 예외를 던져도 생성과 테마 토글이 동작한다', () => {
+            // given
+            const throwing = () => {
+                throw new Error('SecurityError');
+            };
+            localStorage.getItem = vi.fn().mockImplementation(throwing);
+            localStorage.setItem = vi.fn().mockImplementation(throwing);
+            window.matchMedia = vi.fn().mockImplementation(() => ({
+                matches: false,
+            }));
+
+            // when
+            vlossom = new Vlossom(createDefaultOptions());
+            vlossom.toggleTheme();
+
+            // then
+            expect(vlossom.theme).toBe('dark');
+        });
+    });
 });
