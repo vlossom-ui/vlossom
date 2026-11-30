@@ -20,6 +20,8 @@
     >
         <template #default="{ placement: computedPlacement }">
             <div
+                :id="tooltipId"
+                role="tooltip"
                 :class="['vs-tooltip', colorSchemeClass, `vs-placement-${computedPlacement}`, `vs-align-${align}`]"
                 :style="styleSetVariables"
                 @mouseenter.stop="onTooltipEnter"
@@ -73,6 +75,7 @@ export default defineComponent({
         const id = ref(useId());
         const triggerClass = computed(() => `vs-tooltip-trigger-${id.value}`);
         const effectiveTarget = computed(() => target.value || `.${triggerClass.value}`);
+        const tooltipId = computed(() => `${id.value}-tooltip`);
         const triggerOver = ref(false);
         const tooltipOver = ref(false);
         const isMovingOut = ref(false);
@@ -139,7 +142,18 @@ export default defineComponent({
 
         const { activate, deactivate } = useOverlayCallback(id, computedCallbacks);
 
+        // 툴팁이 보일 때만 존재하므로 그동안만 target이 툴팁을 설명하도록 연결한다
+        function syncDescribedBy(show: boolean) {
+            const targetElement = document.querySelector(effectiveTarget.value);
+            if (show) {
+                targetElement?.setAttribute('aria-describedby', tooltipId.value);
+            } else if (targetElement?.getAttribute('aria-describedby') === tooltipId.value) {
+                targetElement.removeAttribute('aria-describedby');
+            }
+        }
+
         watch(computedShow, (show) => {
+            syncDescribedBy(show);
             if (show) {
                 activate();
             } else {
@@ -227,6 +241,7 @@ export default defineComponent({
         });
 
         return {
+            tooltipId,
             colorSchemeClass,
             styleSetVariables,
             componentStyleSet,

@@ -2,6 +2,9 @@
     <div
         :class="['vs-toast', colorSchemeClass, { 'vs-toast-primary': primary }]"
         :style="componentInlineStyle"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
         @mouseenter="onMouseEnter"
         @mouseleave="onMouseLeave"
     >
@@ -12,6 +15,7 @@
             :primary
             :style-set="componentStyleSet.$closeButton"
             ghost
+            :aria-label="formatMessage(optionMessages.VS_ARIA_TOAST_CLOSE)"
             @click="$emit('close')"
         >
             <XIcon class="vs-toast-close-icon" />
@@ -22,7 +26,7 @@
 <script lang="ts">
 import { computed, defineComponent, onMounted, ref, toRefs, type ComputedRef } from 'vue';
 import { VsComponent } from '@/declaration';
-import { useColorScheme, useStyleSet } from '@/composables';
+import { useColorScheme, useMessages, useStyleSet } from '@/composables';
 import { getColorSchemeProps, getStyleSetProps } from '@/props';
 import type { VsToastStyleSet } from './types';
 import { XIcon } from '@lucide/vue';
@@ -62,6 +66,7 @@ export default defineComponent({
             baseStyleSet,
         );
 
+        const { optionMessages, formatMessage } = useMessages();
         const holdToClose = ref(false);
         let timer: any = null;
 
@@ -96,6 +101,8 @@ export default defineComponent({
         }
 
         return {
+            optionMessages,
+            formatMessage,
             computedColorScheme,
             colorSchemeClass,
             componentStyleSet,

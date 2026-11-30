@@ -67,9 +67,10 @@ describe('VsAccordion', () => {
             mountWithDisabled(false);
 
             // then
-            expect(wrapper.classes()).toContain('vs-focus-visible');
+            const title = wrapper.find('.vs-accordion-title');
+            expect(title.classes()).toContain('vs-focus-visible');
             expect(wrapper.classes()).not.toContain('vs-disabled');
-            expect(wrapper.attributes('tabindex')).toBe('0');
+            expect(title.attributes('tabindex')).toBe('0');
         });
 
         it('disabled가 true일 때 vs-disabled 클래스가 적용되고 tabindex가 -1이어야 한다', () => {
@@ -77,9 +78,11 @@ describe('VsAccordion', () => {
             mountWithDisabled(true);
 
             // then
+            const title = wrapper.find('.vs-accordion-title');
             expect(wrapper.classes()).toContain('vs-disabled');
-            expect(wrapper.classes()).not.toContain('vs-focus-visible');
-            expect(wrapper.attributes('tabindex')).toBe('-1');
+            expect(title.classes()).not.toContain('vs-focus-visible');
+            expect(title.attributes('tabindex')).toBe('-1');
+            expect(title.attributes('aria-disabled')).toBe('true');
         });
 
         it('disabled 상태에서 클릭 이벤트가 무시되어야 한다', async () => {
@@ -101,8 +104,8 @@ describe('VsAccordion', () => {
             const initialState = wrapper.vm.isOpen;
 
             // when
-            await wrapper.find('.vs-accordion').trigger('keydown.enter');
-            await wrapper.find('.vs-accordion').trigger('keydown.space');
+            await wrapper.find('.vs-accordion-title').trigger('keydown.enter');
+            await wrapper.find('.vs-accordion-title').trigger('keydown.space');
 
             // then
             expect(wrapper.vm.isOpen).toBe(initialState);
@@ -292,7 +295,7 @@ describe('VsAccordion', () => {
             setupKeyboardTest(false);
 
             // when
-            await wrapper.find('.vs-accordion').trigger('keydown.enter');
+            await wrapper.find('.vs-accordion-title').trigger('keydown.enter');
 
             // then
             expect(wrapper.vm.isOpen).toBe(true);
@@ -304,7 +307,7 @@ describe('VsAccordion', () => {
             setupKeyboardTest(false);
 
             // when
-            await wrapper.find('.vs-accordion').trigger('keydown.space');
+            await wrapper.find('.vs-accordion-title').trigger('keydown.space');
 
             // then
             expect(wrapper.vm.isOpen).toBe(true);
@@ -316,7 +319,7 @@ describe('VsAccordion', () => {
             setupKeyboardTest(false);
 
             // when
-            await wrapper.find('.vs-accordion').trigger('keydown.enter');
+            await wrapper.find('.vs-accordion-title').trigger('keydown.enter');
 
             // then
             const emitted = wrapper.emitted('update:modelValue');
@@ -329,7 +332,7 @@ describe('VsAccordion', () => {
             setupKeyboardTest(true);
 
             // when
-            await wrapper.find('.vs-accordion').trigger('keydown.space');
+            await wrapper.find('.vs-accordion-title').trigger('keydown.space');
 
             // then
             const emitted = wrapper.emitted('toggle');
@@ -343,9 +346,9 @@ describe('VsAccordion', () => {
             const initialState = wrapper.vm.isOpen;
 
             // when
-            await wrapper.find('.vs-accordion').trigger('keydown.tab');
-            await wrapper.find('.vs-accordion').trigger('keydown.escape');
-            await wrapper.find('.vs-accordion').trigger('keydown.arrow-down');
+            await wrapper.find('.vs-accordion-title').trigger('keydown.tab');
+            await wrapper.find('.vs-accordion-title').trigger('keydown.escape');
+            await wrapper.find('.vs-accordion-title').trigger('keydown.arrow-down');
 
             // then
             expect(wrapper.vm.isOpen).toBe(initialState);
@@ -422,6 +425,25 @@ describe('VsAccordion', () => {
 
             await wrapper.setProps({ modelValue: false });
             expect(wrapper.vm.isOpen).toBe(false);
+        });
+    });
+
+    describe('a11y', () => {
+        it('제목은 펼침 상태를 aria-expanded로 노출하고 콘텐츠 region을 aria-controls로 가리킨다', async () => {
+            // given
+            wrapper = mount(VsAccordion, { slots: { title: 'Title', default: 'Content' } });
+            const title = wrapper.find('.vs-accordion-title');
+            const contentId = title.attributes('aria-controls');
+
+            // when
+            await title.trigger('click');
+
+            // then
+            expect(title.attributes('role')).toBe('button');
+            expect(title.attributes('aria-expanded')).toBe('true');
+            const region = wrapper.find(`#${contentId}`);
+            expect(region.attributes('role')).toBe('region');
+            expect(region.attributes('aria-labelledby')).toBe(title.attributes('id'));
         });
     });
 });

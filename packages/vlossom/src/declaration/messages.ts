@@ -30,6 +30,7 @@ export const DEFAULT_MESSAGES = {
     VS_ARIA_TOAST_CLOSE: 'close',
     VS_ARIA_LOADING: 'Loading',
     VS_ARIA_TABLE_EXPAND_ROW: 'expand row',
+    VS_ARIA_TABLE_SORT: ({ label }: MessageParams) => `sort by ${label}`,
     VS_ARIA_DRAWER_RESIZE: 'resize drawer',
     VS_ARIA_TEXT_WRAP_COPY: 'copy',
     VS_ARIA_TEXT_WRAP_LINK: 'link',
