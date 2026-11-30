@@ -1,6 +1,10 @@
 import { type ComputedRef, type Ref, computed } from 'vue';
 import { logUtil, objectUtil } from '@/utils';
 
+// 같은 v-model 배열을 공유하는 여러 입력이 checked로 마운트되면 부모 갱신 전에 연달아 값을 추가하므로,
+// 부모 배열을 직접 바꾸지 않고 원래 배열별로 누적된 값을 이어받아 마지막 emit이 모든 값을 포함하게 한다
+const pendingArrayValues = new WeakMap<any[], any[]>();
+
 export function useValueMatcher(
     multiple: Ref<boolean>,
     inputValue: Ref<any>,
@@ -50,10 +54,14 @@ export function useValueMatcher(
             return;
         }
 
-        if (isValueExistAtArray(inputValue.value)) {
+        const sourceArray: any[] = inputValue.value;
+        const baseArray = pendingArrayValues.get(sourceArray) ?? sourceArray;
+        if (isValueExistAtArray(baseArray)) {
             return;
         }
-        inputValue.value.push(trueValue.value);
+        const nextArray = [...baseArray, trueValue.value];
+        pendingArrayValues.set(sourceArray, nextArray);
+        inputValue.value = nextArray;
     }
 
     function getUpdatedValue(isTruthy: boolean) {
