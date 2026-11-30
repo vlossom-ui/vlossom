@@ -30,7 +30,13 @@
                 />
             </th>
 
-            <th v-for="(column, colIdx) in columns" :key="column.key" class="vs-table-th" :style="getCellStyle(column)">
+            <th
+                v-for="(column, colIdx) in columns"
+                :key="column.key"
+                class="vs-table-th"
+                :style="getCellStyle(column)"
+                :aria-sort="getAriaSort(column)"
+            >
                 <slot
                     v-if="getSlotName(column.key, colIdx)"
                     :name="getSlotName(column.key, colIdx)"
@@ -40,12 +46,18 @@
                     :rowIdx="0"
                 />
                 <span v-else class="vs-table-cell-text">{{ column.label }}</span>
-                <component
-                    :is="getSortIcon(column)"
+                <button
                     v-if="column.sortable"
-                    class="vs-table-sort-icon"
+                    type="button"
+                    class="vs-table-sort-button"
+                    :aria-label="
+                        getMessage('VS_ARIA_TABLE_SORT', { label: column.label ?? column.key })
+                    "
+                    :disabled="loading"
                     @click.stop="sortColumn(column.key)"
-                />
+                >
+                    <component :is="getSortIcon(column)" class="vs-table-sort-icon" aria-hidden="true" />
+                </button>
             </th>
 
             <th v-if="showExpand" class="vs-table-th vs-table-expand-handle" :style="cellStyle" />
@@ -63,6 +75,7 @@ import {
     type CSSProperties,
     type PropType,
 } from 'vue';
+import { useMessages } from '@/composables';
 import { objectUtil } from '@/utils';
 import type { ColorScheme, Size } from '@/declaration';
 import { VsTableSortType, type VsTableColumnDef, type VsTableSort, type VsTableStyleSet } from './types';
@@ -91,6 +104,7 @@ export default defineComponent({
     emits: ['sort', 'select-all'],
     setup(props, { emit, slots }) {
         const { sort, styleSet, primary, loading } = toRefs(props);
+        const { getMessage } = useMessages();
 
         const cellStyle: ComputedRef<CSSProperties | undefined> = computed(() => styleSet.value.$cell);
         const headerStyle: ComputedRef<CSSProperties> = computed(() => {
@@ -139,6 +153,19 @@ export default defineComponent({
             return ArrowUpDownIcon;
         }
 
+        function getAriaSort(column: VsTableColumnDef): 'ascending' | 'descending' | 'none' | undefined {
+            if (!column.sortable) {
+                return undefined;
+            }
+            if (column.key === sort.value.key && sort.value.type === VsTableSortType.ASCEND) {
+                return 'ascending';
+            }
+            if (column.key === sort.value.key && sort.value.type === VsTableSortType.DESCEND) {
+                return 'descending';
+            }
+            return 'none';
+        }
+
         function sortColumn(colKey: string): void {
             if (loading.value) {
                 return;
@@ -154,6 +181,8 @@ export default defineComponent({
         }
 
         return {
+            getMessage,
+            getAriaSort,
             TABLE_DRAG_HANDLE_CLASS,
             cellStyle,
             headerStyle,
