@@ -25,6 +25,19 @@ describe('VsModal', () => {
         expect(wrapper.emitted('open')).toHaveLength(1);
     });
 
+    it('열린 뒤 props가 바뀌면 스토어의 모달 항목에도 반영되어야 한다', async () => {
+        // given
+        const wrapper = mount(VsModal, { props: { modelValue: true, size: 'sm', dimClose: false } });
+        expect(modalStore.get('body')[0]).toMatchObject({ size: 'sm', dimClose: false });
+
+        // when
+        await wrapper.setProps({ size: 'lg', dimClose: true });
+
+        // then
+        expect(modalStore.get('body')).toHaveLength(1);
+        expect(modalStore.get('body')[0]).toMatchObject({ size: 'lg', dimClose: true });
+    });
+
     it('열린 상태로 언마운트되면 모달이 스토어에서 제거되어야 한다', async () => {
         // given
         const wrapper = mount(VsModal, { props: { modelValue: false } });
