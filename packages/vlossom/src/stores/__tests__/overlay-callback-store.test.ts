@@ -297,6 +297,36 @@ describe('OverlayCallbackStore', () => {
         });
     });
 
+    describe('키 이벤트', () => {
+        it('최상단 overlay가 키를 처리하지 않으면 그 키를 처리하는 아래 overlay에 전달한다', async () => {
+            // given
+            const underlyingEscape = vi.fn();
+            await store.push('modal', ref({ 'key-Escape': underlyingEscape }));
+            await store.push('tooltip', ref({}));
+
+            // when
+            document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }));
+
+            // then
+            expect(underlyingEscape).toHaveBeenCalledTimes(1);
+        });
+
+        it('최상단 overlay가 키를 처리하면 아래 overlay에는 전달하지 않는다', async () => {
+            // given
+            const underlyingEscape = vi.fn();
+            const topEscape = vi.fn();
+            await store.push('modal', ref({ 'key-Escape': underlyingEscape }));
+            await store.push('drawer', ref({ 'key-Escape': topEscape }));
+
+            // when
+            document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }));
+
+            // then
+            expect(topEscape).toHaveBeenCalledTimes(1);
+            expect(underlyingEscape).not.toHaveBeenCalled();
+        });
+    });
+
     describe('통합 테스트', () => {
         it('복합 시나리오에서 올바르게 동작해야 한다', async () => {
             // given

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { DOMWrapper, enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
+import { nextTick, ref } from 'vue';
+import { useOverlayCallbackStore } from '@/stores';
 import VsSelect from './../VsSelect.vue';
 import VsChip from '@/components/vs-chip/VsChip.vue';
 
@@ -851,6 +852,30 @@ describe('VsSelect', () => {
 
             // then
             expect(wrapper.props('modelValue')).toEqual([]);
+        });
+    });
+
+    describe('Escape 전달', () => {
+        it('목록이 닫힌 상태에서 포커스만 있으면 Escape를 아래 overlay(모달 등)로 넘긴다', async () => {
+            // given
+            const overlayCallbackStore = useOverlayCallbackStore();
+            const underlyingEscape = vi.fn();
+            await overlayCallbackStore.push('underlying-modal', ref({ 'key-Escape': underlyingEscape }));
+            const wrapper = mount(VsSelect, {
+                props: { options: basicOptions, modelValue: null },
+                attachTo: document.body,
+            });
+            await wrapper.find(`#${wrapper.vm.triggerId}`).trigger('focus');
+            await nextTick();
+            expect(overlayCallbackStore.getLastOverlayId()).not.toBe('underlying-modal');
+
+            // when
+            document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }));
+
+            // then
+            expect(underlyingEscape).toHaveBeenCalledTimes(1);
+            wrapper.unmount();
+            overlayCallbackStore.remove('underlying-modal');
         });
     });
 
