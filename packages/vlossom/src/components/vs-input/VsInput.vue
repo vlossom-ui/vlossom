@@ -178,21 +178,7 @@ export default defineComponent({
         const hasBadInput = ref(false);
         const hasContent = computed(() => !isEmpty.value || hasBadInput.value);
 
-        const { requiredCheck, maxCheck, minCheck } = useVsInputRules(required, max, min, type, isEmptyValue);
-
-        const defaultRules = computed(() => {
-            const arr = [];
-            if (required.value) {
-                arr.push(requiredCheck);
-            }
-            if (Number(max.value) < Number.MAX_SAFE_INTEGER) {
-                arr.push(maxCheck);
-            }
-            if (Number(min.value) > 0) {
-                arr.push(minCheck);
-            }
-            return arr;
-        });
+        const { defaultRules } = useVsInputRules(required, max, min, type, isEmptyValue);
 
         function convertValue(v: VsInputValueType | undefined): VsInputValueType {
             if (isEmptyValue(v)) {

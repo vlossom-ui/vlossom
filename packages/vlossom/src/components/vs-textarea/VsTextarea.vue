@@ -58,7 +58,7 @@ import { getColorSchemeProps, getInputProps, getMinMaxProps, getResponsiveProps,
 import { useColorScheme, useInput, useSizeClass, useStateClass, useStyleSet, useStringModifier } from '@/composables';
 
 import type { VsTextareaStyleSet, VsTextareaValueType } from './types';
-import { useVsTextareaRules } from './vs-textarea-rules';
+import { useVsInputRules } from '@/components/vs-input/vs-input-rules';
 
 import VsInputWrapper from '@/components/vs-input-wrapper/VsInputWrapper.vue';
 
@@ -122,21 +122,8 @@ export default defineComponent({
 
         const isEmpty = computed(() => isEmptyValue(inputValue.value));
 
-        const { requiredCheck, maxCheck, minCheck } = useVsTextareaRules(required, max, min, isEmptyValue);
-
-        const defaultRules = computed(() => {
-            const arr = [];
-            if (required.value) {
-                arr.push(requiredCheck);
-            }
-            if (Number(max.value) < Number.MAX_SAFE_INTEGER) {
-                arr.push(maxCheck);
-            }
-            if (Number(min.value) > 0) {
-                arr.push(minCheck);
-            }
-            return arr;
-        });
+        // textarea는 항상 문자열이므로 text 타입 input과 같은 required/min/max 규칙을 쓴다
+        const { defaultRules } = useVsInputRules<VsTextareaValueType>(required, max, min, ref('text'), isEmptyValue);
 
         function convertValue(v: VsTextareaValueType | undefined): VsTextareaValueType {
             if (isEmptyValue(v)) {

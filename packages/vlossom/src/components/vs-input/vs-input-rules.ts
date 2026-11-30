@@ -1,17 +1,17 @@
-import type { Ref } from 'vue';
+import { computed, type Ref } from 'vue';
 import type { VsInputType, VsInputValueType } from './types';
 import { useMessages } from '@/composables';
 
-export function useVsInputRules(
+export function useVsInputRules<T extends VsInputValueType = VsInputValueType>(
     required: Ref<boolean>,
     max: Ref<number | string>,
     min: Ref<number | string>,
     type: Ref<VsInputType>,
-    isEmpty: (v: VsInputValueType) => boolean,
+    isEmpty: (v: T) => boolean,
 ) {
     const { optionMessages, formatMessage } = useMessages();
 
-    function requiredCheck(v: VsInputValueType) {
+    function requiredCheck(v: T) {
         if (required.value && isEmpty(v)) {
             return optionMessages.value.VS_VALIDATION_REQUIRED;
         }
@@ -20,7 +20,7 @@ export function useVsInputRules(
     }
 
     // 빈 값 판정은 required rule에만 맡겨, required가 아닌 입력은 비워 둘 수 있게 한다
-    function maxCheck(v: VsInputValueType) {
+    function maxCheck(v: T) {
         if (isEmpty(v)) {
             return '';
         }
@@ -36,7 +36,7 @@ export function useVsInputRules(
         return '';
     }
 
-    function minCheck(v: VsInputValueType) {
+    function minCheck(v: T) {
         if (isEmpty(v)) {
             return '';
         }
@@ -52,9 +52,24 @@ export function useVsInputRules(
         return '';
     }
 
+    const defaultRules = computed(() => {
+        const rules = [];
+        if (required.value) {
+            rules.push(requiredCheck);
+        }
+        if (Number(max.value) < Number.MAX_SAFE_INTEGER) {
+            rules.push(maxCheck);
+        }
+        if (Number(min.value) > 0) {
+            rules.push(minCheck);
+        }
+        return rules;
+    });
+
     return {
         requiredCheck,
         maxCheck,
         minCheck,
+        defaultRules,
     };
 }
