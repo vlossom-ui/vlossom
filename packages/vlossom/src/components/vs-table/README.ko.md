@@ -317,20 +317,20 @@ interface VsTablePaginationOptions {
 
 ## Events
 
-| Event                  | Payload                                                                    | Description                                                                      |
-| ---------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `click-cell`           | `(cell: VsTableCell, event: MouseEvent)`                                   | 바디 셀을 클릭했을 때                                                            |
-| `click-row`            | `(item: VsTableItem, index: number, event: MouseEvent)`                    | 바디 행을 클릭했을 때                                                            |
-| `select-row`           | `(item: VsTableItem, index: number, selected: boolean, event: MouseEvent)` | 행이 선택되거나 해제됐을 때                                                      |
-| `expand-row`           | `(item: VsTableItem, index: number, expanded: boolean, event: MouseEvent)` | 행이 펼쳐지거나 접혔을 때                                                        |
-| `drag`                 | `SortableEvent`                                                            | 드래그 앤 드롭으로 순서가 바뀐 뒤                                                |
-| `search`               | `(items: VsTableItem[], searchText: string)`                               | 검색 시. 필터링 후 화면에 보이는 행과 함께 발생합니다                            |
-| `paginate`             | `(nextPage: number, pageSize: number)`                                     | 페이지 또는 페이지 크기가 바뀌었을 때 (페이지 크기가 바뀌면 페이지는 0으로 리셋) |
-| `update:selectedItems` | `VsTableItem[]`                                                            | 선택된 행이 바뀌었을 때                                                          |
-| `update:page`          | `number`                                                                   | 현재 페이지가 바뀌었을 때                                                        |
-| `update:pageSize`      | `number`                                                                   | 페이지 크기가 바뀌었을 때                                                        |
-| `update:pagedItems`    | `VsTableItem[]`                                                            | 현재 페이지의 행이 바뀌었을 때                                                   |
-| `update:totalItems`    | `VsTableItem[]`                                                            | 검색/정렬을 거친 전체 행이 바뀌었을 때                                           |
+| Event                  | Payload                                                                    | Description                                                                            |
+| ---------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `click-cell`           | `(cell: VsTableCell, event: MouseEvent)`                                   | 바디 셀을 클릭했을 때                                                                  |
+| `click-row`            | `(item: VsTableItem, index: number, event: MouseEvent)`                    | 바디 행을 클릭했을 때                                                                  |
+| `select-row`           | `(item: VsTableItem, index: number, selected: boolean, event: MouseEvent)` | 행이 선택되거나 해제됐을 때                                                            |
+| `expand-row`           | `(item: VsTableItem, index: number, expanded: boolean, event: MouseEvent)` | 행이 펼쳐지거나 접혔을 때                                                              |
+| `drag`                 | `(event: { oldIndex: number; newIndex: number })`                          | 드래그 앤 드롭으로 순서가 바뀐 뒤. SortableJS의 드래그 이벤트 객체를 그대로 전달합니다 |
+| `search`               | `(items: VsTableItem[], searchText: string)`                               | 검색 시. 필터링 후 화면에 보이는 행과 함께 발생합니다                                  |
+| `paginate`             | `(nextPage: number, pageSize: number)`                                     | 페이지 또는 페이지 크기가 바뀌었을 때 (페이지 크기가 바뀌면 페이지는 0으로 리셋)       |
+| `update:selectedItems` | `VsTableItem[]`                                                            | 선택된 행이 바뀌었을 때                                                                |
+| `update:page`          | `number`                                                                   | 현재 페이지가 바뀌었을 때                                                              |
+| `update:pageSize`      | `number`                                                                   | 페이지 크기가 바뀌었을 때                                                              |
+| `update:pagedItems`    | `VsTableItem[]`                                                            | 현재 페이지의 행이 바뀌었을 때                                                         |
+| `update:totalItems`    | `VsTableItem[]`                                                            | 검색/정렬을 거친 전체 행이 바뀌었을 때                                                 |
 
 `index`는 현재 화면에 표시된 행들 안에서의 위치입니다.
 
