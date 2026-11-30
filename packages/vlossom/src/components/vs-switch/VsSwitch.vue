@@ -6,13 +6,14 @@
         :grid
         :id="computedId"
         :label
+        :no-label
         :required
         :disabled="computedDisabled"
         :messages="computedMessages"
         :no-messages
         :shake
     >
-        <template #label v-if="label || $slots['label']">
+        <template #label v-if="!noLabel && (label || $slots['label'])">
             <slot name="label" />
         </template>
 
