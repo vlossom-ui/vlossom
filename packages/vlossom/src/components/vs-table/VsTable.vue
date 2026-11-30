@@ -170,7 +170,7 @@ import { useTableSortComposable } from './composables/table-sort-composable';
 
 import type { VsSearchInputRef } from '@/components/vs-search-input/types';
 
-import draggable from 'vuedraggable/src/vuedraggable';
+import draggable from 'vuedraggable';
 import { BanIcon } from '@lucide/vue';
 import VsGrid from '@/components/vs-grid/VsGrid.vue';
 import VsLoading from '@/components/vs-loading/VsLoading.vue';

@@ -25,7 +25,7 @@ const esPlugins: PluginOption[] = [
     },
 ];
 
-const esRollupOptions = {
+const esRolldownOptions = {
     // 사용처가 의존성을 dedupe하고 보안 패치를 받을 수 있도록 external로 둔다
     external: (id: string) => esExternals.some((dep) => id === dep || id.startsWith(`${dep}/`)),
     output: {
@@ -37,7 +37,7 @@ const esRollupOptions = {
 };
 
 // UMD는 CDN에서 단독으로 쓰이므로 vue 외 의존성을 모두 포함한다
-const umdRollupOptions = {
+const umdRolldownOptions = {
     external: ['vue'],
     output: {
         globals: {
@@ -60,7 +60,7 @@ export default defineConfig(({ mode }) => {
                 formats: isUmd ? ['umd'] : ['es'],
                 fileName: (format) => `vlossom.${format}.js`,
             },
-            rollupOptions: isUmd ? umdRollupOptions : esRollupOptions,
+            rolldownOptions: isUmd ? umdRolldownOptions : esRolldownOptions,
         },
         test: {
             environment: 'jsdom',
