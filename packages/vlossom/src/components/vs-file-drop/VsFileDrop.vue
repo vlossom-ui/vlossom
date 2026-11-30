@@ -302,7 +302,6 @@ export default defineComponent({
 
             const nextFiles = multiple.value || directory.value ? files : files.slice(0, 1);
             inputValue.value = nextFiles;
-            emit('update:changed', nextFiles);
         }
 
         function handleFileDialog(event: Event) {

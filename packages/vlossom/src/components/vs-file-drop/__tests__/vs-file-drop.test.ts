@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import VsFileDrop from './../VsFileDrop.vue';
-import { h } from 'vue';
+import { h, nextTick } from 'vue';
 
 function createFile(name = 'test.png', type = 'image/png') {
     return new File(['dummy'], name, { type });
@@ -625,6 +625,7 @@ describe('vs-file-drop', () => {
             // given
             const files = [createFile('a.png'), createFile('b.png')];
             const wrapper = mount(VsFileDrop, { props: { multiple: true } });
+            await nextTick();
 
             // when
             await wrapper.vm.handleFileDialog({
@@ -637,8 +638,8 @@ describe('vs-file-drop', () => {
             expect(wrapper.emitted('update:modelValue')).toBeTruthy();
             expect(wrapper.emitted('update:modelValue')?.length).toBe(1);
             expect(wrapper.emitted('update:modelValue')?.[0][0]).toEqual(files);
-            expect(wrapper.emitted('update:changed')).toBeTruthy();
-            expect(wrapper.emitted('update:changed')?.[0][0]).toEqual(files);
+            await nextTick();
+            expect(wrapper.emitted('update:changed')).toEqual([[true]]);
         });
 
         it('추가한 모든 파일의 파일 명, 파일 사이즈 정보가 노출된다', async () => {
