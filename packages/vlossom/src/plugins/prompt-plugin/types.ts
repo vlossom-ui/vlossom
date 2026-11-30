@@ -13,7 +13,7 @@ export interface VsPromptStyleSet extends VsModalNodeStyleSet {
 export interface PromptModalOptions extends Omit<ModalOptions, 'beforeClose'> {
     styleSet?: VsPromptStyleSet;
     colorScheme?: ColorScheme;
-    input?: PropsOf<VsComponent.VsInput> & { initialValue?: VsInputValueType };
+    input?: PropsOf<typeof VsComponent.VsInput> & { initialValue?: VsInputValueType };
     okText?: string;
     cancelText?: string;
     swapButtons?: boolean;
