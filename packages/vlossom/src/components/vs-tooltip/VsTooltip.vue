@@ -42,13 +42,13 @@ import {
     watch,
     onMounted,
     onBeforeUnmount,
+    useId,
     type ComputedRef,
     type WritableComputedRef,
 } from 'vue';
 import { useColorScheme, useStyleSet, useOverlayCallback } from '@/composables';
 import { VsComponent, type OverlayCallbacks } from '@/declaration';
 import { getColorSchemeProps, getStyleSetProps, getFloatingProps } from '@/props';
-import { stringUtil } from '@/utils';
 import type { VsTooltipStyleSet } from './types';
 
 import VsFloating from '@/components/vs-floating/VsFloating.vue';
@@ -70,7 +70,7 @@ export default defineComponent({
     setup(props) {
         const { colorScheme, styleSet, target, clickable, contentsHover, escClose } = toRefs(props);
 
-        const id = ref(stringUtil.createID());
+        const id = ref(useId());
         const triggerClass = computed(() => `vs-tooltip-trigger-${id.value}`);
         const effectiveTarget = computed(() => target.value || `.${triggerClass.value}`);
         const triggerOver = ref(false);

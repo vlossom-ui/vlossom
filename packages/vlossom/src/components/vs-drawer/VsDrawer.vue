@@ -53,6 +53,7 @@ import {
     inject,
     onBeforeMount,
     toRefs,
+    useId,
     useTemplateRef,
     watch,
     watchEffect,
@@ -142,7 +143,7 @@ export default defineComponent({
             maxSize,
         } = toRefs(props);
 
-        const innerId = stringUtil.createID();
+        const innerId = useId();
         const computedId = computed(() => id.value || innerId);
         const drawerRef: TemplateRef<HTMLElement> = useTemplateRef('drawerRef');
         const focusTrapRef: TemplateRef<FocusableRef> = useTemplateRef('focusTrapRef');
