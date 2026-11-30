@@ -56,6 +56,21 @@ describe('input-modifier-composable', () => {
                 // then
                 expect(result).toBe('TEST');
             });
+
+            it.each([
+                [{ capitalize: true, lower: true }, 'HELLO wORLD', 'Hello world'],
+                [{ capitalize: true, upper: true }, 'hello', 'HELLO'],
+                [{ lower: true, upper: true }, 'Hello', 'HELLO'],
+            ])('modifier를 조합하면 이전 결과에 이어서 적용된다 (%j)', (modifierFlags, value, expected) => {
+                // given
+                const { modifyStringValue } = useStringModifier(ref(modifierFlags));
+
+                // when
+                const result = modifyStringValue(value);
+
+                // then
+                expect(result).toBe(expected);
+            });
         });
     });
 });

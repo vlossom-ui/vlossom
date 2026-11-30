@@ -9,14 +9,14 @@ export function useStringModifier(modifiers: Ref<StringModifiers>) {
 
         let modified = value;
 
-        if (modifiers.value.capitalize) {
-            modified = value.charAt(0).toUpperCase() + value.slice(1);
-        }
         if (modifiers.value.lower) {
-            modified = value.toLowerCase();
+            modified = modified.toLowerCase();
         }
         if (modifiers.value.upper) {
-            modified = value.toUpperCase();
+            modified = modified.toUpperCase();
+        }
+        if (modifiers.value.capitalize) {
+            modified = modified.charAt(0).toUpperCase() + modified.slice(1);
         }
 
         return modified;

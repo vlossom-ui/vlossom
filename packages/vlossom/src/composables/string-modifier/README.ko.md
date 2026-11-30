@@ -12,7 +12,7 @@
 - `lower`를 적용하여 전체 문자열을 소문자로 변환합니다
 - `upper`를 적용하여 전체 문자열을 대문자로 변환합니다
 - 활성 수정자가 없을 때 원래 문자열을 변경 없이 반환합니다
-- 수정자 우선순위: `capitalize` → `lower` → `upper` (나중에 적용되는 수정자가 이전 것을 덮어씁니다)
+- 수정자는 `lower` → `upper` → `capitalize` 순서로 이전 결과에 이어서 적용됩니다 (예: `lower` + `capitalize`는 `HELLO`를 `Hello`로 바꿉니다)
 
 ## Basic Usage
 
@@ -59,4 +59,4 @@ interface StringModifiers {
 
 ## Cautions
 
-- 여러 수정자가 동시에 활성화되면 코드 순서(`capitalize` → `lower` → `upper`)대로 순차적으로 적용되므로 마지막으로 활성화된 수정자가 우선합니다.
+- 여러 수정자가 동시에 활성화되면 `lower` → `upper` → `capitalize` 순서로 각각 이전 결과에 적용됩니다. `lower`와 `upper`를 함께 켜면 대문자가 됩니다.
