@@ -71,6 +71,8 @@ jobs:
       - run: npm install --global @anthropic-ai/claude-code@2.1.79
       - working-directory: source
         env:
+          ANTHROPIC_MODEL: ${{ vars.CLAUDE_MODEL || 'sonnet' }}
+          CLAUDE_CODE_EFFORT_LEVEL: ${{ vars.CLAUDE_EFFORT || 'medium' }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           BASE: ${{ needs.route.outputs.base }}
         run: python3 ../control/.github/claude/work.py

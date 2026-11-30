@@ -15,9 +15,9 @@ if not key:
 
 
 docs_scope = """For component and library API docs, use the affected README.md and README.ko.md
-under packages/vlossom. VitePress renders these files directly. Scope searches to the affected
-package. Inspect packages/vlossom-docs only for site-specific work (e.g. routing, theme,
-demo rendering), a change there in the diff, or a failure pointing there."""
+under packages/vlossom. VitePress renders these files directly. Scope searches to the affected package.
+For component work, only consider docs-site integration when an entire component is added
+or removed. README pages are discovered automatically. Handle explicit docs-site tasks directly."""
 
 
 def claude(prompt, statuses, edit=False):
@@ -56,6 +56,15 @@ def checks(tree):
     changed = git("diff", "--name-only", "-z", base, tree).decode().split("\0")
     packages = [p for p in ("vlossom", "vlossom-mcp", "vlossom-docs")
                 if any(x.startswith(f"packages/{p}/") for x in changed)]
+    # README pages are discovered by component directory, independent of edits inside it.
+    def component_dirs(revision):
+        root = "packages/vlossom/src/components/"
+        paths = git("ls-tree", "-r", "--name-only", "-z", revision, "--", root)
+        relative = (path.removeprefix(root.encode()) for path in paths.split(b"\0"))
+        return {path.split(b"/", 1)[0] for path in relative if b"/" in path}
+
+    if "vlossom" in packages and "vlossom-docs" not in packages and component_dirs(base) != component_dirs(tree):
+        packages.append("vlossom-docs")
     if not packages:
         packages = ["vlossom"]
     with subprocess.Popen(["git", "archive", tree], stdout=subprocess.PIPE) as archive:
