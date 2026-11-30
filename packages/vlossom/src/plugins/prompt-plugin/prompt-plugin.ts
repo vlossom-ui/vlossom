@@ -1,23 +1,18 @@
 import { h, type Component, ref, type Ref } from 'vue';
-import { DIALOG_MODAL_SIZE, OVERLAY_CLOSE, PROMPT_CANCEL, PROMPT_OK, VsComponent } from '@/declaration';
-import { useOverlayCallbackStore } from '@/stores';
+import { PROMPT_CANCEL, PROMPT_OK, VsComponent } from '@/declaration';
 import { useStyleSet, useMessages } from '@/composables';
 import { VsInput, VsRender, type VsInputRef, type VsInputValueType } from '@/components';
 import type { ModalPlugin } from './../modal-plugin';
 import type { PromptModalOptions, PromptPlugin, VsPromptStyleSet } from './types';
 import { vnodeUtils } from './../utils/vnode-utils';
+import { DIALOG_KEEP_OPEN, dialogUtils } from './../utils/dialog-utils';
 
 export function createPromptPlugin(modalPlugin: ModalPlugin): PromptPlugin {
-    const overlayCallback = useOverlayCallbackStore();
     const { optionMessages } = useMessages();
-
-    function handleButton(modalId: string, eventName: typeof PROMPT_OK | typeof PROMPT_CANCEL) {
-        overlayCallback.run<VsInputValueType>(modalId, eventName);
-    }
 
     return {
         open(content: string | Component, options: PromptModalOptions = {}): Promise<string | number | null> {
-            let modalId = '';
+            const dialog = dialogUtils.createDialog<VsInputValueType>(modalPlugin);
             const {
                 componentProps,
                 okText = optionMessages.value.VS_PROMPT_OK,
@@ -41,28 +36,23 @@ export function createPromptPlugin(modalPlugin: ModalPlugin): PromptPlugin {
                 baseStyleSet,
             );
 
-            const buttonsClass = ['flex', 'w-full', 'items-center', 'justify-center', 'gap-2'];
             const interactsClass = ['flex', 'h-full', 'flex-col', 'items-center', 'justify-center', 'gap-8'];
             const wrapperClass = ['flex', 'h-full', 'flex-col', 'items-center', 'justify-center', 'gap-4', 'pt-8'];
 
             const okButton = vnodeUtils.createVsButton({
                 props: { colorScheme, styleSet: componentStyleSet.value.$okButton, primary: true },
                 content: okText,
-                onClickEvent: () => handleButton(modalId, PROMPT_OK),
+                onClickEvent: () => dialog.trigger(PROMPT_OK),
             });
             const cancelButton = vnodeUtils.createVsButton({
                 props: { colorScheme, styleSet: componentStyleSet.value.$cancelButton },
                 content: cancelText,
-                onClickEvent: () => handleButton(modalId, PROMPT_CANCEL),
+                onClickEvent: () => dialog.trigger(PROMPT_CANCEL),
             });
-            const buttons = h(
-                'div',
-                {
-                    class: [...buttonsClass, swapButtons && 'flex-row-reverse'],
-                    style: componentStyleSet.value.$buttons,
-                },
-                [okButton, cancelButton],
-            );
+            const buttons = dialogUtils.createButtons([okButton, cancelButton], {
+                swap: swapButtons,
+                style: componentStyleSet.value.$buttons,
+            });
             const contents = h(VsRender, { content, componentProps });
 
             function onInputKeydown(event: KeyboardEvent) {
@@ -71,7 +61,7 @@ export function createPromptPlugin(modalPlugin: ModalPlugin): PromptPlugin {
                 }
                 // NOTE. 모달이 닫히며 포커스가 트리거 버튼으로 돌아가므로, 기본 동작을 막지 않으면 트리거 버튼이 다시 눌린다
                 event.preventDefault();
-                handleButton(modalId, PROMPT_OK);
+                dialog.trigger(PROMPT_OK);
             }
 
             // NOTE. 함수형 VNode를 사용하여 컴포넌트 인스턴스(`inputRef`)를 가져올 수 있도록 하기 위함
@@ -94,40 +84,19 @@ export function createPromptPlugin(modalPlugin: ModalPlugin): PromptPlugin {
                 return h('div', { class: wrapperClass }, [contents, interactions]);
             };
 
-            return new Promise((resolve) => {
-                modalId = modalPlugin.open(prompt, {
-                    ...modalOptions,
-                    escClose: false,
-                    callbacks: {
-                        ...modalOptions.callbacks,
-                        [PROMPT_OK]: async () => {
-                            if (!(await inputRef.value?.validate())) {
-                                return;
-                            }
-                            resolve(inputValue.value);
-                            modalPlugin.closeWithId(modalId);
-                        },
-                        [PROMPT_CANCEL]: () => {
-                            inputRef.value?.clear();
-                            resolve(null);
-                            modalPlugin.closeWithId(modalId);
-                        },
-                        ...(escClose && {
-                            'key-Escape': () => {
-                                inputRef.value?.clear();
-                                resolve(null);
-                                modalPlugin.closeWithId(modalId);
-                            },
-                        }),
-                        [OVERLAY_CLOSE]: () => {
-                            resolve(null);
-                        },
-                    },
-                    size: modalOptions.size ?? DIALOG_MODAL_SIZE,
-                });
-                if (!modalId) {
-                    resolve(null);
-                }
+            function cancel() {
+                inputRef.value?.clear();
+                return null;
+            }
+
+            return dialog.open(prompt, modalOptions, {
+                actions: {
+                    [PROMPT_OK]: async () => ((await inputRef.value?.validate()) ? inputValue.value : DIALOG_KEEP_OPEN),
+                    [PROMPT_CANCEL]: cancel,
+                },
+                escapeAction: cancel,
+                dismissValue: null,
+                escClose,
             });
         },
     };
