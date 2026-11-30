@@ -19,6 +19,7 @@ import {
     numberUtil,
     objectUtil,
     propsUtil,
+    storageUtil,
     stringUtil,
 } from 'vlossom';
 ```
@@ -103,16 +104,23 @@ const size = stringUtil.toStringSize(100); // '100px'
 | --------- | ------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
 | propsUtil | `checkValidNumber` | `componentName: string, property: string, value: number \| string` | Validates that the value is a safe JavaScript number. Logs a prop error via `logUtil` and returns `false` if invalid. |
 
+### storageUtil
+
+| Category    | Method    | Parameters                   | Description                                                                                                      |
+| ----------- | --------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| storageUtil | `getItem` | `key: string`                | Reads a value from `localStorage`. Returns `null` outside the browser or when storage access throws.             |
+| storageUtil | `setItem` | `key: string, value: string` | Writes a value to `localStorage`. Returns `true` on success, `false` outside the browser or when storage throws. |
+
 ### stringUtil
 
-| Category   | Method             | Parameters                   | Description                                                                                                        |
-| ---------- | ------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| stringUtil | `createID`         | `size?: number` (default 10) | Generates a random alphabetic string ID of the given length. IDs never start with a digit.                         |
-| stringUtil | `convertToString`  | `value: any`                 | Converts any value to a string. Objects are serialized with `JSON.stringify`; other types use `String()`.          |
-| stringUtil | `toStringSize`     | `value: number \| string`    | Converts a bare number to a pixel string (e.g. `100` → `'100px'`). Strings with existing units are returned as-is. |
-| stringUtil | `toFileSizeFormat` | `bytes: number`              | Formats a byte count into a human-readable string (e.g. `1024` → `'1 KB'`).                                        |
-| stringUtil | `hash`             | `str: string`                | Computes a short deterministic hash string prefixed with `vs-` (base-36 encoded).                                  |
-| stringUtil | `kebabCase`        | _(from change-case)_         | Converts a string to kebab-case (e.g. `'fooBar'` → `'foo-bar'`).                                                   |
+| Category   | Method             | Parameters                   | Description                                                                                                                            |
+| ---------- | ------------------ | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| stringUtil | `createID`         | `size?: number` (default 10) | Generates a random alphabetic string ID of the given length. IDs never start with a digit.                                             |
+| stringUtil | `convertToString`  | `value: any`                 | Converts any value to a string. Objects are serialized with `JSON.stringify`; other types use `String()`.                              |
+| stringUtil | `toStringSize`     | `value: number \| string`    | Converts a bare number to a pixel string (e.g. `100` → `'100px'`). Strings with existing units are returned as-is.                     |
+| stringUtil | `toFileSizeFormat` | `bytes: number`              | Formats a byte count into a human-readable string (e.g. `1024` → `'1 KB'`).                                                            |
+| stringUtil | `hash`             | `str: string`                | Computes a short deterministic hash string prefixed with `vs-` (base-36 encoded).                                                      |
+| stringUtil | `kebabCase`        | _(from change-case)_         | Converts a string to kebab-case (e.g. `'fooBar'` → `'foo-bar'`).                                                                       |
 | stringUtil | `sanitizeHtml`     | `html: string`               | Removes XSS vectors (scripts, event handler attributes, `javascript:` URLs) from an HTML string and returns the sanitized HTML string. |
 
 ## Caution
@@ -120,5 +128,6 @@ const size = stringUtil.toStringSize(100); // '100px'
 - `clipboardUtil.copy` requires a secure context (HTTPS or localhost). It returns `false` and logs an error when the Clipboard API is unavailable.
 - `functionUtil.throttle` and `functionUtil.debounce` are re-exported from [radash](https://radash-docs.vercel.app/). Refer to the radash documentation for the full API.
 - `objectUtil` methods are re-exported from [radash](https://radash-docs.vercel.app/). Refer to the radash documentation for detailed behavior.
+- `storageUtil` never throws, even where storage access is blocked (e.g. Safari private mode, sandboxed iframes).
 - `stringUtil.kebabCase` is re-exported from [change-case](https://github.com/blakeembrey/change-case).
 - `stringUtil.sanitizeHtml` uses [DOMPurify](https://github.com/cure53/DOMPurify) with its default configuration. It requires a DOM environment.

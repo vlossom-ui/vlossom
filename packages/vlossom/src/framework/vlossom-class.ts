@@ -7,7 +7,7 @@ import {
     type VlossomOptions,
 } from '@/declaration';
 import { useOptionsStore } from '@/stores';
-import { domUtil } from '@/utils';
+import { domUtil, storageUtil } from '@/utils';
 import {
     createToastPlugin,
     createModalPlugin,
@@ -20,25 +20,6 @@ import {
     type ConfirmPlugin,
     type PromptPlugin,
 } from '@/plugins';
-
-// Safari 프라이빗 모드나 sandbox iframe처럼 storage가 차단된 환경에서는 접근만으로 예외가 발생한다
-function readStorage(key: string): string | null {
-    try {
-        return domUtil.isBrowser() ? localStorage.getItem(key) : null;
-    } catch {
-        return null;
-    }
-}
-
-function writeStorage(key: string, value: string) {
-    try {
-        if (domUtil.isBrowser()) {
-            localStorage.setItem(key, value);
-        }
-    } catch {
-        // 저장할 수 없으면 현재 세션에서만 테마를 유지한다
-    }
-}
 
 export class Vlossom {
     private _optionsStore = useOptionsStore();
@@ -132,11 +113,11 @@ export class Vlossom {
 
     public toggleTheme() {
         this.theme = this._optionsStore.theme.value === 'light' ? 'dark' : 'light';
-        writeStorage(THEME_KEY, this.theme);
+        storageUtil.setItem(THEME_KEY, this.theme);
     }
 
     private setDefaultTheme(optionTheme: Theme) {
-        const savedTheme = readStorage(THEME_KEY);
+        const savedTheme = storageUtil.getItem(THEME_KEY);
         const prefersDark = domUtil.isBrowser() && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
         if (savedTheme === 'dark' || (!savedTheme && (prefersDark || optionTheme === 'dark'))) {
             this.theme = 'dark';

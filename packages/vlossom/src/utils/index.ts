@@ -7,4 +7,5 @@ export * from './log-util';
 export * from './number-util';
 export * from './object-util';
 export * from './props-util';
+export * from './storage-util';
 export * from './string-util';
