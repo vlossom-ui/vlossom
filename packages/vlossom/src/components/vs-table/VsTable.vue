@@ -224,7 +224,7 @@ export default defineComponent({
             type: Boolean,
             default: false,
             validator: (serverMode: boolean, props: unknown) => {
-                const { pagination } = props as PropsOf<VsComponent.VsTable>;
+                const { pagination } = props as PropsOf<typeof VsComponent.VsTable>;
                 if (!serverMode || !pagination) {
                     return true;
                 }
@@ -280,7 +280,7 @@ export default defineComponent({
                     logUtil.propError(componentName, 'pageSize', 'pageSize must be greater than or equal to 1');
                     return false;
                 }
-                const { pagination } = props as PropsOf<VsComponent.VsTable>;
+                const { pagination } = props as PropsOf<typeof VsComponent.VsTable>;
                 const pageSizeOptions = typeof pagination === 'object' ? pagination.pageSizeOptions : undefined;
                 if (pageSizeOptions && !pageSizeOptions.some((option) => option.value === value)) {
                     logUtil.propError(

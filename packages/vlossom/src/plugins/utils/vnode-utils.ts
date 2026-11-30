@@ -6,7 +6,7 @@ type VsButtonVNodeEventHandler = (() => void) | (() => Promise<void>) | null;
 
 export const vnodeUtils = {
     createVsButton(args: {
-        props: PropsOf<VsComponent.VsButton>;
+        props: PropsOf<typeof VsComponent.VsButton>;
         content: string | Component;
         onClickEvent: VsButtonVNodeEventHandler;
         autofocus?: boolean;

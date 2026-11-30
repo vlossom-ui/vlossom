@@ -103,7 +103,7 @@ interface VsPromptStyleSet extends VsModalNodeStyleSet {
 interface PromptModalOptions extends ModalOptions {
     styleSet?: VsPromptStyleSet;
     colorScheme?: ColorScheme;
-    input?: PropsOf<VsComponent.VsInput> & { initialValue?: VsInputValueType };
+    input?: PropsOf<typeof VsComponent.VsInput> & { initialValue?: VsInputValueType };
     okText?: string;
     cancelText?: string;
     swapButtons?: boolean;
