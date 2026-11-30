@@ -26,7 +26,7 @@
 
 ## plugin check list
 
-- [ ] packages/vlossom/src/plugins/PLUGIN_REAMDE_TEMPLATE.md
+- [ ] packages/vlossom/src/plugins/PLUGIN_README_TEMPLATE.md
 
 ## diretive check list
 
@@ -38,4 +38,4 @@
 
 ## util check list
 
-- [ ] packages/vlossom/src/utils/UTIL_REAMDE_TEMPLATE.md 
+- [ ] packages/vlossom/src/utils/UTIL_README_TEMPLATE.md 
