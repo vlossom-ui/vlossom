@@ -32,11 +32,23 @@ export default defineConfig({
         },
         rollupOptions: {
             external: ['vue'],
-            output: {
-                globals: {
-                    vue: 'Vue',
+            output: [
+                {
+                    format: 'es',
+                    // 사용처 번들러가 sideEffects 기반으로 모듈 단위 tree shaking을 하려면 파일 단위 출력이 필요함
+                    preserveModules: true,
+                    preserveModulesRoot: 'src',
+                    entryFileNames: (chunk) => (chunk.name === 'main' ? 'vlossom.es.js' : 'es/[name].js'),
                 },
-            },
+                {
+                    format: 'umd',
+                    name: 'Vlossom',
+                    entryFileNames: 'vlossom.umd.js',
+                    globals: {
+                        vue: 'Vue',
+                    },
+                },
+            ],
         },
     },
     test: {
