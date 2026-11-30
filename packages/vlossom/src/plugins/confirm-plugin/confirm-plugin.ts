@@ -12,6 +12,10 @@ export function createConfirmPlugin(modalPlugin: ModalPlugin): ConfirmPlugin {
     const overlayCallback = useOverlayCallbackStore();
     const { optionMessages } = useMessages();
 
+    function handleButton(modalId: string, eventName: typeof CONFIRM_OK | typeof CONFIRM_CANCEL) {
+        overlayCallback.run<boolean>(modalId, eventName);
+    }
+
     return {
         open(content: string | Component, options: ConfirmModalOptions = {}): Promise<boolean> {
             let modalId = '';
@@ -37,14 +41,14 @@ export function createConfirmPlugin(modalPlugin: ModalPlugin): ConfirmPlugin {
             const okButton = vnodeUtils.createVsButton({
                 props: { colorScheme, styleSet: componentStyleSet.value.$okButton, primary: true },
                 content: okText,
-                onClickEvent: () => overlayCallback.run<boolean>(modalId, CONFIRM_OK),
+                onClickEvent: () => handleButton(modalId, CONFIRM_OK),
                 autofocus: true,
             });
 
             const cancelButton = vnodeUtils.createVsButton({
                 props: { colorScheme, styleSet: componentStyleSet.value.$cancelButton },
                 content: cancelText,
-                onClickEvent: () => overlayCallback.run<boolean>(modalId, CONFIRM_CANCEL),
+                onClickEvent: () => handleButton(modalId, CONFIRM_CANCEL),
             });
 
             const buttonsClass = ['flex', 'w-full', 'items-center', 'justify-center', 'gap-2'];

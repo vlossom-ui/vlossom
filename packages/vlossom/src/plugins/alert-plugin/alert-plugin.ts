@@ -10,6 +10,10 @@ import type { AlertModalOptions, AlertPlugin, VsAlertStyleSet } from './types';
 export function createAlertPlugin(modalPlugin: ModalPlugin): AlertPlugin {
     const overlayCallback = useOverlayCallbackStore();
 
+    function handleOk(modalId: string) {
+        overlayCallback.run<void>(modalId, ALERT_OK);
+    }
+
     return {
         open(content: string | Component, options: AlertModalOptions = {}): Promise<void> {
             let modalId = '';
@@ -32,7 +36,7 @@ export function createAlertPlugin(modalPlugin: ModalPlugin): AlertPlugin {
             const okButton = vnodeUtils.createVsButton({
                 props: { colorScheme, styleSet: componentStyleSet.value.$okButton, primary: true },
                 content: okText,
-                onClickEvent: () => overlayCallback.run<void>(modalId, ALERT_OK),
+                onClickEvent: () => handleOk(modalId),
                 autofocus: true,
             });
 
