@@ -12,16 +12,9 @@ export function createConfirmPlugin(modalPlugin: ModalPlugin): ConfirmPlugin {
     const overlayCallback = useOverlayCallbackStore();
     const { optionMessages } = useMessages();
 
-    function handleButton(eventName: typeof CONFIRM_OK | typeof CONFIRM_CANCEL) {
-        const overlayId = overlayCallback.getLastOverlayId();
-        if (!overlayId) {
-            return;
-        }
-        overlayCallback.run<boolean>(overlayId, eventName);
-    }
-
     return {
         open(content: string | Component, options: ConfirmModalOptions = {}): Promise<boolean> {
+            let modalId = '';
             const {
                 componentProps,
                 okText = optionMessages.value.VS_CONFIRM_OK,
@@ -44,14 +37,14 @@ export function createConfirmPlugin(modalPlugin: ModalPlugin): ConfirmPlugin {
             const okButton = vnodeUtils.createVsButton({
                 props: { colorScheme, styleSet: componentStyleSet.value.$okButton, primary: true },
                 content: okText,
-                onClickEvent: () => handleButton(CONFIRM_OK),
+                onClickEvent: () => overlayCallback.run<boolean>(modalId, CONFIRM_OK),
                 autofocus: true,
             });
 
             const cancelButton = vnodeUtils.createVsButton({
                 props: { colorScheme, styleSet: componentStyleSet.value.$cancelButton },
                 content: cancelText,
-                onClickEvent: () => handleButton(CONFIRM_CANCEL),
+                onClickEvent: () => overlayCallback.run<boolean>(modalId, CONFIRM_CANCEL),
             });
 
             const buttonsClass = ['flex', 'w-full', 'items-center', 'justify-center', 'gap-2'];
@@ -69,7 +62,7 @@ export function createConfirmPlugin(modalPlugin: ModalPlugin): ConfirmPlugin {
             const confirm = h('div', { class: contentClass }, [contents, buttons]);
 
             return new Promise((resolve) => {
-                const modalId = modalPlugin.open(confirm, {
+                modalId = modalPlugin.open(confirm, {
                     ...modalOptions,
                     escClose: false,
                     callbacks: {
@@ -94,6 +87,9 @@ export function createConfirmPlugin(modalPlugin: ModalPlugin): ConfirmPlugin {
                     },
                     size: modalOptions.size ?? DIALOG_MODAL_SIZE,
                 });
+                if (!modalId) {
+                    resolve(false);
+                }
             });
         },
     };
