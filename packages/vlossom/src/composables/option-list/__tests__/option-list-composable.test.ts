@@ -33,6 +33,19 @@ describe('option-list-composable', () => {
             expect(computedOptions.value[0].id).not.toBe(computedOptions.value[1].id);
         });
 
+        it.each([
+            [1, '1'],
+            [null, 'null'],
+            [true, 'true'],
+            [undefined, 'undefined'],
+        ])('문자열 표현이 같아도 타입이 다른 원시값 옵션(%j, %j)은 다른 id를 가진다', (a, b) => {
+            // given, when
+            const { computedOptions } = useOptionList(ref([a, b]), ref(''), ref(''), ref(false));
+
+            // then
+            expect(computedOptions.value[0].id).not.toBe(computedOptions.value[1].id);
+        });
+
         it('원시값 옵션의 id는 값 기반이라 순서가 바뀌어도 동일하다', () => {
             // given
             const options = ref(['apple', 'banana']);

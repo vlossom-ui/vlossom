@@ -21,8 +21,8 @@ export function useOptionList(
             }
             return id;
         }
-        // 원시값은 WeakMap에서 구분할 수 없기 때문에, hash로 정규화해 사용
-        return stringUtil.hash(String(option));
+        // 원시값은 WeakMap에서 구분할 수 없기 때문에 hash로 정규화하고, 1과 '1'처럼 문자열이 같은 값이 충돌하지 않도록 타입을 포함한다
+        return stringUtil.hash(`${typeof option}:${String(option)}`);
     }
 
     const computedOptions = computed(() => {
