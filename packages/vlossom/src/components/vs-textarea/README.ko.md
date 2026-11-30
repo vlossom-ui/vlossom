@@ -91,9 +91,9 @@ const text = ref('');
 | `hidden`           | `boolean`                              | `false`  |      | 컴포넌트 숨김                                                                                       |
 | `id`               | `string`                               | `''`     |      | HTML `id` 속성                                                                                      |
 | `label`            | `string`                               | `''`     |      | 레이블 텍스트                                                                                       |
-| `max`              | `number \| string`                     |          |      | 최대 글자 수                                                                                        |
+| `max`              | `number \| string`                     |          |      | 최대 글자 수. 값이 비어 있으면 검사하지 않음                                                        |
 | `messages`         | `Message[]`                            | `[]`     |      | 유효성 검사 메시지                                                                                  |
-| `min`              | `number \| string`                     |          |      | 최소 글자 수                                                                                        |
+| `min`              | `number \| string`                     |          |      | 최소 글자 수. 값이 비어 있으면 검사하지 않음                                                        |
 | `modelValue`       | `string \| null`                       | `''`     |      | v-model 값                                                                                          |
 | `modelModifiers`   | `StringModifiers`                      | `{}`     |      | 문자열 수정자 플래그                                                                                |
 | `name`             | `string`                               | `''`     |      | HTML `name` 속성                                                                                    |

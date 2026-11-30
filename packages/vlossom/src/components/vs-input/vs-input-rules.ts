@@ -11,14 +11,6 @@ export function useVsInputRules(
 ) {
     const { optionMessages, formatMessage } = useMessages();
 
-    // emptyValue에 상관없이 min/max가 같은 빈 값 기준으로 동작하도록 정규화
-    function normalize(v: VsInputValueType): VsInputValueType {
-        if (!isEmpty(v)) {
-            return v;
-        }
-        return type.value === 'number' ? null : '';
-    }
-
     function requiredCheck(v: VsInputValueType) {
         if (required.value && isEmpty(v)) {
             return optionMessages.value.VS_VALIDATION_REQUIRED;
@@ -27,14 +19,17 @@ export function useVsInputRules(
         return '';
     }
 
+    // 빈 값 판정은 required rule에만 맡겨, required가 아닌 입력은 비워 둘 수 있게 한다
     function maxCheck(v: VsInputValueType) {
-        const value = normalize(v);
+        if (isEmpty(v)) {
+            return '';
+        }
         const limit = Number(max.value);
-        if (type.value === 'number' && typeof value === 'number' && value > limit) {
+        if (type.value === 'number' && typeof v === 'number' && v > limit) {
             return formatMessage(optionMessages.value.VS_VALIDATION_MAX_VALUE, { value: max.value });
         }
 
-        if (type.value !== 'number' && typeof value === 'string' && value.length > limit) {
+        if (type.value !== 'number' && typeof v === 'string' && v.length > limit) {
             return formatMessage(optionMessages.value.VS_VALIDATION_MAX_LENGTH, { value: max.value });
         }
 
@@ -42,13 +37,15 @@ export function useVsInputRules(
     }
 
     function minCheck(v: VsInputValueType) {
-        const value = normalize(v);
+        if (isEmpty(v)) {
+            return '';
+        }
         const limit = Number(min.value);
-        if (type.value === 'number' && typeof value === 'number' && value < limit) {
+        if (type.value === 'number' && typeof v === 'number' && v < limit) {
             return formatMessage(optionMessages.value.VS_VALIDATION_MIN_VALUE, { value: min.value });
         }
 
-        if (type.value !== 'number' && typeof value === 'string' && value.length < limit) {
+        if (type.value !== 'number' && typeof v === 'string' && v.length < limit) {
             return formatMessage(optionMessages.value.VS_VALIDATION_MIN_LENGTH, { value: min.value });
         }
 

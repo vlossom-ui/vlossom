@@ -17,10 +17,13 @@ export function useVsTextareaRules(
         return '';
     }
 
+    // 빈 값 판정은 required rule에만 맡겨, required가 아닌 입력은 비워 둘 수 있게 한다
     function maxCheck(v: VsTextareaValueType) {
-        const value = isEmpty(v) ? '' : v;
+        if (isEmpty(v)) {
+            return '';
+        }
         const limit = Number(max.value);
-        if (typeof value === 'string' && value.length > limit) {
+        if (typeof v === 'string' && v.length > limit) {
             return formatMessage(optionMessages.value.VS_VALIDATION_MAX_LENGTH, { value: max.value });
         }
 
@@ -28,9 +31,11 @@ export function useVsTextareaRules(
     }
 
     function minCheck(v: VsTextareaValueType) {
-        const value = isEmpty(v) ? '' : v;
+        if (isEmpty(v)) {
+            return '';
+        }
         const limit = Number(min.value);
-        if (typeof value === 'string' && value.length < limit) {
+        if (typeof v === 'string' && v.length < limit) {
             return formatMessage(optionMessages.value.VS_VALIDATION_MIN_LENGTH, { value: min.value });
         }
 
