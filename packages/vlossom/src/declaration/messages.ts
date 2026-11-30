@@ -1,4 +1,4 @@
-import type { MessageParams } from './types';
+import type { MessageParams, VlossomMessage } from './types';
 
 // 기본 메시지는 문장형(첫 글자만 대문자)으로 통일하고, 개수가 들어가는 문구는 1개일 때 단수형을 쓴다
 function plural(count: string | number | undefined, word: string) {
@@ -57,4 +57,5 @@ export const DEFAULT_MESSAGES = {
     VS_PROMPT_CANCEL: 'Cancel',
 };
 
-export type VlossomMessages = typeof DEFAULT_MESSAGES;
+// 기본값이 문자열인 키에도 함수를, 함수인 키에도 문자열을 넣어 오버라이드할 수 있게 한다
+export type VlossomMessages = Record<keyof typeof DEFAULT_MESSAGES, VlossomMessage>;

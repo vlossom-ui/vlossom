@@ -10,7 +10,7 @@
         :grid
         :disabled
         :readonly
-        :placeholder="placeholder ?? optionMessages.VS_SEARCH_INPUT_PLACEHOLDER"
+        :placeholder="placeholder ?? formatMessage(optionMessages.VS_SEARCH_INPUT_PLACEHOLDER)"
         :size
         :state
         no-clear
@@ -90,7 +90,7 @@ export default defineComponent({
     emits: ['search', 'update:modelValue', 'update:caseSensitive', 'update:regex'],
     setup(props, { emit }) {
         const { colorScheme, styleSet, modelValue, caseSensitive, regex } = toRefs(props);
-        const { optionMessages } = useMessages();
+        const { optionMessages, formatMessage } = useMessages();
 
         const searchText: Ref<string> = ref(modelValue.value);
         const debouncedText: Ref<string> = ref(modelValue.value);
@@ -116,8 +116,8 @@ export default defineComponent({
                 options.push({
                     value: 'caseSensitive',
                     label: isCaseSensitiveOn.value
-                        ? optionMessages.value.VS_ARIA_SEARCH_INPUT_CASE_SENSITIVE
-                        : optionMessages.value.VS_ARIA_SEARCH_INPUT_CASE_INSENSITIVE,
+                        ? formatMessage(optionMessages.value.VS_ARIA_SEARCH_INPUT_CASE_SENSITIVE)
+                        : formatMessage(optionMessages.value.VS_ARIA_SEARCH_INPUT_CASE_INSENSITIVE),
                     text: 'Aa',
                 });
             }
@@ -125,8 +125,8 @@ export default defineComponent({
                 options.push({
                     value: 'regex',
                     label: isRegexOn.value
-                        ? optionMessages.value.VS_ARIA_SEARCH_INPUT_REGEX
-                        : optionMessages.value.VS_ARIA_SEARCH_INPUT_NO_REGEX,
+                        ? formatMessage(optionMessages.value.VS_ARIA_SEARCH_INPUT_REGEX)
+                        : formatMessage(optionMessages.value.VS_ARIA_SEARCH_INPUT_NO_REGEX),
                     text: '.*',
                 });
             }
@@ -271,6 +271,7 @@ export default defineComponent({
             toggleOptions,
             activeToggles,
             optionMessages,
+            formatMessage,
             computedColorScheme,
             componentStyleSet,
             styleSetVariables,

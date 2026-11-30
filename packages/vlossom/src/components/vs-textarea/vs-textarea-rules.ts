@@ -11,7 +11,7 @@ export function useVsTextareaRules(
     const { optionMessages, formatMessage } = useMessages();
     function requiredCheck(v: VsTextareaValueType) {
         if (required.value && isEmpty(v)) {
-            return optionMessages.value.VS_VALIDATION_REQUIRED;
+            return formatMessage(optionMessages.value.VS_VALIDATION_REQUIRED);
         }
 
         return '';

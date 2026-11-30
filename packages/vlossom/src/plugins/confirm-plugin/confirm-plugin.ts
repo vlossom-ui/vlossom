@@ -10,7 +10,7 @@ import type { ConfirmModalOptions, ConfirmPlugin, VsConfirmStyleSet } from './ty
 
 export function createConfirmPlugin(modalPlugin: ModalPlugin): ConfirmPlugin {
     const overlayCallback = useOverlayCallbackStore();
-    const { optionMessages } = useMessages();
+    const { optionMessages, formatMessage } = useMessages();
 
     function handleButton(modalId: string, eventName: typeof CONFIRM_OK | typeof CONFIRM_CANCEL) {
         overlayCallback.run<boolean>(modalId, eventName);
@@ -21,8 +21,8 @@ export function createConfirmPlugin(modalPlugin: ModalPlugin): ConfirmPlugin {
             let modalId = '';
             const {
                 componentProps,
-                okText = optionMessages.value.VS_CONFIRM_OK,
-                cancelText = optionMessages.value.VS_CONFIRM_CANCEL,
+                okText = formatMessage(optionMessages.value.VS_CONFIRM_OK),
+                cancelText = formatMessage(optionMessages.value.VS_CONFIRM_CANCEL),
                 swapButtons,
                 ...modalOptions
             } = options;

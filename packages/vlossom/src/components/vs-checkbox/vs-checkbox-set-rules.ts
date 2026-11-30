@@ -15,7 +15,9 @@ export function useVsCheckboxSetRules(
     }
 
     function requiredCheck(v: any[]) {
-        return required.value && v && countSelected(v) === 0 ? optionMessages.value.VS_VALIDATION_REQUIRED : '';
+        return required.value && v && countSelected(v) === 0
+            ? formatMessage(optionMessages.value.VS_VALIDATION_REQUIRED)
+            : '';
     }
 
     function maxCheck(v: any[]) {

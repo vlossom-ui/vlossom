@@ -31,7 +31,7 @@
                 >
                     <slot name="group" :group="row.group.name" :groupIndex="row.groupIndex" :items="row.group.items">
                         <div class="vs-grouped-list-group-content">
-                            <span>{{ row.group.name || optionMessages.VS_GROUPED_LIST_UNGROUPED }}</span>
+                            <span>{{ row.group.name || formatMessage(optionMessages.VS_GROUPED_LIST_UNGROUPED) }}</span>
                         </div>
                     </slot>
                 </div>
@@ -109,7 +109,7 @@ export default defineComponent({
     emits: ['click-item'],
     // expose: ['scrollToItem'],
     setup(props, { emit }) {
-        const { optionMessages } = useMessages();
+        const { optionMessages, formatMessage } = useMessages();
         const { colorScheme, styleSet, items, groupBy, groupOrder, noVirtual } = toRefs(props);
 
         const { computedColorScheme } = useColorScheme(componentName, colorScheme);
@@ -239,6 +239,7 @@ export default defineComponent({
             computedColorScheme,
             componentStyleSet,
             optionMessages,
+            formatMessage,
             styleSetVariables,
             componentInlineStyle,
             groupedItems,
