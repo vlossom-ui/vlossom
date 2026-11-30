@@ -188,7 +188,7 @@ interface VsRadioSetStyleSet extends CSSProperties {
 | `update:modelValue` | `any`        | Emitted when the selected value changes                   |
 | `update:changed`    | `boolean`    | Emitted when the changed state updates                    |
 | `update:valid`      | `boolean`    | Emitted when the validation state updates                 |
-| `change`            | `Event`      | Emitted when the radio selection changes                  |
+| `change`            | `any`        | Emitted when the radio selection changes                  |
 | `toggle`            | `boolean`    | Emitted when the radio is toggled                         |
 | `focus`             | `FocusEvent` | Emitted when the radio receives focus                     |
 | `blur`              | `FocusEvent` | Emitted when the radio loses focus                        |

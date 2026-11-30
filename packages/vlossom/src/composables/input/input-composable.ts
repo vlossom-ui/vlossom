@@ -97,9 +97,15 @@ export function useInput<T = unknown>(ctx: any, inputParams: InputComponentParam
     );
 
     const valid = computed(() => ruleMessages.value.length === 0);
-    watch(valid, () => {
+    let emittedValid: boolean | undefined;
+    function emitValid() {
+        if (emittedValid === valid.value) {
+            return;
+        }
+        emittedValid = valid.value;
         emit('update:valid', valid.value);
-    });
+    }
+    watch(valid, emitValid);
 
     onBeforeMount(() => {
         if (callbacks.onBeforeMount) {
@@ -114,6 +120,8 @@ export function useInput<T = unknown>(ctx: any, inputParams: InputComponentParam
 
         checkMessages();
         checkRules();
+        // 초기값이 유효하면 valid가 바뀌지 않아 watch가 emit하지 않으므로, 첫 검사가 끝나면 현재 값을 한 번 알린다
+        waitRules().then(emitValid);
 
         nextTick(() => {
             initialValue.value = objectUtil.clone(inputValue.value);
