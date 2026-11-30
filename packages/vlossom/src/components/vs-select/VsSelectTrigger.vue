@@ -4,7 +4,7 @@
         :class="['vs-select-trigger', stateBoxClasses, triggerClassObj]"
         :style="componentInlineStyle"
         :aria-busy="loading || undefined"
-        tabindex="0"
+        :tabindex="disabled ? -1 : 0"
         @focus="$emit('focus', $event)"
         @blur="$emit('blur', $event)"
         @click="$emit('click')"
