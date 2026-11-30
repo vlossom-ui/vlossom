@@ -1,34 +1,47 @@
+// 타입이 섞여 있어도 정렬 결과가 결정적이도록(추이성 보장) 타입끼리의 순서를 고정한다
+const KIND_ORDER = ['boolean', 'number', 'bigint', 'string', 'date', 'object', 'other'] as const;
+type ValueKind = (typeof KIND_ORDER)[number];
+
+function getKind(value: unknown): ValueKind {
+    if (value instanceof Date) {
+        return 'date';
+    }
+    const type = typeof value;
+    if (type === 'boolean' || type === 'number' || type === 'bigint' || type === 'string' || type === 'object') {
+        return type;
+    }
+    return 'other';
+}
+
 function compareValues(aValue: unknown, bValue: unknown): number {
-    if (aValue === null && bValue === null) {
-        return 0;
-    }
-    if (aValue === null) {
-        return 1;
-    }
-    if (bValue === null) {
-        return -1;
+    const aNullish = aValue === null || aValue === undefined;
+    const bNullish = bValue === null || bValue === undefined;
+    if (aNullish || bNullish) {
+        return Number(aNullish) - Number(bNullish);
     }
 
-    if (typeof aValue !== typeof bValue) {
-        return 0;
-    }
-    if (typeof aValue === 'string' && typeof bValue === 'string') {
-        return aValue.localeCompare(bValue);
-    }
-    if (typeof aValue === 'number' && typeof bValue === 'number') {
-        return aValue - bValue;
-    }
-    if (aValue instanceof Date && bValue instanceof Date) {
-        return aValue.getTime() - bValue.getTime();
-    }
-    if (typeof aValue === 'boolean' && typeof bValue === 'boolean') {
-        return Number(aValue) - Number(bValue);
-    }
-    if (typeof aValue === 'object' && typeof bValue === 'object') {
-        return JSON.stringify(aValue).localeCompare(JSON.stringify(bValue));
+    const aKind = getKind(aValue);
+    const bKind = getKind(bValue);
+    if (aKind !== bKind) {
+        return KIND_ORDER.indexOf(aKind) - KIND_ORDER.indexOf(bKind);
     }
 
-    return 0;
+    switch (aKind) {
+        case 'string':
+            return (aValue as string).localeCompare(bValue as string);
+        case 'number':
+            return (aValue as number) - (bValue as number);
+        case 'bigint':
+            return aValue === bValue ? 0 : (aValue as bigint) < (bValue as bigint) ? -1 : 1;
+        case 'date':
+            return (aValue as Date).getTime() - (bValue as Date).getTime();
+        case 'boolean':
+            return Number(aValue) - Number(bValue);
+        case 'object':
+            return JSON.stringify(aValue).localeCompare(JSON.stringify(bValue));
+        default:
+            return String(aValue).localeCompare(String(bValue));
+    }
 }
 
 export const compareUtil = {

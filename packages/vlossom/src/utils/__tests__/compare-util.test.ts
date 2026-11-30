@@ -65,11 +65,23 @@ describe('compare-util', () => {
             expect(compareUtil.compareValues([1, 2], [3, 4])).toBeLessThan(0);
         });
 
-        it('서로 다른 타입이면 0을 반환한다', () => {
-            expect(compareUtil.compareValues('1', 1)).toBe(0);
-            expect(compareUtil.compareValues(1, true)).toBe(0);
-            expect(compareUtil.compareValues({}, 42)).toBe(0);
-            expect(compareUtil.compareValues([], 'str')).toBe(0);
+        it('서로 다른 타입이면 boolean < number < string < Date < object 순서로 비교한다', () => {
+            expect(compareUtil.compareValues(true, 1)).toBeLessThan(0);
+            expect(compareUtil.compareValues(1, '1')).toBeLessThan(0);
+            expect(compareUtil.compareValues('z', new Date(0))).toBeLessThan(0);
+            expect(compareUtil.compareValues(new Date(0), {})).toBeLessThan(0);
+            expect(compareUtil.compareValues({}, 42)).toBeGreaterThan(0);
+        });
+
+        it('타입이 섞인 배열도 비교 순서와 무관하게 같은 결과로 정렬된다', () => {
+            const values = ['b', 2, null, true, 'a', undefined, 1, false, new Date(0)];
+            const expected = [false, true, 1, 2, 'a', 'b', new Date(0), null, undefined];
+            const sorted = [...values].sort(compareUtil.compareValues);
+            const sortedReversed = [...values].reverse().sort(compareUtil.compareValues);
+
+            expect(sorted.slice(0, 7)).toEqual(expected.slice(0, 7));
+            expect(sortedReversed.slice(0, 7)).toEqual(expected.slice(0, 7));
+            expect(sorted.slice(7).every((v) => v === null || v === undefined)).toBe(true);
         });
 
         it('둘 다 null이면 0을 반환한다', () => {
@@ -84,9 +96,11 @@ describe('compare-util', () => {
             expect(compareUtil.compareValues(123, null)).toBe(-1);
         });
 
-        it('undefined는 다른 타입과 비교 시 0을 반환한다', () => {
+        it('undefined도 null처럼 다른 값보다 뒤에 오고, null과 undefined끼리는 같다', () => {
             expect(compareUtil.compareValues(undefined, undefined)).toBe(0);
-            expect(compareUtil.compareValues(undefined, 1)).toBe(0);
+            expect(compareUtil.compareValues(undefined, null)).toBe(0);
+            expect(compareUtil.compareValues(undefined, 1)).toBe(1);
+            expect(compareUtil.compareValues(1, undefined)).toBe(-1);
         });
     });
 });
