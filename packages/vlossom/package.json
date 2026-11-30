@@ -24,7 +24,7 @@
         "dev": "vite --config vite.config.playground.ts",
         "type-check": "vue-tsc --build",
         "build": "run-p type-check \"build-only {@}\" --",
-        "build-only": "vite build",
+        "build-only": "vite build && vite build --mode umd",
         "test": "vitest run",
         "test:watch": "vitest",
         "test:coverage": "vitest run --coverage",
@@ -67,7 +67,7 @@
         "vuedraggable": "^4.1.0"
     },
     "peerDependencies": {
-        "@vueuse/core": "^14.0.0",
+        "@vueuse/core": "^14.0.0 || ^15.0.0",
         "vue": "^3.5.0"
     },
     "devDependencies": {
