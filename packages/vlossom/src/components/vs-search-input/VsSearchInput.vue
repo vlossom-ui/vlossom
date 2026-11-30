@@ -10,7 +10,7 @@
         :grid
         :disabled
         :readonly
-        :placeholder="placeholder ?? optionMessages.VS_SEARCH_INPUT_PLACEHOLDER"
+        :placeholder="placeholder ?? formatMessage(optionMessages.VS_SEARCH_INPUT_PLACEHOLDER)"
         :size
         :state
         no-clear
@@ -33,8 +33,8 @@
                     :size
                     :aria-label="
                         isCaseSensitiveOn
-                            ? optionMessages.VS_ARIA_SEARCH_INPUT_CASE_SENSITIVE
-                            : optionMessages.VS_ARIA_SEARCH_INPUT_CASE_INSENSITIVE
+                            ? formatMessage(optionMessages.VS_ARIA_SEARCH_INPUT_CASE_SENSITIVE)
+                            : formatMessage(optionMessages.VS_ARIA_SEARCH_INPUT_CASE_INSENSITIVE)
                     "
                     @toggle="$emit('update:caseSensitive', $event)"
                 >
@@ -52,8 +52,8 @@
                     :size
                     :aria-label="
                         isRegexOn
-                            ? optionMessages.VS_ARIA_SEARCH_INPUT_REGEX
-                            : optionMessages.VS_ARIA_SEARCH_INPUT_NO_REGEX
+                            ? formatMessage(optionMessages.VS_ARIA_SEARCH_INPUT_REGEX)
+                            : formatMessage(optionMessages.VS_ARIA_SEARCH_INPUT_NO_REGEX)
                     "
                     @toggle="$emit('update:regex', $event)"
                 >
@@ -112,7 +112,7 @@ export default defineComponent({
     emits: ['search', 'update:modelValue', 'update:caseSensitive', 'update:regex'],
     setup(props, { emit }) {
         const { colorScheme, styleSet, modelValue, caseSensitive, regex } = toRefs(props);
-        const { optionMessages } = useMessages();
+        const { optionMessages, formatMessage } = useMessages();
 
         const searchText: Ref<string> = ref(modelValue.value);
         const debouncedText: Ref<string> = ref(modelValue.value);
@@ -245,6 +245,7 @@ export default defineComponent({
             isCaseSensitiveOn,
             isRegexOn,
             optionMessages,
+            formatMessage,
             computedColorScheme,
             componentStyleSet,
             styleSetVariables,

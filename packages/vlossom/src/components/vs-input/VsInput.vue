@@ -45,7 +45,7 @@
                 v-if="renderClearButton"
                 type="button"
                 class="vs-clear-button"
-                :aria-label="optionMessages.VS_ARIA_INPUT_CLEAR"
+                :aria-label="formatMessage(optionMessages.VS_ARIA_INPUT_CLEAR)"
                 :class="{ show: hasContent }"
                 :disabled="!hasContent"
                 :tabindex="hasContent ? 0 : -1"
@@ -124,7 +124,7 @@ export default defineComponent({
     emits: ['update:modelValue', 'update:changed', 'update:valid', 'change', 'focus', 'blur', 'clear'],
     // expose: ['focus', 'blur', 'validate', 'clear', 'reset', 'select'],
     setup(props, { emit }) {
-        const { optionMessages } = useMessages();
+        const { optionMessages, formatMessage } = useMessages();
         const {
             colorScheme,
             styleSet,
@@ -322,6 +322,7 @@ export default defineComponent({
             computedReadonly,
             computedPlaceholder,
             optionMessages,
+            formatMessage,
             renderClearButton,
             shake,
             stateBoxClasses,

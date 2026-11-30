@@ -1,8 +1,26 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { useOptionsStore } from '@/stores';
 import VsChip from './../VsChip.vue';
 
 describe('VsChip', () => {
+    describe('messages', () => {
+        afterEach(() => {
+            useOptionsStore().resetMessages();
+        });
+
+        it('문자열 기본 메시지를 함수로 오버라이드해도 닫기 버튼 라벨이 문자열로 렌더링된다', () => {
+            // given
+            useOptionsStore().setMessages({ VS_ARIA_CHIP_CLOSE: () => 'remove chip' });
+
+            // when
+            const wrapper = mount(VsChip, { props: { closable: true } });
+
+            // then
+            expect(wrapper.find('.vs-chip-close-button').attributes('aria-label')).toBe('remove chip');
+        });
+    });
+
     describe('props', () => {
         it('closable prop이 true이면 close 버튼이 렌더링되어야 한다', () => {
             // given, when
