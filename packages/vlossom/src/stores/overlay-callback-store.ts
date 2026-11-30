@@ -7,11 +7,15 @@ export class OverlayCallbackStore {
 
     public overlays = readonly(this._overlays);
 
-    constructor() {
-        this.addOverlayCallbackKeyEventListener();
-    }
+    private _keyListenerAdded = false;
 
+    // import 시점이 아니라 첫 overlay 등록 시점에 붙여야 SSR/Node에서 import만으로 document에 접근하지 않음
     private addOverlayCallbackKeyEventListener() {
+        if (this._keyListenerAdded || typeof document === 'undefined') {
+            return;
+        }
+        this._keyListenerAdded = true;
+
         document.addEventListener('keydown', (event: KeyboardEvent) => {
             if (this.overlays.value.length === 0) {
                 return;
@@ -54,6 +58,7 @@ export class OverlayCallbackStore {
     }
 
     public push(id: string, callbacks: Ref<OverlayCallbacks>) {
+        this.addOverlayCallbackKeyEventListener();
         this._overlays.value.push([id, callbacks]);
         this.run(id, OVERLAY_OPEN);
         return this.run(id, 'open');
