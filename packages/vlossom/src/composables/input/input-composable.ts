@@ -181,7 +181,14 @@ export function useInput<T = unknown>(ctx: any, inputParams: InputComponentParam
 
     const computedState = computed(() => (showRuleMessages.value && !valid.value ? 'error' : state.value));
 
+    // VsInputWrapper가 렌더하는 메시지 영역(`${id}-messages`)을 실제 입력 요소와 연결해, 검증 에러를 보조기술이 읽게 한다
+    const inputAriaAttrs = computed(() => ({
+        'aria-invalid': computedState.value === 'error' || undefined,
+        'aria-describedby': computedMessages.value.length > 0 ? `${computedId.value}-messages` : undefined,
+    }));
+
     return {
+        inputAriaAttrs,
         changed,
         valid,
         shake,
