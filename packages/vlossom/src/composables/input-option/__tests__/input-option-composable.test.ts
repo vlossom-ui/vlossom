@@ -113,6 +113,19 @@ describe('useInputOption', () => {
         });
     });
 
+    describe('partitionOptionValues', () => {
+        it('options에 있는 값과 없는 값으로 순서를 유지해 나눈다', () => {
+            // given
+            const { partitionOptionValues } = useInputOption(ref([]), ref(['A', 'B']), ref(''), ref(''));
+
+            // when
+            const result = partitionOptionValues(['B', 'X', 'A', 'Y']);
+
+            // then
+            expect(result).toEqual({ kept: ['B', 'A'], removed: ['X', 'Y'] });
+        });
+    });
+
     describe('options watch - 옵션 변경 시 inputValue 정리', () => {
         describe('multiple이 false인 경우', () => {
             it('options가 변경되고 현재 inputValue가 새 options에 없으면 null로 설정한다', async () => {

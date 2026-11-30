@@ -88,7 +88,7 @@ import { useColorScheme, useInput, useSizeClass, useStyleSet, useInputOption } f
 import { logUtil, objectUtil } from '@/utils';
 
 import type { VsCheckboxSetStyleSet } from './types';
-import { useVsCheckboxSetRules } from './vs-checkbox-set-rules';
+import { useSelectRules } from '@/components/vs-select/vs-select-rules';
 
 import VsInputWrapper from '@/components/vs-input-wrapper/VsInputWrapper.vue';
 import VsCheckbox from '@/components/vs-checkbox/VsCheckbox.vue';
@@ -153,15 +153,11 @@ export default defineComponent({
 
         const inputValue = ref<any[]>(modelValue.value || []);
 
-        const { getOptionLabel, getOptionValue, computedOptionKeys, isOptionValue } = useInputOption(
-            inputValue,
-            options,
-            optionLabel,
-            optionValue,
-            ref(true),
-        );
+        const { getOptionLabel, getOptionValue, computedOptionKeys, isOptionValue, partitionOptionValues } =
+            useInputOption(inputValue, options, optionLabel, optionValue, ref(true));
 
-        const { requiredCheck, maxCheck, minCheck } = useVsCheckboxSetRules(required, max, min, isOptionValue);
+        // 여러 값을 고르는 VsSelect(multiple)와 규칙이 같아 같은 함수를 쓴다
+        const { requiredCheck, maxCheck, minCheck } = useSelectRules(required, ref(true), min, max, isOptionValue);
 
         const defaultRules = computed(() => {
             const arr = [];
@@ -185,14 +181,7 @@ export default defineComponent({
             if (options.value.length === 0) {
                 return value;
             }
-            const removed: any[] = [];
-            const kept = value.filter((v: any) => {
-                const found = isOptionValue(v);
-                if (!found) {
-                    removed.push(v);
-                }
-                return found;
-            });
+            const { kept, removed } = partitionOptionValues(value);
             if (removed.length > 0) {
                 const attempted = JSON.stringify(value);
                 const missing = JSON.stringify(removed);
