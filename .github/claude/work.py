@@ -14,10 +14,10 @@ if not key:
     raise SystemExit("Missing ANTHROPIC_API_KEY")
 
 
-docs_scope = """For component and library API docs, use the affected README.md and README.ko.md
-under packages/vlossom. VitePress renders these files directly. Scope searches to the affected package.
-For component work, only consider docs-site integration when an entire component is added
-or removed. README pages are discovered automatically. Handle explicit docs-site tasks directly."""
+package_scope = """For library API documentation, read the affected README.md and README.ko.md
+in packages/vlossom. Both the docs site and MCP consume source documentation. For ordinary
+component edits, scope searches to the component package. Check docs and MCP integration
+when a component is added or removed. Handle explicit docs-site or MCP work in its own package."""
 
 
 def claude(prompt, statuses, edit=False):
@@ -29,7 +29,7 @@ def claude(prompt, statuses, edit=False):
                "--allowedTools", tools, "--max-turns", "50"]
     if edit:
         command.extend(["--permission-mode", "acceptEdits"])
-    output = subprocess.check_output(command, input=docs_scope + "\n" + prompt, text=True,
+    output = subprocess.check_output(command, input=package_scope + "\n" + prompt, text=True,
                                      env={**os.environ, "ANTHROPIC_API_KEY": key})
     response = json.loads(output)
     if response.get("is_error"):
@@ -63,8 +63,8 @@ def checks(tree):
         relative = (path.removeprefix(root.encode()) for path in paths.split(b"\0"))
         return {path.split(b"/", 1)[0] for path in relative if b"/" in path}
 
-    if "vlossom" in packages and "vlossom-docs" not in packages and component_dirs(base) != component_dirs(tree):
-        packages.append("vlossom-docs")
+    if "vlossom" in packages and component_dirs(base) != component_dirs(tree):
+        packages = ["vlossom", "vlossom-mcp", "vlossom-docs"]
     if not packages:
         packages = ["vlossom"]
     with subprocess.Popen(["git", "archive", tree], stdout=subprocess.PIPE) as archive:
