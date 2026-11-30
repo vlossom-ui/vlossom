@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { h, nextTick, ref } from 'vue';
 import { mount, flushPromises } from '@vue/test-utils';
 import type { FormInputEntry } from '@/declaration';
+import type { VsFormRef } from './../types';
 import VsForm from './../VsForm.vue';
 import VsInput from '@/components/vs-input/VsInput.vue';
 import { FormStore } from '@/stores/form-store';
@@ -327,6 +328,22 @@ describe('VsForm', () => {
                 // then
                 expect(wrapper.vm.changed).toBe(false);
             });
+        });
+    });
+
+    describe('VsFormRef', () => {
+        it('템플릿 ref에서 valid/changed는 ref가 아니라 boolean 값이다', () => {
+            // given
+            const wrapper = mount(VsForm);
+
+            // when
+            const formRef = wrapper.vm as unknown as VsFormRef;
+            const valid: boolean = formRef.valid;
+            const changed: boolean = formRef.changed;
+
+            // then
+            expect(valid).toBe(true);
+            expect(changed).toBe(false);
         });
     });
 
