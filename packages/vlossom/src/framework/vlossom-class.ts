@@ -7,6 +7,7 @@ import {
     type VlossomOptions,
 } from '@/declaration';
 import { useOptionsStore } from '@/stores';
+import { domUtil, localStorageUtil } from '@/utils';
 import {
     createToastPlugin,
     createModalPlugin,
@@ -78,7 +79,9 @@ export class Vlossom {
 
     set theme(theme: Theme) {
         this._optionsStore.setTheme(theme);
-        document.documentElement.classList.toggle('vs-dark', theme === 'dark');
+        if (domUtil.isBrowser()) {
+            document.documentElement.classList.toggle('vs-dark', theme === 'dark');
+        }
     }
 
     get theme(): Theme {
@@ -87,7 +90,9 @@ export class Vlossom {
 
     set radiusRatio(radiusRatio: number) {
         this._optionsStore.setRadiusRatio(radiusRatio);
-        document.documentElement.style.setProperty('--vs-radius-ratio', `${this._optionsStore.radiusRatio.value}`);
+        if (domUtil.isBrowser()) {
+            document.documentElement.style.setProperty('--vs-radius-ratio', `${this._optionsStore.radiusRatio.value}`);
+        }
     }
 
     get radiusRatio(): number {
@@ -108,12 +113,12 @@ export class Vlossom {
 
     public toggleTheme() {
         this.theme = this._optionsStore.theme.value === 'light' ? 'dark' : 'light';
-        localStorage.setItem(THEME_KEY, this.theme);
+        localStorageUtil.setItem(THEME_KEY, this.theme);
     }
 
     private setDefaultTheme(optionTheme: Theme) {
-        const savedTheme = localStorage.getItem(THEME_KEY);
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const savedTheme = localStorageUtil.getItem(THEME_KEY);
+        const prefersDark = domUtil.isBrowser() && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
         if (savedTheme === 'dark' || (!savedTheme && (prefersDark || optionTheme === 'dark'))) {
             this.theme = 'dark';
         }

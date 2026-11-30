@@ -3,6 +3,7 @@ export * from './compare-util';
 export * from './device-util';
 export * from './dom-util';
 export * from './function-util';
+export * from './local-storage-util';
 export * from './log-util';
 export * from './number-util';
 export * from './object-util';
