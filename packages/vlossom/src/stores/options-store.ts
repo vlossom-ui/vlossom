@@ -62,6 +62,6 @@ export class OptionsStore {
         styleSetName: string,
         component: VsComponent | string,
     ): Partial<T> {
-        return this._styleSet.value[styleSetName]?.[component] || {};
+        return (this._styleSet.value[styleSetName] as Record<string, Partial<T>> | undefined)?.[component] || {};
     }
 }
