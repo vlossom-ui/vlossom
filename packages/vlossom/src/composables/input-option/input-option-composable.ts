@@ -16,6 +16,13 @@ export function useInputOption(
         return options.value.some((option) => objectUtil.isEqual(getOptionValue(option), value));
     }
 
+    function partitionOptionValues(values: any[]) {
+        const kept: any[] = [];
+        const removed: any[] = [];
+        values.forEach((value) => (isOptionValue(value) ? kept : removed).push(value));
+        return { kept, removed };
+    }
+
     watch(options, (newOptions, oldOptions) => {
         // 빈 options는 아직 불러오는 중(또는 다시 불러오는 중)일 수 있어 정리를 미룬다
         if (objectUtil.isEqual(newOptions, oldOptions) || newOptions.length === 0) {
@@ -23,14 +30,7 @@ export function useInputOption(
         }
 
         if (multiple.value && Array.isArray(inputValue.value)) {
-            const removedValues: any[] = [];
-            const keptValues = inputValue.value.filter((value) => {
-                const found = isOptionValue(value);
-                if (!found) {
-                    removedValues.push(value);
-                }
-                return found;
-            });
+            const { kept: keptValues, removed: removedValues } = partitionOptionValues(inputValue.value);
             if (removedValues.length > 0) {
                 logUtil.warning(
                     'modelValue',
@@ -56,5 +56,6 @@ export function useInputOption(
         getOptionLabel,
         getOptionValue,
         isOptionValue,
+        partitionOptionValues,
     };
 }

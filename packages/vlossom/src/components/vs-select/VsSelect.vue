@@ -350,7 +350,7 @@ export default defineComponent({
             }
         }
 
-        const { isOptionValue } = useInputOption(
+        const { isOptionValue, partitionOptionValues } = useInputOption(
             inputValue,
             options,
             optionLabel,
@@ -450,7 +450,7 @@ export default defineComponent({
                 return multiple.value && !isArrayMultiple ? [value] : value;
             }
             const valueArray = isArrayMultiple ? value : [value];
-            const removed = valueArray.filter((v: any) => !isOptionValue(v));
+            const { removed } = partitionOptionValues(valueArray);
             if (removed.length > 0) {
                 const attempted = JSON.stringify(value);
                 if (isArrayMultiple) {

@@ -46,11 +46,12 @@ No additional exported types.
 
 ## Return Methods
 
-| Method           | Parameters    | Description                                                        |
-| ---------------- | ------------- | ------------------------------------------------------------------ |
-| `getOptionLabel` | `option: any` | Returns the display label string for a given option.               |
-| `getOptionValue` | `option: any` | Returns the value for a given option using `optionValue` key path. |
-| `isOptionValue`  | `value: any`  | Returns whether the value exists in the current options.           |
+| Method                  | Parameters      | Description                                                                             |
+| ----------------------- | --------------- | --------------------------------------------------------------------------------------- |
+| `getOptionLabel`        | `option: any`   | Returns the display label string for a given option.                                    |
+| `getOptionValue`        | `option: any`   | Returns the value for a given option using `optionValue` key path.                      |
+| `isOptionValue`         | `value: any`    | Returns whether the value exists in the current options.                                |
+| `partitionOptionValues` | `values: any[]` | Splits `values` into `{ kept, removed }` by whether each exists in the current options. |
 
 ## Hooks
 
