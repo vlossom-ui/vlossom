@@ -97,7 +97,6 @@ export default defineComponent({
             state,
             styleSet,
             noDefaultRules,
-            name,
         } = toRefs(props);
 
         const radioRef: TemplateRef<HTMLInputElement> = useTemplateRef('radioRef');
@@ -112,14 +111,13 @@ export default defineComponent({
             return objectUtil.isEqual(inputValue.value, radioValue.value);
         });
 
-        function requiredCheck() {
+        function requiredCheck(value: any) {
             if (!required.value) {
                 return '';
             }
 
-            const radioElements = document.querySelectorAll(`input[name="${name.value}"]`);
-            const checkedRadioElement = Array.from(radioElements).find((el) => (el as HTMLInputElement).checked);
-            return !checkedRadioElement ? optionMessages.value.VS_VALIDATION_REQUIRED : '';
+            const isEmpty = value === null || value === undefined || objectUtil.isEqual(value, emptyValue.value);
+            return isEmpty ? optionMessages.value.VS_VALIDATION_REQUIRED : '';
         }
 
         const {

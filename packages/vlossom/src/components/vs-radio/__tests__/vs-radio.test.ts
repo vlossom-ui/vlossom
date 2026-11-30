@@ -176,6 +176,42 @@ describe('vs-radio', () => {
                 expect(wrapper.vm.computedMessages).toHaveLength(1);
                 expect(wrapper.html()).toContain('required');
             });
+
+            it('modelValue를 코드로 선택값으로 바꾼 직후 validate해도 DOM 반영을 기다리지 않고 통과한다', async () => {
+                // given
+                wrapper = mount(VsRadio, {
+                    props: { name: 'radio', radioValue: 'test', required: true, modelValue: null },
+                    attachTo: document.body,
+                });
+
+                // when
+                wrapper.setProps({ modelValue: 'test' });
+                await Promise.resolve();
+                const result = await wrapper.vm.validate();
+
+                // then
+                expect(result).toBe(true);
+            });
+
+            it('같은 name의 다른 radio가 DOM에서 체크되어 있어도 자신의 값이 비어 있으면 통과하지 않는다', async () => {
+                // given
+                const otherRadio = document.createElement('input');
+                otherRadio.type = 'radio';
+                otherRadio.name = 'radio';
+                otherRadio.checked = true;
+                document.body.appendChild(otherRadio);
+                wrapper = mount(VsRadio, {
+                    props: { name: 'radio', radioValue: 'test', required: true, modelValue: null },
+                    attachTo: document.body,
+                });
+
+                // when
+                const result = await wrapper.vm.validate();
+
+                // then
+                expect(result).toBe(false);
+                otherRadio.remove();
+            });
         });
     });
 
