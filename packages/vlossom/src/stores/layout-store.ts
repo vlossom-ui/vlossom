@@ -1,15 +1,23 @@
 import { ref, type Ref, computed } from 'vue';
-import type { BarLayout, DrawerLayout, DrawerLayouts } from '@/declaration';
+import type { BarLayout, DrawerLayout, DrawerLayouts, DrawerPlacement } from '@/declaration';
 import { objectUtil } from '@/utils';
 
+function getDefaultBarLayout(): BarLayout {
+    return { position: 'relative', height: '' };
+}
+
+function getDefaultDrawerLayout(placement: DrawerPlacement): DrawerLayout {
+    return { isOpen: false, pushContainer: false, placement, size: '', resizing: false };
+}
+
 export class LayoutStore {
-    private _header: Ref<BarLayout> = ref({ position: 'relative', height: '' });
-    private _footer: Ref<BarLayout> = ref({ position: 'relative', height: '' });
+    private _header: Ref<BarLayout> = ref(getDefaultBarLayout());
+    private _footer: Ref<BarLayout> = ref(getDefaultBarLayout());
     private _drawers: Ref<DrawerLayouts> = ref({
-        left: { isOpen: false, pushContainer: false, placement: 'left', size: '', resizing: false },
-        top: { isOpen: false, pushContainer: false, placement: 'top', size: '', resizing: false },
-        right: { isOpen: false, pushContainer: false, placement: 'right', size: '', resizing: false },
-        bottom: { isOpen: false, pushContainer: false, placement: 'bottom', size: '', resizing: false },
+        left: getDefaultDrawerLayout('left'),
+        top: getDefaultDrawerLayout('top'),
+        right: getDefaultDrawerLayout('right'),
+        bottom: getDefaultDrawerLayout('bottom'),
     });
 
     public static getDefaultLayoutStore(): LayoutStore {
@@ -26,6 +34,10 @@ export class LayoutStore {
         this._header.value = layout;
     }
 
+    public resetHeader() {
+        this.setHeader(getDefaultBarLayout());
+    }
+
     public footer = computed(() => this._footer.value);
 
     public setFooter(layout: BarLayout) {
@@ -34,6 +46,10 @@ export class LayoutStore {
         }
 
         this._footer.value = layout;
+    }
+
+    public resetFooter() {
+        this.setFooter(getDefaultBarLayout());
     }
 
     public drawers = computed(() => this._drawers.value);
@@ -53,5 +69,9 @@ export class LayoutStore {
             ...this._drawers.value,
             [layout.placement]: layout,
         };
+    }
+
+    public resetDrawer(placement: DrawerPlacement) {
+        this.setDrawer(getDefaultDrawerLayout(placement));
     }
 }

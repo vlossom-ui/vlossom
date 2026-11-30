@@ -11,7 +11,7 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, toRefs, type ComputedRef, inject, watchEffect } from 'vue';
+import { computed, defineComponent, toRefs, type ComputedRef, inject, onBeforeUnmount, watchEffect } from 'vue';
 import { useColorScheme, useLayoutChild, useStyleSet } from '@/composables';
 import { VsComponent, LAYOUT_STORE_KEY, type BarLayout } from '@/declaration';
 import { getColorSchemeProps, getLayoutProps, getPositionProps, getStyleSetProps } from '@/props';
@@ -77,6 +77,12 @@ export default defineComponent({
                 height: (componentStyleSet.value.height as string) || '3rem',
             };
             layoutStore.setFooter(footerLayout);
+        });
+
+        onBeforeUnmount(() => {
+            if (isLayoutChild.value) {
+                layoutStore.resetFooter();
+            }
         });
 
         return { computedColorScheme, componentStyleSet, classObj, isLayoutChild, position };
