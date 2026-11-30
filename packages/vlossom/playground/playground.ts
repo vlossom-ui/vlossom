@@ -20,9 +20,7 @@ app.use(
         styleSet: {
             playground: {
                 VsDivider: {
-                    $horizontal: {
-                        margin: '1.5rem 0',
-                    },
+                    $horizontalMargin: '1.5rem 0',
                 },
             },
         },
