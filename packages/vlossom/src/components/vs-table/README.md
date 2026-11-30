@@ -317,20 +317,20 @@ A column with only `maxWidth` does not shrink below `6rem`, or below `maxWidth` 
 
 ## Events
 
-| Event                  | Payload                                                                    | Description                                                                        |
-| ---------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `click-cell`           | `(cell: VsTableCell, event: MouseEvent)`                                   | Emitted when a body cell is clicked                                                |
-| `click-row`            | `(item: VsTableItem, index: number, event: MouseEvent)`                    | Emitted when a body row is clicked                                                 |
-| `select-row`           | `(item: VsTableItem, index: number, selected: boolean, event: MouseEvent)` | Emitted when a row is selected or unselected                                       |
-| `expand-row`           | `(item: VsTableItem, index: number, expanded: boolean, event: MouseEvent)` | Emitted when a row is expanded or collapsed                                        |
-| `drag`                 | `SortableEvent`                                                            | Emitted after a drag-and-drop reorder                                              |
-| `search`               | `(items: VsTableItem[], searchText: string)`                               | Emitted on search, with the rows shown after filtering                             |
-| `paginate`             | `(nextPage: number, pageSize: number)`                                     | Emitted when the page or page size changes (page size changes reset the page to 0) |
-| `update:selectedItems` | `VsTableItem[]`                                                            | Emitted when selected rows change                                                  |
-| `update:page`          | `number`                                                                   | Emitted when the current page changes                                              |
-| `update:pageSize`      | `number`                                                                   | Emitted when the page size changes                                                 |
-| `update:pagedItems`    | `VsTableItem[]`                                                            | Emitted when the rows on the current page change                                   |
-| `update:totalItems`    | `VsTableItem[]`                                                            | Emitted when the rows after search and sorting change                              |
+| Event                  | Payload                                                                    | Description                                                                             |
+| ---------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `click-cell`           | `(cell: VsTableCell, event: MouseEvent)`                                   | Emitted when a body cell is clicked                                                     |
+| `click-row`            | `(item: VsTableItem, index: number, event: MouseEvent)`                    | Emitted when a body row is clicked                                                      |
+| `select-row`           | `(item: VsTableItem, index: number, selected: boolean, event: MouseEvent)` | Emitted when a row is selected or unselected                                            |
+| `expand-row`           | `(item: VsTableItem, index: number, expanded: boolean, event: MouseEvent)` | Emitted when a row is expanded or collapsed                                             |
+| `drag`                 | `(event: { oldIndex: number; newIndex: number })`                          | Emitted after a drag-and-drop reorder. The SortableJS drag event object is passed as-is |
+| `search`               | `(items: VsTableItem[], searchText: string)`                               | Emitted on search, with the rows shown after filtering                                  |
+| `paginate`             | `(nextPage: number, pageSize: number)`                                     | Emitted when the page or page size changes (page size changes reset the page to 0)      |
+| `update:selectedItems` | `VsTableItem[]`                                                            | Emitted when selected rows change                                                       |
+| `update:page`          | `number`                                                                   | Emitted when the current page changes                                                   |
+| `update:pageSize`      | `number`                                                                   | Emitted when the page size changes                                                      |
+| `update:pagedItems`    | `VsTableItem[]`                                                            | Emitted when the rows on the current page change                                        |
+| `update:totalItems`    | `VsTableItem[]`                                                            | Emitted when the rows after search and sorting change                                   |
 
 `index` is the row's position among the rows currently displayed.
 

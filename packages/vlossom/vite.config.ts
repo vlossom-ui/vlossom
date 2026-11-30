@@ -68,24 +68,6 @@ export default defineConfig(({ mode }) => {
             root: fileURLToPath(new URL('./', import.meta.url)),
             setupFiles: ['src/test/test-setup.ts'],
             include: ['src/**/*.test.ts'],
-            alias: {
-                /**
-                 * [NOTE]
-                 * sortablejs = legacy / iife / commonjs / umd
-                 * so, we need to replace sortablejs with a mock "globally"
-                 *
-                 * → Import from @/declaration or @/components
-                 * → src/components/index.ts
-                 * → export { default as VsTable } from './vs-table/VsTable.vue'
-                 * → In constants.ts, import type { Options } from 'sortablejs'
-                 * → Loads sortablejs module
-                 * → sortablejs immediately runs navigator.userAgent.match() 💥
-                 *
-                 */
-                sortablejs: fileURLToPath(new URL('./src/test/__mocks__/sortablejs.ts', import.meta.url)),
-                // 패키지 진입점(UMD)은 Node require로 sortablejs를 불러 위 mock을 우회하므로, 테스트에서는 ESM 소스를 쓴다
-                vuedraggable: 'vuedraggable/src/vuedraggable.js',
-            },
         },
     };
 });

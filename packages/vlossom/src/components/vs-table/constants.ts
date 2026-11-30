@@ -1,4 +1,3 @@
-import type { Options as SortableOptions } from 'sortablejs';
 import type { SearchOptions, TextAlignment, VerticalAlignment } from '@/declaration';
 
 export const TABLE_SEARCH_OPTIONS: SearchOptions = {
@@ -14,7 +13,7 @@ export const DEFAULT_COLUMN_MIN_WIDTH = '6rem';
 
 export const TABLE_DRAG_HANDLE_CLASS = 'vs-table-drag-handle';
 
-export const DEFAULT_SORTABLE_OPTIONS: Partial<SortableOptions> = {
+export const DEFAULT_SORTABLE_OPTIONS = {
     animation: 150,
     dragClass: 'vs-table-row-drag',
     handle: `.${TABLE_DRAG_HANDLE_CLASS}`,

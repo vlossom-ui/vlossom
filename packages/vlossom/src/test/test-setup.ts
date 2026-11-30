@@ -65,7 +65,5 @@ const clipboardMock = {
     write: vi.fn(),
 };
 
-vi.stubGlobal('navigator', {
-    ...navigator,
-    clipboard: clipboardMock,
-});
+// navigator를 객체 spread로 바꾸면 prototype getter인 userAgent 등이 사라지므로 clipboard만 덮어쓴다
+Object.defineProperty(navigator, 'clipboard', { value: clipboardMock, configurable: true });
