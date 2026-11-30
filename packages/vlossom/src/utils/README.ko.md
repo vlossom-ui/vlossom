@@ -15,6 +15,7 @@ import {
     deviceUtil,
     domUtil,
     functionUtil,
+    localStorageUtil,
     logUtil,
     numberUtil,
     objectUtil,
@@ -69,6 +70,13 @@ const size = stringUtil.toStringSize(100); // '100px'
 | functionUtil | `debounce`   | _(radash에서 가져옴)_ `fn, delay`                                | 마지막 호출 후 `delay` 밀리초가 지날 때까지 실행을 지연하는 디바운스된 버전의 함수를 반환합니다.                                       |
 | functionUtil | `toCallable` | `maybeFn: undefined \| TResult \| ((...args: TArgs) => TResult)` | 값 또는 함수를 호출 가능한 함수로 정규화합니다. `undefined`이면 `undefined`를 반환하는 함수를 반환합니다. 일반 값이면 함수로 감쌉니다. |
 
+### localStorageUtil
+
+| 카테고리         | 메서드    | 파라미터                     | 설명                                                                                                     |
+| ---------------- | --------- | ---------------------------- | -------------------------------------------------------------------------------------------------------- |
+| localStorageUtil | `getItem` | `key: string`                | `localStorage`에서 값을 읽습니다. 브라우저가 아니거나 storage 접근에서 예외가 나면 `null`을 반환합니다.  |
+| localStorageUtil | `setItem` | `key: string, value: string` | `localStorage`에 값을 저장합니다. 성공하면 `true`, 브라우저가 아니거나 예외가 나면 `false`를 반환합니다. |
+
 ### logUtil
 
 | 카테고리 | 메서드        | 파라미터                                                   | 설명                                                          |
@@ -105,20 +113,21 @@ const size = stringUtil.toStringSize(100); // '100px'
 
 ### stringUtil
 
-| 카테고리   | 메서드             | 파라미터                    | 설명                                                                                                         |
-| ---------- | ------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| stringUtil | `createID`         | `size?: number` (기본값 10) | 주어진 길이의 무작위 알파벳 문자열 ID를 생성합니다. ID는 숫자로 시작하지 않습니다.                           |
-| stringUtil | `convertToString`  | `value: any`                | 임의의 값을 문자열로 변환합니다. 객체는 `JSON.stringify`로 직렬화되고, 다른 타입은 `String()`을 사용합니다.  |
-| stringUtil | `toStringSize`     | `value: number \| string`   | 순수한 숫자를 픽셀 문자열로 변환합니다 (예: `100` → `'100px'`). 기존 단위가 있는 문자열은 그대로 반환됩니다. |
-| stringUtil | `toFileSizeFormat` | `bytes: number`             | 바이트 수를 사람이 읽기 쉬운 문자열로 포맷합니다 (예: `1024` → `'1 KB'`).                                    |
-| stringUtil | `hash`             | `str: string`               | `vs-` 접두사가 붙은 짧은 결정론적 해시 문자열을 계산합니다 (base-36 인코딩).                                 |
-| stringUtil | `kebabCase`        | _(change-case에서 가져옴)_  | 문자열을 kebab-case로 변환합니다 (예: `'fooBar'` → `'foo-bar'`).                                             |
+| 카테고리   | 메서드             | 파라미터                    | 설명                                                                                                            |
+| ---------- | ------------------ | --------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| stringUtil | `createID`         | `size?: number` (기본값 10) | 주어진 길이의 무작위 알파벳 문자열 ID를 생성합니다. ID는 숫자로 시작하지 않습니다.                              |
+| stringUtil | `convertToString`  | `value: any`                | 임의의 값을 문자열로 변환합니다. 객체는 `JSON.stringify`로 직렬화되고, 다른 타입은 `String()`을 사용합니다.     |
+| stringUtil | `toStringSize`     | `value: number \| string`   | 순수한 숫자를 픽셀 문자열로 변환합니다 (예: `100` → `'100px'`). 기존 단위가 있는 문자열은 그대로 반환됩니다.    |
+| stringUtil | `toFileSizeFormat` | `bytes: number`             | 바이트 수를 사람이 읽기 쉬운 문자열로 포맷합니다 (예: `1024` → `'1 KB'`).                                       |
+| stringUtil | `hash`             | `str: string`               | `vs-` 접두사가 붙은 짧은 결정론적 해시 문자열을 계산합니다 (base-36 인코딩).                                    |
+| stringUtil | `kebabCase`        | _(change-case에서 가져옴)_  | 문자열을 kebab-case로 변환합니다 (예: `'fooBar'` → `'foo-bar'`).                                                |
 | stringUtil | `sanitizeHtml`     | `html: string`              | HTML 문자열에서 XSS 위험 요소(script, 이벤트 핸들러 속성, `javascript:` URL)를 제거한 HTML 문자열을 반환합니다. |
 
 ## 주의사항
 
 - `clipboardUtil.copy`는 보안 컨텍스트(HTTPS 또는 localhost)가 필요합니다. Clipboard API를 사용할 수 없는 경우 `false`를 반환하고 오류를 기록합니다.
 - `functionUtil.throttle`과 `functionUtil.debounce`는 [radash](https://radash-docs.vercel.app/)에서 재내보내집니다. 전체 API는 radash 문서를 참고하세요.
+- `localStorageUtil`은 storage 접근이 차단된 환경(Safari 프라이빗 모드, sandbox iframe 등)에서도 예외를 던지지 않습니다.
 - `objectUtil` 메서드는 [radash](https://radash-docs.vercel.app/)에서 재내보내집니다. 자세한 동작은 radash 문서를 참고하세요.
 - `stringUtil.kebabCase`는 [change-case](https://github.com/blakeembrey/change-case)에서 재내보내집니다.
 - `stringUtil.sanitizeHtml`은 [DOMPurify](https://github.com/cure53/DOMPurify)의 기본 설정을 사용합니다. DOM 환경이 필요합니다.
