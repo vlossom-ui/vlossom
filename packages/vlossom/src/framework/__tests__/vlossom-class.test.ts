@@ -243,6 +243,97 @@ describe('Vlossom class', () => {
         });
     });
 
+    describe('테마 우선순위와 OS 설정 추적', () => {
+        function mockSystemDark(matches: boolean) {
+            const listeners: ((event: { matches: boolean }) => void)[] = [];
+            window.matchMedia = vi.fn().mockImplementation(() => ({
+                matches,
+                addEventListener: (_: string, listener: (event: { matches: boolean }) => void) =>
+                    listeners.push(listener),
+            }));
+            return (next: boolean) => listeners.forEach((listener) => listener({ matches: next }));
+        }
+
+        beforeEach(() => {
+            localStorage.getItem = vi.fn().mockReturnValue(null);
+            localStorage.setItem = vi.fn();
+        });
+
+        it('theme 옵션을 light로 지정하면 OS가 dark여도 light 테마를 사용한다', () => {
+            // given
+            mockSystemDark(true);
+
+            // when
+            vlossom = new Vlossom({ ...createDefaultOptions(), theme: 'light' });
+
+            // then
+            expect(vlossom.theme).toBe('light');
+        });
+
+        it('저장된 테마가 있으면 theme 옵션보다 우선한다', () => {
+            // given
+            localStorage.getItem = vi.fn().mockReturnValue('light');
+            mockSystemDark(true);
+
+            // when
+            vlossom = new Vlossom({ ...createDefaultOptions(), theme: 'dark' });
+
+            // then
+            expect(vlossom.theme).toBe('light');
+        });
+
+        it('theme setter로 바꾼 테마는 저장된다', () => {
+            // given
+            mockSystemDark(false);
+            vlossom = new Vlossom(createDefaultOptions());
+
+            // when
+            vlossom.theme = 'dark';
+
+            // then
+            expect(localStorage.setItem).toHaveBeenCalledWith(THEME_KEY, 'dark');
+        });
+
+        it('저장값과 옵션이 없으면 OS 테마 변경을 따라가고, 사용자가 테마를 고르면 더 이상 따라가지 않는다', () => {
+            // given
+            const changeSystemTheme = mockSystemDark(false);
+            vlossom = new Vlossom(createDefaultOptions());
+
+            // when
+            changeSystemTheme(true);
+            const followed = vlossom.theme;
+            vlossom.theme = 'light';
+            changeSystemTheme(true);
+
+            // then
+            expect(followed).toBe('dark');
+            expect(vlossom.theme).toBe('light');
+        });
+
+        it('theme 옵션을 지정하면 OS 테마 변경을 따라가지 않는다', () => {
+            // given
+            const changeSystemTheme = mockSystemDark(false);
+            vlossom = new Vlossom({ ...createDefaultOptions(), theme: 'light' });
+
+            // when
+            changeSystemTheme(true);
+
+            // then
+            expect(vlossom.theme).toBe('light');
+        });
+
+        it('초기 테마를 정할 때는 저장하지 않는다', () => {
+            // given
+            mockSystemDark(true);
+
+            // when
+            vlossom = new Vlossom({ ...createDefaultOptions(), theme: 'dark' });
+
+            // then
+            expect(localStorage.setItem).not.toHaveBeenCalled();
+        });
+    });
+
     describe('storage가 차단된 환경', () => {
         it('localStorage 접근이 예외를 던져도 생성과 테마 토글이 동작한다', () => {
             // given
