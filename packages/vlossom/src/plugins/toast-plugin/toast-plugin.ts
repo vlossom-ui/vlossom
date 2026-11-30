@@ -12,16 +12,16 @@ export function createToastPlugin(): ToastPlugin {
             const overlayContainerStore = useOverlayContainerStore();
             const toastStore = useToastContainerStore();
 
-            // mount ToastView to OverlayWrapper
-            const overlayId = `vs-toast-overlay-${container.replace('#', '')}`;
-            overlayContainerStore.push(overlayId, container, 'VsToastView');
-
+            // 없는 container로 ToastView를 먼저 등록하면 OverlayWrapper에 깨진 Teleport가 남으므로 먼저 검증한다
             const containerElement: HTMLElement | null = document.querySelector(container);
-
             if (!containerElement) {
                 logUtil.error('toast-plugin.show', `Toast container not found: ${container}`);
                 return;
             }
+
+            // mount ToastView to OverlayWrapper
+            const overlayId = `vs-toast-overlay-${container.replace('#', '')}`;
+            overlayContainerStore.push(overlayId, container, 'VsToastView');
 
             if (!containerElement.style.position) {
                 containerElement.style.position = 'relative';

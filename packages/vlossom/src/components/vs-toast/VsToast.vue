@@ -20,7 +20,7 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, onMounted, ref, toRefs, type ComputedRef } from 'vue';
+import { computed, defineComponent, onBeforeUnmount, onMounted, ref, toRefs, type ComputedRef } from 'vue';
 import { VsComponent } from '@/declaration';
 import { useColorScheme, useStyleSet } from '@/composables';
 import { getColorSchemeProps, getStyleSetProps } from '@/props';
@@ -94,6 +94,11 @@ export default defineComponent({
             emit('close');
             holdToClose.value = false;
         }
+
+        onBeforeUnmount(() => {
+            clearTimeout(timer);
+            timer = null;
+        });
 
         return {
             computedColorScheme,
