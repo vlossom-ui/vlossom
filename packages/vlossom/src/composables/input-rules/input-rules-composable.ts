@@ -66,12 +66,15 @@ export function useInputRules<T>(
             return;
         }
 
-        const resolved = await Promise.all(pendingRules.map((rule) => Promise.resolve(rule).catch(toRuleErrorText)));
+        const settled = await Promise.allSettled(pendingRules);
         // drop results of outdated calls (value or rules changed while pending)
         if (id !== checkId) {
             return;
         }
-        const asyncMessages: StateMessage[] = resolved.filter(Boolean).map((text) => ({ state: 'error', text }));
+        const asyncMessages: StateMessage[] = settled
+            .map((result) => (result.status === 'fulfilled' ? result.value : toRuleErrorText(result.reason)))
+            .filter(Boolean)
+            .map((text) => ({ state: 'error', text }));
         ruleMessages.value = [...syncMessages, ...asyncMessages];
     }
     watch(computedRules, checkRules, { deep: true });
