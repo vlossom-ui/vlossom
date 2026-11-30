@@ -200,6 +200,20 @@ describe('VsDrawer', () => {
             return { wrapper, handle };
         }
 
+        it('resize handle은 키보드로 포커스할 수 있고 화살표 키로 크기를 바꾼다', async () => {
+            // given
+            const { wrapper, handle } = mountResizable({ placement: 'left' });
+
+            // when
+            await handle.trigger('keydown', { key: 'ArrowRight' });
+
+            // then
+            expect(handle.attributes('tabindex')).toBe('0');
+            expect(handle.attributes('aria-label')).toBe('resize drawer');
+            expect(wrapper.emitted('update:size')?.[0]).toEqual([216]);
+            expect(wrapper.find('.vs-drawer-resize-handle').attributes('aria-valuenow')).toBe('216');
+        });
+
         it('resizable이 없으면 resize handle을 렌더링하지 않는다', () => {
             // given, when
             const wrapper = mount(VsDrawer, {
@@ -654,6 +668,19 @@ describe('VsDrawer', () => {
             // then
             const drawerVm = wrapper.findComponent(VsDrawer).vm as any;
             expect(drawerVm.layoutStyles.paddingTop).toBeUndefined();
+        });
+    });
+
+    describe('a11y', () => {
+        it('dimmed 또는 focusLock인 드로어만 dialog로 노출한다', () => {
+            // given, when
+            const modalDrawer = mount(VsDrawer, { props: { modelValue: true, dimmed: true } });
+            const sideDrawer = mount(VsDrawer, { props: { modelValue: true } });
+
+            // then
+            expect(modalDrawer.find('.vs-drawer-content').attributes('role')).toBe('dialog');
+            expect(modalDrawer.find('.vs-drawer-content').attributes('aria-modal')).toBe('true');
+            expect(sideDrawer.find('.vs-drawer-content').attributes('role')).toBeUndefined();
         });
     });
 });

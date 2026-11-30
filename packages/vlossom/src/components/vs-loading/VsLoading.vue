@@ -1,5 +1,10 @@
 <template>
-    <div :class="['vs-loading', colorSchemeClass]" :style="{ ...styleSetVariables, ...componentInlineStyle }">
+    <div
+        :class="['vs-loading', colorSchemeClass]"
+        :style="{ ...styleSetVariables, ...componentInlineStyle }"
+        role="status"
+        :aria-label="formatMessage(optionMessages.VS_ARIA_LOADING)"
+    >
         <div class="vs-loading-rect vs-loading-rect1" />
         <div class="vs-loading-rect vs-loading-rect2" />
         <div class="vs-loading-rect vs-loading-rect3" />
@@ -12,7 +17,7 @@
 import { computed, defineComponent, toRefs, type ComputedRef } from 'vue';
 import { VsComponent } from '@/declaration';
 import { getColorSchemeProps, getStyleSetProps } from '@/props';
-import { useColorScheme, useStyleSet } from '@/composables';
+import { useColorScheme, useMessages, useStyleSet } from '@/composables';
 import { stringUtil, objectUtil } from '@/utils';
 import type { VsLoadingStyleSet } from './types';
 
@@ -29,6 +34,7 @@ export default defineComponent({
         const { colorScheme, styleSet, width, height } = toRefs(props);
 
         const { colorSchemeClass } = useColorScheme(componentName, colorScheme);
+        const { optionMessages, formatMessage } = useMessages();
 
         const baseStyleSet: ComputedRef<VsLoadingStyleSet> = computed(() => ({}));
         const additionalStyleSet: ComputedRef<VsLoadingStyleSet> = computed(() => {
@@ -45,7 +51,7 @@ export default defineComponent({
             additionalStyleSet,
         );
 
-        return { colorSchemeClass, styleSetVariables, componentInlineStyle };
+        return { colorSchemeClass, styleSetVariables, componentInlineStyle, optionMessages, formatMessage };
     },
 });
 </script>

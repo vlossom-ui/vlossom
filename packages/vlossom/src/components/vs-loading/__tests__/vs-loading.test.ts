@@ -67,4 +67,13 @@ describe('VsLoading', () => {
             });
         });
     });
+
+    it('보조기술에 로딩 상태를 알리는 status role과 라벨을 가진다', () => {
+        // given, when
+        const wrapper = mount(VsLoading);
+
+        // then
+        expect(wrapper.attributes('role')).toBe('status');
+        expect(wrapper.attributes('aria-label')).toBe('Loading');
+    });
 });

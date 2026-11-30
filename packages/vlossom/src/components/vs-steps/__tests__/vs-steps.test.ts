@@ -625,4 +625,16 @@ describe('VsSteps', () => {
             expect(progress.attributes('style')).toMatch(/height:\s*66\.66+%/);
         });
     });
+
+    describe('a11y', () => {
+        it('선택된 단계만 aria-current="step"을 가진다', () => {
+            // given, when
+            const wrapper = mount(VsSteps, { props: { steps: ['A', 'B', 'C'], modelValue: 1 } });
+            const items = wrapper.findAll('.vs-step-item');
+
+            // then
+            expect(items.map((item) => item.attributes('aria-current'))).toEqual([undefined, 'step', undefined]);
+            expect(items[0].attributes('role')).toBeUndefined();
+        });
+    });
 });

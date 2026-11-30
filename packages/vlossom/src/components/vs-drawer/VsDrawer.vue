@@ -13,7 +13,13 @@
                 @click.prevent.stop="onClickDimmed"
             />
             <vs-focus-trap ref="focusTrapRef" :disabled="!focusLock">
-                <div ref="contentRef" :class="['vs-drawer-content', `vs-drawer-${placement}`]" :style="layoutStyles">
+                <div
+                    ref="contentRef"
+                    :class="['vs-drawer-content', `vs-drawer-${placement}`]"
+                    :style="layoutStyles"
+                    :role="isModalDrawer ? 'dialog' : undefined"
+                    :aria-modal="isModalDrawer || undefined"
+                >
                     <vs-inner-scroll
                         :color-scheme="computedColorScheme"
                         :style-set="{
@@ -35,7 +41,11 @@
                         v-if="resizable"
                         class="vs-drawer-resize-handle"
                         role="separator"
+                        tabindex="0"
                         :aria-orientation="isHorizontal ? 'vertical' : 'horizontal'"
+                        :aria-label="formatMessage(optionMessages.VS_ARIA_DRAWER_RESIZE)"
+                        :aria-valuenow="resizedSize ?? undefined"
+                        @keydown="onResizeKeydown"
                         @pointerdown="onResizeStart"
                         @pointermove="onResizeMove"
                         @lostpointercapture="onResizeEnd"
@@ -77,6 +87,7 @@ import {
 import {
     useColorScheme,
     useLayoutChild,
+    useMessages,
     useOverlayCallback,
     useResizable,
     useStyleSet,
@@ -132,6 +143,7 @@ export default defineComponent({
             dimClose,
             dimmed,
             escClose,
+            focusLock,
             open: initialOpen,
             position,
             layout,
@@ -142,6 +154,9 @@ export default defineComponent({
             minSize,
             maxSize,
         } = toRefs(props);
+        const { optionMessages, formatMessage } = useMessages();
+        // 배경을 막거나 포커스를 가두는 드로어만 대화상자로 노출한다(레이아웃 사이드바는 대화상자가 아님)
+        const isModalDrawer = computed(() => dimmed.value || focusLock.value);
 
         const innerId = useId();
         const computedId = computed(() => id.value || innerId);
@@ -165,16 +180,14 @@ export default defineComponent({
         }
 
         const isHorizontal = computed(() => placement.value === 'left' || placement.value === 'right');
-        const { resizedSize, isResizing, onResizeStart, onResizeMove, onResizeEnd, resetSize } = useResizable(
-            contentRef,
-            {
+        const { resizedSize, isResizing, onResizeStart, onResizeMove, onResizeEnd, onResizeKeydown, resetSize } =
+            useResizable(contentRef, {
                 edge: computed(() => RESIZE_EDGE[placement.value]),
                 minSize: computed(() => (minSize.value ? toCssSize(minSize.value) : undefined)),
                 maxSize: computed(() => (maxSize.value ? toCssSize(maxSize.value) : undefined)),
                 boundaryRef: drawerRef,
                 onResize: (resized) => emit('update:size', resized),
-            },
-        );
+            });
 
         const drawerSize = computed(() => {
             if (resizedSize.value !== null) {
@@ -331,6 +344,11 @@ export default defineComponent({
             onResizeStart,
             onResizeMove,
             onResizeEnd,
+            onResizeKeydown,
+            resizedSize,
+            isModalDrawer,
+            optionMessages,
+            formatMessage,
         };
     },
 });
