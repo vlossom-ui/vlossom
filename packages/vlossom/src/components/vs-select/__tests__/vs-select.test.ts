@@ -2437,6 +2437,7 @@ describe('VsSelect', () => {
         it('트리거는 combobox로 열림 상태와 목록을 노출하고, 옵션은 선택 상태를 노출한다', async () => {
             // given
             vi.useFakeTimers();
+            Element.prototype.scrollIntoView = vi.fn();
             const wrapper = mount(VsSelect, {
                 attachTo: document.body,
                 props: { id: 'fruit', label: 'Fruit', options: basicOptions, modelValue: 'Banana' },
