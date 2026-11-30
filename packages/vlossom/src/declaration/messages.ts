@@ -38,6 +38,7 @@ export const DEFAULT_MESSAGES = {
     VS_ARIA_TOAST_CLOSE: 'Close',
     VS_ARIA_LOADING: 'Loading',
     VS_ARIA_TABLE_EXPAND_ROW: 'Expand row',
+    VS_ARIA_TABLE_SORT: ({ label }: { label: string }) => `Sort by ${label}`,
     VS_ARIA_DRAWER_RESIZE: 'Resize drawer',
     VS_ARIA_TEXT_WRAP_COPY: 'Copy',
     VS_ARIA_TEXT_WRAP_LINK: 'Link',
