@@ -24,6 +24,7 @@
             <label class="vs-checkbox-wrap" :for="computedId">
                 <input
                     ref="checkboxRef"
+                    v-bind="inputAriaAttrs"
                     type="checkbox"
                     :class="['vs-checkbox-input', stateBoxClasses]"
                     :style="componentStyleSet.$checkbox"
@@ -157,6 +158,7 @@ export default defineComponent({
         const defaultRules = computed(() => (required.value ? [requiredCheck] : []));
 
         const {
+            inputAriaAttrs,
             computedId,
             computedMessages,
             computedState,
@@ -284,6 +286,7 @@ export default defineComponent({
         );
 
         return {
+            inputAriaAttrs,
             checkboxRef,
             colorSchemeClass,
             componentStyleSet,

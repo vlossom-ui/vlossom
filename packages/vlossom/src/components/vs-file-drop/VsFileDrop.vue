@@ -28,6 +28,7 @@
         >
             <input
                 ref="fileDropRef"
+                v-bind="inputAriaAttrs"
                 type="file"
                 class="vs-file-drop-ref"
                 :id="computedId"
@@ -213,6 +214,7 @@ export default defineComponent({
         });
 
         const {
+            inputAriaAttrs,
             computedId,
             computedMessages,
             computedState,
@@ -370,6 +372,7 @@ export default defineComponent({
         }
 
         return {
+            inputAriaAttrs,
             // Refs
             fileDropRef,
 

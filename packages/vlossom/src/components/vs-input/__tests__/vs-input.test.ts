@@ -952,4 +952,23 @@ describe('VsInput', () => {
             expect(typeof wrapper.vm.inputValue).toBe('string');
         });
     });
+
+    describe('a11y', () => {
+        it('라벨은 input을 for로 가리키고, 검증 에러는 aria-invalid와 aria-describedby로 연결된다', async () => {
+            // given
+            const wrapper = mount(VsInput, { props: { id: 'email', label: 'Email', required: true, modelValue: '' } });
+            const input = wrapper.find('input');
+            expect(wrapper.find('label.vs-label').attributes('for')).toBe('email');
+            expect(input.attributes('aria-invalid')).toBeUndefined();
+
+            // when
+            await wrapper.vm.validate();
+            await nextTick();
+
+            // then
+            expect(input.attributes('aria-invalid')).toBe('true');
+            expect(input.attributes('aria-describedby')).toBe('email-messages');
+            expect(wrapper.find('#email-messages').attributes('aria-live')).toBe('polite');
+        });
+    });
 });
