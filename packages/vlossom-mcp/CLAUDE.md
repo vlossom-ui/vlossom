@@ -45,13 +45,17 @@ Before adding a tool, verify the behavior cannot be expressed through the four f
 
 Most reference data is GitHub-sourced at runtime. The following are hand-curated and need a hand-edit when the conditions in `ARCHITECTURE.md` (`Curated, manually maintained` section) are met:
 
+- `src/data/option-descriptions.ts`
 - `src/data/search-synonyms.ts`
-- `src/data/component-relationships.ts`
 - `src/data/coding-rules.ts`
-- `src/internal/validation/vlossom-first-validator.ts` — `NATIVE_TAGS`, `THIRD_PARTY_IMPORTS`, `THIRD_PARTY_TAG_PATTERNS`
-- `src/internal/validation/project-setup-validator.ts` — `THIRD_PARTY_UI_DEPS`
+- `src/internal/search/coverage-resolver.ts` — `UI_PATTERN_COVERAGE`
+- `src/internal/validation/vlossom-first-validator.ts` — `NATIVE_TAGS`, `THIRD_PARTY_UI_PACKAGES`, `THIRD_PARTY_TAG_PATTERNS`
 
-Before adding another hand-curated entry, verify the vlossom repo cannot provide it as source-of-truth at the resolved ref.
+Before adding another hand-curated entry, verify the vlossom repo cannot provide it as source-of-truth at the resolved ref. When a vlossom change breaks `test/vlossom-sync.test.ts`, fix the parser or the vlossom docs; do not loosen the test.
+
+## Response Size
+
+Every tool response is read by a model, so keep payloads small. Omit fields that carry no information, return indexes when no id is given, and add detail only behind an explicit `id` or `include`. Check the effect with `pnpm measure`.
 
 ## Validation
 

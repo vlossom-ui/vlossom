@@ -76,7 +76,6 @@ test('resources are documented outside the minimal README', () => {
         'vlossom://rules/style-set',
         'vlossom://rules/vlossom-first',
         'vlossom://changelog',
-        'vlossom://decisions',
         'vlossom://mcp/usage-examples',
     ];
 

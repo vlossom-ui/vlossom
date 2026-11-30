@@ -56,7 +56,8 @@ function parseVersion(value: string | undefined): ParsedVersion | undefined {
     };
 }
 
-function compareVersionCores(a: string, b: string): number | undefined {
+/** Compares semver cores, then treats a prerelease as older than its release. */
+export function compareVersions(a: string, b: string): number | undefined {
     const av = parseVersion(a);
     const bv = parseVersion(b);
     if (!av || !bv) return undefined;
@@ -64,7 +65,17 @@ function compareVersionCores(a: string, b: string): number | undefined {
     if (av.major !== bv.major) return av.major - bv.major;
     if (av.minor !== bv.minor) return av.minor - bv.minor;
     if (av.patch !== bv.patch) return av.patch - bv.patch;
-    return 0;
+    if (av.prerelease === bv.prerelease) return 0;
+    if (!av.prerelease) return 1;
+    if (!bv.prerelease) return -1;
+    return av.prerelease.localeCompare(bv.prerelease, undefined, { numeric: true });
+}
+
+function compareVersionCores(a: string, b: string): number | undefined {
+    const av = parseVersion(a);
+    const bv = parseVersion(b);
+    if (!av || !bv) return undefined;
+    return compareVersions(`${av.major}.${av.minor}.${av.patch}`, `${bv.major}.${bv.minor}.${bv.patch}`);
 }
 
 export function resolveVersionContext(input: VersionContextInput = {}): VersionContext {
@@ -90,6 +101,30 @@ export function resolveVersionContext(input: VersionContextInput = {}): VersionC
     };
 }
 
+/** Adds the latest stable version and an outdated warning for setup and migration flows. */
+export function withLatestStable(context: VersionContext, latestStable: string | undefined): VersionContext {
+    if (!latestStable) return context;
+    const warnings = [...context.warnings];
+    const comparison = context.detectedVersion ? compareVersions(context.detectedVersion, latestStable) : undefined;
+    if (comparison !== undefined && comparison < 0) {
+        warnings.push(
+            `The project targets Vlossom v${context.detectedVersion}; the latest stable release is v${latestStable}. Use v${latestStable} for new setup or migration targets.`,
+        );
+    }
+    return { ...context, latestStable, warnings };
+}
+
+/** Drops empty fields so every response carries the smallest useful version context. */
+export function compactVersionContext(context: VersionContext): VersionContext {
+    const compact: VersionContext = { ...context };
+    if (compact.requestedVersion === compact.detectedVersion) delete compact.requestedVersion;
+    for (const key of Object.keys(compact) as Array<keyof VersionContext>) {
+        if (compact[key] === undefined) delete compact[key];
+    }
+    if (compact.warnings.length === 0) delete (compact as Partial<VersionContext>).warnings;
+    return compact;
+}
+
 export function getCandidateRefs(version: string | undefined): string[] {
     if (!version) return ['main'];
     return [...new Set([`vlossom-v${version}`, `v${version}`, version, 'main'])];
@@ -102,62 +137,25 @@ export function getMinimumVersion(availableVersion: string | undefined): string 
 export function getVersionSupport(availableVersion: string | undefined, context: VersionContext): VersionSupport {
     const minimumVersion = getMinimumVersion(availableVersion);
     const requestedVersion = context.detectedVersion;
-
-    if (!requestedVersion) {
-        return {
-            status: 'unknown',
-            requestedVersion,
-            minimumVersion,
-            availableVersion,
-            message: "Version support is unknown because the project's vlossom version was not detected.",
-        };
-    }
-
-    if (!minimumVersion) {
-        return {
-            status: 'unknown',
-            requestedVersion,
-            minimumVersion,
-            availableVersion,
-            message: 'Version support is unknown because the registry entry has no minimum version.',
-        };
-    }
+    if (!requestedVersion || !minimumVersion) return { status: 'unknown', minimumVersion };
 
     const comparison = compareVersionCores(requestedVersion, minimumVersion);
-    if (comparison === undefined) {
-        return {
-            status: 'unknown',
-            requestedVersion,
-            minimumVersion,
-            availableVersion,
-            message: `Version support is unknown for vlossom v${requestedVersion}.`,
-        };
-    }
-
+    if (comparison === undefined) return { status: 'unknown', minimumVersion };
     if (comparison < 0) {
         return {
             status: 'unsupported',
-            requestedVersion,
             minimumVersion,
-            availableVersion,
             message: `Requires Vlossom ${availableVersion ?? minimumVersion}, but the project uses v${requestedVersion}. Do not use this API unless upgrading Vlossom.`,
         };
     }
-
-    return {
-        status: 'supported',
-        requestedVersion,
-        minimumVersion,
-        availableVersion,
-        message: `Supported by the detected Vlossom v${requestedVersion}.`,
-    };
+    return { status: 'supported', minimumVersion };
 }
 
-export function findUnsupportedEntries<T extends { name: string; availableVersion?: string }>(
-    entries: T[],
+/** Returns versionSupport only when it changes what the agent may use. */
+export function unsupportedOnly(
+    availableVersion: string | undefined,
     context: VersionContext,
-): Array<{ entry: T; support: VersionSupport }> {
-    return entries
-        .map((entry) => ({ entry, support: getVersionSupport(entry.availableVersion, context) }))
-        .filter(({ support }) => support.status === 'unsupported');
+): VersionSupport | undefined {
+    const support = getVersionSupport(availableVersion, context);
+    return support.status === 'unsupported' ? support : undefined;
 }

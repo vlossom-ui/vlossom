@@ -1,66 +1,32 @@
-import { readFileSync } from 'fs';
-import { resolve } from 'path';
-import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { getAllComponentsMeta } from '../services/meta-registry';
-import { resolveGitHubVersionContext } from '../services/github-registry-service';
+import { ResourceTemplate, type McpServer } from '@modelcontextprotocol/server';
+import { getComponentIndex, resolveGitHubVersionContext } from '../services/github-registry-service';
 import { getVlossomReference } from '../internal/reference/reference-service';
-import { loadCssTokens, VLOSSOM_OPTIONS } from '../internal/reference/reference-data';
-import { fetchChangelog } from '../services/github-reference-service';
 import { getRule, getRuleRegistry } from '../internal/validation/rule-registry';
-import { toComponentSummary } from '../internal/types';
 import { resolveVersionContext } from '../internal/version/version-service';
 
-const packageRoot = resolve(__dirname, '../..');
+// Resources take no version input, so they always preview the main branch.
+const MAIN_CACHE = { ttlMs: 10 * 60_000, cacheScope: 'public' } as const;
+const STATIC_CACHE = { ttlMs: 24 * 60 * 60_000, cacheScope: 'public' } as const;
 
 function jsonResource(uri: string, data: unknown) {
-    return {
-        contents: [
-            {
-                uri,
-                mimeType: 'application/json',
-                text: JSON.stringify(data, null, 2),
-            },
-        ],
-    };
+    return { contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(data) }] };
 }
 
 function markdownResource(uri: string, text: string) {
-    return {
-        contents: [
-            {
-                uri,
-                mimeType: 'text/markdown',
-                text,
-            },
-        ],
-    };
+    return { contents: [{ uri, mimeType: 'text/markdown', text }] };
 }
 
-function readPackageMarkdown(filename: string, fallback: string): string {
-    try {
-        return readFileSync(resolve(packageRoot, filename), 'utf8');
-    } catch {
-        return fallback;
-    }
-}
-
-async function resolveMainPreviewContext() {
-    const versionContext = await resolveGitHubVersionContext(resolveVersionContext());
-    return {
-        ...versionContext,
-        warnings: [
-            ...versionContext.warnings,
-            'MCP resources are main-branch previews because resources cannot accept version input. Use facade tools with packageJson or version for exact version-specific guidance.',
-        ],
-    };
+async function referenceData(type: Parameters<typeof getVlossomReference>[0]['type'], id?: string) {
+    const result = await getVlossomReference({ type, id });
+    return result.reference ?? { message: result.message };
 }
 
 const STYLE_SET_RULES = `# Vlossom StyleSet Rules
 
-- Use GitHub-resolved StyleSet interfaces from get_vlossom_reference.
-- Use variables only for keys exposed by the resolved metadata.
-- Put CSSProperties-shaped values under component or declared child StyleSet keys.
-- Prefer --vs-* tokens for theme-aware values.
+- A StyleSet object is \`VsXStyleSet extends CSSProperties\`: non-\`$\` keys are root CSS properties.
+- Child styles go under the \`$\` keys declared by the component interface (get_vlossom_reference include:['styleSet']).
+- The pre-v2 \`variables\` and \`component\` keys are removed.
+- Prefer var(--vs-*) tokens for theme-aware values.
 - Do not target internal .vs-* selectors from arbitrary CSS.
 `;
 
@@ -69,15 +35,14 @@ const USAGE_EXAMPLES = `# vlossom-mcp Usage Examples
 ## Implement UI
 
 1. search_vlossom({ intent: "build-ui", query: "<requirements>", packageJson })
-2. get_vlossom_reference({ type: "component", id: "<returned component>", packageJson })
-3. scaffold_vlossom_code({ kind: "component-usage", description: "<requirements>", context: { packageJson } })
+2. get_vlossom_reference({ type: "component", id: "<returned id>", packageJson })
+3. scaffold_vlossom_code({ kind: "component-usage", components: ["<id>"], context: { packageJson } })
 4. validate_vlossom_usage({ kind: "sfc", code: "<candidate code>", packageJson })
 
-## Review UI
+## Set up or migrate
 
-1. validate_vlossom_usage({ kind: "sfc", code: "<user code>", packageJson, mode: "strict" })
-2. get_vlossom_reference for any component, prop, slot, event, token, or rule violation
-3. validate again after fixes
+1. scaffold_vlossom_code({ kind: "project-setup" })
+2. validate_vlossom_usage({ kind: "project-setup", packageJson, files: [{ path: "src/main.ts", content }] })
 `;
 
 export function registerCoreResources(server: McpServer): void {
@@ -86,39 +51,28 @@ export function registerCoreResources(server: McpServer): void {
         'vlossom://components',
         {
             title: 'Vlossom Components',
-            description: 'Registry-backed Vlossom component summaries.',
+            description: 'Component index (main branch).',
             mimeType: 'application/json',
+            cacheHint: MAIN_CACHE,
         },
-        async () => {
-            const versionContext = await resolveMainPreviewContext();
-            const components = await getAllComponentsMeta(versionContext);
-            return jsonResource('vlossom://components', {
-                versionContext,
-                components: components.map(toComponentSummary),
-            });
+        async (uri) => {
+            const index = await getComponentIndex(await resolveGitHubVersionContext(resolveVersionContext()));
+            return jsonResource(
+                uri.href,
+                index.map(({ dir: _dir, ...entry }) => entry),
+            );
         },
     );
 
     server.registerResource(
         'vlossom.component',
         new ResourceTemplate('vlossom://components/{name}', {
-            list: async () => {
-                const versionContext = await resolveMainPreviewContext();
-                return {
-                    resources: (await getAllComponentsMeta(versionContext)).map((component) => ({
-                        uri: `vlossom://components/${component.name}`,
-                        name: component.name,
-                        title: component.name,
-                        description: component.description,
-                        mimeType: 'application/json',
-                    })),
-                };
-            },
+            list: undefined,
             complete: {
                 name: async (value) => {
-                    const versionContext = await resolveMainPreviewContext();
-                    return (await getAllComponentsMeta(versionContext))
-                        .map((component) => component.name)
+                    const index = await getComponentIndex(await resolveGitHubVersionContext(resolveVersionContext()));
+                    return index
+                        .map((entry) => entry.name)
                         .filter((name) => name.toLowerCase().startsWith(value.toLowerCase()))
                         .slice(0, 20);
                 },
@@ -126,30 +80,12 @@ export function registerCoreResources(server: McpServer): void {
         }),
         {
             title: 'Vlossom Component Reference',
-            description: 'GitHub-backed component reference preview.',
+            description: 'Component API (main branch).',
             mimeType: 'application/json',
+            cacheHint: MAIN_CACHE,
         },
-        async (_uri, variables) => {
-            const name = String(variables['name'] ?? '');
-            const versionContext = await resolveMainPreviewContext();
-            const result = await getVlossomReference({
-                type: 'component',
-                id: name,
-                include: ['summary', 'api', 'relationships', 'rules'],
-            });
-            return jsonResource(`vlossom://components/${name}`, {
-                ...result,
-                versionContext: {
-                    ...(result.versionContext ?? versionContext),
-                    warnings: [
-                        ...(result.versionContext?.warnings ?? versionContext.warnings),
-                        ...versionContext.warnings.filter(
-                            (warning) => !(result.versionContext?.warnings ?? []).includes(warning),
-                        ),
-                    ],
-                },
-            });
-        },
+        async (uri, variables) =>
+            jsonResource(uri.href, await referenceData('component', String(variables['name'] ?? ''))),
     );
 
     server.registerResource(
@@ -157,16 +93,11 @@ export function registerCoreResources(server: McpServer): void {
         'vlossom://tokens/css',
         {
             title: 'Vlossom CSS Tokens',
-            description: 'GitHub-backed Vlossom CSS token registry preview.',
+            description: 'CSS tokens (main branch).',
             mimeType: 'application/json',
+            cacheHint: MAIN_CACHE,
         },
-        async () => {
-            const versionContext = await resolveMainPreviewContext();
-            return jsonResource('vlossom://tokens/css', {
-                versionContext,
-                tokens: await loadCssTokens(versionContext),
-            });
-        },
+        async (uri) => jsonResource(uri.href, await referenceData('token')),
     );
 
     server.registerResource(
@@ -174,47 +105,11 @@ export function registerCoreResources(server: McpServer): void {
         'vlossom://options/create-vlossom',
         {
             title: 'createVlossom Options',
-            description: 'createVlossom setup options and plugin configuration contract.',
+            description: 'Setup options and $vs plugins (main branch).',
             mimeType: 'application/json',
+            cacheHint: MAIN_CACHE,
         },
-        () => jsonResource('vlossom://options/create-vlossom', VLOSSOM_OPTIONS),
-    );
-
-    server.registerResource(
-        'vlossom.rules.coding',
-        'vlossom://rules/coding',
-        {
-            title: 'Vlossom Coding Rules',
-            description: 'Registry of Vlossom coding rules used by validation.',
-            mimeType: 'application/json',
-        },
-        () => jsonResource('vlossom://rules/coding', getRuleRegistry()),
-    );
-
-    server.registerResource(
-        'vlossom.rules.style-set',
-        'vlossom://rules/style-set',
-        {
-            title: 'Vlossom StyleSet Rules',
-            description: 'StyleSet validation and scaffolding rules.',
-            mimeType: 'text/markdown',
-        },
-        () => markdownResource('vlossom://rules/style-set', STYLE_SET_RULES),
-    );
-
-    server.registerResource(
-        'vlossom.rules.vlossom-first',
-        'vlossom://rules/vlossom-first',
-        {
-            title: 'Vlossom-First Guidance',
-            description: 'Default Vlossom-first guard for covered UI patterns.',
-            mimeType: 'application/json',
-        },
-        () =>
-            jsonResource('vlossom://rules/vlossom-first', {
-                policy: 'By default, report native or third-party UI when the detected Vlossom version has covered alternatives.',
-                rule: getRule('PREFER_VLOSSOM_COMPONENT'),
-            }),
+        async (uri) => jsonResource(uri.href, await referenceData('option')),
     );
 
     server.registerResource(
@@ -222,21 +117,47 @@ export function registerCoreResources(server: McpServer): void {
         'vlossom://changelog',
         {
             title: 'Vlossom Changelog',
-            description: 'GitHub-backed Vlossom changelog summary.',
+            description: 'Latest releases.',
             mimeType: 'application/json',
+            cacheHint: MAIN_CACHE,
         },
-        async () => jsonResource('vlossom://changelog', await fetchChangelog()),
+        async (uri) => jsonResource(uri.href, await referenceData('changelog')),
     );
 
     server.registerResource(
-        'vlossom.decisions',
-        'vlossom://decisions',
+        'vlossom.rules.coding',
+        'vlossom://rules/coding',
         {
-            title: 'vlossom-mcp Decisions',
-            description: 'Architecture and product decisions for vlossom-mcp.',
-            mimeType: 'text/markdown',
+            title: 'Vlossom Coding Rules',
+            description: 'Rules used by validation.',
+            mimeType: 'application/json',
+            cacheHint: STATIC_CACHE,
         },
-        () => markdownResource('vlossom://decisions', readPackageMarkdown('DECISIONS.md', '# vlossom-mcp Decisions\n')),
+        (uri) => jsonResource(uri.href, getRuleRegistry()),
+    );
+
+    server.registerResource(
+        'vlossom.rules.vlossom-first',
+        'vlossom://rules/vlossom-first',
+        {
+            title: 'Vlossom-First Guidance',
+            description: 'Default guard for covered UI patterns.',
+            mimeType: 'application/json',
+            cacheHint: STATIC_CACHE,
+        },
+        (uri) => jsonResource(uri.href, getRule('PREFER_VLOSSOM_COMPONENT')),
+    );
+
+    server.registerResource(
+        'vlossom.rules.style-set',
+        'vlossom://rules/style-set',
+        {
+            title: 'Vlossom StyleSet Rules',
+            description: 'v2 StyleSet shape rules.',
+            mimeType: 'text/markdown',
+            cacheHint: STATIC_CACHE,
+        },
+        (uri) => markdownResource(uri.href, STYLE_SET_RULES),
     );
 
     server.registerResource(
@@ -244,9 +165,10 @@ export function registerCoreResources(server: McpServer): void {
         'vlossom://mcp/usage-examples',
         {
             title: 'vlossom-mcp Usage Examples',
-            description: 'Search -> Reference -> Scaffold -> Validate workflow examples.',
+            description: 'Tool workflow examples.',
             mimeType: 'text/markdown',
+            cacheHint: STATIC_CACHE,
         },
-        () => markdownResource('vlossom://mcp/usage-examples', USAGE_EXAMPLES),
+        (uri) => markdownResource(uri.href, USAGE_EXAMPLES),
     );
 }

@@ -41,12 +41,12 @@ Or add it to an MCP config file:
 
 The default public MCP surface is intentionally limited to four tools:
 
-| Tool                     | Role                                                                                                                                                   |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `search_vlossom`         | Search a compact registry-backed component index by default, with explicit targets for directives, composables, tokens, options, changelog, and rules. |
-| `get_vlossom_reference`  | Retrieve source-of-truth APIs, examples, GitHub-backed source and changelog data, relationships, setup options, tokens, and rules.                     |
-| `scaffold_vlossom_code`  | Create project setup, StyleSet, or explicit component-usage harnesses while checking requested ids against detected version support.                   |
-| `validate_vlossom_usage` | Validate SFCs, snippets, StyleSets, project setup, default Vlossom-first usage, and detected version support against GitHub-resolved metadata.         |
+| Tool                     | Role                                                                                                                                    |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `search_vlossom`         | Return compact ids and one-line descriptions for components (default), directives, composables, tokens, options, changelog, or rules.   |
+| `get_vlossom_reference`  | Return the exact API for one id. Without an id, return a compact index of that type. `include` selects component fields.                |
+| `scaffold_vlossom_code`  | Create a project setup pinned to the latest stable Vlossom, a v2 StyleSet object, or component tags derived from metadata.              |
+| `validate_vlossom_usage` | Validate SFCs, snippets, StyleSets, and project setup against metadata for the installed version, with the default Vlossom-first guard. |
 
 The public workflow is:
 
@@ -86,12 +86,25 @@ For feature work:
 
 ```txt
 search_vlossom(intent: "build-ui")
-  -> get_vlossom_reference(include: ["api"])
-  -> scaffold_vlossom_code(components: ["VsButton"])
+  -> get_vlossom_reference(type: "component", id: "VsSelect")
+  -> scaffold_vlossom_code(kind: "component-usage", components: ["VsSelect"])
   -> validate_vlossom_usage
 ```
 
 `validate_vlossom_usage` treats empty code as `status: "skipped"` with `valid: false`. Empty input is never valid.
+
+Validation reports an unknown static attribute as a warning, because Vue passes it through to the root element. Unknown bound props (`:prop`), unknown slots, and unknown components are errors. Undocumented events are warnings.
+
+## Token Budget
+
+Responses are compact JSON. Fields with no information are omitted: undefined values, `required: false`, empty defaults, and a `versionSupport` that is supported.
+
+- `search_vlossom` returns ids, one-line descriptions, and categories only.
+- `get_vlossom_reference` defaults to `include: ["api", "examples"]` for components. Pass `include: ["props"]` (or `events`, `slots`, `methods`, `styleSet`, `source`) to fetch only what you need.
+- Without an id, `get_vlossom_reference` returns an index: public composables, directives, CSS tokens grouped by category with a palette summary, or `createVlossom` options with plugin method names.
+- The changelog returns releases newer than the detected version, or the latest five releases.
+
+Run `pnpm measure` to print per-call payload sizes.
 
 ## Installed Version
 
@@ -101,18 +114,24 @@ Pass the user's installed Vlossom version through `version` or `packageJson`:
 
 ```ts
 search_vlossom({ query: 'button', target: 'component', packageJson });
-get_vlossom_reference({ type: 'component', id: 'VsButton', version: '2.0.0-beta.1' });
-scaffold_vlossom_code({ kind: 'component-usage', description: 'form', context: { packageJson } });
+get_vlossom_reference({ type: 'component', id: 'VsButton', version: '2.3.1' });
+scaffold_vlossom_code({ kind: 'component-usage', components: ['VsButton'], context: { packageJson } });
 validate_vlossom_usage({ kind: 'sfc', code, packageJson });
 ```
 
+A caret or tilde range in `packageJson` (for example `^2.0.0`) resolves to the latest stable release that the range allows, because that is what a fresh install gets. Pass `version` with the lockfile version for exact metadata.
+
 The runtime checks refs in this order: `vlossom-v{version}`, `v{version}`, `{version}`, then `main`. If it falls back to `main`, `versionContext.warnings` states that the version-specific guarantee is weakened.
 
-Components, directives, and composables include `versionSupport`. Scaffolding and validation report unsupported components, while the agent decides whether to upgrade, replace, or avoid that API.
+An entry carries `versionSupport` only when it is unavailable in the detected version. Scaffolding and validation report unsupported components, while the agent decides whether to upgrade, replace, or avoid that API.
+
+`search_vlossom` with `intent: "setup"` or `"migration"`, and `validate_vlossom_usage` with `kind: "project-setup"`, add `versionContext.latestStable` from the npm registry. If the project is older, they add a warning that names the latest stable version.
 
 ## Runtime Data
 
-Component, directive, composable, token, source, and release references are fetched from GitHub on demand instead of bundled into generated JSON data files. Use facade tools with `version` or `packageJson` for exact version-specific guidance.
+Component, directive, composable, token, source, and release references are fetched from GitHub on demand instead of bundled into generated JSON data files. One GitHub tree call lists the source files for a ref; files are then read from `raw.githubusercontent.com` and cached in memory.
+
+Set `VLOSSOM_GITHUB_TOKEN` to raise the GitHub API rate limit.
 
 ## Local Development
 
@@ -122,6 +141,7 @@ pnpm install
 pnpm build
 pnpm test
 pnpm verify
+pnpm measure
 node dist/index.js
 ```
 
@@ -146,7 +166,8 @@ Local MCP config:
 
 ## Requirements
 
-- Node.js 18+
+- Node.js 24+
+- An MCP client that speaks protocol `2025-11-25` or `2026-07-28`
 
 ## License
 

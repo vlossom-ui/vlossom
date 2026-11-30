@@ -1,65 +1,29 @@
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { getVlossomReference, type GetVlossomReferenceInput } from '../internal/reference/reference-service';
-import { recordStep, structuredResponse } from '../utils/mcp-response';
-import { registerStructuredTool } from '../utils/register-tool';
+import { getVlossomReference } from '../internal/reference/reference-service';
+import { toolResult } from '../utils/mcp-response';
+import { READ_ONLY, versionFields } from './shared';
 
-const includeSchema = z.enum([
-    'summary',
-    'api',
-    'props',
-    'slots',
-    'events',
-    'methods',
-    'styleSet',
-    'examples',
-    'source',
-    'relationships',
-    'migration',
-    'rules',
-]);
-
-const inputSchema = {
+const inputSchema = z.object({
     type: z.enum(['component', 'directive', 'composable', 'token', 'option', 'changelog', 'rule']),
-    id: z.string().optional(),
-    include: z.array(includeSchema).optional(),
-    version: z.string().optional(),
-    packageJson: z.string().optional(),
-    language: z.enum(['ko', 'en']).optional(),
-};
-
-const outputSchema = {
-    status: z.enum(['ok', 'empty', 'ambiguous', 'error', 'skipped']),
-    found: z.boolean(),
-    type: z.string(),
-    id: z.string().optional(),
-    reference: z.record(z.unknown()).optional(),
-    message: z.string().optional(),
-    versionContext: z.record(z.unknown()).optional(),
-    resourceUris: z.array(z.object({ uri: z.string(), description: z.string() })).optional(),
-    next_actions: z.array(z.object({ tool: z.string(), reason: z.string() })),
-};
+    id: z.string().optional().describe('Omit for a compact index of the type'),
+    include: z
+        .array(z.enum(['api', 'props', 'slots', 'events', 'methods', 'styleSet', 'examples', 'source']))
+        .optional()
+        .describe("Component fields; default ['api','examples']"),
+    ...versionFields,
+});
 
 export function registerGetVlossomReference(server: McpServer): void {
-    registerStructuredTool<GetVlossomReferenceInput>(
-        server,
+    server.registerTool(
         'get_vlossom_reference',
-        'Call this after search_vlossom returns a registry-backed id or when the user asks for exact Vlossom APIs. ' +
-            'Returns source-of-truth component metadata, GitHub-backed source, relationships, directives, composables, tokens, options, changelog, or rules. ' +
-            'Component API data comes from the GitHub registry for the requested version and source is fetched only when requested. ' +
-            'Then use scaffold_vlossom_code or validate_vlossom_usage with the returned exact API.',
-        inputSchema,
-        outputSchema,
-        async (input) => {
-            const start = Date.now();
-            const result = await getVlossomReference(input);
-            const meta = recordStep(
-                'get_vlossom_reference',
-                `${input.type}: ${input.id ?? 'index'}`,
-                Date.now() - start,
-                { summary: result.found ? 'reference found' : 'not found' },
-            );
-            return structuredResponse(result, meta);
+        {
+            title: 'Get Vlossom reference',
+            description:
+                'Exact API for one id: component props/events/slots/methods/StyleSet/example, directive, composable, CSS token, createVlossom option or $vs plugin, changelog, or rule. Use include to fetch only needed component fields.',
+            inputSchema,
+            annotations: READ_ONLY,
         },
+        async (input) => toolResult(await getVlossomReference(input)),
     );
 }

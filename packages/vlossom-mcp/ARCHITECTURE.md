@@ -14,51 +14,51 @@ This document maps the current implementation. For mission, non-goals, and polic
 
 The old granular public tool surface and side-workflow tools have been removed rather than kept as opt-in modes.
 
+The server uses the MCP TypeScript SDK v2 (`@modelcontextprotocol/server`). `src/index.ts` calls `serveStdio(createServer)`, which serves both stateless `2026-07-28` clients and `2025-11-25` clients that send `initialize`. The server keeps no session state. `tools/list` and resource lists carry cache hints; resources carry their own `cacheHint`.
+
 ## Facade Tools
 
-| Tool                     | Implementation Role                                                                                                              |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `search_vlossom`         | Uses a compact component index by default and loads heavier domains only when the caller passes an explicit target.              |
-| `get_vlossom_reference`  | Resolves source-of-truth references from GitHub-backed metadata/source/release data, registries, options, tokens, and rules.     |
-| `scaffold_vlossom_code`  | Verifies explicit registry ids and detected version support, then returns project setup, StyleSet, or component-usage harnesses. |
-| `validate_vlossom_usage` | Runs setup, SFC/snippet, StyleSet, version-support, prop, event, slot, and default Vlossom-first validators.                     |
+| Tool                     | Implementation Role                                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `search_vlossom`         | Ranks the component index (or an explicit target) and returns ids, one-line descriptions, and categories.    |
+| `get_vlossom_reference`  | Returns one compact reference, or a compact index when `id` is omitted. `include` limits component fields.   |
+| `scaffold_vlossom_code`  | Builds project setup from the latest stable release, or component tags and StyleSet objects from metadata.   |
+| `validate_vlossom_usage` | Runs setup, SFC/snippet, StyleSet, version-support, prop, event, slot, and default Vlossom-first validators. |
 
-All four facade tools return structured output and `next_actions` for agent routing. Serialized JSON text is retained for compatibility.
+All four tools are annotated read-only and idempotent. Each returns compact JSON text and the same object as `structuredContent` (`utils/mcp-response.ts`), plus `next_actions` for agent routing.
 
 ## Internal Modules
 
 ```txt
 src/internal/
+  reference/
+    reference-service.ts
+  scaffold/
+    scaffold-service.ts
   search/
     component-search-service.ts
     coverage-resolver.ts
-  reference/
-    reference-data.ts
-    reference-service.ts
-  scaffold/
-    component-usage-scaffolder.ts
-    project-setup-scaffolder.ts
-    scaffold-service.ts
-    style-set-scaffolder.ts
   utils/
+    brief.ts
     synonym-expander.ts
   validation/
+    issue.ts
     project-setup-validator.ts
     rule-registry.ts
     sfc-validator.ts
     style-set-validator.ts
+    template-parser.ts
     validate-vlossom-usage.ts
-    validation-summary.ts
     vlossom-first-validator.ts
   version/
     version-service.ts
 ```
 
-Supporting services live under `src/services`, shared response/types under `src/types` and `src/utils`, and resources under `src/resources`.
+`src/services/github-registry-service.ts` owns fetching, caching, and parsing of Vlossom source at a ref. `src/services/github-reference-service.ts` parses GitHub releases into the changelog. Tool registration lives in `src/tools`, shared types in `src/types`, and resources in `src/resources`.
 
 ## Data Sources
 
-Runtime Vlossom API data is GitHub-backed and resolved for the project version. The MCP no longer bundles generated `src/data/*.json` or `dist/data/*.json` metadata. Curated MCP-policy data (relationships, rules, synonyms) still lives under `src/data/` as TypeScript constants.
+Runtime Vlossom API data is GitHub-backed and resolved for the project version. The MCP no longer bundles generated `src/data/*.json` or `dist/data/*.json` metadata. Curated MCP-policy data (option descriptions, rules, synonyms) still lives under `src/data/` as TypeScript constants.
 
 The runtime registry checks GitHub refs in this order:
 
@@ -66,37 +66,44 @@ The runtime registry checks GitHub refs in this order:
 vlossom-v{version} -> v{version} -> {version} -> main
 ```
 
-If no version-specific ref exists, the registry falls back to `main` and adds a warning to `versionContext.warnings`.
+If no version-specific ref exists, the registry falls back to `main` and adds a warning to `versionContext.warnings`. A caret or tilde range from `packageJson` first resolves to the latest stable release it allows.
+
+One GitHub tree call (`/git/trees/{ref}:packages/vlossom/src?recursive=1`) lists every source file for a ref. Files absent from the tree are never requested, and present files are read from `raw.githubusercontent.com`.
 
 ### GitHub-derived (per resolved ref)
 
-| Source                                                          | Purpose                                                                                           |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `packages/vlossom/src/components/*/README.md` and `types.ts`    | Component props, slots, events, v-model, methods, and StyleSet metadata.                          |
-| `packages/vlossom/src/directives/*/README.md`                   | Directive reference data.                                                                         |
-| `packages/vlossom/src/composables/*/README.md`                  | Composable reference data.                                                                        |
-| `packages/vlossom/src/composables/index.ts`                     | Public-composable allowlist — derived from the `export * from './<dir>/...'` lines.               |
-| `packages/vlossom/src/plugins/*-plugin/README.md`               | Plugin (toast / modal / alert / confirm / prompt) name, methods, availableVersion, and example.   |
-| `packages/vlossom/README.md` (`## Setup` fenced block)          | Install/setup snippet returned as `get_vlossom_reference({type:'option'}).reference.fullExample`. |
-| `packages/vlossom/src/styles/*.css`                             | Vlossom CSS token list.                                                                           |
-| `api.github.com/repos/vlossom-ui/vlossom/releases?per_page=100` | Changelog entries surfaced by `get_vlossom_reference({type:'changelog'})`.                        |
+| Source                                                          | Purpose                                                                                             |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `packages/vlossom/src/components/component-map.ts`              | Component index, including sub-components that share a directory (for example `VsCheckboxSet`).     |
+| `packages/vlossom/README.md` (`## Components` tables)           | One-line component descriptions and categories used by search.                                      |
+| `packages/vlossom/src/components/*/README.md` and `types.ts`    | Props, slots, events, methods, Basic Usage example, and the v2 StyleSet interface (`$` child keys). |
+| `packages/vlossom/src/directives/*/README.md`                   | Directive description, binding table, and example.                                                  |
+| `packages/vlossom/src/composables/*/README.md`                  | Composable args, return refs and methods, and example.                                              |
+| `packages/vlossom/src/composables/index.ts`                     | Public composable allowlist, derived from the `export * from './<dir>/...'` lines.                  |
+| `packages/vlossom/src/plugins/*-plugin/README.md`               | `$vs` plugin methods, availableVersion, and example.                                                |
+| `packages/vlossom/src/declaration/types.ts`                     | `createVlossom` option names, types, and optionality (`interface VlossomOptions`).                  |
+| `packages/vlossom/README.md` (`## Setup` fenced block)          | Setup snippet for `get_vlossom_reference({type:'option'})` and the project-setup scaffold.          |
+| `packages/vlossom/package.json`                                 | Ref probe and the `vue` peer range used by the project-setup scaffold.                              |
+| `packages/vlossom/src/styles/*.css`                             | CSS tokens, including dark values from `.vs-dark` blocks.                                           |
+| `api.github.com/repos/vlossom-ui/vlossom/releases?per_page=100` | Changelog entries for `vlossom-v*` tags only.                                                       |
+| `registry.npmjs.org/-/package/vlossom/dist-tags`                | `latestStable` for setup and migration flows, with GitHub releases as the fallback.                 |
 
 ### Curated, manually maintained
 
-These are the only data points that don't follow the GitHub source-of-truth pattern. Each entry needs a hand-edit when its listed trigger occurs.
+These are the only data points that don't follow the GitHub source-of-truth pattern. `test/vlossom-sync.test.ts` fails when a curated component name or option key no longer matches the vlossom source.
 
-| Source                                                                                                  | Purpose                                                                                             | Update trigger                                         |
-| ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `src/data/component-relationships.ts`                                                                   | Curated component parent / children / siblings map — children also help validators and scaffolders. | A component is added to the vlossom registry.          |
-| `src/data/coding-rules.ts`                                                                              | Vlossom-first scaffolding rule data exposed via `get_vlossom_reference({type:'rule'})`.             | Vlossom-first scaffolding philosophy changes.          |
-| `src/data/search-synonyms.ts`                                                                           | Natural-language to Vlossom-concept keyword expansion used by `search_vlossom`.                     | New UI concept appears or a query misses the registry. |
-| `src/internal/validation/vlossom-first-validator.ts` `NATIVE_TAGS`                                      | Native HTML controls Vlossom can replace; surfaced as `PREFER_VLOSSOM_COMPONENT`.                   | HTML adds a new native interactive control.            |
-| `src/internal/validation/vlossom-first-validator.ts` `THIRD_PARTY_IMPORTS` / `THIRD_PARTY_TAG_PATTERNS` | Third-party Vue UI imports and tag prefixes detected as Vlossom-first violations.                   | A Vue UI library reaches notable adoption.             |
-| `src/internal/validation/project-setup-validator.ts` `THIRD_PARTY_UI_DEPS`                              | Third-party Vue UI dependencies surfaced during project-setup validation.                           | Same trigger as `THIRD_PARTY_IMPORTS`.                 |
+| Source                                                                                                      | Purpose                                                                                  | Update trigger                                         |
+| ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `src/data/option-descriptions.ts`                                                                           | One-line descriptions for `createVlossom` options.                                       | `VlossomOptions` gains or loses a key.                 |
+| `src/data/coding-rules.ts`                                                                                  | Vlossom-first rule data exposed via `get_vlossom_reference({type:'rule'})`.              | Vlossom-first philosophy changes.                      |
+| `src/data/search-synonyms.ts`                                                                               | Natural-language to Vlossom-concept keyword expansion used by `search_vlossom`.          | New UI concept appears or a query misses the registry. |
+| `src/internal/search/coverage-resolver.ts` `UI_PATTERN_COVERAGE`                                            | UI requirement to component mapping for `intent:'build-ui'` and the Vlossom-first guard. | A component covers a new UI pattern.                   |
+| `src/internal/validation/vlossom-first-validator.ts` `NATIVE_TAGS`                                          | Native HTML controls Vlossom can replace; surfaced as `PREFER_VLOSSOM_COMPONENT`.        | HTML adds a new native interactive control.            |
+| `src/internal/validation/vlossom-first-validator.ts` `THIRD_PARTY_UI_PACKAGES` / `THIRD_PARTY_TAG_PATTERNS` | Third-party Vue UI packages and tag prefixes detected as Vlossom-first violations.       | A Vue UI library reaches notable adoption.             |
 
-The registry uses process memory cache only. There is no persistent generated cache.
+The registry uses process memory cache only. There is no persistent generated cache. Failed fetches are evicted so the next call retries.
 
-Version-sensitive behavior is centralized in `internal/version/version-service.ts`. Tools resolve the user's Vlossom version from explicit `version` input or `packageJson`, return `versionContext`, annotate registry entries with `versionSupport`, and report APIs unavailable in the detected version.
+Version-sensitive behavior is centralized in `internal/version/version-service.ts`. Tools resolve the user's Vlossom version from explicit `version` input or `packageJson`, return a compact `versionContext`, attach `versionSupport` only to entries unavailable in the detected version, and report those APIs during scaffolding and validation.
 
 The build pipeline is intentionally minimal:
 
@@ -104,6 +111,7 @@ The build pipeline is intentionally minimal:
 pnpm build     # clean dist, compile TypeScript
 pnpm test      # build, type-check scripts, run contract tests
 pnpm verify    # same verification path as pnpm test
+pnpm measure   # build, then print per-call payload sizes over stdio (needs network)
 ```
 
 `prepublishOnly` runs `pnpm verify` so the published package contains a compiled MCP server and no generated JSON data baseline.
@@ -121,31 +129,35 @@ vlossom://rules/coding
 vlossom://rules/style-set
 vlossom://rules/vlossom-first
 vlossom://changelog
-vlossom://decisions
 vlossom://mcp/usage-examples
 ```
+
+Resources take no version input, so data resources always read `main`.
 
 ## Validation Coverage
 
 `validate_vlossom_usage` is a source-of-truth harness, not a general code-style or product-policy gate. It checks:
 
-- Vlossom project setup, dependency presence, plugin registration, styles, and `createVlossom({ components })`
-- component existence against the registry
+- Vlossom project setup: `vlossom` and `vue` dependencies, `createVlossom({ components })`, and `import 'vlossom/styles'`
+- component existence against `component-map.ts`
 - component availability against the detected Vlossom version
-- prop, slot, event, and `v-model` correctness against GitHub-resolved metadata
-- StyleSet shape, GitHub-resolved metadata keys, and token naming
-- native controls and third-party UI imports by default when Vlossom coverage exists
+- props, slots (including `v-slot:` and dynamic names such as `header-[key]`), events (kebab and camel case), and `v-model`
+- v2 StyleSet shape: declared `$` keys, root CSS properties, and the removed `variables` / `component` keys
+- native controls and third-party UI by default when Vlossom coverage exists
+
+`validation/template-parser.ts` parses open tags with quoted attribute values, so words or `=>` inside values never become attributes. Prop checks are skipped when a README has no props table for that component.
 
 `PREFER_VLOSSOM_COMPONENT` is a default Vlossom-first guard. Callers can pass `context.vlossomFirst: "off"` for explicit exceptions.
 
 ## Tests
 
-Acceptance coverage lives in `test/*.test.ts`. Tests do not call GitHub.
+Acceptance coverage lives in `test/*.test.ts`. Tests do not call the network: `test/helpers/local-github.ts` answers GitHub tree, raw, and npm requests from the local monorepo.
 
 Important checks include:
 
-- only the four core tools are registered by default
-- side-workflow tools are not registered
+- only the four read-only core tools and the listed resources are registered
+- `test/vlossom-sync.test.ts` parses the local `packages/vlossom` source through the runtime code paths: every component resolves, the README catalog matches `component-map.ts`, every Basic Usage example validates, curated names and option keys exist, and the setup snippet and setup scaffold pass validation
+- regression cases for attribute parsing, fallthrough attributes, events, slots, StyleSet shape, and latest stable version guidance
 - docs describe the same current public contract
 - build output is cleaned so removed tool modules do not remain in the package tarball
 - package source, scripts, and tests do not use authored JS files

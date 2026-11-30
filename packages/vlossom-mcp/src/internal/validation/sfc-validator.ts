@@ -1,271 +1,122 @@
-import { getComponentMeta } from '../../services/meta-registry';
+import { getComponentMeta } from '../../services/github-registry-service';
 import type { ComponentMeta } from '../../types/meta';
 import type { VersionContext } from '../types';
 import { getVersionSupport } from '../version/version-service';
-import type { VlossomValidationIssue } from './vlossom-first-validator';
+import { issue, lineNumber, type VlossomFirstMode, type VlossomValidationIssue } from './issue';
+import {
+    extractSlotUsages,
+    extractVlossomImports,
+    extractVlossomTags,
+    kebabToCamelCase,
+    type VlossomTag,
+} from './template-parser';
 import { validateVlossomFirst } from './vlossom-first-validator';
 
 interface SfcValidationOptions {
-    vlossomFirst: 'strict' | 'prefer' | 'off';
-    versionContext?: VersionContext;
+    vlossomFirst: VlossomFirstMode;
+    versionContext: VersionContext;
 }
 
-// Universal template-context attributes the validator must ignore: anything
-// any tag can accept (HTML special attributes and Vue's tag-level specials).
-// We do not enumerate Vue directives here — they are caught by the `v-*`
-// prefix check at the call site, which keeps Vue-owned knowledge out of this
-// package.
-const UNIVERSAL_TEMPLATE_ATTRIBUTES = new Set(['id', 'key', 'ref', 'class', 'style', 'slot']);
+// Attributes every element accepts; Vlossom metadata does not own them.
+const UNIVERSAL_ATTRIBUTES = new Set(['id', 'key', 'ref', 'class', 'style', 'slot', 'is', 'title', 'role', 'tabindex']);
 
-function kebabToPascalCase(value: string): string {
-    return value
-        .split('-')
-        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-        .join('');
+/** `update:model-value` and `click-option` become `update:modelValue` and `clickOption`. */
+function normalizeEventName(name: string): string {
+    return name
+        .split(':')
+        .map((part) => kebabToCamelCase(part))
+        .join(':');
 }
 
-function kebabToCamelCase(value: string): string {
-    return value.replace(/-([a-z])/g, (_, char: string) => char.toUpperCase());
-}
-
-function lineNumber(code: string, index: number): number {
-    return code.slice(0, index).split('\n').length;
-}
-
-function issue(ruleId: string, message: string, suggestion: string, line?: number): VlossomValidationIssue {
-    return { ruleId, severity: 'error', message, suggestion, line };
-}
-
-function extractVlossomImports(code: string): string[] {
-    return extractVlossomImportEntries(code).map((entry) => entry.name);
-}
-
-function extractVlossomImportEntries(code: string): Array<{ name: string; line: number }> {
-    const entries: Array<{ name: string; line: number }> = [];
-    const pattern = /import\s*\{([^}]+)\}\s*from\s*['"]vlossom['"]/g;
-    for (const match of code.matchAll(pattern)) {
-        const names = (match[1] ?? '')
-            .split(',')
-            .map(
-                (name) =>
-                    name
-                        .trim()
-                        .split(/\s+as\s+/)[0]
-                        ?.trim() ?? '',
-            )
-            .filter((name) => /^Vs[A-Z]/.test(name));
-        entries.push(
-            ...names.map((name) => ({
-                name,
-                line: lineNumber(code, match.index ?? 0),
-            })),
-        );
+function slotMatcher(slots: ComponentMeta['slots']): (name: string) => boolean {
+    const exact = new Set<string>();
+    const prefixes: string[] = [];
+    for (const slot of slots) {
+        const dynamic = slot.name.search(/[[{$]/);
+        if (dynamic === -1) exact.add(slot.name);
+        else prefixes.push(slot.name.slice(0, dynamic));
     }
-    return entries;
+    return (name) => name === 'default' || exact.has(name) || prefixes.some((prefix) => name.startsWith(prefix));
 }
 
-function extractTags(code: string): Array<{ tag: string; body: string; line: number }> {
-    const tags: Array<{ tag: string; body: string; line: number }> = [];
-    const pattern = /<\s*(vs-[a-z0-9-]+|Vs[A-Z][A-Za-z0-9]*)\b([^>]*)>/g;
-    for (const match of code.matchAll(pattern)) {
-        const rawTag = match[1] ?? '';
-        tags.push({
-            tag: rawTag.includes('-') ? kebabToPascalCase(rawTag) : rawTag,
-            body: match[2] ?? '',
-            line: lineNumber(code, match.index ?? 0),
-        });
-    }
-    return tags;
-}
-
-async function validateComponentExistence(
-    code: string,
-    versionContext: VersionContext,
-): Promise<VlossomValidationIssue[]> {
-    const issues: VlossomValidationIssue[] = [];
-    const seen = new Set<string>();
-    for (const name of [...extractVlossomImports(code), ...extractTags(code).map((tag) => tag.tag)]) {
-        if (seen.has(name)) continue;
-        seen.add(name);
-        if (!(await getComponentMeta(name, versionContext))) {
-            issues.push({
-                ruleId: 'COMPONENT_EXISTS',
-                severity: 'error',
-                message: `Component '${name}' is not present in the Vlossom registry.`,
-                suggestion: 'Call search_vlossom and use only returned registry-backed component ids.',
-                actions: [
-                    {
-                        tool: 'search_vlossom',
-                        input: { query: name, target: 'component', intent: 'lookup' },
-                        reason: 'verify the exact component name',
-                    },
-                ],
-            });
-        }
-    }
-    return issues;
-}
-
-async function validateComponentVersions(
-    code: string,
-    versionContext: VersionContext | undefined,
-): Promise<VlossomValidationIssue[]> {
-    if (!versionContext?.detectedVersion) return [];
-
-    const issues: VlossomValidationIssue[] = [];
-    const seen = new Set<string>();
-    const entries = [
-        ...extractVlossomImportEntries(code),
-        ...extractTags(code).map((tag) => ({ name: tag.tag, line: tag.line })),
-    ];
-
-    for (const entry of entries) {
-        if (seen.has(entry.name)) continue;
-        seen.add(entry.name);
-        const meta = await getComponentMeta(entry.name, versionContext);
-        if (!meta) continue;
-
-        const support = getVersionSupport(meta.availableVersion, versionContext);
-        if (support.status !== 'unsupported') continue;
-
-        issues.push({
-            ruleId: 'VERSION_UNSUPPORTED',
-            severity: 'error',
-            message: `${meta.name} is not available in detected Vlossom v${versionContext.detectedVersion}.`,
-            suggestion: support.message,
-            line: entry.line,
-            component: meta.name,
-            actions: [
-                {
-                    tool: 'get_vlossom_reference',
-                    input: {
-                        type: 'component',
-                        id: meta.name,
-                        include: ['summary', 'api', 'rules'],
-                        version: versionContext.detectedVersion,
-                    },
-                    reason: 'confirm version support and replacement guidance',
-                },
-            ],
-        });
-    }
-
-    return issues;
-}
-
-function validateVModel(meta: ComponentMeta, body: string, line: number): VlossomValidationIssue[] {
-    const issues: VlossomValidationIssue[] = [];
-    const modelPattern = /\bv-model(?::([a-zA-Z0-9-]+))?/g;
-    for (const match of body.matchAll(modelPattern)) {
-        const modelName = match[1] ? kebabToCamelCase(match[1]) : 'modelValue';
-        const eventName = `update:${modelName}`;
-        const hasProp = meta.props.some((prop) => prop.name === modelName);
-        const hasEvent = meta.events.some((event) => event.name === eventName);
-        if (!hasProp || !hasEvent) {
-            issues.push(
-                issue(
-                    'VMODEL_SUPPORT',
-                    `${meta.name} does not declare v-model support for '${modelName}'.`,
-                    `Check get_vlossom_reference for ${meta.name} props/events before using v-model.`,
-                    line,
-                ),
-            );
-        }
-    }
-    return issues;
-}
-
-function validatePropsAndEvents(meta: ComponentMeta, body: string, line: number): VlossomValidationIssue[] {
+function validateAttributes(meta: ComponentMeta, tag: VlossomTag): VlossomValidationIssue[] {
     const issues: VlossomValidationIssue[] = [];
     const propNames = new Set(meta.props.map((prop) => prop.name));
-    const eventNames = new Set(meta.events.map((event) => event.name));
-    const providedProps = new Set<string>();
-    const attrPattern = /(?:^|\s)([@:]?[\w:-]+)(?=\s*(?:=|\s|$))/g;
+    const eventNames = new Set(meta.events.map((event) => normalizeEventName(event.name)));
+    const provided = new Set<string>();
+    const propsHint = `Check get_vlossom_reference(type:'component', id:'${meta.name}', include:['props']).`;
+    let hasSpread = false;
 
-    for (const match of body.matchAll(/\bv-model(?::([a-zA-Z0-9-]+))?/g)) {
-        providedProps.add(match[1] ? kebabToCamelCase(match[1]) : 'modelValue');
-    }
-
-    for (const match of body.matchAll(attrPattern)) {
-        const raw = match[1] ?? '';
-        if (!raw || raw.startsWith('#')) continue;
-        if (raw.startsWith('@')) {
-            const event = kebabToCamelCase(raw.slice(1));
-            // Skip events that look like single-word lowercase listeners.
-            // Vue passes those through to the underlying element, so we
-            // can't tell from Vlossom metadata alone whether they are valid;
-            // flagging them would create constant false positives.
-            if (/^[a-z]+$/.test(event)) continue;
-            if (!eventNames.has(event)) {
+    for (const { name, value } of tag.attributes) {
+        const model = name.match(/^v-model(?::([\w-]+))?/);
+        if (model) {
+            const prop = model[1] ? kebabToCamelCase(model[1]) : 'modelValue';
+            provided.add(prop);
+            if (meta.propsDocumented && !propNames.has(prop)) {
                 issues.push(
                     issue(
-                        'EVENT_EXISTS',
-                        `${meta.name} does not declare event '${event}'.`,
-                        `Use get_vlossom_reference(type:'component', id:'${meta.name}', include:['events']) before binding custom events.`,
-                        line,
+                        'VMODEL_SUPPORT',
+                        'error',
+                        `${meta.name} has no '${prop}' prop for v-model.`,
+                        propsHint,
+                        tag.line,
                     ),
                 );
             }
             continue;
         }
 
-        const prop = raw.startsWith(':') ? raw.slice(1) : raw;
-        // Skip Vue directive bindings (any `v-*`) and the small set of
-        // tag-level attributes accepted by every Vue/HTML element. Those
-        // surfaces are not owned by Vlossom and should not flow through
-        // Vlossom prop validation.
-        if (prop.startsWith('v-')) continue;
-        if (prop.startsWith('data-') || prop.startsWith('aria-')) continue;
-        if (UNIVERSAL_TEMPLATE_ATTRIBUTES.has(prop)) continue;
-        const camelProp = kebabToCamelCase(prop);
-        providedProps.add(camelProp);
-        if (!propNames.has(camelProp)) {
+        const listener = name.match(/^(?:@|v-on:)([\w:-]+)/);
+        if (listener) {
+            const event = normalizeEventName(listener[1] ?? '');
+            // Single-word lowercase listeners (click, focus, keydown) can fall through to the root element.
+            if (/^[a-z]+$/.test(event) || meta.events.length === 0 || eventNames.has(event)) continue;
+            issues.push(
+                issue(
+                    'EVENT_EXISTS',
+                    'warning',
+                    `${meta.name} does not document event '${listener[1]}'.`,
+                    `Documented events: ${[...meta.events.map((entry) => entry.name)].join(', ')}.`,
+                    tag.line,
+                ),
+            );
+            continue;
+        }
+
+        if (name === 'v-bind' || name.startsWith('v-bind=')) {
+            hasSpread = true;
+            continue;
+        }
+        if (name.startsWith('#') || (name.startsWith('v-') && !name.startsWith('v-bind:'))) continue;
+
+        const bound = /^(?::|v-bind:)/.test(name);
+        const prop = kebabToCamelCase(name.replace(/^(?::|v-bind:)/, '').replace(/\..*$/, ''));
+        if (!prop || /^(data|aria)[A-Z-]/.test(prop) || UNIVERSAL_ATTRIBUTES.has(prop)) continue;
+        provided.add(prop);
+        if (!meta.propsDocumented || propNames.has(prop)) continue;
+
+        if (bound) {
+            issues.push(
+                issue('PROP_EXISTS', 'error', `${meta.name} does not declare prop '${prop}'.`, propsHint, tag.line),
+            );
+        } else {
             issues.push(
                 issue(
                     'PROP_EXISTS',
-                    `${meta.name} does not declare prop '${camelProp}'.`,
-                    `Use get_vlossom_reference(type:'component', id:'${meta.name}', include:['props']) and remove or replace this prop.`,
-                    line,
+                    'warning',
+                    `${meta.name} does not declare prop '${prop}'; it falls through as an HTML attribute${value ? '' : ' (boolean)'}.`,
+                    `Keep it only if a fallthrough attribute is intended. ${propsHint}`,
+                    tag.line,
                 ),
             );
         }
     }
 
-    for (const prop of meta.props) {
-        if (!prop.required) continue;
-        if (providedProps.has(prop.name)) continue;
-        issues.push(
-            issue(
-                'PROP_REQUIRED',
-                `${meta.name} requires prop '${prop.name}'.`,
-                `Add '${prop.name}' or choose a different Vlossom component API from get_vlossom_reference.`,
-                line,
-            ),
-        );
-    }
-
-    return issues;
-}
-
-async function validateSlots(code: string, versionContext: VersionContext): Promise<VlossomValidationIssue[]> {
-    const issues: VlossomValidationIssue[] = [];
-    const componentBlockPattern = /<\s*(vs-[a-z0-9-]+|Vs[A-Z][A-Za-z0-9]*)\b[^>]*>([\s\S]*?)<\/\s*\1\s*>/g;
-    for (const match of code.matchAll(componentBlockPattern)) {
-        const rawTag = match[1] ?? '';
-        const meta = await getComponentMeta(rawTag.includes('-') ? kebabToPascalCase(rawTag) : rawTag, versionContext);
-        if (!meta) continue;
-        const allowed = new Set(meta.slots.map((slot) => slot.name));
-        const body = match[2] ?? '';
-        for (const slotMatch of body.matchAll(/<template\s+#([\w-]+)/g)) {
-            const slot = slotMatch[1] ?? '';
-            if (!allowed.has(slot)) {
+    if (meta.propsDocumented && !hasSpread) {
+        for (const prop of meta.props) {
+            if (prop.required && !provided.has(prop.name)) {
                 issues.push(
-                    issue(
-                        'SLOT_EXISTS',
-                        `${meta.name} does not declare slot '${slot}'.`,
-                        `Use one of: ${[...allowed].join(', ') || '(no declared slots)'}.`,
-                        lineNumber(code, (match.index ?? 0) + (slotMatch.index ?? 0)),
-                    ),
+                    issue('PROP_REQUIRED', 'error', `${meta.name} requires prop '${prop.name}'.`, undefined, tag.line),
                 );
             }
         }
@@ -273,39 +124,96 @@ async function validateSlots(code: string, versionContext: VersionContext): Prom
     return issues;
 }
 
-function validateInternalCssSelectors(code: string): VlossomValidationIssue[] {
-    const issues: VlossomValidationIssue[] = [];
-    const pattern = /<style[\s\S]*?\.vs-[\w-]+/gi;
-    for (const match of code.matchAll(pattern)) {
-        issues.push(
+function validateSlots(meta: ComponentMeta, tag: VlossomTag): VlossomValidationIssue[] {
+    if (!tag.inner || meta.slots.length === 0) return [];
+    const isKnown = slotMatcher(meta.slots);
+    return extractSlotUsages(tag.inner)
+        .filter((slot) => !isKnown(slot))
+        .map((slot) =>
             issue(
-                'STYLESET_ONLY',
-                'CSS targets an internal .vs-* selector.',
-                'Use :style-set or --vs-* tokens instead of targeting Vlossom implementation classes.',
-                lineNumber(code, match.index ?? 0),
+                'SLOT_EXISTS',
+                'error',
+                `${meta.name} does not declare slot '${slot}'.`,
+                `Use one of: ${meta.slots.map((entry) => entry.name).join(', ')}.`,
+                tag.line,
             ),
         );
-    }
-    return issues;
+}
+
+function validateInlineStyle(meta: ComponentMeta, tag: VlossomTag, mode: VlossomFirstMode): VlossomValidationIssue[] {
+    if (mode === 'off' || !tag.attributes.some((attribute) => attribute.name === 'style' && attribute.value)) return [];
+    return [
+        issue(
+            'PREFER_STYLE_SET',
+            mode === 'strict' ? 'error' : 'warning',
+            `<${meta.kebabName}> uses inline style="..." instead of :style-set.`,
+            `Move customization into :style-set (get_vlossom_reference include:['styleSet']) or --vs-* tokens.`,
+            tag.line,
+        ),
+    ];
+}
+
+function validateInternalCssSelectors(code: string): VlossomValidationIssue[] {
+    return [...code.matchAll(/<style[\s\S]*?\.vs-[\w-]+/gi)].map((match) =>
+        issue(
+            'STYLESET_ONLY',
+            'error',
+            'CSS targets an internal .vs-* selector.',
+            'Use :style-set or --vs-* tokens instead of Vlossom implementation classes.',
+            lineNumber(code, match.index ?? 0),
+        ),
+    );
 }
 
 export async function validateSfc(code: string, options: SfcValidationOptions): Promise<VlossomValidationIssue[]> {
-    const versionContext = options.versionContext;
-    const issues: VlossomValidationIssue[] = [
-        ...(versionContext ? await validateComponentExistence(code, versionContext) : []),
-        ...(await validateComponentVersions(code, versionContext)),
-        ...(versionContext ? await validateSlots(code, versionContext) : []),
-        ...validateInternalCssSelectors(code),
-        ...(versionContext ? await validateVlossomFirst(code, options.vlossomFirst, versionContext) : []),
-    ];
+    const { versionContext, vlossomFirst } = options;
+    const tags = extractVlossomTags(code);
+    const issues: VlossomValidationIssue[] = [];
+    const checked = new Map<string, ComponentMeta | undefined>();
 
-    for (const tag of extractTags(code)) {
-        if (!versionContext) continue;
-        const meta = await getComponentMeta(tag.tag, versionContext);
-        if (!meta) continue;
-        issues.push(...validateVModel(meta, tag.body, tag.line));
-        issues.push(...validatePropsAndEvents(meta, tag.body, tag.line));
+    for (const { name, line } of [...extractVlossomImports(code), ...tags]) {
+        if (checked.has(name)) continue;
+        const meta = await getComponentMeta(name, versionContext);
+        checked.set(name, meta);
+        if (!meta) {
+            issues.push(
+                issue(
+                    'COMPONENT_EXISTS',
+                    'error',
+                    `Component '${name}' is not present in Vlossom.`,
+                    `Use search_vlossom(query:'${name}') and only returned component ids.`,
+                    line,
+                ),
+            );
+            continue;
+        }
+        const support = getVersionSupport(meta.availableVersion, versionContext);
+        if (support.status === 'unsupported') {
+            issues.push(
+                issue(
+                    'VERSION_UNSUPPORTED',
+                    'error',
+                    `${meta.name} is not available in this version.`,
+                    support.message,
+                    line,
+                ),
+            );
+        }
     }
 
+    for (const tag of tags) {
+        const meta = checked.get(tag.name);
+        if (!meta) continue;
+        issues.push(
+            ...validateAttributes(meta, tag),
+            ...validateSlots(meta, tag),
+            ...validateInlineStyle(meta, tag, vlossomFirst),
+        );
+    }
+
+    issues.push(
+        ...validateInternalCssSelectors(code),
+        ...(await validateVlossomFirst(code, vlossomFirst, versionContext)),
+    );
     return issues;
 }

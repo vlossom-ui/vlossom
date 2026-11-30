@@ -1,48 +1,30 @@
-import { fetchGitHubJson, fetchGitHubRawText, getRawGitHubUrl } from './github-client';
+import { fetchGitHubJson } from './github-client';
 import type { ChangelogData, ChangelogEntryRaw } from '../internal/types';
-import type { ComponentMeta } from '../types/meta';
-import type { VersionContext } from '../internal/types';
-import { getCandidateRefs } from '../internal/version/version-service';
+import { compareVersions } from '../internal/version/version-service';
 
 interface GitHubRelease {
     tag_name: string;
-    name: string | null;
     draft: boolean;
     prerelease: boolean;
     published_at: string | null;
     body: string | null;
 }
 
-let changelogCache: ChangelogData | null = null;
-const sourceCache = new Map<string, string>();
+// Releases for other monorepo packages (e.g. vlossom-mcp-v*) share the repo.
+const VLOSSOM_TAG = /^(?:vlossom-)?v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
 
-export interface ComponentSourceFetchResult {
-    path: string;
-    ref: string;
-    url: string;
-    source: string;
-    fallback?: boolean;
-}
+let changelogPromise: Promise<ChangelogData> | undefined;
 
-function tagToVersion(tag: string): string {
-    return tag.replace(/^(?:.*-)?v/, '');
-}
-
-function parseSemver(version: string): [number, number, number] {
-    const [major, minor, patch] = version
-        .replace(/[^0-9.]/g, '')
-        .split('.')
-        .map(Number);
-    return [major ?? 0, minor ?? 0, patch ?? 0];
-}
-
-function compareSemverDesc(a: string, b: string): number {
-    const av = parseSemver(a);
-    const bv = parseSemver(b);
-    for (let i = 0; i < 3; i += 1) {
-        if (av[i] !== bv[i]) return bv[i] - av[i];
-    }
-    return 0;
+/** Drops markdown links and commit hashes so items stay readable at a fraction of the tokens. */
+function compactItem(item: string): string {
+    return item
+        .replace(/\(\[([0-9a-f]{7,40})\]\([^)]*\)\)/g, '')
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/&gt;/g, '>')
+        .replace(/&lt;/g, '<')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
 }
 
 function parseReleaseBody(body: string | null): Pick<ChangelogEntryRaw, 'breaking' | 'features' | 'fixes'> {
@@ -64,7 +46,8 @@ function parseReleaseBody(body: string | null): Pick<ChangelogEntryRaw, 'breakin
             continue;
         }
 
-        const item = line.replace(/^[-*]\s*/, '').trim();
+        if (!/^[-*]\s/.test(line)) continue;
+        const item = compactItem(line.replace(/^[-*]\s*/, ''));
         if (!item) continue;
 
         if (section === 'breaking') breaking.push(item);
@@ -75,84 +58,35 @@ function parseReleaseBody(body: string | null): Pick<ChangelogEntryRaw, 'breakin
     return { breaking, features, fixes };
 }
 
-function getCurrentVersion(latestVersion: string): string {
-    return latestVersion;
-}
-
-export async function fetchChangelog(): Promise<ChangelogData> {
-    if (changelogCache) return changelogCache;
-
-    const releases = await fetchGitHubJson<GitHubRelease[]>('/releases?per_page=100');
+export function parseReleases(releases: GitHubRelease[]): ChangelogData {
     const entries = releases
-        .filter((release) => !release.draft)
+        .filter((release) => !release.draft && VLOSSOM_TAG.test(release.tag_name))
         .map((release) => {
-            const version = tagToVersion(release.tag_name);
             const parsed = parseReleaseBody(release.body);
+            const empty = parsed.breaking.length + parsed.features.length + parsed.fixes.length === 0;
             return {
-                version,
+                version: release.tag_name.match(VLOSSOM_TAG)?.[1] ?? release.tag_name,
                 date: release.published_at?.slice(0, 10) ?? '',
                 prerelease: release.prerelease,
                 ...parsed,
-                notes: release.body?.trim() || undefined,
+                notes: empty ? release.body?.trim().slice(0, 500) || undefined : undefined,
             } satisfies ChangelogEntryRaw;
         })
-        .sort((a, b) => compareSemverDesc(a.version, b.version));
+        .sort((a, b) => compareVersions(b.version, a.version) ?? 0);
 
-    const latestStable = entries.find((entry) => !entry.prerelease)?.version ?? null;
-    const latestPrerelease = entries.find((entry) => entry.prerelease)?.version ?? null;
-    const latestVersion = entries[0]?.version ?? 'unknown';
-
-    changelogCache = {
-        latestStable,
-        latestPrerelease,
-        latestVersion,
-        currentVersion: getCurrentVersion(latestVersion),
+    return {
+        latestStable: entries.find((entry) => !entry.prerelease)?.version ?? null,
+        latestPrerelease: entries.find((entry) => entry.prerelease)?.version ?? null,
         entries,
     };
-    return changelogCache;
 }
 
-export function getComponentSourcePath(meta: ComponentMeta): string {
-    return `packages/vlossom/src/components/${meta.kebabName}/${meta.name}.vue`;
-}
-
-export function getComponentSourceUrl(meta: ComponentMeta, ref = 'main'): string {
-    return getRawGitHubUrl(getComponentSourcePath(meta), ref);
-}
-
-async function fetchComponentSourceFromRef(path: string, ref: string): Promise<string> {
-    const cacheKey = `${ref}:${path}`;
-    const cached = sourceCache.get(cacheKey);
-    if (cached) return cached;
-
-    const source = await fetchGitHubRawText(path, ref);
-    sourceCache.set(cacheKey, source);
-    return source;
-}
-
-export async function fetchComponentSource(
-    meta: ComponentMeta,
-    versionContext?: VersionContext,
-): Promise<ComponentSourceFetchResult> {
-    const path = getComponentSourcePath(meta);
-    let lastError: unknown;
-    const refs = versionContext?.resolvedRef
-        ? [versionContext.resolvedRef]
-        : getCandidateRefs(versionContext?.detectedVersion);
-
-    for (const ref of refs) {
-        try {
-            return {
-                path,
-                ref,
-                url: getRawGitHubUrl(path, ref),
-                source: await fetchComponentSourceFromRef(path, ref),
-                fallback: Boolean(versionContext?.detectedVersion) && ref === 'main',
-            };
-        } catch (error) {
-            lastError = error;
-        }
-    }
-
-    throw lastError instanceof Error ? lastError : new Error('Failed to fetch component source.');
+export function fetchChangelog(): Promise<ChangelogData> {
+    changelogPromise ??= fetchGitHubJson<GitHubRelease[]>('/releases?per_page=100')
+        .then(parseReleases)
+        .catch((error: unknown) => {
+            changelogPromise = undefined;
+            throw error;
+        });
+    return changelogPromise;
 }

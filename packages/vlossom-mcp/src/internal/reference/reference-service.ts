@@ -1,24 +1,36 @@
-import { getComponentMeta } from '../../services/meta-registry';
-import { getRelationships } from '../../services/relationships-registry';
-import { resolveGitHubVersionContext } from '../../services/github-registry-service';
 import {
-    fetchChangelog,
     fetchComponentSource,
-    getComponentSourcePath,
-    getComponentSourceUrl,
-} from '../../services/github-reference-service';
-import type { ComponentMeta } from '../../types/meta';
-import type { FacadeResultBase, ReferenceInclude, ReferenceType, ResourceLink, VersionContext } from '../types';
-import { getVersionSupport, resolveVersionContext } from '../version/version-service';
-import { getRule } from '../validation/rule-registry';
-import {
+    getComponentIndex,
+    getComponentMeta,
     loadComposables,
     loadCssTokens,
     loadDirectives,
     loadPlugins,
     loadSetupExample,
-    VLOSSOM_OPTIONS,
-} from './reference-data';
+    loadVlossomOptionKeys,
+    normalizeComponentName,
+    resolveGitHubVersionContext,
+} from '../../services/github-registry-service';
+import { fetchChangelog } from '../../services/github-reference-service';
+import { OPTION_DESCRIPTIONS } from '../../data/option-descriptions';
+import type { ComponentMeta, PropMeta } from '../../types/meta';
+import type { NextActionItem } from '../../types/next-action';
+import type {
+    ChangelogEntryRaw,
+    CssToken,
+    FacadeResultBase,
+    ReferenceInclude,
+    ReferenceType,
+    VersionContext,
+} from '../types';
+import {
+    compactVersionContext,
+    compareVersions,
+    resolveVersionContext,
+    unsupportedOnly,
+} from '../version/version-service';
+import { getRule, getRuleRegistry } from '../validation/rule-registry';
+import { brief } from '../utils/brief';
 
 export interface GetVlossomReferenceInput {
     type: ReferenceType;
@@ -26,7 +38,6 @@ export interface GetVlossomReferenceInput {
     include?: ReferenceInclude[];
     version?: string;
     packageJson?: string;
-    language?: 'ko' | 'en';
 }
 
 export interface GetVlossomReferenceResult extends FacadeResultBase {
@@ -37,27 +48,8 @@ export interface GetVlossomReferenceResult extends FacadeResultBase {
     message?: string;
 }
 
-const DEFAULT_COMPONENT_INCLUDE: ReferenceInclude[] = ['summary', 'api', 'rules', 'relationships'];
-
-function kebabToPascalCase(value: string): string {
-    return value
-        .split('-')
-        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-        .join('');
-}
-
-function componentResourceLinks(meta: ComponentMeta): ResourceLink[] {
-    return [
-        {
-            uri: `vlossom://components/${meta.name}`,
-            description: `Component reference for ${meta.name}`,
-        },
-        {
-            uri: 'vlossom://rules/vlossom-first',
-            description: 'Vlossom-first policy for generated UI code',
-        },
-    ];
-}
+const DEFAULT_COMPONENT_INCLUDE: ReferenceInclude[] = ['api', 'examples'];
+const VALIDATE_NEXT: NextActionItem = { tool: 'validate_vlossom_usage', reason: 'validate code that uses this API' };
 
 function notFound(type: ReferenceType, id: string | undefined, message: string): GetVlossomReferenceResult {
     return {
@@ -66,84 +58,77 @@ function notFound(type: ReferenceType, id: string | undefined, message: string):
         type,
         id,
         message,
-        next_actions: [
-            {
-                tool: 'search_vlossom',
-                reason: `search registry-backed ${type} entries and retry with a returned id`,
-            },
-        ],
+        next_actions: [{ tool: 'search_vlossom', reason: `find a valid ${type} id` }],
     };
 }
 
-async function includeComponentField(
+function ok(
+    type: ReferenceType,
+    id: string | undefined,
+    reference: Record<string, unknown>,
+    next_actions: NextActionItem[] = [VALIDATE_NEXT],
+): GetVlossomReferenceResult {
+    return { status: 'ok', found: true, type, id, reference, next_actions };
+}
+
+/** Omits `required:false` and empty defaults; they carry no information. */
+function compactProp(
+    prop: Pick<PropMeta, 'name' | 'type' | 'default' | 'required' | 'description'>,
+): Record<string, unknown> {
+    return {
+        name: prop.name,
+        type: prop.type,
+        default: meaningful(prop.default),
+        ...(prop.required ? { required: true } : {}),
+        description: prop.description,
+    };
+}
+
+function meaningful(value: string): string | undefined {
+    return value && !/^[-—]$/.test(value) ? value : undefined;
+}
+
+function nonEmpty<T>(value: T[]): T[] | undefined {
+    return value.length ? value : undefined;
+}
+
+async function buildComponentReference(
     meta: ComponentMeta,
-    includeSet: Set<ReferenceInclude>,
+    include: Set<ReferenceInclude>,
     versionContext: VersionContext,
 ): Promise<Record<string, unknown>> {
-    const versionSupport = getVersionSupport(meta.availableVersion, versionContext);
+    const api = include.has('api');
     const reference: Record<string, unknown> = {
         name: meta.name,
         kebabName: meta.kebabName,
-        versionSupport,
+        description: meta.description,
+        availableVersion: meta.availableVersion || undefined,
+        versionSupport: unsupportedOnly(meta.availableVersion, versionContext),
     };
 
-    if (includeSet.has('summary')) {
-        reference.summary = {
-            description: meta.description,
-            availableVersion: meta.availableVersion,
-            versionSupport,
-            resourceUri: `vlossom://components/${meta.name}`,
-        };
+    if (api || include.has('props')) {
+        reference.props = meta.propsDocumented ? meta.props.map(compactProp) : undefined;
+        if (!meta.propsDocumented) reference.propsNote = 'No props table in README; read source for props.';
     }
-
-    if (includeSet.has('api')) {
-        reference.api = {
-            props: meta.props,
-            slots: meta.slots,
-            events: meta.events,
-            methods: meta.methods,
-            styleSet: meta.styleSet,
-        };
+    if (api || include.has('events')) {
+        reference.events = nonEmpty(meta.events.map((event) => ({ ...event, payload: meaningful(event.payload) })));
     }
-    if (includeSet.has('props')) reference.props = meta.props;
-    if (includeSet.has('slots')) reference.slots = meta.slots;
-    if (includeSet.has('events')) reference.events = meta.events;
-    if (includeSet.has('methods')) reference.methods = meta.methods;
-    if (includeSet.has('styleSet')) reference.styleSet = meta.styleSet;
-
-    if (includeSet.has('relationships')) {
-        reference.relationships = getRelationships(meta.name);
+    if (api || include.has('slots')) reference.slots = nonEmpty(meta.slots);
+    if (api || include.has('methods')) {
+        reference.methods = nonEmpty(
+            meta.methods.map((method) => ({ ...method, parameters: meaningful(method.parameters) })),
+        );
     }
+    if (api || include.has('styleSet')) reference.styleSet = meta.styleSet.raw || undefined;
+    if (include.has('examples')) reference.example = meta.example || undefined;
 
-    if (includeSet.has('source')) {
+    if (include.has('source')) {
         try {
             reference.source = await fetchComponentSource(meta, versionContext);
         } catch (error) {
-            const path = getComponentSourcePath(meta);
-            reference.source = {
-                path,
-                url: getComponentSourceUrl(meta),
-                missing: true,
-                message: error instanceof Error ? error.message : 'Failed to fetch component source.',
-            };
+            reference.source = { missing: true, message: error instanceof Error ? error.message : 'Source not found.' };
         }
     }
-
-    if (includeSet.has('examples')) {
-        reference.examples = [
-            `<${meta.kebabName}>Content</${meta.kebabName}>`,
-            `import { ${meta.name} } from 'vlossom'`,
-        ];
-    }
-
-    if (includeSet.has('rules')) {
-        reference.rules = [
-            'Use registry-backed Vlossom components before native or third-party UI controls.',
-            'Use :style-set and --vs-* tokens for customization.',
-            'Validate generated code with validate_vlossom_usage before finalizing.',
-        ];
-    }
-
     return reference;
 }
 
@@ -152,45 +137,17 @@ async function componentReference(
     versionContext: VersionContext,
 ): Promise<GetVlossomReferenceResult> {
     if (!input.id) {
-        return notFound('component', input.id, 'Component id is required.');
+        const index = await getComponentIndex(versionContext);
+        return ok('component', undefined, { components: index.map((entry) => entry.name) }, [
+            { tool: 'get_vlossom_reference', reason: 'retry with a component id' },
+        ]);
     }
 
-    const normalized = input.id.includes('-') ? kebabToPascalCase(input.id) : input.id;
-    const meta = await getComponentMeta(normalized, versionContext);
-    if (!meta) {
-        return notFound('component', input.id, `Component '${input.id}' was not found in the Vlossom registry.`);
-    }
+    const meta = await getComponentMeta(normalizeComponentName(input.id), versionContext);
+    if (!meta) return notFound('component', input.id, `Component '${input.id}' was not found.`);
 
-    const include = input.include?.length ? input.include : DEFAULT_COMPONENT_INCLUDE;
-    const reference = await includeComponentField(meta, new Set(include), versionContext);
-    const versionSupport = getVersionSupport(meta.availableVersion, versionContext);
-
-    return {
-        status: 'ok',
-        found: true,
-        type: 'component',
-        id: meta.name,
-        reference,
-        resourceUris: componentResourceLinks(meta),
-        next_actions: [
-            ...(versionSupport.status === 'unsupported'
-                ? [
-                      {
-                          tool: 'get_vlossom_reference',
-                          reason: 'review changelog or upgrade guidance before using this API',
-                      },
-                  ]
-                : []),
-            {
-                tool: 'scaffold_vlossom_code',
-                reason: 'create a Vlossom-native starting point using this exact API',
-            },
-            {
-                tool: 'validate_vlossom_usage',
-                reason: 'validate code that uses this component before finalizing',
-            },
-        ],
-    };
+    const include = new Set(input.include?.length ? input.include : DEFAULT_COMPONENT_INCLUDE);
+    return ok('component', meta.name, await buildComponentReference(meta, include, versionContext));
 }
 
 async function directiveReference(
@@ -199,106 +156,80 @@ async function directiveReference(
 ): Promise<GetVlossomReferenceResult> {
     const directives = await loadDirectives(versionContext);
     if (!input.id) {
-        return {
-            status: 'ok',
-            found: true,
-            type: 'directive',
-            reference: {
+        return ok(
+            'directive',
+            undefined,
+            {
                 directives: directives.map((directive) => ({
-                    ...directive,
-                    versionSupport: getVersionSupport(directive.availableVersion, versionContext),
+                    name: directive.name,
+                    description: brief(directive.description),
+                    versionSupport: unsupportedOnly(directive.availableVersion, versionContext),
                 })),
             },
-            next_actions: [
-                {
-                    tool: 'get_vlossom_reference',
-                    reason: 'retry with a directive id for exact binding options and examples',
-                },
-            ],
-        };
+            [{ tool: 'get_vlossom_reference', reason: 'retry with a directive id for bindings and example' }],
+        );
     }
 
-    const normalized = input.id.startsWith('v-') ? input.id : `v-${input.id.replace(/^vs-/, '')}`;
+    const normalized = input.id.startsWith('v-') ? input.id : `v-${input.id}`;
     const directive = directives.find((entry) => entry.name === normalized || entry.kebabName === input.id);
-    if (!directive) {
-        return notFound('directive', input.id, `Directive '${input.id}' was not found.`);
-    }
+    if (!directive) return notFound('directive', input.id, `Directive '${input.id}' was not found.`);
 
-    return {
-        status: 'ok',
-        found: true,
-        type: 'directive',
-        id: directive.name,
-        reference: {
-            ...directive,
-            versionSupport: getVersionSupport(directive.availableVersion, versionContext),
-        } as unknown as Record<string, unknown>,
-        resourceUris: [{ uri: `vlossom://directives/${directive.name}`, description: 'Directive reference' }],
-        next_actions: [
-            {
-                tool: 'get_vlossom_reference',
-                reason: 'check composable alternatives when programmatic behavior is needed',
-            },
-        ],
-    };
+    return ok('directive', directive.name, {
+        ...directive,
+        versionSupport: unsupportedOnly(directive.availableVersion, versionContext),
+    });
 }
 
 async function composableReference(
     input: GetVlossomReferenceInput,
     versionContext: VersionContext,
 ): Promise<GetVlossomReferenceResult> {
-    const composables = await loadComposables(versionContext);
+    const composables = (await loadComposables(versionContext)).filter((entry) => entry.isPublic);
     if (!input.id) {
-        return {
-            status: 'ok',
-            found: true,
-            type: 'composable',
-            reference: {
+        return ok(
+            'composable',
+            undefined,
+            {
                 composables: composables.map((composable) => ({
-                    ...composable,
-                    versionSupport: getVersionSupport(composable.availableVersion, versionContext),
+                    name: composable.name,
+                    description: brief(composable.description),
+                    versionSupport: unsupportedOnly(composable.availableVersion, versionContext),
                 })),
             },
-            next_actions: [
-                {
-                    tool: 'get_vlossom_reference',
-                    reason: 'retry with a composable id for args, return type, and usage example',
-                },
-            ],
-        };
+            [{ tool: 'get_vlossom_reference', reason: 'retry with a composable id for args and returns' }],
+        );
     }
 
-    const dirName = input.id.startsWith('use')
-        ? input.id
-              .slice(3)
-              .replace(/([A-Z])/g, '-$1')
-              .toLowerCase()
-              .replace(/^-/, '')
-        : input.id;
-    const composable =
-        composables.find((entry) => entry.name === input.id) ??
-        composables.find((entry) => entry.dirName === dirName) ??
-        composables.find((entry) => entry.name.toLowerCase() === input.id?.toLowerCase());
-    if (!composable) {
-        return notFound('composable', input.id, `Composable '${input.id}' was not found.`);
-    }
+    const id = input.id.toLowerCase();
+    const composable = composables.find((entry) => entry.name.toLowerCase() === id || entry.dirName === id);
+    if (!composable) return notFound('composable', input.id, `Public composable '${input.id}' was not found.`);
 
+    return ok('composable', composable.name, {
+        name: composable.name,
+        description: composable.description,
+        availableVersion: composable.availableVersion,
+        versionSupport: unsupportedOnly(composable.availableVersion, versionContext),
+        args: composable.args.map(compactProp),
+        returns: composable.returns,
+        example: composable.example || undefined,
+    });
+}
+
+function paletteSummary(tokens: CssToken[]): Record<string, unknown> {
+    const colors = new Set<string>();
+    const shades = new Set<string>();
+    for (const token of tokens) {
+        const match = token.name.match(/^--vs-([a-z]+)-(\d+)$/);
+        if (match) {
+            colors.add(match[1] ?? '');
+            shades.add(match[2] ?? '');
+        }
+    }
     return {
-        status: 'ok',
-        found: true,
-        type: 'composable',
-        id: composable.name,
-        reference: {
-            ...composable,
-            versionSupport: getVersionSupport(composable.availableVersion, versionContext),
-        } as unknown as Record<string, unknown>,
-        resourceUris: [{ uri: `vlossom://composables/${composable.name}`, description: 'Composable reference' }],
-        next_actions: [
-            {
-                tool: 'get_vlossom_reference',
-                reason: 'check directive alternatives when declarative template behavior is preferred',
-            },
-        ],
+        pattern: '--vs-{color}-{shade}',
+        colors: [...colors],
+        shades: [...shades].sort((a, b) => Number(a) - Number(b)),
+        count: tokens.length,
     };
 }
 
@@ -307,156 +238,130 @@ async function tokenReference(
     versionContext: VersionContext,
 ): Promise<GetVlossomReferenceResult> {
     const tokens = await loadCssTokens(versionContext);
-    const matches = input.id
-        ? tokens.filter((token) => token.name === input.id || token.name.includes(input.id ?? ''))
-        : tokens;
-    if (matches.length === 0) {
-        return notFound('token', input.id, `CSS token '${input.id}' was not found.`);
+    const next: NextActionItem[] = [{ tool: 'scaffold_vlossom_code', reason: 'scaffold a StyleSet with token values' }];
+
+    if (!input.id) {
+        const byCategory: Record<string, Record<string, string>> = {};
+        const dark: Record<string, string> = {};
+        for (const token of tokens) {
+            if (token.category === 'palette') continue;
+            (byCategory[token.category] ??= {})[token.name] = token.defaultValue;
+            if (token.darkValue) dark[token.name] = token.darkValue;
+        }
+        return ok(
+            'token',
+            undefined,
+            {
+                tokens: byCategory,
+                dark: Object.keys(dark).length ? dark : undefined,
+                palette: paletteSummary(tokens.filter((token) => token.category === 'palette')),
+            },
+            next,
+        );
     }
 
-    return {
-        status: 'ok',
-        found: true,
-        type: 'token',
-        id: input.id,
-        reference: { tokens: matches, count: matches.length },
-        resourceUris: [{ uri: 'vlossom://tokens/css', description: 'CSS token reference' }],
-        next_actions: [
-            {
-                tool: 'scaffold_vlossom_code',
-                reason: 'scaffold a StyleSet using token-backed values',
-            },
-        ],
-    };
+    const exact = tokens.find((token) => token.name === input.id);
+    const matches = exact ? [exact] : tokens.filter((token) => token.name.includes(input.id ?? ''));
+    if (matches.length === 0) return notFound('token', input.id, `CSS token '${input.id}' was not found.`);
+    return ok('token', input.id, { tokens: matches }, next);
 }
 
 async function optionReference(
     input: GetVlossomReferenceInput,
     versionContext: VersionContext,
 ): Promise<GetVlossomReferenceResult> {
-    const option = input.id ? VLOSSOM_OPTIONS.find((entry) => entry.name === input.id) : undefined;
-    if (input.id && !option) {
-        return notFound('option', input.id, `createVlossom option '${input.id}' was not found.`);
-    }
-
-    const [pluginsRaw, fullExample] = await Promise.all([
+    const [optionKeys, plugins, setupExample] = await Promise.all([
+        loadVlossomOptionKeys(versionContext),
         loadPlugins(versionContext),
         loadSetupExample(versionContext),
     ]);
-    const plugins = pluginsRaw.map((plugin) => ({
-        ...plugin,
-        versionSupport: getVersionSupport(plugin.availableVersion, versionContext),
+    const options = optionKeys.map((option) => ({
+        name: option.name,
+        type: option.type,
+        required: option.required || undefined,
+        description: OPTION_DESCRIPTIONS[option.name] ?? '',
     }));
+    const next: NextActionItem[] = [
+        { tool: 'validate_vlossom_usage', reason: "validate setup with kind:'project-setup'" },
+    ];
 
-    return {
-        status: 'ok',
-        found: true,
-        type: 'option',
-        id: input.id,
-        reference: {
-            options: option ? [option] : VLOSSOM_OPTIONS,
-            plugins,
-            fullExample,
-        },
-        resourceUris: [
-            {
-                uri: 'vlossom://options/create-vlossom',
-                description: 'createVlossom options reference',
-            },
-        ],
-        next_actions: [
-            {
-                tool: 'validate_vlossom_usage',
-                reason: 'validate package.json and setup files against required Vlossom setup',
-            },
-        ],
-    };
-}
+    if (input.id) {
+        const option = options.find((entry) => entry.name === input.id);
+        if (option) return ok('option', option.name, { option }, next);
 
-async function changelogReference(input: GetVlossomReferenceInput): Promise<GetVlossomReferenceResult> {
-    const data = await fetchChangelog();
-    const entries = input.id ? data.entries.filter((entry) => entry.version === input.id) : data.entries.slice(0, 10);
-    if (input.id && entries.length === 0) {
-        return notFound('changelog', input.id, `Changelog version '${input.id}' was not found.`);
+        const id = input.id.replace(/^\$vs\./, '').replace(/-plugin$/, '');
+        const plugin = plugins.find((entry) => entry.name === id || entry.property === id);
+        if (plugin) {
+            return ok('option', plugin.property, {
+                plugin: { ...plugin, versionSupport: unsupportedOnly(plugin.availableVersion, versionContext) },
+            });
+        }
+        return notFound('option', input.id, `createVlossom option or plugin '${input.id}' was not found.`);
     }
 
-    return {
-        status: 'ok',
-        found: true,
-        type: 'changelog',
-        id: input.id,
-        reference: {
-            currentVersion: data.currentVersion,
-            latestStable: data.latestStable,
-            latestPrerelease: data.latestPrerelease,
-            versions: entries,
+    return ok(
+        'option',
+        undefined,
+        {
+            options,
+            plugins: plugins.map((plugin) => ({
+                property: `$vs.${plugin.property}`,
+                methods: plugin.methods.map((method) => method.name),
+            })),
+            setupExample,
         },
-        resourceUris: [{ uri: 'vlossom://changelog', description: 'Vlossom changelog' }],
-        next_actions: [
-            {
-                tool: 'validate_vlossom_usage',
-                reason: 'validate project setup after reviewing version or migration guidance',
-            },
-        ],
-    };
+        next,
+    );
+}
+
+async function changelogReference(
+    input: GetVlossomReferenceInput,
+    versionContext: VersionContext,
+): Promise<GetVlossomReferenceResult> {
+    const data = await fetchChangelog();
+    const header = { latestStable: data.latestStable, latestPrerelease: data.latestPrerelease };
+    const compact = (entry: ChangelogEntryRaw) => ({
+        version: entry.version,
+        date: entry.date,
+        prerelease: entry.prerelease || undefined,
+        breaking: nonEmpty(entry.breaking),
+        features: nonEmpty(entry.features),
+        fixes: nonEmpty(entry.fixes),
+        notes: entry.notes,
+    });
+
+    if (input.id) {
+        const entry = data.entries.find((candidate) => candidate.version === input.id?.replace(/^v/, ''));
+        if (!entry) return notFound('changelog', input.id, `Changelog version '${input.id}' was not found.`);
+        return ok('changelog', entry.version, { ...header, versions: [compact(entry)] });
+    }
+
+    const detected = versionContext.detectedVersion;
+    const newer = detected
+        ? data.entries.filter((entry) => !entry.prerelease && (compareVersions(entry.version, detected) ?? 0) > 0)
+        : [];
+    return ok('changelog', undefined, {
+        ...header,
+        scope: newer.length ? `releases newer than v${detected}` : 'latest 5 releases',
+        versions: (newer.length ? newer : data.entries.slice(0, 5)).map(compact),
+    });
 }
 
 function ruleReference(input: GetVlossomReferenceInput): GetVlossomReferenceResult {
     if (input.id) {
         const rule = getRule(input.id);
         if (!rule) return notFound('rule', input.id, `Rule '${input.id}' was not found.`);
-        return {
-            status: 'ok',
-            found: true,
-            type: 'rule',
-            id: rule.id,
-            reference: { rule },
-            resourceUris: [
-                {
-                    uri:
-                        rule.id === 'PREFER_VLOSSOM_COMPONENT'
-                            ? 'vlossom://rules/vlossom-first'
-                            : 'vlossom://rules/coding',
-                    description: 'Vlossom coding rule',
-                },
-            ],
-            next_actions: [
-                {
-                    tool: 'validate_vlossom_usage',
-                    reason: 'apply this rule to generated or user-written code',
-                },
-            ],
-        };
+        return ok('rule', rule.id, { rule });
     }
-
-    return {
-        status: 'ok',
-        found: true,
-        type: 'rule',
-        reference: { rules: [getRule('PREFER_VLOSSOM_COMPONENT')] },
-        resourceUris: [
-            { uri: 'vlossom://rules/vlossom-first', description: 'Vlossom-first policy' },
-            { uri: 'vlossom://rules/coding', description: 'Coding rules' },
-        ],
-        next_actions: [
-            {
-                tool: 'validate_vlossom_usage',
-                reason: 'validate code against Vlossom-first and coding rules',
-            },
-        ],
-    };
+    return ok('rule', undefined, { rules: getRuleRegistry() });
 }
 
 export async function getVlossomReference(input: GetVlossomReferenceInput): Promise<GetVlossomReferenceResult> {
-    const unresolvedVersionContext = resolveVersionContext({
-        version: input.version,
-        packageJson: input.packageJson,
-    });
+    const unresolvedVersionContext = resolveVersionContext({ version: input.version, packageJson: input.packageJson });
 
     try {
         const versionContext = await resolveGitHubVersionContext(unresolvedVersionContext);
-
-        const result = await (async (): Promise<GetVlossomReferenceResult> => {
+        const result = await (() => {
             switch (input.type) {
                 case 'component':
                     return componentReference(input, versionContext);
@@ -469,13 +374,12 @@ export async function getVlossomReference(input: GetVlossomReferenceInput): Prom
                 case 'option':
                     return optionReference(input, versionContext);
                 case 'changelog':
-                    return changelogReference(input);
+                    return changelogReference(input, versionContext);
                 case 'rule':
-                    return ruleReference(input);
+                    return Promise.resolve(ruleReference(input));
             }
         })();
-
-        return { ...result, versionContext };
+        return { ...result, versionContext: compactVersionContext(versionContext) };
     } catch (error) {
         const message = error instanceof Error ? error.message : 'GitHub repository data could not be loaded.';
         return {
@@ -484,16 +388,8 @@ export async function getVlossomReference(input: GetVlossomReferenceInput): Prom
             type: input.type,
             id: input.id,
             message,
-            versionContext: {
-                ...unresolvedVersionContext,
-                warnings: [...unresolvedVersionContext.warnings, message],
-            },
-            next_actions: [
-                {
-                    tool: 'search_vlossom',
-                    reason: 'retry when GitHub repository data is reachable or verify the requested Vlossom version/ref',
-                },
-            ],
+            versionContext: compactVersionContext(unresolvedVersionContext),
+            next_actions: [{ tool: 'search_vlossom', reason: 'retry when GitHub is reachable' }],
         };
     }
 }

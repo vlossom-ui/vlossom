@@ -1,12 +1,11 @@
-import { getComponentMeta } from '../../services/meta-registry';
-import type { ComponentSummary } from '../../types/meta';
+import { getComponentIndex } from '../../services/github-registry-service';
 import type { CoverageEntry, VersionContext } from '../types';
-import { toComponentSummary } from '../types';
 
 interface UiPatternCoverage {
     requirement: string;
     keywords: string[];
     components: string[];
+    /** Native tags or third-party tag prefixes that Vlossom replaces. */
     alternatives?: string[];
 }
 
@@ -27,7 +26,7 @@ export const UI_PATTERN_COVERAGE: UiPatternCoverage[] = [
         requirement: 'textarea',
         keywords: ['textarea', 'multiline', 'comment', 'description'],
         components: ['VsTextarea'],
-        alternatives: ['textarea', 'el-input[type=textarea]', 'v-textarea', 'n-input'],
+        alternatives: ['textarea', 'v-textarea'],
     },
     {
         requirement: 'select and dropdown',
@@ -36,34 +35,46 @@ export const UI_PATTERN_COVERAGE: UiPatternCoverage[] = [
         alternatives: ['select', 'el-select', 'v-select', 'n-select', 'a-select'],
     },
     {
+        requirement: 'date and time input',
+        keywords: ['date', 'time', 'calendar', 'datetime'],
+        components: ['VsDatePicker'],
+        alternatives: ['el-date-picker', 'v-date-picker', 'n-date-picker', 'a-date-picker'],
+    },
+    {
         requirement: 'checkbox selection',
         keywords: ['checkbox', 'multi select', 'check'],
-        components: ['VsCheckbox'],
-        alternatives: ['input[type=checkbox]', 'el-checkbox', 'v-checkbox', 'n-checkbox'],
+        components: ['VsCheckbox', 'VsCheckboxSet'],
+        alternatives: ['el-checkbox', 'v-checkbox', 'n-checkbox'],
     },
     {
         requirement: 'radio selection',
         keywords: ['radio', 'single choice'],
-        components: ['VsRadio'],
-        alternatives: ['input[type=radio]', 'el-radio', 'v-radio', 'n-radio'],
+        components: ['VsRadio', 'VsRadioSet'],
+        alternatives: ['el-radio', 'v-radio', 'n-radio'],
     },
     {
         requirement: 'toggle or switch',
         keywords: ['switch', 'toggle', 'on off', 'enable', 'disable'],
         components: ['VsSwitch', 'VsToggle'],
-        alternatives: ['input[type=checkbox]', 'el-switch', 'v-switch', 'n-switch'],
+        alternatives: ['el-switch', 'v-switch', 'n-switch'],
     },
     {
         requirement: 'form validation',
         keywords: ['form', 'validation', 'validate', 'required'],
-        components: ['VsForm', 'VsInput', 'VsSelect', 'VsCheckbox', 'VsRadio'],
+        components: ['VsForm'],
         alternatives: ['form'],
     },
     {
         requirement: 'data table',
-        keywords: ['table', 'grid data', 'rows', 'columns', 'pagination'],
-        components: ['VsTable', 'VsPagination'],
+        keywords: ['table', 'grid data', 'rows', 'columns'],
+        components: ['VsTable'],
         alternatives: ['table', 'el-table', 'v-data-table', 'n-data-table', 'a-table'],
+    },
+    {
+        requirement: 'pagination',
+        keywords: ['pagination', 'paging', 'pages'],
+        components: ['VsPagination'],
+        alternatives: ['el-pagination', 'v-pagination', 'n-pagination', 'a-pagination'],
     },
     {
         requirement: 'modal dialog',
@@ -78,10 +89,28 @@ export const UI_PATTERN_COVERAGE: UiPatternCoverage[] = [
         alternatives: ['el-drawer', 'v-navigation-drawer', 'n-drawer', 'a-drawer'],
     },
     {
+        requirement: 'notification',
+        keywords: ['toast', 'notification', 'snackbar', 'alert', 'message'],
+        components: ['VsToast', 'VsMessage'],
+        alternatives: ['el-alert', 'v-snackbar', 'v-alert', 'n-alert', 'a-alert'],
+    },
+    {
+        requirement: 'tooltip',
+        keywords: ['tooltip', 'hint', 'popover'],
+        components: ['VsTooltip'],
+        alternatives: ['el-tooltip', 'v-tooltip', 'n-tooltip', 'a-tooltip'],
+    },
+    {
         requirement: 'tabs',
         keywords: ['tabs', 'tabbed', 'sections'],
         components: ['VsTabs'],
         alternatives: ['el-tabs', 'v-tabs', 'n-tabs', 'a-tabs'],
+    },
+    {
+        requirement: 'steps or wizard',
+        keywords: ['steps', 'stepper', 'wizard'],
+        components: ['VsSteps'],
+        alternatives: ['el-steps', 'v-stepper', 'n-steps', 'a-steps'],
     },
     {
         requirement: 'breadcrumb navigation',
@@ -104,20 +133,25 @@ export const UI_PATTERN_COVERAGE: UiPatternCoverage[] = [
     {
         requirement: 'file upload',
         keywords: ['file', 'upload', 'dropzone', 'drag and drop'],
-        components: ['VsFileDrop'],
-        alternatives: ['input[type=file]', 'el-upload', 'v-file-input', 'n-upload'],
+        components: ['VsFileInput', 'VsFileDrop'],
+        alternatives: ['el-upload', 'v-file-input', 'n-upload'],
+    },
+    {
+        requirement: 'tags and avatars',
+        keywords: ['chip', 'tag', 'badge', 'avatar'],
+        components: ['VsChip', 'VsAvatar'],
+        alternatives: ['el-tag', 'v-chip', 'n-tag', 'a-tag', 'el-avatar', 'v-avatar'],
     },
     {
         requirement: 'page layout',
         keywords: ['layout', 'page', 'header', 'footer', 'responsive', 'grid'],
-        components: ['VsPage', 'VsLayout', 'VsHeader', 'VsFooter', 'VsGrid', 'VsResponsive'],
-        alternatives: ['div', 'section', 'header', 'footer'],
+        components: ['VsLayout', 'VsHeader', 'VsFooter', 'VsContainer', 'VsPage', 'VsGrid'],
     },
 ];
 
-async function componentSummaries(names: string[], versionContext: VersionContext): Promise<ComponentSummary[]> {
-    const metas = await Promise.all(names.map((name) => getComponentMeta(name, versionContext)));
-    return metas.filter((meta): meta is NonNullable<typeof meta> => meta !== undefined).map(toComponentSummary);
+async function existingComponents(names: string[], versionContext: VersionContext): Promise<string[]> {
+    const index = new Set((await getComponentIndex(versionContext)).map((entry) => entry.name));
+    return names.filter((name) => index.has(name));
 }
 
 export async function resolveCoverage(description: string, versionContext: VersionContext): Promise<CoverageEntry[]> {
@@ -125,45 +159,21 @@ export async function resolveCoverage(description: string, versionContext: Versi
     const matchingPatterns = UI_PATTERN_COVERAGE.filter((pattern) =>
         pattern.keywords.some((keyword) => query.includes(keyword)),
     );
-    const entries = await Promise.all(
+    return Promise.all(
         matchingPatterns.map(async (pattern) => {
-            const components = await componentSummaries(pattern.components, versionContext);
-            return {
-                requirement: pattern.requirement,
-                covered: components.length > 0,
-                components,
-                alternatives: pattern.alternatives,
-                confidence: components.length > 0 ? ('direct' as const) : ('none' as const),
-                notes:
-                    components.length > 0
-                        ? 'Covered by registry-backed Vlossom components.'
-                        : 'No registry-backed Vlossom component is available for this requirement.',
-            };
+            const components = await existingComponents(pattern.components, versionContext);
+            return { requirement: pattern.requirement, covered: components.length > 0, components };
         }),
     );
-
-    return entries;
 }
 
 export async function findCoverageForAlternative(
-    tagOrImport: string,
+    tag: string,
     versionContext: VersionContext,
 ): Promise<CoverageEntry | undefined> {
-    const normalized = tagOrImport.toLowerCase();
-    const pattern = UI_PATTERN_COVERAGE.find((entry) =>
-        entry.alternatives?.some((alternative) => normalized.includes(alternative.toLowerCase())),
-    );
+    const normalized = tag.toLowerCase();
+    const pattern = UI_PATTERN_COVERAGE.find((entry) => entry.alternatives?.includes(normalized));
     if (!pattern) return undefined;
-
-    const components = await componentSummaries(pattern.components, versionContext);
-    if (components.length === 0) return undefined;
-
-    return {
-        requirement: pattern.requirement,
-        covered: true,
-        components,
-        alternatives: pattern.alternatives,
-        confidence: 'direct',
-        notes: 'A Vlossom equivalent exists for this UI pattern.',
-    };
+    const components = await existingComponents(pattern.components, versionContext);
+    return components.length ? { requirement: pattern.requirement, covered: true, components } : undefined;
 }

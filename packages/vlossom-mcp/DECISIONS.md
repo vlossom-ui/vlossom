@@ -5,6 +5,68 @@
 
 ---
 
+## 결정 82: SDK v2 전환, 토큰 축소, vlossom 동기화 테스트 (#505, #507, #586, #734)
+
+**날짜**: 2026-11-30
+
+**배경**:
+
+- #505: 응답이 크고 중복이 많았다. `content` 텍스트와 `structuredContent`가 같은 데이터를 담고, 세션 단위로 누적되는 `_meta` 스텝 기록, 모든 응답의 `resourceUris`, 고정 `rules` 문자열이 붙었다. 토큰은 컴포넌트 목록 약 6.2k, composable 인덱스 약 8.3k, 변경 이력 약 8k, 토큰 목록 약 5.6k였다.
+- #507: MCP 2026-07-28 스펙에서 `initialize`와 세션이 사라지고(stateless), 목록·읽기 결과에 `ttlMs`/`cacheScope`가 생기고, `_meta` 키가 예약되었다. SDK v1(`@modelcontextprotocol/sdk`)은 2025-11-25까지만 지원한다.
+- #586: 검증과 메타데이터가 부정확했다.
+    - 따옴표 안 단어(`label="Choose your fruit"`의 `your`)가 prop으로 오탐되었다.
+    - kebab 이벤트(`click-option`)를 camelCase와 비교했다.
+    - StyleSet 검증이 v1 형태(`variables`/`component`)를 기준으로 해서 v2의 루트 CSS 키(`width`)를 오류로 보았다.
+    - 디렉터리 기반 인덱스라 `VsCheckboxSet` 같은 하위 컴포넌트를 찾지 못했다.
+    - 수동 관계 데이터에 제거된 `VsVisibleRender`가 남아 있었다.
+- #734: 마이그레이션과 셋업 흐름이 최신 안정 버전을 알지 못했다. 변경 이력 파싱이 `vlossom-mcp-v*` 릴리스를 섞어서 계산했다.
+- 추가 점검에서 드러난 drift:
+    - 디렉티브 README의 `## Binding`, composable README의 `## Return Refs`/`## Return Methods`를 파서가 읽지 못했다.
+    - 다크 토큰 셀렉터 `.vs-dark`를 인식하지 못했다.
+    - 셋업 검증과 스캐폴드가 더 이상 필요 없는 tailwindcss를 요구했다.
+    - `createVlossom` 옵션 목록에 `messages`가 빠져 있었다.
+
+**변경 내용**:
+
+- **SDK와 프로토콜**
+    - `@modelcontextprotocol/server` 2.x와 zod 4로 전환했다. `serveStdio`가 2026-07-28과 2025-11-25 클라이언트를 모두 처리한다. Node 24+가 필요하다.
+    - 세션 스텝퍼, 커스텀 `_meta`, `VLOSSOM_MCP_SESSION_TIMEOUT`를 삭제했다.
+    - 목록에 cache hint를 붙였고, 도구에 read-only annotation을 붙였다.
+- **응답 축소**
+    - 응답에서 `resourceUris`와 고정 rules 문자열을 뺐다.
+    - `versionContext`는 빈 필드를 생략한다. `versionSupport`는 사용 불가일 때만 붙인다.
+    - 검색 결과는 id와 한 줄 설명, 카테고리만 담는다. 설명은 루트 README 카탈로그에서 가져온다.
+    - 컴포넌트 레퍼런스 기본값은 `['api','examples']`이고, `include`로 필드를 고른다.
+    - id가 없으면 인덱스를 반환한다. 토큰은 카테고리별 맵과 팔레트 요약, 옵션은 플러그인 메서드 이름이다.
+    - 변경 이력은 감지된 버전 이후 릴리스만 반환하고, 링크와 커밋 해시를 제거한다.
+- **소스 수집과 파싱**
+    - GitHub 트리 API 한 번으로 ref의 파일 목록을 얻는다. 컴포넌트 인덱스는 `component-map.ts`에서 만든다.
+    - `createVlossom` 옵션 키는 `declaration/types.ts`에서 읽는다. 설명만 `src/data/option-descriptions.ts`에 둔다.
+- **검증**
+    - 따옴표를 인식하는 `template-parser.ts`를 추가했다.
+    - 알 수 없는 정적 속성은 fallthrough 경고로, 바인딩 prop은 오류로 처리한다. 문서화되지 않은 이벤트는 경고다.
+    - `v-slot:`과 동적 슬롯(`header-[key]`)을 지원한다.
+    - StyleSet 검증은 v2 기준이다. 선언된 `$` 키를 확인하고, 레거시 키는 오류로 처리한다.
+- **버전 정보**
+    - npm dist-tags로 `latestStable`을 구한다. setup/migration 검색, project-setup 검증, 셋업 스캐폴드에 반영한다.
+    - `^`/`~` 범위는 허용되는 최신 안정 버전으로 해석한다.
+- **삭제**
+    - `component-relationships.ts`, `relationships-registry.ts`, `meta-registry.ts`, `reference-data.ts`, 개별 scaffolder 3개, `vlossom://decisions` 리소스를 삭제했다. 리소스 쪽은 배포 패키지에 `DECISIONS.md`가 없었다.
+    - 사용되지 않던 입력(`language`, `mode`, `policy`, `output`, `vueStyle` 등)을 삭제했다.
+- **테스트**
+    - `test/helpers/local-github.ts`가 GitHub와 npm 요청을 로컬 모노레포 파일로 응답한다.
+    - `test/vlossom-sync.test.ts`는 런타임 코드 경로로 현재 `packages/vlossom`을 파싱한다. 컴포넌트, README 카탈로그, Basic Usage 예제, 큐레이션 이름, 옵션 키, 셋업 예제를 검사한다.
+    - 이 테스트로 vlossom 루트 README의 `vs-visible-render` 잔존과 `vs-file-input` 누락을 찾아 함께 고쳤다.
+
+**결정**: 4개 도구 계약은 유지하고, 내부는 "작은 인덱스, 요청할 때만 상세" 구조로 바꾼다. 수동 데이터는 줄이고, 남은 수동 데이터는 동기화 테스트로 vlossom 소스와 대조한다.
+
+**근거**:
+
+- 같은 4개 도구 호출 세트의 추정 토큰이 약 43.1k에서 약 9.2k로 줄었다(`pnpm measure` 기준). 컴포넌트 레퍼런스는 실제 예제와 events, slots, methods를 포함하면서도 더 작아졌다.
+- 동기화 테스트는 CI에서 매 push마다 돈다. 따라서 vlossom 문서나 구조가 바뀌어 MCP 파서가 놓치게 되면 바로 실패한다.
+
+---
+
 ## 결정 81: Plugin `availableVersion` 추출과 setup example의 runtime 도출
 
 **날짜**: 2026-05-08
@@ -18,8 +80,8 @@
 
 - `internal/types.ts`: `VlossomPluginMeta`에 `availableVersion: string` 필드 추가.
 - `services/github-registry-service.ts`:
-  - `parsePluginReadme`가 `**Available Version**` 라인을 컴포넌트 파서와 같은 regex로 추출.
-  - `loadSetupExample(versionContext)` 신설 — `packages/vlossom/README.md`를 fetch, `## Setup` 헤더 뒤의 첫 fenced block을 `extractFenceAfter`로 추출. ref 단위 캐시(`setupExampleCache`)와 README가 도달 불가 / 섹션 누락 시 fallback 문자열(`SETUP_EXAMPLE_FALLBACK`) 제공.
+    - `parsePluginReadme`가 `**Available Version**` 라인을 컴포넌트 파서와 같은 regex로 추출.
+    - `loadSetupExample(versionContext)` 신설 — `packages/vlossom/README.md`를 fetch, `## Setup` 헤더 뒤의 첫 fenced block을 `extractFenceAfter`로 추출. ref 단위 캐시(`setupExampleCache`)와 README가 도달 불가 / 섹션 누락 시 fallback 문자열(`SETUP_EXAMPLE_FALLBACK`) 제공.
 - `reference-data.ts`: 정적 `VLOSSOM_SETUP_EXAMPLE` 제거. `loadSetupExample`을 re-export.
 - `reference-service.optionReference`: `loadPlugins` + `loadSetupExample`을 `Promise.all`로 동시 호출. 각 plugin에 `versionSupport: getVersionSupport(plugin.availableVersion, versionContext)`를 주입. `fullExample`은 동적 문자열로 반환.
 - `internal/scaffold/project-setup-scaffolder.ts`: 이전에 `VLOSSOM_SETUP_EXAMPLE`을 참조하던 vite 케이스에 inline `VITE_SETUP_TEMPLATE`을 둠. scaffold는 user version에 맞춰 변동될 필요가 없는 starter 템플릿이라 reference 경로와 분리.
@@ -40,20 +102,20 @@
 1. `VLOSSOM_PLUGINS`(약 100줄): toast / modal / alert / confirm / prompt 다섯 플러그인의 `name` / `property` / `methods` / `example`을 손으로 유지. PR #413 review에서 실제로 method 시그니처가 invented되어 있었음(`open(component)` 등 vlossom 본체에 없는 API). hand-curated copy가 그대로 LLM에 노출되어 잘못된 코드를 유도할 수 있음.
 2. `github-registry-service.PUBLIC_COMPOSABLES`(19개 set): 어떤 composable이 public surface인지 결정하는 화이트리스트. 실제 source of truth는 `composables/index.ts`의 `export * from './<dir>/...'` 라인. 새 composable이 public이 되면 두 곳을 모두 손봐야 함.
 
-| #  | 옵션                                                       | 검토 결과                                                                                                       |
-| -- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| 1  | hand-curated 데이터 유지, 검토 cadence로 drift 관리        | ❌ PR #413에서 이미 drift 발생. 정기 검토만으로는 또 발생.                                                       |
-| 2  | vlossom 본체에 별도 metadata API 추가 후 fetch             | ❌ vlossom 본체에 새 책임을 강제. over-engineering.                                                             |
-| 3  | runtime GitHub fetch로 source-of-truth에서 직접 도출       | ✅ 채택 — 컴포넌트/디렉티브와 동일 패턴. drift 영구 차단.                                                        |
+| #   | 옵션                                                 | 검토 결과                                                  |
+| --- | ---------------------------------------------------- | ---------------------------------------------------------- |
+| 1   | hand-curated 데이터 유지, 검토 cadence로 drift 관리  | ❌ PR #413에서 이미 drift 발생. 정기 검토만으로는 또 발생. |
+| 2   | vlossom 본체에 별도 metadata API 추가 후 fetch       | ❌ vlossom 본체에 새 책임을 강제. over-engineering.        |
+| 3   | runtime GitHub fetch로 source-of-truth에서 직접 도출 | ✅ 채택 — 컴포넌트/디렉티브와 동일 패턴. drift 영구 차단.  |
 
 **변경 내용**:
 
 - `services/github-registry-service.ts`:
-  - `PLUGINS_PATH` / `pluginCache` 신설.
-  - `parsePluginReadme(readme, property)` — `## Methods` 표(Method / Parameters / Description)와 `## Basic Usage` fenced block을 파싱. Parameters는 타입 신호를 제거한 이름 리스트로 단순화(`message: string | Component` → `message`).
-  - `loadPlugins(versionContext)` — `packages/vlossom/src/plugins/*-plugin/README.md`를 fetch, 캐시는 ref 단위.
-  - `loadPublicComposableDirs(ref)` — `composables/index.ts`의 export 라인을 정규식으로 파싱해 dir set 생성.
-  - `parseComposableReadme`의 `PUBLIC_COMPOSABLES.has(dirName)` 호출을 파라미터로 받은 `isPublic`로 교체.
+    - `PLUGINS_PATH` / `pluginCache` 신설.
+    - `parsePluginReadme(readme, property)` — `## Methods` 표(Method / Parameters / Description)와 `## Basic Usage` fenced block을 파싱. Parameters는 타입 신호를 제거한 이름 리스트로 단순화(`message: string | Component` → `message`).
+    - `loadPlugins(versionContext)` — `packages/vlossom/src/plugins/*-plugin/README.md`를 fetch, 캐시는 ref 단위.
+    - `loadPublicComposableDirs(ref)` — `composables/index.ts`의 export 라인을 정규식으로 파싱해 dir set 생성.
+    - `parseComposableReadme`의 `PUBLIC_COMPOSABLES.has(dirName)` 호출을 파라미터로 받은 `isPublic`로 교체.
 - `reference-data.ts`: 정적 `VLOSSOM_PLUGINS` 제거. `loadPlugins`를 re-export.
 - `reference-service.ts`: `optionReference`를 async화하고 `loadPlugins(versionContext)` 호출로 변경.
 - `test/github-registry-service.test.ts`: 두 fixture 테스트 추가(plugin parser, 동적 public-composables 필터).
@@ -70,20 +132,20 @@
 
 **배경**: `packages/vlossom`은 release-please-action(@v4) + Release PR + dist-tag-aware `pnpm publish` 흐름으로 자동 배포되는 반면, `packages/vlossom-mcp`는 `package.json`의 `release:patch / release:minor / release:major` 수동 스크립트로만 배포 가능했다. 두 패키지가 동일 monorepo 안에 있으면서 한쪽만 수동 release인 상태는 일관성·실수 위험 양쪽에서 문제가 된다.
 
-| #  | 옵션                                                                | 검토 결과                                                                                                          |
-| -- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| 1  | 수동 `release:*` 스크립트 유지                                       | ❌ release-please의 changelog 자동 생성·버전 bump PR 흐름과 단절. 두 패키지에 두 다른 멘탈 모델.                    |
-| 2  | release-please-config에 `packages/vlossom-mcp` 추가, publish job 신설| ✅ 채택 — 두 패키지가 동일한 PR-driven release 흐름을 공유. 수동 스크립트 폐기.                                     |
-| 3  | 별도 manifest로 분리                                                 | ❌ release-please는 단일 manifest로 multi-package 지원이 표준 — 분리하면 도구 친화도 떨어짐.                       |
+| #   | 옵션                                                                  | 검토 결과                                                                                        |
+| --- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 1   | 수동 `release:*` 스크립트 유지                                        | ❌ release-please의 changelog 자동 생성·버전 bump PR 흐름과 단절. 두 패키지에 두 다른 멘탈 모델. |
+| 2   | release-please-config에 `packages/vlossom-mcp` 추가, publish job 신설 | ✅ 채택 — 두 패키지가 동일한 PR-driven release 흐름을 공유. 수동 스크립트 폐기.                  |
+| 3   | 별도 manifest로 분리                                                  | ❌ release-please는 단일 manifest로 multi-package 지원이 표준 — 분리하면 도구 친화도 떨어짐.     |
 
 **변경 내용**:
 
 - `release-please-config.json`: `packages/vlossom-mcp` 항목 추가, `prerelease: false` 명시(vlossom의 beta 채널과 구분).
 - `release-please-manifest.json`: 현재 published 버전 `0.13.1` seed.
 - `.github/workflows/release-please.yml`:
-  - 단일 `ok-to-deploy` boolean을 패키지별 `vlossom-released` / `vlossom-mcp-released` outputs로 분리.
-  - 머리 commit prefix 필터를 `refactor` / `revert`까지 확장(본 PR이 두 prefix 모두 사용).
-  - `publish-vlossom-mcp` job 신설 — `npm ci` → `npm run build` → dist-tag-aware `npm publish` (prerelease 시 `--tag <token>`).
+    - 단일 `ok-to-deploy` boolean을 패키지별 `vlossom-released` / `vlossom-mcp-released` outputs로 분리.
+    - 머리 commit prefix 필터를 `refactor` / `revert`까지 확장(본 PR이 두 prefix 모두 사용).
+    - `publish-vlossom-mcp` job 신설 — `npm ci` → `npm run build` → dist-tag-aware `npm publish` (prerelease 시 `--tag <token>`).
 - `.github/workflows/ci.yml`: `vlossom-mcp-test` job 신설로 publish 전 보호.
 - `packages/vlossom-mcp/package.json`: 수동 `release:patch / minor / major` 스크립트 제거. `prepublishOnly: npm run verify`는 유지.
 - NPM token은 기존 `VLOSSOM_NPM_TOKEN` secret 재사용.
@@ -104,20 +166,20 @@
 
 코멘트당 1 commit으로 분리해 다음 순서로 반영했다 (P1 → P2 → P3 → P4 → P5):
 
-| #  | Commit                                                                | 대응 코멘트                                                              |
-| -- | --------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| 1  | revert(skills): restore /doc-amend numbering                          | P1 — `.claude/skills/README.md`의 의미 없는 numbering 변경 되돌림        |
-| 2  | docs(vlossom-mcp): drop unused .ko.md doc variants                    | P1 — `README.ko.md` / `CLAUDE.ko.md` 제거 + 의존 참조 정리               |
-| 3  | chore(vlossom-mcp): inline dist cleanup                               | P3 — `scripts/clean-dist.ts` 제거, `package.json` 인라인 처리            |
-| 4  | refactor(vlossom-mcp): drop hand-curated MIGRATION_STEPS              | P2 — 버전별 migration steps 정적 데이터 제거, 에이전트 추론에 위임       |
-| 5  | fix(vlossom-mcp): align VLOSSOM_PLUGINS with real plugin APIs         | P1 — Toast/Modal/Alert/Confirm/Prompt 실제 API와 정렬                    |
-| 6  | refactor(vlossom-mcp): replace concrete coding rules                  | P1 — 12개의 콘크리트 규칙을 5개의 scaffolding 명제로 단순화              |
-| 7  | feat(vlossom-mcp): broaden search synonyms                            | P4 — breadcrumb/fab/snack/searchbar/data-table 등 도메인 어휘 추가       |
-| 8  | refactor(vlossom-mcp): move synonym-expander into utils/              | P3 — domain-agnostic helper를 `internal/utils/`로 이동                   |
-| 9  | refactor(vlossom-mcp): split component-relationships data             | P5 — `src/data/component-relationships.ts`로 데이터 분리                 |
-| 10 | refactor(vlossom-mcp): drop Vue-owned keyword enumerations            | P2 — `VUE_DIRECTIVES` / `COMMON_DOM_EVENTS` 제거, prefix 기반 필터로 대체|
-| 11 | feat(vlossom-mcp): broaden Vlossom-first detection                    | P1 — 3rd-party 라이브러리/태그 확장, `PREFER_STYLE_SET` 검출 추가        |
-| 12 | refactor(vlossom-mcp): metadata-driven component-usage scaffolder     | P5 — 하드코딩 템플릿 제거, registry meta 기반 생성                       |
+| #   | Commit                                                            | 대응 코멘트                                                               |
+| --- | ----------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 1   | revert(skills): restore /doc-amend numbering                      | P1 — `.claude/skills/README.md`의 의미 없는 numbering 변경 되돌림         |
+| 2   | docs(vlossom-mcp): drop unused .ko.md doc variants                | P1 — `README.ko.md` / `CLAUDE.ko.md` 제거 + 의존 참조 정리                |
+| 3   | chore(vlossom-mcp): inline dist cleanup                           | P3 — `scripts/clean-dist.ts` 제거, `package.json` 인라인 처리             |
+| 4   | refactor(vlossom-mcp): drop hand-curated MIGRATION_STEPS          | P2 — 버전별 migration steps 정적 데이터 제거, 에이전트 추론에 위임        |
+| 5   | fix(vlossom-mcp): align VLOSSOM_PLUGINS with real plugin APIs     | P1 — Toast/Modal/Alert/Confirm/Prompt 실제 API와 정렬                     |
+| 6   | refactor(vlossom-mcp): replace concrete coding rules              | P1 — 12개의 콘크리트 규칙을 5개의 scaffolding 명제로 단순화               |
+| 7   | feat(vlossom-mcp): broaden search synonyms                        | P4 — breadcrumb/fab/snack/searchbar/data-table 등 도메인 어휘 추가        |
+| 8   | refactor(vlossom-mcp): move synonym-expander into utils/          | P3 — domain-agnostic helper를 `internal/utils/`로 이동                    |
+| 9   | refactor(vlossom-mcp): split component-relationships data         | P5 — `src/data/component-relationships.ts`로 데이터 분리                  |
+| 10  | refactor(vlossom-mcp): drop Vue-owned keyword enumerations        | P2 — `VUE_DIRECTIVES` / `COMMON_DOM_EVENTS` 제거, prefix 기반 필터로 대체 |
+| 11  | feat(vlossom-mcp): broaden Vlossom-first detection                | P1 — 3rd-party 라이브러리/태그 확장, `PREFER_STYLE_SET` 검출 추가         |
+| 12  | refactor(vlossom-mcp): metadata-driven component-usage scaffolder | P5 — 하드코딩 템플릿 제거, registry meta 기반 생성                        |
 
 **결정**: 리뷰 follow-up은 코멘트당 1 commit으로 분리하고, 본 PR scope 안에서 처리한다.
 
