@@ -16,7 +16,7 @@ describe('useFileRules', () => {
             const { requiredCheck } = useFileRules(ref(''), ref(true), NO_MAX, NO_MIN);
 
             // when, then
-            expect(requiredCheck([])).toBe('required');
+            expect(requiredCheck([])).toBe('Required');
         });
 
         it('required가 true이고 파일이 있으면 빈 문자열을 반환한다', () => {
@@ -42,7 +42,7 @@ describe('useFileRules', () => {
             const { maxCheck } = useFileRules(ref(''), ref(false), ref(1), NO_MIN);
 
             // when, then
-            expect(maxCheck([createFile('a.png'), createFile('b.png')])).toBe('You can only upload up to 1 files');
+            expect(maxCheck([createFile('a.png'), createFile('b.png')])).toBe('You can only upload up to 1 file');
         });
 
         it('파일 수가 max 이하이면 빈 문자열을 반환한다', () => {
