@@ -1,21 +1,22 @@
 <template>
     <div class="vs-table-pagination">
         <div class="vs-table-pagination-info">
-            <vs-select
-                v-if="options.showPageSizeSelect"
-                :options="pageSizeOptions"
-                :model-value="pageSize"
-                :color-scheme
-                :style-set="styleSet.$pageSizeSelect"
-                :disabled="loading"
-                :size
-                option-label="label"
-                option-value="value"
-                no-clear
-                no-label
-                no-messages
-                @update:model-value="$emit('update:pageSize', $event)"
-            />
+            <vs-form-exclude v-if="options.showPageSizeSelect">
+                <vs-select
+                    :options="pageSizeOptions"
+                    :model-value="pageSize"
+                    :color-scheme
+                    :style-set="styleSet.$pageSizeSelect"
+                    :disabled="loading"
+                    :size
+                    option-label="label"
+                    option-value="value"
+                    no-clear
+                    no-label
+                    no-messages
+                    @update:model-value="$emit('update:pageSize', $event)"
+                />
+            </vs-form-exclude>
             <span v-if="options.showTotal" class="vs-total-items">
                 {{
                     formatMessage(optionMessages.VS_TABLE_ITEMS_SUMMARY, {
@@ -49,9 +50,10 @@ import type { VsTablePageSizeOptions, VsTablePaginationOptions, VsTableStyleSet 
 
 import VsPagination from '@/components/vs-pagination/VsPagination.vue';
 import VsSelect from '@/components/vs-select/VsSelect.vue';
+import VsFormExclude from '@/components/vs-form/VsFormExclude';
 
 export default defineComponent({
-    components: { VsPagination, VsSelect },
+    components: { VsFormExclude, VsPagination, VsSelect },
     props: {
         options: { type: Object as PropType<VsTablePaginationOptions>, default: () => ({}) },
         page: { type: Number, default: 0 },

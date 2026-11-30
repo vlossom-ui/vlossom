@@ -1,5 +1,5 @@
 import { type Ref, inject, onMounted, onBeforeUnmount, watch } from 'vue';
-import { FORM_STORE_KEY, type FormInputEntry } from '@/declaration';
+import { FORM_EXCLUDE_KEY, FORM_STORE_KEY, type FormInputEntry } from '@/declaration';
 import { FormStore } from '@/stores';
 
 export function useInputForm(
@@ -14,6 +14,15 @@ export function useInputForm(
         FORM_STORE_KEY,
         FormStore.getDefaultFormStore(), // for no provide error
     );
+
+    const formStoreState = {
+        formDisabled: formStore.disabled,
+        formReadonly: formStore.readonly,
+    };
+
+    if (inject(FORM_EXCLUDE_KEY, false)) {
+        return formStoreState;
+    }
 
     const entry: FormInputEntry = { valid, changed, validate, clear, reset };
 
@@ -30,8 +39,5 @@ export function useInputForm(
         formStore.unregister(id.value);
     });
 
-    return {
-        formDisabled: formStore.disabled,
-        formReadonly: formStore.readonly,
-    };
+    return formStoreState;
 }

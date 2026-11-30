@@ -9,15 +9,17 @@
                 <slot name="toolbar" />
             </vs-responsive>
             <vs-responsive v-if="search" class="vs-table-search-input" :grid="{ sm: 5, md: 3, lg: 2 }">
-                <vs-search-input
-                    ref="searchInputRef"
-                    v-bind="searchOptions"
-                    :color-scheme="computedColorScheme"
-                    :style-set="componentStyleSet.$search"
-                    :disabled="loading"
-                    :size
-                    @search="searchRows"
-                />
+                <vs-form-exclude>
+                    <vs-search-input
+                        ref="searchInputRef"
+                        v-bind="searchOptions"
+                        :color-scheme="computedColorScheme"
+                        :style-set="componentStyleSet.$search"
+                        :disabled="loading"
+                        :size
+                        @search="searchRows"
+                    />
+                </vs-form-exclude>
             </vs-responsive>
         </vs-grid>
 
@@ -179,6 +181,7 @@ import VsSearchInput from '@/components/vs-search-input/VsSearchInput.vue';
 import VsTableHeader from './VsTableHeader.vue';
 import VsTablePagination from './VsTablePagination.vue';
 import VsTableRow from './VsTableRow.vue';
+import VsFormExclude from '@/components/vs-form/VsFormExclude';
 
 const componentName = VsComponent.VsTable;
 
@@ -187,6 +190,7 @@ export default defineComponent({
     components: {
         BanIcon,
         draggable,
+        VsFormExclude,
         VsGrid,
         VsLoading,
         VsResponsive,

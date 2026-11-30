@@ -65,12 +65,14 @@
                             ]"
                             :data-focusable="SELECT_FOCUS_KEY.search"
                         >
-                            <vs-search-input
-                                ref="searchInputRef"
-                                v-bind="searchProps"
-                                :color-scheme="computedColorScheme"
-                                :size
-                            />
+                            <vs-form-exclude>
+                                <vs-search-input
+                                    ref="searchInputRef"
+                                    v-bind="searchProps"
+                                    :color-scheme="computedColorScheme"
+                                    :size
+                                />
+                            </vs-form-exclude>
                         </div>
                         <div
                             v-if="isUsingSelectAll"
@@ -81,16 +83,18 @@
                             :data-focusable="SELECT_FOCUS_KEY.selectAll"
                             @click.prevent.stop="toggleSelectAll"
                         >
-                            <vs-checkbox
-                                :model-value="isSelectedAll"
-                                :color-scheme="computedColorScheme"
-                                :style-set="componentStyleSet.$selectAllCheckbox"
-                                :size
-                                check-label="Select All"
-                                readonly
-                                no-label
-                                no-messages
-                            />
+                            <vs-form-exclude>
+                                <vs-checkbox
+                                    :model-value="isSelectedAll"
+                                    :color-scheme="computedColorScheme"
+                                    :style-set="componentStyleSet.$selectAllCheckbox"
+                                    :size
+                                    check-label="Select All"
+                                    readonly
+                                    no-label
+                                    no-messages
+                                />
+                            </vs-form-exclude>
                         </div>
                         <div class="vs-select-slot" v-if="$slots['options-header']" @keydown.stop>
                             <slot name="options-header" />
@@ -200,11 +204,21 @@ import VsGroupedList from '@/components/vs-grouped-list/VsGroupedList.vue';
 import VsInputWrapper from '@/components/vs-input-wrapper/VsInputWrapper.vue';
 import VsSearchInput from '@/components/vs-search-input/VsSearchInput.vue';
 import VsSelectTrigger from './VsSelectTrigger.vue';
+import VsFormExclude from '@/components/vs-form/VsFormExclude';
 
 const componentName = VsComponent.VsSelect;
 export default defineComponent({
     name: componentName,
-    components: { VsFloating, VsInputWrapper, VsSearchInput, VsCheckbox, VsGroupedList, VsSelectTrigger, BanIcon },
+    components: {
+        VsFloating,
+        VsFormExclude,
+        VsInputWrapper,
+        VsSearchInput,
+        VsCheckbox,
+        VsGroupedList,
+        VsSelectTrigger,
+        BanIcon,
+    },
     props: {
         ...getInputProps<any>(),
         ...getResponsiveProps(),

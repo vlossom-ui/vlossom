@@ -28,7 +28,7 @@
                 :color-scheme
                 :style-set="componentStyleSet.$skeleton"
             />
-            <template v-else>
+            <vs-form-exclude v-else>
                 <vs-checkbox
                     v-for="(option, index) in options"
                     :key="getOptionValue(option)"
@@ -63,7 +63,7 @@
                         />
                     </template>
                 </vs-checkbox>
-            </template>
+            </vs-form-exclude>
         </div>
 
         <template #messages v-if="!noMessages">
@@ -92,12 +92,13 @@ import { useVsCheckboxSetRules } from './vs-checkbox-set-rules';
 import VsInputWrapper from '@/components/vs-input-wrapper/VsInputWrapper.vue';
 import VsCheckbox from '@/components/vs-checkbox/VsCheckbox.vue';
 import VsSkeleton from '@/components/vs-skeleton/VsSkeleton.vue';
+import VsFormExclude from '@/components/vs-form/VsFormExclude';
 
 const componentName = VsComponent.VsCheckboxSet;
 
 export default defineComponent({
     name: componentName,
-    components: { VsInputWrapper, VsCheckbox, VsSkeleton },
+    components: { VsInputWrapper, VsCheckbox, VsFormExclude, VsSkeleton },
     props: {
         ...getColorSchemeProps(),
         ...getStyleSetProps<VsCheckboxSetStyleSet>(),
