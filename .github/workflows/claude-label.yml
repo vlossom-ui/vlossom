@@ -1,0 +1,22 @@
+name: Set up Claude issue label
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/claude-label.yml']
+
+permissions:
+  issues: write
+
+jobs:
+  ensure-label:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Create agent:start if missing
+        run: |
+          labels=$(gh api --paginate "repos/$GH_REPO/labels?per_page=100" --jq '.[].name')
+          if ! grep -Fxiq 'agent:start' <<< "$labels"; then
+            gh label create 'agent:start' --color 7057FF --description 'Start Claude work on this issue'
+          fi
