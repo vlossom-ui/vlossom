@@ -42,7 +42,7 @@ function toggleDropdown() {
 
 | Arg          | Type                       | Default | Required | Description                                                             |
 | ------------ | -------------------------- | ------- | -------- | ----------------------------------------------------------------------- |
-| `target`     | `string`                   | —       | Yes      | CSS selector string identifying the target element to position against. |
+| `target`     | `MaybeRefOrGetter<string>` | —       | Yes      | CSS selector (or a ref/getter of one) identifying the target element. It is read each time the position is computed. |
 | `attachment` | `TemplateRef<HTMLElement>` | —       | Yes      | Template ref of the element to be positioned.                           |
 
 ## Types

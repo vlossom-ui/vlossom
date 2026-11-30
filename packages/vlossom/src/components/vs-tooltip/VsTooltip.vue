@@ -192,39 +192,53 @@ export default defineComponent({
             tooltipOver.value = false;
         }
 
-        function addTargetEventListeners() {
-            const targetElement = document.querySelector(effectiveTarget.value);
-            if (!targetElement) {
-                return;
-            }
+        let boundTarget: Element | null = null;
+        let targetObserver: MutationObserver | null = null;
 
-            targetElement.addEventListener('mouseenter', onTriggerEnter);
-            targetElement.addEventListener('mouseleave', onTriggerLeave);
-            targetElement.addEventListener('click', onTriggerClick);
-            targetElement.addEventListener('focusin', onTriggerEnter);
-            targetElement.addEventListener('focusout', onTriggerLeave);
+        function bindTarget(element: Element) {
+            boundTarget = element;
+            element.addEventListener('mouseenter', onTriggerEnter);
+            element.addEventListener('mouseleave', onTriggerLeave);
+            element.addEventListener('click', onTriggerClick);
+            element.addEventListener('focusin', onTriggerEnter);
+            element.addEventListener('focusout', onTriggerLeave);
         }
 
-        function removeTargetEventListeners() {
-            const targetElement = document.querySelector(effectiveTarget.value);
-            if (!targetElement) {
+        function unbindTarget() {
+            targetObserver?.disconnect();
+            targetObserver = null;
+            if (!boundTarget) {
                 return;
             }
-
-            targetElement.removeEventListener('mouseenter', onTriggerEnter);
-            targetElement.removeEventListener('mouseleave', onTriggerLeave);
-            targetElement.removeEventListener('click', onTriggerClick);
-            targetElement.removeEventListener('focusin', onTriggerEnter);
-            targetElement.removeEventListener('focusout', onTriggerLeave);
+            boundTarget.removeEventListener('mouseenter', onTriggerEnter);
+            boundTarget.removeEventListener('mouseleave', onTriggerLeave);
+            boundTarget.removeEventListener('click', onTriggerClick);
+            boundTarget.removeEventListener('focusin', onTriggerEnter);
+            boundTarget.removeEventListener('focusout', onTriggerLeave);
+            boundTarget = null;
         }
 
-        onMounted(() => {
-            addTargetEventListeners();
-        });
+        // target 선택자가 바뀌거나 target이 툴팁보다 늦게 렌더되어도 리스너가 실제 요소에 붙도록 다시 찾는다
+        function syncTarget() {
+            unbindTarget();
+            const element = document.querySelector(effectiveTarget.value);
+            if (element) {
+                bindTarget(element);
+                return;
+            }
+            targetObserver = new MutationObserver(() => {
+                const found = document.querySelector(effectiveTarget.value);
+                if (found) {
+                    unbindTarget();
+                    bindTarget(found);
+                }
+            });
+            targetObserver.observe(document.body, { childList: true, subtree: true });
+        }
 
-        onBeforeUnmount(() => {
-            removeTargetEventListeners();
-        });
+        onMounted(syncTarget);
+        watch(effectiveTarget, syncTarget, { flush: 'post' });
+        onBeforeUnmount(unbindTarget);
 
         return {
             colorSchemeClass,

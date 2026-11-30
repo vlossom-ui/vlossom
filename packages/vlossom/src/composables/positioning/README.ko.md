@@ -42,7 +42,7 @@ function toggleDropdown() {
 
 | 인자         | 타입                       | 기본값 | 필수 | 설명                                                       |
 | ------------ | -------------------------- | ------ | ---- | ---------------------------------------------------------- |
-| `target`     | `string`                   | —      | Yes  | 위치를 기준으로 할 대상 요소를 식별하는 CSS 선택자 문자열. |
+| `target`     | `MaybeRefOrGetter<string>` | —      | Yes  | 위치를 기준으로 할 대상 요소를 식별하는 CSS 선택자(또는 그 ref/getter). 위치를 계산할 때마다 다시 읽습니다. |
 | `attachment` | `TemplateRef<HTMLElement>` | —      | Yes  | 위치시킬 요소의 템플릿 ref.                                |
 
 ## Types
