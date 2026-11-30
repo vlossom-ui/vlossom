@@ -357,6 +357,32 @@ describe('VsTextarea', () => {
             expect(wrapper.vm.shake).toBe(true);
         });
 
+        it('required가 아니면 값이 비어 있을 때 min/max 검사를 하지 않는다', async () => {
+            // given
+            const wrapper = mount(VsTextarea, { props: { min: 3, max: 5, modelValue: '' } });
+
+            // when
+            const isValid = await wrapper.vm.validate();
+            await nextTick();
+
+            // then
+            expect(isValid).toBe(true);
+            expect(wrapper.vm.computedMessages.map(({ text }) => text)).toEqual([]);
+        });
+
+        it('required이면서 값이 비어 있으면 required 메시지만 표시한다', async () => {
+            // given
+            const wrapper = mount(VsTextarea, { props: { required: true, min: 3, modelValue: '' } });
+
+            // when
+            const isValid = await wrapper.vm.validate();
+            await nextTick();
+
+            // then
+            expect(isValid).toBe(false);
+            expect(wrapper.vm.computedMessages.map(({ text }) => text)).toEqual(['required']);
+        });
+
         it('min 길이 체크가 가능하다', async () => {
             // given
             const wrapper = mount(VsTextarea, {
