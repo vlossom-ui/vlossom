@@ -97,6 +97,22 @@ describe('modal-plugin', () => {
         });
     });
 
+    describe('emit / emitWithId', () => {
+        it('콜백의 반환값으로 resolve한다', async () => {
+            // given
+            const id = modal.open('content');
+            overlayCallbackStore.push(id, ref({ 'custom-event': (value: number) => value * 2 }));
+
+            // when
+            const byId = await modal.emitWithId<number>(id, 'custom-event', 2);
+            const byLast = await modal.emit<number>('custom-event', 3);
+
+            // then
+            expect(byId).toBe(4);
+            expect(byLast).toBe(6);
+        });
+    });
+
     describe('closeWithId', () => {
         it('컨테이너와 무관하게 ID로 모달을 닫는다', async () => {
             open('body-modal', { container: 'body' });
