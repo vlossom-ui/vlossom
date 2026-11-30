@@ -24,6 +24,27 @@ describe('OverlayCallbackStore', () => {
             // then
             expect(result).toBe('');
         });
+
+        it('생성 시점에는 document에 keydown 리스너를 등록하지 않고, 첫 push 시점에 한 번만 등록해야 한다', () => {
+            // given
+            const addEventListenerSpy = vi.spyOn(document, 'addEventListener');
+
+            // when
+            const lazyStore = new OverlayCallbackStore();
+
+            // then
+            expect(addEventListenerSpy).not.toHaveBeenCalledWith('keydown', expect.any(Function));
+
+            // when
+            lazyStore.push('first', ref({}));
+            lazyStore.push('second', ref({}));
+
+            // then
+            const keydownCalls = addEventListenerSpy.mock.calls.filter(([type]) => type === 'keydown');
+            expect(keydownCalls).toHaveLength(1);
+
+            addEventListenerSpy.mockRestore();
+        });
     });
 
     describe('push', () => {
