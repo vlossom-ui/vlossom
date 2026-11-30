@@ -35,9 +35,9 @@ Identify the **document type** from the input (component name, path, or filename
 | ----------- | ----------------------------------------------------- | ------------------------------------------------------------------------------- |
 | component   | Under `components/vs-*` or name starts with `Vs`     | `packages/vlossom/src/components/COMPONENT_README_TEMPLATE.md`                  |
 | composable  | Under `composables/` or name starts with `use`        | `packages/vlossom/src/composables/COMPOSABLE_README_TEMPLATE.md`                |
-| plugin      | Under `plugins/`                                      | `packages/vlossom/src/plugins/PLUGIN_REAMDE_TEMPLATE.md`                        |
+| plugin      | Under `plugins/`                                      | `packages/vlossom/src/plugins/PLUGIN_README_TEMPLATE.md`                        |
 | directive   | Under `directives/` or name starts with `v-`          | `packages/vlossom/src/directives/DIRECTIVE_README_TEMPLATE.md`                  |
-| util        | Under `utils/`                                        | `packages/vlossom/src/utils/UTIL_REAMDE_TEMPLATE.md`                            |
+| util        | Under `utils/`                                        | `packages/vlossom/src/utils/UTIL_README_TEMPLATE.md`                            |
 
 Once the type is determined, read the corresponding template file to confirm the expected section order.
 

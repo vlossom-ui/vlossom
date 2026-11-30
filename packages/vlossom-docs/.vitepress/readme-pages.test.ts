@@ -134,7 +134,7 @@ describe('selectReadmePages', () => {
             'vlossom/src/plugins/modal-plugin/README.md',
             'vlossom/src/utils/README.md',
             'vlossom/src/utils/README.ko.md',
-            'vlossom/src/utils/UTIL_REAMDE_TEMPLATE.md',
+            'vlossom/src/utils/UTIL_README_TEMPLATE.md',
             'vlossom/src/styles/README.md',
             'vlossom/src/.claude/README_CHECK_LIST.md',
             'vlossom/README.md',
