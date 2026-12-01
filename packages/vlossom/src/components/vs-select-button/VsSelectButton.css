@@ -2,10 +2,10 @@
 
 .vs-select-button {
     .vs-select-button-item-skeleton {
-        @apply shrink-0 pointer-events-none;
+        @apply pointer-events-none shrink-0;
+        border-radius: calc(var(--vs-radius-ratio) * var(--vs-size-radius, var(--vs-radius-md)));
 
         height: var(--vs-size-height, var(--vs-comp-height-md));
-        border-radius: calc(var(--vs-radius-ratio) * var(--vs-size-radius, var(--vs-radius-md)));
     }
 
     .vs-select-button-group {
@@ -17,10 +17,10 @@
 
         border-radius: calc(
             (var(--vs-radius-ratio) * var(--vs-size-radius, var(--vs-radius-md))) +
-                calc(var(--vs-size-padding, var(--vs-padding-md)) / 4)
+                calc(var(--vs-size-padding, var(--vs-padding-md)) / 3)
         );
         background-color: var(--vs-select-button-track);
-        padding: calc(var(--vs-size-padding, var(--vs-padding-md)) / 4);
+        padding: calc(var(--vs-size-padding, var(--vs-padding-md)) / 3);
         width: fit-content;
         max-width: 100%;
 
@@ -45,9 +45,10 @@
         &:not(.vs-primary) {
             border-color: color-mix(in oklch, var(--vs-cs-border) 25%, transparent);
             background-color: transparent;
+            color: color-mix(in oklch, var(--vs-cs-text) 45%, transparent);
 
             &:hover:not(:disabled):not(.vs-selected) {
-                background-color: color-mix(in oklch, var(--vs-cs-bg) 90%, var(--vs-cs-text) 10%);
+                background-color: color-mix(in oklch, var(--vs-cs-bg) 95%, var(--vs-cs-text) 5%);
             }
         }
 
@@ -55,15 +56,15 @@
             animation: vs-select-button-pop 0.2s ease;
 
             &:not(.vs-primary) {
-                box-shadow: 0 1px 3px 0 var(--vs-cs-shadow);
-                background-color: color-mix(in oklch, var(--vs-cs-bg) 97%, var(--vs-cs-text) 3%);
+                box-shadow: 0 2px 6px 0 var(--vs-cs-shadow);
+                background-color: color-mix(in oklch, var(--vs-cs-bg) 98%, var(--vs-cs-text) 2%);
                 color: var(--vs-cs-text);
             }
 
             &.vs-primary {
                 box-shadow:
-                    0 2px 6px 0 color-mix(in oklch, var(--vs-cs-primary) 45%, transparent),
-                    0 1px 2px 0 var(--vs-cs-shadow);
+                    0 2px 6px 0 color-mix(in oklch, var(--vs-cs-primary) 65%, transparent),
+                    0 2px 6px 0 var(--vs-cs-shadow);
             }
         }
 
