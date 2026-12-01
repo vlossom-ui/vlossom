@@ -1,9 +1,11 @@
 @reference 'tailwindcss';
 
 .vs-select-button {
-    .vs-select-button-skeleton {
-        width: 100%;
+    .vs-select-button-item-skeleton {
+        @apply shrink-0 pointer-events-none;
+
         height: var(--vs-size-height, var(--vs-comp-height-md));
+        border-radius: calc(var(--vs-radius-ratio) * var(--vs-size-radius, var(--vs-radius-md)));
     }
 
     .vs-select-button-group {
@@ -11,14 +13,14 @@
 
         --vs-select-button-track: var(--vs-cs-surface-tinted);
 
-        gap: calc(var(--vs-size-padding, var(--vs-padding-md)) * 2 / 4);
+        gap: calc(var(--vs-size-padding, var(--vs-padding-md)) * 2 / 3);
 
         border-radius: calc(
             (var(--vs-radius-ratio) * var(--vs-size-radius, var(--vs-radius-md))) +
                 calc(var(--vs-size-padding, var(--vs-padding-md)) / 4)
         );
         background-color: var(--vs-select-button-track);
-        padding: calc(var(--vs-size-padding, var(--vs-padding-md)) / 3);
+        padding: calc(var(--vs-size-padding, var(--vs-padding-md)) / 4);
         width: fit-content;
         max-width: 100%;
 
@@ -70,7 +72,8 @@
         }
     }
 
-    .vs-select-button-group.vs-select-button-filled .vs-select-button-item {
+    .vs-select-button-group.vs-select-button-filled .vs-select-button-item,
+    .vs-select-button-group.vs-select-button-filled .vs-select-button-item-skeleton {
         @apply grow basis-0;
     }
 

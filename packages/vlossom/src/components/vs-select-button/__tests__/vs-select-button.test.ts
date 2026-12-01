@@ -7,13 +7,13 @@ import VsForm from '@/components/vs-form/VsForm.vue';
 
 describe('VsSelectButton', () => {
     describe('loading', () => {
-        it('loading이면 버튼 대신 skeleton을 보여 주고, 끝나면 버튼을 보여 준다', async () => {
+        it('loading이면 옵션 개수만큼 skeleton을 보여 주고, 끝나면 버튼을 보여 준다', async () => {
             // given
             const wrapper = mount(VsSelectButton, { props: { options: ['A', 'B'], modelValue: 'A', loading: true } });
             const container = wrapper.find('.vs-select-button');
 
             // then
-            expect(container.findAll('.vs-skeleton')).toHaveLength(1);
+            expect(container.findAll('.vs-skeleton')).toHaveLength(2);
             expect(container.find('.vs-select-button-item').exists()).toBe(false);
             expect(container.attributes('aria-busy')).toBe('true');
 
