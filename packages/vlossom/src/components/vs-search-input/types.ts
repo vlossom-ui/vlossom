@@ -1,7 +1,7 @@
 import type { ComponentPublicInstance } from 'vue';
 import type { FocusableRef } from '@/declaration';
 import type { VsInputStyleSet } from '@/components/vs-input/types';
-import type { VsToggleStyleSet } from '@/components/vs-toggle/types';
+import type { VsSelectButtonStyleSet } from '@/components/vs-select-button/types';
 import type VsSearchInput from './VsSearchInput.vue';
 
 declare module 'vue' {
@@ -18,5 +18,5 @@ export interface VsSearchInputRef extends ComponentPublicInstance<typeof VsSearc
 }
 
 export interface VsSearchInputStyleSet extends VsInputStyleSet {
-    $toggle?: VsToggleStyleSet;
+    $toggle?: VsSelectButtonStyleSet;
 }
