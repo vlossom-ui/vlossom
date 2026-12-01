@@ -214,7 +214,7 @@ const aligns = [
 | `hidden`          | `boolean`                                                              | `false`                   |          | 컴포넌트를 숨김                                                              |
 | `id`              | `string`                                                               | `''`                      |          | HTML id 속성                                                                 |
 | `label`           | `string`                                                               | `''`                      |          | 필드 라벨                                                                    |
-| `loading`         | `boolean`                                                              | `false`                   |          | 옵션 대신 skeleton을 표시                                                    |
+| `loading`         | `boolean`                                                              | `false`                   |          | 옵션 대신 옵션 개수만큼 skeleton pill을 표시                                 |
 | `max`             | `number \| string`                                                     | `Number.MAX_SAFE_INTEGER` |          | 선택할 수 있는 최대 옵션 수. 다중 선택에서만 동작                            |
 | `messages`        | `Message[]`                                                            | `[]`                      |          | 유효성 검사 메시지                                                           |
 | `min`             | `number \| string`                                                     | `0`                       |          | 선택해야 하는 최소 옵션 수. 다중 선택에서만 동작                             |

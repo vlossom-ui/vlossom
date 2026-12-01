@@ -21,14 +21,7 @@
             :class="['vs-select-button', colorSchemeClass, sizeClass, classObj]"
             :aria-busy="loading || undefined"
         >
-            <vs-skeleton
-                v-if="loading"
-                class="vs-select-button-skeleton"
-                :color-scheme
-                :style-set="componentStyleSet.$skeleton"
-            />
             <div
-                v-else
                 ref="groupRef"
                 :class="[
                     'vs-select-button-group',
@@ -39,9 +32,20 @@
                     },
                 ]"
                 :style="componentInlineStyle"
-                :role="multiple ? 'group' : 'radiogroup'"
+                :role="loading ? undefined : multiple ? 'group' : 'radiogroup'"
             >
+                <template v-if="loading">
+                    <vs-skeleton
+                        v-for="n in skeletonCount"
+                        :key="`vs-select-button-skeleton-${n}`"
+                        class="vs-select-button-item-skeleton"
+                        :style="{ width: getSkeletonWidth(n) }"
+                        :color-scheme
+                        :style-set="componentStyleSet.$skeleton"
+                    />
+                </template>
                 <vs-button
+                    v-else
                     v-for="(option, index) in options"
                     :key="getOptionValue(option)"
                     ref="buttonRefs"
@@ -503,6 +507,14 @@ export default defineComponent({
             return inputValue.value === null || inputValue.value === undefined ? [] : [inputValue.value];
         });
 
+        const skeletonCount = computed(() => options.value.length || 3);
+
+        // 실제 옵션처럼 폭을 조금씩 다르게 줘서 로딩 중에도 버튼 그룹 모양을 유지한다
+        const skeletonWidths = ['3.5rem', '5rem', '4rem'];
+        function getSkeletonWidth(n: number): string {
+            return skeletonWidths[(n - 1) % skeletonWidths.length];
+        }
+
         return {
             groupRef,
             buttonRefs,
@@ -530,6 +542,8 @@ export default defineComponent({
             onOptionFocus,
             onOptionBlur,
             hiddenInputValues,
+            skeletonCount,
+            getSkeletonWidth,
             validate,
             clear,
             reset,
