@@ -1,0 +1,51 @@
+@reference 'tailwindcss';
+@reference '../../styles/breakpoints.css';
+
+.vs-select-button {
+    .vs-select-button-skeleton {
+        width: 100%;
+        height: var(--vs-size-height, var(--vs-comp-height-md));
+    }
+
+    .vs-select-button-group {
+        @apply flex items-stretch overflow-x-auto;
+
+        container-type: inline-size;
+        gap: var(--vs-size-padding, var(--vs-padding-md));
+
+        &.vs-state-box {
+            @apply rounded-md border p-1;
+        }
+    }
+
+    &.vs-vertical .vs-select-button-group {
+        @apply flex-col items-stretch overflow-x-visible;
+    }
+
+    .vs-select-button-item {
+        @apply shrink-0;
+
+        transition:
+            background-color 0.2s ease,
+            color 0.2s ease;
+
+        &.vs-selected:not(.vs-primary) {
+            background-color: var(--vs-cs-bg-tinted);
+            color: var(--vs-cs-text);
+        }
+    }
+
+    .vs-select-button-group.vs-select-button-filled .vs-select-button-item {
+        @apply grow basis-0;
+    }
+
+    @variant not-vs-md {
+        .vs-select-button-group.vs-select-button-responsive .vs-select-button-item {
+            @apply grow basis-0;
+        }
+    }
+
+    &.vs-disabled {
+        @apply pointer-events-none opacity-60;
+    }
+}
