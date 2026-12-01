@@ -22,6 +22,7 @@
         <template #append>
             <vs-select-button
                 v-if="toggleOptions.length > 0"
+                primary
                 multiple
                 class="vs-search-input-toggles"
                 v-model="activeToggles"
@@ -109,7 +110,6 @@ export default defineComponent({
         });
 
         // useCaseSensitive/useRegex 여부에 따라 보여줄 옵션만 조립하고,
-        // 라벨은 현재 on/off 상태에 맞는 aria 설명으로 바꿔 접근성 문구를 그대로 유지한다.
         const toggleOptions = computed(() => {
             const options: { value: string; label: string; text: string }[] = [];
             if (props.useCaseSensitive) {
