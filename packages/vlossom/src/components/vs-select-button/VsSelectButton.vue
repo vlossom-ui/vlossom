@@ -96,8 +96,8 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, ref, toRefs, watch, type PropType, type TemplateRef } from 'vue';
-import { NOT_SELECTED, VsComponent, type Size } from '@/declaration';
+import { computed, defineComponent, ref, toRefs, type PropType } from 'vue';
+import { VsComponent, type Size } from '@/declaration';
 import {
     getColorSchemeProps,
     getInputProps,
@@ -106,19 +106,13 @@ import {
     getResponsiveProps,
     getStyleSetProps,
 } from '@/props';
-import {
-    useColorScheme,
-    useIndexSelector,
-    useInput,
-    useInputOption,
-    useSizeClass,
-    useStateClass,
-    useStyleSet,
-} from '@/composables';
-import { logUtil, objectUtil, stringUtil } from '@/utils';
+import { useColorScheme, useInput, useInputOption, useSizeClass, useStateClass, useStyleSet } from '@/composables';
+import { logUtil, stringUtil } from '@/utils';
 
 import type { VsSelectButtonStyleSet } from './types';
 import { useVsSelectButtonRules } from './vs-select-button-rules';
+import { useVsSelectButtonSelection } from './vs-select-button-selection';
+import { useVsSelectButtonNavigation } from './vs-select-button-navigation';
 
 import VsInputWrapper from '@/components/vs-input-wrapper/VsInputWrapper.vue';
 import VsButton from '@/components/vs-button/VsButton.vue';
@@ -181,9 +175,6 @@ export default defineComponent({
             styleSet,
             vertical,
         } = toRefs(props);
-
-        const groupRef: TemplateRef<HTMLDivElement> = ref(null);
-        const buttonRefs: TemplateRef<InstanceType<typeof VsButton>[]> = ref([]);
 
         const { colorSchemeClass } = useColorScheme(componentName, colorScheme);
         const { sizeClass } = useSizeClass(size);
@@ -314,183 +305,36 @@ export default defineComponent({
             return computedDisabled.value || isOptionDisabled(option, index);
         }
 
-        const disabledFn = computed(() => (option: any, index: number) => isOptionEffectivelyDisabled(option, index));
-
-        const { selectedIndex, syncIndex, findActiveIndexForwardFrom, findActiveIndexBackwardFrom } = useIndexSelector(
-            options,
-            disabledFn,
-        );
-
-        const focusedIndex = ref(NOT_SELECTED);
-
-        // beforeChange가 아직 끝나지 않았거나 거부했을 때도 탭 순서는 항상 실제 선택값을 따라야 하므로
-        // selectedIndex를 focusedIndex보다 먼저 본다
-        const rovingIndex = computed(() => {
-            if (selectedIndex.value !== NOT_SELECTED) {
-                return selectedIndex.value;
-            }
-            if (focusedIndex.value !== NOT_SELECTED) {
-                return focusedIndex.value;
-            }
-            return findActiveIndexForwardFrom(0);
-        });
-
-        function rovingTabIndex(index: number): number {
-            return index === rovingIndex.value ? 0 : -1;
-        }
-
-        function syncSelectedIndex() {
-            if (multiple.value) {
-                return;
-            }
-            const idx = options.value.findIndex((option) =>
-                objectUtil.isEqual(getOptionValue(option), inputValue.value),
+        const { isOptionSelected, getItemStyleSet, selectSingle, onOptionClick, hiddenInputValues } =
+            useVsSelectButtonSelection(
+                { emit },
+                {
+                    inputValue,
+                    multiple,
+                    allowEmpty,
+                    beforeChange,
+                    computedReadonly,
+                    isOptionEffectivelyDisabled,
+                    getOptionValue,
+                    componentStyleSet,
+                },
             );
-            syncIndex(idx);
-        }
 
-        watch([inputValue, options, multiple], syncSelectedIndex, { immediate: true });
-
-        function isOptionSelected(option: any): boolean {
-            const value = getOptionValue(option);
-            if (multiple.value) {
-                return (
-                    Array.isArray(inputValue.value) && inputValue.value.some((v: any) => objectUtil.isEqual(v, value))
-                );
-            }
-            return objectUtil.isEqual(inputValue.value, value);
-        }
-
-        function getItemStyleSet(option: any) {
-            const { $selected, ...base } = componentStyleSet.value.$item ?? {};
-            if (isOptionSelected(option) && $selected) {
-                return objectUtil.assign(base, $selected);
-            }
-            return base;
-        }
-
-        async function selectSingle(option: any, index: number) {
-            if (computedReadonly.value || isOptionEffectivelyDisabled(option, index)) {
-                return;
-            }
-            const optionVal = getOptionValue(option);
-            const isCurrentlySelected = objectUtil.isEqual(inputValue.value, optionVal);
-            if (isCurrentlySelected && !allowEmpty.value) {
-                return;
-            }
-            const next = isCurrentlySelected && allowEmpty.value ? null : optionVal;
-            const beforeChangeFn = beforeChange.value;
-            if (beforeChangeFn) {
-                const ok = await beforeChangeFn(inputValue.value, next, optionVal);
-                if (!ok) {
-                    return;
-                }
-            }
-            const prev = inputValue.value;
-            inputValue.value = next;
-            if (next === null) {
-                emit('clear', prev);
-            }
-        }
-
-        async function toggleMultiple(option: any, index: number) {
-            if (computedReadonly.value || isOptionEffectivelyDisabled(option, index)) {
-                return;
-            }
-            const optionVal = getOptionValue(option);
-            const current = Array.isArray(inputValue.value) ? inputValue.value : [];
-            const exists = current.some((v: any) => objectUtil.isEqual(v, optionVal));
-            const next = exists
-                ? current.filter((v: any) => !objectUtil.isEqual(v, optionVal))
-                : [...current, optionVal];
-            const beforeChangeFn = beforeChange.value;
-            if (beforeChangeFn) {
-                const ok = await beforeChangeFn(inputValue.value, next, optionVal);
-                if (!ok) {
-                    return;
-                }
-            }
-            inputValue.value = next;
-        }
-
-        function onOptionClick(option: any, index: number) {
-            if (computedDisabled.value || isOptionDisabled(option, index)) {
-                return;
-            }
-            if (multiple.value) {
-                toggleMultiple(option, index);
-            } else {
-                selectSingle(option, index);
-            }
-        }
-
-        function onKeydown(e: KeyboardEvent, currentIndex: number) {
-            if (multiple.value || computedReadonly.value || computedDisabled.value) {
-                return;
-            }
-
-            const keyMap = {
-                prev: vertical.value ? 'ArrowUp' : 'ArrowLeft',
-                next: vertical.value ? 'ArrowDown' : 'ArrowRight',
-            };
-
-            let targetIndex = NOT_SELECTED;
-            if (e.key === keyMap.prev) {
-                targetIndex = findActiveIndexBackwardFrom(currentIndex - 1);
-            } else if (e.key === keyMap.next) {
-                targetIndex = findActiveIndexForwardFrom(currentIndex + 1);
-            } else if (e.key === 'Home') {
-                targetIndex = findActiveIndexForwardFrom(0);
-            } else if (e.key === 'End') {
-                targetIndex = findActiveIndexBackwardFrom(options.value.length - 1);
-            } else {
-                return;
-            }
-
-            if (targetIndex === NOT_SELECTED || targetIndex === currentIndex) {
-                return;
-            }
-
-            e.preventDefault();
-            focusedIndex.value = targetIndex;
-            (buttonRefs.value?.[targetIndex] as any)?.$el?.focus();
-            selectSingle(options.value[targetIndex], targetIndex);
-        }
-
-        function onOptionFocus(option: any, index: number, e: FocusEvent): void {
-            if (!multiple.value) {
-                focusedIndex.value = index;
-            }
-            emit('focus', option, e);
-        }
-
-        function onOptionBlur(option: any, e: FocusEvent): void {
-            emit('blur', option, e);
-        }
-
-        function focus(): void {
-            let idx = NOT_SELECTED;
-            if (multiple.value) {
-                const current = Array.isArray(inputValue.value) ? inputValue.value : [];
-                idx = options.value.findIndex((option) =>
-                    current.some((v: any) => objectUtil.isEqual(getOptionValue(option), v)),
-                );
-            } else {
-                idx = selectedIndex.value;
-            }
-            if (idx === NOT_SELECTED) {
-                idx = findActiveIndexForwardFrom(0);
-            }
-            if (idx === NOT_SELECTED) {
-                return;
-            }
-            (buttonRefs.value?.[idx] as any)?.$el?.focus();
-        }
-
-        function blur(): void {
-            const el = groupRef.value?.querySelector<HTMLElement>(':focus');
-            el?.blur();
-        }
+        const { groupRef, buttonRefs, rovingTabIndex, onKeydown, onOptionFocus, onOptionBlur, focus, blur } =
+            useVsSelectButtonNavigation(
+                { emit },
+                {
+                    options,
+                    multiple,
+                    vertical,
+                    inputValue,
+                    computedReadonly,
+                    computedDisabled,
+                    isOptionEffectivelyDisabled,
+                    getOptionValue,
+                    selectSingle,
+                },
+            );
 
         const classObj = computed(() => ({
             'vs-vertical': vertical.value,
@@ -499,13 +343,6 @@ export default defineComponent({
         }));
 
         const { stateBoxClasses } = useStateClass(computedState);
-
-        const hiddenInputValues = computed(() => {
-            if (multiple.value) {
-                return Array.isArray(inputValue.value) ? inputValue.value : [];
-            }
-            return inputValue.value === null || inputValue.value === undefined ? [] : [inputValue.value];
-        });
 
         const skeletonCount = computed(() => options.value.length || 3);
 
