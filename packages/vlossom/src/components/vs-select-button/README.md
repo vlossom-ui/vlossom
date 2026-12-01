@@ -117,7 +117,7 @@ const sort = ref('Newest');
 
 ### Full Width
 
-Set `width` to fill a fixed width. Set `responsive` to fill the container when the container is narrower than 768px. In both cases, the options share the width equally.
+Set `width` to fill a fixed width. Set `responsive` to fill the available width when the viewport is narrower than 768px. In both cases, the options share the width equally.
 
 ```html live
 <template>
@@ -231,7 +231,7 @@ const aligns = [
 | `primary`         | `boolean`                                                              | `false`                   |          | Fills the selected options with the primary color                                                 |
 | `readonly`        | `boolean`                                                              | `false`                   |          | Blocks value changes. The options keep their normal look                                          |
 | `required`        | `boolean`                                                              | `false`                   |          | Marks field as required                                                                           |
-| `responsive`      | `boolean`                                                              | `false`                   |          | Fills the container width when the container is narrower than 768px                               |
+| `responsive`      | `boolean`                                                              | `false`                   |          | Fills the available width when the viewport is narrower than 768px                                 |
 | `rules`           | `Rule[]`                                                               | `[]`                      |          | Custom validation rules                                                                           |
 | `size`            | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                                 | `'md'`                    |          | Height, padding, and font size of the options                                                     |
 | `state`           | `UIState`                                                              | `'idle'`                  |          | Validation state. The group border shows the state color                                          |

@@ -117,7 +117,7 @@ const sort = ref('최신순');
 
 ### 전체 너비
 
-`width`를 설정하면 정한 너비를 채웁니다. `responsive`를 설정하면 컨테이너가 768px보다 좁을 때 컨테이너를 채웁니다. 두 경우 모두 옵션이 너비를 같게 나눕니다.
+`width`를 설정하면 정한 너비를 채웁니다. `responsive`를 설정하면 뷰포트가 768px보다 좁을 때 쓸 수 있는 너비를 채웁니다. 두 경우 모두 옵션이 너비를 같게 나눕니다.
 
 ```html live
 <template>
@@ -231,7 +231,7 @@ const aligns = [
 | `primary`         | `boolean`                                                              | `false`                   |          | 선택한 옵션을 primary 색으로 채움                                            |
 | `readonly`        | `boolean`                                                              | `false`                   |          | 값 변경을 막음. 옵션은 보통 모양을 유지                                      |
 | `required`        | `boolean`                                                              | `false`                   |          | 필수 입력으로 표시                                                           |
-| `responsive`      | `boolean`                                                              | `false`                   |          | 컨테이너가 768px보다 좁으면 컨테이너 너비를 채움                             |
+| `responsive`      | `boolean`                                                              | `false`                   |          | 뷰포트가 768px보다 좁으면 쓸 수 있는 너비를 채움                             |
 | `rules`           | `Rule[]`                                                               | `[]`                      |          | 커스텀 유효성 검사 규칙                                                      |
 | `size`            | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                                 | `'md'`                    |          | 옵션의 높이, 패딩, 폰트 크기                                                 |
 | `state`           | `UIState`                                                              | `'idle'`                  |          | 유효성 검사 상태. 그룹 테두리가 상태 색을 표시                               |
