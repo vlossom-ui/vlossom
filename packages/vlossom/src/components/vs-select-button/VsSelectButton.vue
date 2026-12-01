@@ -44,39 +44,42 @@
                         :style-set="componentStyleSet.$skeleton"
                     />
                 </template>
-                <vs-button
+                <label
                     v-else
                     v-for="(option, index) in options"
                     :key="getOptionValue(option)"
-                    ref="buttonRefs"
-                    type="button"
                     class="vs-select-button-item"
-                    :class="{ 'vs-selected': isOptionSelected(option) }"
-                    :role="multiple ? undefined : 'radio'"
-                    :aria-checked="multiple ? undefined : isOptionSelected(option)"
-                    :aria-pressed="multiple ? isOptionSelected(option) : undefined"
-                    :aria-label="$slots['option'] ? getOptionLabel(option) : undefined"
-                    :tabindex="multiple ? (isOptionEffectivelyDisabled(option, index) ? -1 : 0) : rovingTabIndex(index)"
-                    :primary="isOptionSelected(option) && primary"
-                    :style-set="getItemStyleSet(option)"
-                    :disabled="isOptionEffectivelyDisabled(option, index)"
-                    :color-scheme
-                    :size
-                    @click.prevent.stop="onOptionClick(option, index)"
-                    @keydown="onKeydown($event, index)"
-                    @focus="onOptionFocus(option, index, $event)"
-                    @blur="onOptionBlur(option, $event)"
+                    :class="{
+                        'vs-selected': isOptionSelected(option),
+                        'vs-primary': isOptionSelected(option) && primary,
+                    }"
+                    :style="getItemStyleSet(option)"
                 >
-                    <slot
-                        name="option"
-                        :option
-                        :value="getOptionValue(option)"
-                        :label="getOptionLabel(option)"
-                        :selected="isOptionSelected(option)"
-                    >
-                        {{ getOptionLabel(option) }}
-                    </slot>
-                </vs-button>
+                    <input
+                        ref="inputRefs"
+                        :type="multiple ? 'checkbox' : 'radio'"
+                        class="vs-select-button-item-input"
+                        :name="multiple ? undefined : groupName"
+                        :checked="isOptionSelected(option)"
+                        :disabled="isOptionEffectivelyDisabled(option, index)"
+                        :aria-label="$slots['option'] ? getOptionLabel(option) : undefined"
+                        @click="onItemClick(option, index, $event)"
+                        @change="onItemChange(option, index, $event)"
+                        @focus="onOptionFocus(option, $event)"
+                        @blur="onOptionBlur(option, $event)"
+                    />
+                    <span class="vs-select-button-item-content">
+                        <slot
+                            name="option"
+                            :option
+                            :value="getOptionValue(option)"
+                            :label="getOptionLabel(option)"
+                            :selected="isOptionSelected(option)"
+                        >
+                            {{ getOptionLabel(option) }}
+                        </slot>
+                    </span>
+                </label>
             </div>
             <template v-if="name">
                 <input
@@ -121,14 +124,13 @@ import type { VsSelectButtonStyleSet } from './types';
 import { useVsSelectButtonRules } from './vs-select-button-rules';
 
 import VsInputWrapper from '@/components/vs-input-wrapper/VsInputWrapper.vue';
-import VsButton from '@/components/vs-button/VsButton.vue';
 import VsSkeleton from '@/components/vs-skeleton/VsSkeleton.vue';
 
 const componentName = VsComponent.VsSelectButton;
 
 export default defineComponent({
     name: componentName,
-    components: { VsInputWrapper, VsButton, VsSkeleton },
+    components: { VsInputWrapper, VsSkeleton },
     props: {
         ...getColorSchemeProps(),
         ...getStyleSetProps<VsSelectButtonStyleSet>(),
@@ -330,32 +332,63 @@ export default defineComponent({
             return base;
         }
 
-        async function selectSingle(option: any, index: number) {
+        function restorePreviousChecked() {
+            const idx = options.value.findIndex((option) =>
+                objectUtil.isEqual(getOptionValue(option), inputValue.value),
+            );
+            const el = idx === -1 ? undefined : inputRefs.value?.[idx];
+            if (el) {
+                el.checked = true;
+            }
+        }
+
+        // 네이티브 radio는 재클릭으로 해제되지 않아 allowEmpty는 change가 아닌 click에서 따로 처리한다
+        async function onSingleClick(option: any, index: number, event: Event) {
             if (computedReadonly.value || isOptionEffectivelyDisabled(option, index)) {
                 return;
             }
-            const optionVal = getOptionValue(option);
-            const isCurrentlySelected = objectUtil.isEqual(inputValue.value, optionVal);
-            if (isCurrentlySelected && !allowEmpty.value) {
+            if (!allowEmpty.value || !isOptionSelected(option)) {
                 return;
             }
-            const next = isCurrentlySelected && allowEmpty.value ? null : optionVal;
+            const target = event.target as HTMLInputElement;
+            const prev = inputValue.value;
             const beforeChangeFn = beforeChange.value;
             if (beforeChangeFn) {
-                const ok = await beforeChangeFn(inputValue.value, next, optionVal);
+                const ok = await beforeChangeFn(prev, null, getOptionValue(option));
                 if (!ok) {
                     return;
                 }
             }
-            const prev = inputValue.value;
-            inputValue.value = next;
-            if (next === null) {
-                emit('clear', prev);
-            }
+            inputValue.value = null;
+            target.checked = false;
+            emit('clear', prev);
         }
 
-        async function toggleMultiple(option: any, index: number) {
-            if (computedReadonly.value || isOptionEffectivelyDisabled(option, index)) {
+        // readonly/beforeChange 거부 시 네이티브가 이미 바꿔놓은 checked를 직접 되돌린다
+        async function onSingleChange(option: any, index: number, event: Event) {
+            const target = event.target as HTMLInputElement;
+            if (computedReadonly.value) {
+                target.checked = false;
+                restorePreviousChecked();
+                return;
+            }
+            const optionVal = getOptionValue(option);
+            const beforeChangeFn = beforeChange.value;
+            if (beforeChangeFn) {
+                const ok = await beforeChangeFn(inputValue.value, optionVal, optionVal);
+                if (!ok) {
+                    target.checked = false;
+                    restorePreviousChecked();
+                    return;
+                }
+            }
+            inputValue.value = optionVal;
+        }
+
+        async function onMultipleChange(option: any, index: number, event: Event) {
+            const target = event.target as HTMLInputElement;
+            if (computedReadonly.value) {
+                target.checked = isOptionSelected(option);
                 return;
             }
             const optionVal = getOptionValue(option);
@@ -368,20 +401,28 @@ export default defineComponent({
             if (beforeChangeFn) {
                 const ok = await beforeChangeFn(inputValue.value, next, optionVal);
                 if (!ok) {
+                    target.checked = exists;
                     return;
                 }
             }
             inputValue.value = next;
         }
 
-        function onOptionClick(option: any, index: number) {
+        function onItemClick(option: any, index: number, event: Event) {
+            if (multiple.value) {
+                return;
+            }
+            onSingleClick(option, index, event);
+        }
+
+        function onItemChange(option: any, index: number, event: Event) {
             if (isOptionEffectivelyDisabled(option, index)) {
                 return;
             }
             if (multiple.value) {
-                toggleMultiple(option, index);
+                onMultipleChange(option, index, event);
             } else {
-                selectSingle(option, index);
+                onSingleChange(option, index, event);
             }
         }
 
@@ -393,29 +434,14 @@ export default defineComponent({
         });
 
         const groupRef: TemplateRef<HTMLDivElement> = ref(null);
-        const buttonRefs: TemplateRef<InstanceType<typeof VsButton>[]> = ref([]);
+        const inputRefs: TemplateRef<HTMLInputElement[]> = ref([]);
 
-        const { selectedIndex, syncIndex, findActiveIndexForwardFrom, findActiveIndexBackwardFrom } =
-            useIndexSelector(options, computed(() => isOptionEffectivelyDisabled));
+        const { selectedIndex, syncIndex, findActiveIndexForwardFrom } = useIndexSelector(
+            options,
+            computed(() => isOptionEffectivelyDisabled),
+        );
 
-        const focusedIndex = ref(NOT_SELECTED);
-
-        // beforeChange가 아직 끝나지 않았거나 거부했을 때도 탭 순서는 항상 실제 선택값을 따라야 하므로
-        // selectedIndex를 focusedIndex보다 먼저 본다
-        const rovingIndex = computed(() => {
-            if (selectedIndex.value !== NOT_SELECTED) {
-                return selectedIndex.value;
-            }
-            if (focusedIndex.value !== NOT_SELECTED) {
-                return focusedIndex.value;
-            }
-            return findActiveIndexForwardFrom(0);
-        });
-
-        function rovingTabIndex(index: number): number {
-            return index === rovingIndex.value ? 0 : -1;
-        }
-
+        // focus()가 선택값 없을 때 첫 활성 옵션을 찾는 데만 selectedIndex를 쓴다. 이동/선택은 네이티브 radio 그룹에 맡긴다
         function syncSelectedIndex() {
             if (multiple.value) {
                 return;
@@ -428,43 +454,9 @@ export default defineComponent({
 
         watch([inputValue, options, multiple], syncSelectedIndex, { immediate: true });
 
-        function onKeydown(e: KeyboardEvent, currentIndex: number) {
-            if (multiple.value || computedReadonly.value || computedDisabled.value) {
-                return;
-            }
+        const groupName = computed(() => `${computedId.value}-group`);
 
-            const keyMap = {
-                prev: vertical.value ? 'ArrowUp' : 'ArrowLeft',
-                next: vertical.value ? 'ArrowDown' : 'ArrowRight',
-            };
-
-            let targetIndex = NOT_SELECTED;
-            if (e.key === keyMap.prev) {
-                targetIndex = findActiveIndexBackwardFrom(currentIndex - 1);
-            } else if (e.key === keyMap.next) {
-                targetIndex = findActiveIndexForwardFrom(currentIndex + 1);
-            } else if (e.key === 'Home') {
-                targetIndex = findActiveIndexForwardFrom(0);
-            } else if (e.key === 'End') {
-                targetIndex = findActiveIndexBackwardFrom(options.value.length - 1);
-            } else {
-                return;
-            }
-
-            if (targetIndex === NOT_SELECTED || targetIndex === currentIndex) {
-                return;
-            }
-
-            e.preventDefault();
-            focusedIndex.value = targetIndex;
-            buttonRefs.value?.[targetIndex]?.$el?.focus();
-            selectSingle(options.value[targetIndex], targetIndex);
-        }
-
-        function onOptionFocus(option: any, index: number, e: FocusEvent): void {
-            if (!multiple.value) {
-                focusedIndex.value = index;
-            }
+        function onOptionFocus(option: any, e: FocusEvent): void {
             emit('focus', option, e);
         }
 
@@ -474,11 +466,11 @@ export default defineComponent({
 
         function focus(): void {
             const idx = multiple.value ? options.value.findIndex(isOptionSelected) : selectedIndex.value;
-            const targetIdx = idx === NOT_SELECTED ? findActiveIndexForwardFrom(0) : idx;
+            const targetIdx = idx === NOT_SELECTED || idx === -1 ? findActiveIndexForwardFrom(0) : idx;
             if (targetIdx === NOT_SELECTED) {
                 return;
             }
-            buttonRefs.value?.[targetIdx]?.$el?.focus();
+            inputRefs.value?.[targetIdx]?.focus();
         }
 
         function blur(): void {
@@ -504,7 +496,7 @@ export default defineComponent({
 
         return {
             groupRef,
-            buttonRefs,
+            inputRefs,
             colorSchemeClass,
             sizeClass,
             componentStyleSet,
@@ -523,9 +515,9 @@ export default defineComponent({
             isOptionSelected,
             isOptionEffectivelyDisabled,
             getItemStyleSet,
-            rovingTabIndex,
-            onOptionClick,
-            onKeydown,
+            groupName,
+            onItemClick,
+            onItemChange,
             onOptionFocus,
             onOptionBlur,
             hiddenInputValues,

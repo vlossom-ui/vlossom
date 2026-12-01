@@ -13,7 +13,7 @@ A form input component that shows options as a connected button group. The selec
 - `allowEmpty` to clear the single selection when you click the selected option again
 - Per-option disabled state with `optionsDisabled`
 - Built-in validation with `required`, `min`, `max`, and custom rules, and support for `VsForm`
-- Keyboard navigation and ARIA roles for single and multiple selection
+- Each option is a native `<input type="radio">` or `<input type="checkbox">`, so the browser handles keyboard navigation, focus, and form submission
 
 ## Basic Usage
 
@@ -60,7 +60,7 @@ const filter = ref(null);
 
 ### Disabled Options
 
-Use `optionsDisabled` to disable all options or specific options. Keyboard navigation skips disabled options.
+Use `optionsDisabled` to disable all options or specific options. The native radio/checkbox group skips disabled options during keyboard navigation.
 
 ```html live
 <template>
@@ -102,7 +102,7 @@ const size = ref('M');
 
 ### Vertical
 
-Set `vertical` to stack the options. The up and down arrow keys move between the options.
+Set `vertical` to stack the options. In single selection, the browser's native radio group still moves the selection with the up and down arrow keys.
 
 ```html live
 <template>
@@ -243,8 +243,8 @@ const aligns = [
 
 ```typescript
 interface VsSelectButtonStyleSet extends CSSProperties {
-    $item?: Omit<VsButtonStyleSet, '$loading'> & {
-        $selected?: Omit<VsButtonStyleSet, '$loading'>;
+    $item?: CSSProperties & {
+        $selected?: CSSProperties;
     };
     $skeleton?: VsSkeletonStyleSet;
     $wrapper?: VsInputWrapperStyleSet;
@@ -252,7 +252,7 @@ interface VsSelectButtonStyleSet extends CSSProperties {
 ```
 
 > [!NOTE]
-> The root properties apply to the group that holds the options. `$item` uses [`VsButtonStyleSet`](../vs-button/README.md#types) (excluding `$loading`) and applies to each option. `$item.$selected` applies to the selected options. `$skeleton` uses [VsSkeletonStyleSet](../vs-skeleton/README.md#types). `$wrapper` uses `VsInputWrapperStyleSet`. See the [VsInputWrapper documentation](../vs-input-wrapper/README.md) for details.
+> The root properties apply to the group that holds the options. `$item` applies to each option (the `label` that wraps the native input). `$item.$selected` applies to the selected options. `$skeleton` uses [VsSkeletonStyleSet](../vs-skeleton/README.md#types). `$wrapper` uses `VsInputWrapperStyleSet`. See the [VsInputWrapper documentation](../vs-input-wrapper/README.md) for details.
 
 ### StyleSet Example
 
@@ -317,10 +317,10 @@ const theme = ref('System');
 
 ## Caution
 
-- Each option is a `VsButton` with `type="button"`. A click on an option does not submit a `VsForm`.
-- Single selection uses `role="radiogroup"` on the group and `role="radio"` with `aria-checked` on each option. Only one option is in the tab order. The arrow keys move the focus and select the option.
-- Multiple selection uses `role="group"` on the group and `aria-pressed` on each option. The Tab key moves between the options. The Space and Enter keys toggle the focused option.
-- `readonly` blocks value changes by click and keyboard. The options can still get focus.
+- Each option is a native `<input type="radio">` (single selection) or `<input type="checkbox">` (`multiple`), visually hidden inside a `label`. The browser exposes the native `radio`/`checkbox` role and checked state, so there is no explicit `role` or `aria-checked`/`aria-pressed` on the option.
+- Single selection groups the options with a shared, internally generated `name`, so the browser puts only one option in the tab order and moves the focus and selection with the arrow keys. This internal name is separate from the `name` prop, which only names the hidden form-submission input.
+- Multiple selection relies on native checkbox behavior: the Tab key moves between the options, and the Space key toggles the focused option.
+- `readonly` blocks value changes by click and keyboard. Because native inputs do not support `readonly` for radio/checkbox, the component reverts the native checked state right after the browser changes it. The options can still get focus.
 - When the options do not fit in the width, the group scrolls horizontally. The options do not wrap.
 - `allowEmpty` has no effect in multiple selection, because each click always toggles one option.
 - In single selection without `allowEmpty`, a click cannot clear the value. `clear()` and `VsForm` clear still set the value to `null`.
