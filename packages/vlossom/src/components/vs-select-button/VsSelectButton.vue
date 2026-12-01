@@ -35,7 +35,7 @@
                     'vs-select-button-group',
                     stateBoxClasses,
                     {
-                        'vs-select-button-filled': !!width,
+                        'vs-select-button-filled': !!width && typeof width !== 'object',
                         'vs-select-button-responsive': responsive,
                     },
                 ]"
@@ -312,23 +312,21 @@ export default defineComponent({
 
         const disabledFn = computed(() => (option: any, index: number) => isOptionEffectivelyDisabled(option, index));
 
-        const {
-            selectedIndex,
-            syncIndex,
-            isFirstEdge,
-            isLastEdge,
-            findActiveIndexForwardFrom,
-            findActiveIndexBackwardFrom,
-        } = useIndexSelector(options, disabledFn);
+        const { selectedIndex, syncIndex, findActiveIndexForwardFrom, findActiveIndexBackwardFrom } = useIndexSelector(
+            options,
+            disabledFn,
+        );
 
         const focusedIndex = ref(NOT_SELECTED);
 
+        // beforeChange가 아직 끝나지 않았거나 거부했을 때도 탭 순서는 항상 실제 선택값을 따라야 하므로
+        // selectedIndex를 focusedIndex보다 먼저 본다
         const rovingIndex = computed(() => {
-            if (focusedIndex.value !== NOT_SELECTED) {
-                return focusedIndex.value;
-            }
             if (selectedIndex.value !== NOT_SELECTED) {
                 return selectedIndex.value;
+            }
+            if (focusedIndex.value !== NOT_SELECTED) {
+                return focusedIndex.value;
             }
             return findActiveIndexForwardFrom(0);
         });
@@ -434,14 +432,8 @@ export default defineComponent({
 
             let targetIndex = NOT_SELECTED;
             if (e.key === keyMap.prev) {
-                if (isFirstEdge.value) {
-                    return;
-                }
                 targetIndex = findActiveIndexBackwardFrom(currentIndex - 1);
             } else if (e.key === keyMap.next) {
-                if (isLastEdge.value) {
-                    return;
-                }
                 targetIndex = findActiveIndexForwardFrom(currentIndex + 1);
             } else if (e.key === 'Home') {
                 targetIndex = findActiveIndexForwardFrom(0);
@@ -451,7 +443,7 @@ export default defineComponent({
                 return;
             }
 
-            if (targetIndex === NOT_SELECTED) {
+            if (targetIndex === NOT_SELECTED || targetIndex === currentIndex) {
                 return;
             }
 

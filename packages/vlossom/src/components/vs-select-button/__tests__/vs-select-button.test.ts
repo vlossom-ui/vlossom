@@ -171,6 +171,50 @@ describe('VsSelectButton', () => {
 
             wrapper.unmount();
         });
+
+        it('End 키로 마지막 옵션을 선택한다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    options: ['A', 'B', 'C'],
+                    modelValue: 'A',
+                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
+                },
+                attachTo: document.body,
+            });
+
+            // when
+            await wrapper.findAll('.vs-select-button-item')[0].trigger('keydown', { key: 'End' });
+            await nextTick();
+
+            // then
+            expect(wrapper.props('modelValue')).toBe('C');
+
+            wrapper.unmount();
+        });
+
+        it('allowEmpty여도 Home/End가 이미 선택된 옵션을 가리키면 값을 지우지 않는다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    options: ['A', 'B', 'C'],
+                    modelValue: 'A',
+                    allowEmpty: true,
+                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
+                },
+                attachTo: document.body,
+            });
+
+            // when
+            await wrapper.findAll('.vs-select-button-item')[0].trigger('keydown', { key: 'Home' });
+            await nextTick();
+
+            // then
+            expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+            expect(wrapper.props('modelValue')).toBe('A');
+
+            wrapper.unmount();
+        });
     });
 
     describe('multiple selection', () => {
@@ -536,6 +580,31 @@ describe('VsSelectButton', () => {
 
             // then
             expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+        });
+
+        it('beforeChange가 거부해도 탭 순서는 실제 선택값을 따른다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    modelValue: 'A',
+                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
+                    options: ['A', 'B', 'C'],
+                    beforeChange: () => Promise.resolve(false),
+                },
+                attachTo: document.body,
+            });
+
+            // when
+            await wrapper.findAll('.vs-select-button-item')[0].trigger('keydown', { key: 'ArrowRight' });
+            await nextTick();
+
+            // then
+            const buttons = wrapper.findAll('.vs-select-button-item');
+            expect(wrapper.props('modelValue')).toBe('A');
+            expect(buttons[0].attributes('tabindex')).toBe('0');
+            expect(buttons[1].attributes('tabindex')).toBe('-1');
+
+            wrapper.unmount();
         });
     });
 
