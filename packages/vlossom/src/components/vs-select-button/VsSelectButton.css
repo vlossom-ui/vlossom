@@ -29,10 +29,6 @@
         &.vs-select-button-filled {
             width: 100%;
         }
-
-        &.vs-state-box {
-            @apply border;
-        }
     }
 
     &.vs-vertical .vs-select-button-group {
@@ -47,6 +43,16 @@
             color 0.2s ease,
             transform 0.2s ease,
             box-shadow 0.2s ease;
+
+        /* 누르지 않은 상태는 group의 배경이 그대로 비치도록 투명하게 두고, 테두리만 아주 희미하게 남긴다 */
+        &:not(.vs-primary) {
+            background-color: transparent;
+            border-color: color-mix(in oklch, var(--vs-cs-border) 40%, transparent);
+
+            &:hover:not(:disabled) {
+                background-color: var(--vs-cs-bg-comp-tinted);
+            }
+        }
 
         &.vs-selected {
             animation: vs-select-button-pop 0.2s ease;
