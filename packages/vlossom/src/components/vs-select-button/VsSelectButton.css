@@ -17,7 +17,7 @@
         /* bg-tinted/bg-comp-tinted의 밝기 순서는 라이트/다크에서 서로 반대라 토큰 쌍만으로는
            "선택된 옵션이 항상 wrapper보다 밝다"를 보장할 수 없다. wrapper 색에서 직접 파생시켜
            방향을 고정한다 */
-        --vs-select-button-track: color-mix(in oklch, var(--vs-cs-bg-tinted) 85%, black);
+        --vs-select-button-track: color-mix(in oklch, var(--vs-cs-bg-tinted) 94%, black);
 
         gap: var(--vs-size-padding, var(--vs-padding-md));
         background-color: var(--vs-select-button-track);
