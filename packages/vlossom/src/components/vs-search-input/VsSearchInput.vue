@@ -20,46 +20,23 @@
         @keydown.enter.prevent
     >
         <template #append>
-            <div v-if="useCaseSensitive || useRegex" class="vs-search-input-toggles">
-                <vs-toggle
-                    v-if="useCaseSensitive"
-                    v-model="isCaseSensitiveOn"
-                    class="vs-search-input-toggle"
-                    :class="{ 'vs-search-input-toggle-on': isCaseSensitiveOn }"
-                    :color-scheme="computedColorScheme"
-                    :style-set="componentStyleSet.$toggle"
-                    :disabled="disabled || readonly"
-                    :ghost="!isCaseSensitiveOn"
-                    :size
-                    :aria-label="
-                        isCaseSensitiveOn
-                            ? optionMessages.VS_ARIA_SEARCH_INPUT_CASE_SENSITIVE
-                            : optionMessages.VS_ARIA_SEARCH_INPUT_CASE_INSENSITIVE
-                    "
-                    @toggle="$emit('update:caseSensitive', $event)"
-                >
-                    <span class="vs-search-input-toggle-text">Aa</span>
-                </vs-toggle>
-                <vs-toggle
-                    v-if="useRegex"
-                    v-model="isRegexOn"
-                    class="vs-search-input-toggle"
-                    :class="{ 'vs-search-input-toggle-on': isRegexOn }"
-                    :color-scheme="computedColorScheme"
-                    :style-set="componentStyleSet.$toggle"
-                    :disabled="disabled || readonly"
-                    :ghost="!isRegexOn"
-                    :size
-                    :aria-label="
-                        isRegexOn
-                            ? optionMessages.VS_ARIA_SEARCH_INPUT_REGEX
-                            : optionMessages.VS_ARIA_SEARCH_INPUT_NO_REGEX
-                    "
-                    @toggle="$emit('update:regex', $event)"
-                >
-                    <span class="vs-search-input-toggle-text">.*</span>
-                </vs-toggle>
-            </div>
+            <vs-select-button
+                v-if="toggleOptions.length > 0"
+                multiple
+                class="vs-search-input-toggles"
+                v-model="activeToggles"
+                :options="toggleOptions"
+                option-label="label"
+                option-value="value"
+                :color-scheme="computedColorScheme"
+                :style-set="componentStyleSet.$toggle"
+                :disabled="disabled || readonly"
+                :size
+            >
+                <template #option="{ option }">
+                    <span class="vs-search-input-toggle-text">{{ option.text }}</span>
+                </template>
+            </vs-select-button>
         </template>
     </vs-input>
 </template>
@@ -86,12 +63,12 @@ import type { VsSearchInputStyleSet } from './types';
 
 import type { VsInputRef } from '@/components/vs-input/types';
 import VsInput from '@/components/vs-input/VsInput.vue';
-import VsToggle from '@/components/vs-toggle/VsToggle.vue';
+import VsSelectButton from '@/components/vs-select-button/VsSelectButton.vue';
 
 const componentName = VsComponent.VsSearchInput;
 export default defineComponent({
     name: componentName,
-    components: { VsInput, VsToggle },
+    components: { VsInput, VsSelectButton },
     props: {
         ...getColorSchemeProps(),
         ...getStyleSetProps<VsSearchInputStyleSet>(),
@@ -129,9 +106,61 @@ export default defineComponent({
                     padding: '0 0.3rem',
                 },
                 $toggle: {
-                    $content: { padding: '0' },
+                    padding: '0',
+                    backgroundColor: 'transparent',
+                    $item: { $content: { padding: '0' } },
                 },
             };
+        });
+
+        // useCaseSensitive/useRegex 여부에 따라 보여줄 옵션만 조립하고,
+        // 라벨은 현재 on/off 상태에 맞는 aria 설명으로 바꿔 접근성 문구를 그대로 유지한다.
+        const toggleOptions = computed(() => {
+            const options: { value: string; label: string; text: string }[] = [];
+            if (props.useCaseSensitive) {
+                options.push({
+                    value: 'caseSensitive',
+                    label: isCaseSensitiveOn.value
+                        ? optionMessages.value.VS_ARIA_SEARCH_INPUT_CASE_SENSITIVE
+                        : optionMessages.value.VS_ARIA_SEARCH_INPUT_CASE_INSENSITIVE,
+                    text: 'Aa',
+                });
+            }
+            if (props.useRegex) {
+                options.push({
+                    value: 'regex',
+                    label: isRegexOn.value
+                        ? optionMessages.value.VS_ARIA_SEARCH_INPUT_REGEX
+                        : optionMessages.value.VS_ARIA_SEARCH_INPUT_NO_REGEX,
+                    text: '.*',
+                });
+            }
+            return options;
+        });
+
+        const activeToggles = computed<string[]>({
+            get: () => {
+                const values: string[] = [];
+                if (isCaseSensitiveOn.value) {
+                    values.push('caseSensitive');
+                }
+                if (isRegexOn.value) {
+                    values.push('regex');
+                }
+                return values;
+            },
+            set: (values) => {
+                const nextCaseSensitive = values.includes('caseSensitive');
+                const nextRegex = values.includes('regex');
+                if (nextCaseSensitive !== isCaseSensitiveOn.value) {
+                    isCaseSensitiveOn.value = nextCaseSensitive;
+                    emit('update:caseSensitive', nextCaseSensitive);
+                }
+                if (nextRegex !== isRegexOn.value) {
+                    isRegexOn.value = nextRegex;
+                    emit('update:regex', nextRegex);
+                }
+            },
         });
 
         const { componentStyleSet, styleSetVariables } = useStyleSet<VsSearchInputStyleSet>(
@@ -244,6 +273,8 @@ export default defineComponent({
             debouncedText,
             isCaseSensitiveOn,
             isRegexOn,
+            toggleOptions,
+            activeToggles,
             optionMessages,
             computedColorScheme,
             componentStyleSet,

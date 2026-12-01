@@ -132,7 +132,7 @@ describe('VsSearchInput', () => {
             });
 
             // when
-            const toggle = wrapper.find('.vs-search-input-toggle');
+            const toggle = wrapper.find('.vs-select-button-item');
             await toggle.trigger('click');
             await nextTick();
 
@@ -173,7 +173,7 @@ describe('VsSearchInput', () => {
             });
 
             // when
-            const toggle = wrapper.find('.vs-search-input-toggle');
+            const toggle = wrapper.find('.vs-select-button-item');
             await toggle.trigger('click');
             await nextTick();
 
@@ -295,7 +295,7 @@ describe('VsSearchInput', () => {
             });
 
             // then
-            const toggles = wrapper.findAll('.vs-search-input-toggle');
+            const toggles = wrapper.findAll('.vs-select-button-item');
             expect(toggles.length).toBe(2);
         });
 
@@ -308,7 +308,7 @@ describe('VsSearchInput', () => {
             });
 
             // when
-            const toggle = wrapper.find('.vs-search-input-toggle');
+            const toggle = wrapper.find('.vs-select-button-item');
             expect(wrapper.vm.isCaseSensitiveOn).toBe(false);
 
             await toggle.trigger('click');
@@ -327,7 +327,7 @@ describe('VsSearchInput', () => {
             });
 
             // when
-            const toggle = wrapper.find('.vs-search-input-toggle');
+            const toggle = wrapper.find('.vs-select-button-item');
             expect(wrapper.vm.isRegexOn).toBe(false);
 
             await toggle.trigger('click');
@@ -345,7 +345,7 @@ describe('VsSearchInput', () => {
             await nextTick();
 
             // when
-            await wrapper.find('.vs-search-input-toggle').trigger('click');
+            await wrapper.find('.vs-select-button-item').trigger('click');
             vi.advanceTimersByTime(400);
             await nextTick();
 
