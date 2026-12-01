@@ -1,11 +1,6 @@
 @reference 'tailwindcss';
-@reference '../../styles/breakpoints.css';
 
 .vs-select-button {
-    /* fit-content로 좁히는 group 자신에 container-type을 두면 사이즈 컨테인먼트가
-       콘텐츠 기반 너비 계산을 막아버려 0에 가깝게 찌그러진다. 그래서 한 단계 위에 둔다 */
-    container-type: inline-size;
-
     .vs-select-button-skeleton {
         width: 100%;
         height: var(--vs-size-height, var(--vs-comp-height-md));
@@ -79,7 +74,9 @@
         @apply grow basis-0;
     }
 
-    @variant not-vs-md {
+    /* 컨테이너 쿼리는 fit-content로 좁히는 group과 함께 쓰면 flex 부모 안에서
+       크기가 0으로 찌그러지는 경우가 있어, 뷰포트 기준 미디어 쿼리로 둔다 */
+    @media (width <= 767px) {
         .vs-select-button-group.vs-select-button-responsive {
             width: 100%;
 
