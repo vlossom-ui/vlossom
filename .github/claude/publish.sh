@@ -4,7 +4,11 @@ result="$RUNNER_TEMP/result"
 status=$(cat "$result/status")
 [[ "$status" == ready || "$status" == blocked ]]
 gh auth setup-git
-git fetch --no-tags origin main
+if [[ "$(gh api "repos/$GH_REPO/issues/$ISSUE" --jq '.milestone.number // empty')" != "$MILESTONE" ]]; then
+  echo "Issue milestone changed during the run. Retry against the current milestone." >&2
+  exit 1
+fi
+git fetch --no-tags origin "refs/heads/$TARGET"
 remote=$(git ls-remote --heads origin "refs/heads/$branch" | cut -f1)
 if [[ "$remote" != "$EXISTING" ]]; then
   echo "Work branch changed during the run. Retry against the latest commit." >&2
@@ -27,12 +31,12 @@ if [[ "$status" == blocked ]]; then
   gh issue comment "$THREAD" --body-file "$result/summary.md"
   exit 0
 fi
-pr=$(gh pr list --base main --head "$branch" --json number --jq '.[0].number // empty')
+pr=$(gh pr list --base "$TARGET" --head "$branch" --json number --jq '.[0].number // empty')
 if [[ -n "$pr" ]]; then
   gh pr comment "$pr" --body-file "$result/summary.md"
 else
   title=$(gh issue view "$ISSUE" --json title --jq .title)
   echo >> "$result/summary.md"
   echo "Closes #$ISSUE" >> "$result/summary.md"
-  gh pr create --draft --base main --head "$branch" --title "$title" --body-file "$result/summary.md"
+  gh pr create --draft --base "$TARGET" --head "$branch" --title "$title" --body-file "$result/summary.md"
 fi

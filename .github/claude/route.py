@@ -30,7 +30,7 @@ def route():
         branch = pr["head"]["ref"]
         match = re.fullmatch(r"ai/issue-([1-9]\d*)", branch)
         if (not match or pr["head"]["repo"]["full_name"] != repo
-                or pr["base"]["ref"] != "main" or pr["state"] != "open"):
+                or pr["state"] != "open"):
             return
         number = int(match[1])
     else:
@@ -39,13 +39,22 @@ def route():
     if issue["state"] != "open" or "agent:start" not in {x["name"] for x in issue["labels"]}:
         return
     branch = f"ai/issue-{number}"
+    milestone = issue.get("milestone") or {}
+    versions = re.findall(r"(?<![\w.])v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?![\w.])", milestone.get("title", ""))
+    if len(versions) != 1:
+        raise SystemExit(f"Issue #{number} needs a milestone with one release version.")
+    target = f"release/{versions[0]}"
+    if pr and pr["base"]["ref"] != target:
+        raise SystemExit(f"The PR base differs from the issue milestone ({target}).")
     heads = api(f"git/matching-refs/heads/{branch}")
     previous = next((x["object"]["sha"] for x in heads if x["ref"] == f"refs/heads/{branch}"), "")
-    if previous and event["action"] == "labeled":
-        existing_pr = api(f"pulls?head={repo.split('/')[0]}:{branch}&base=main&state=open")
-        if existing_pr:
+    if previous:
+        existing_pr = api(f"pulls?head={repo.split('/')[0]}:{branch}&state=open")
+        if any(p["base"]["ref"] != target for p in existing_pr):
+            raise SystemExit(f"Existing PR base differs from the issue milestone ({target}).")
+        if existing_pr and event["action"] == "labeled":
             return
-    base = api("git/ref/heads/main")["object"]["sha"]
+    base = api(f"git/ref/heads/{target}")["object"]["sha"]
     comments = api(f"issues/{number}/comments?per_page=100")
     request = {
         "issue": number, "title": issue["title"], "description": issue["body"],
@@ -54,7 +63,7 @@ def route():
     }
     Path(env["RUNNER_TEMP"], "request.json").write_text(json.dumps(request, ensure_ascii=False))
     with open(env["GITHUB_OUTPUT"], "a") as out:
-        for key, value in dict(issue=number, thread=thread, base=base, start=previous or base, existing=previous).items():
+        for key, value in dict(issue=number, thread=thread, base=base, target=target, milestone=milestone["number"], start=previous or base, existing=previous).items():
             print(f"{key}={value}", file=out)
 
 

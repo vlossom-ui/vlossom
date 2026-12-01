@@ -22,6 +22,9 @@ jobs:
     outputs:
       issue: ${{ steps.route.outputs.issue }}
       base: ${{ steps.route.outputs.base }}
+      control: ${{ steps.control.outputs.sha }}
+      target: ${{ steps.route.outputs.target }}
+      milestone: ${{ steps.route.outputs.milestone }}
       start: ${{ steps.route.outputs.start }}
       existing: ${{ steps.route.outputs.existing }}
       thread: ${{ steps.route.outputs.thread }}
@@ -30,6 +33,8 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+      - id: control
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - id: route
         env:
           GH_TOKEN: ${{ github.token }}
@@ -52,7 +57,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.route.outputs.base }}
+          ref: ${{ needs.route.outputs.control }}
           path: control
           persist-credentials: false
       - uses: actions/checkout@v7
@@ -96,13 +101,15 @@ jobs:
       GH_REPO: ${{ github.repository }}
       ISSUE: ${{ needs.route.outputs.issue }}
       THREAD: ${{ needs.route.outputs.thread }}
+      TARGET: ${{ needs.route.outputs.target }}
+      MILESTONE: ${{ needs.route.outputs.milestone }}
       START: ${{ needs.route.outputs.start }}
       EXISTING: ${{ needs.route.outputs.existing }}
     steps:
       - if: needs.work.result == 'success'
         uses: actions/checkout@v7
         with:
-          ref: ${{ needs.route.outputs.base }}
+          ref: ${{ needs.route.outputs.control }}
           persist-credentials: false
       - if: needs.work.result == 'success'
         uses: actions/download-artifact@v4
