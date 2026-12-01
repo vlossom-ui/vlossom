@@ -19,7 +19,6 @@
 
         <div
             :class="['vs-select-button', colorSchemeClass, sizeClass, classObj]"
-            :style="componentInlineStyle"
             :aria-busy="loading || undefined"
         >
             <vs-skeleton
@@ -39,6 +38,7 @@
                         'vs-select-button-responsive': responsive,
                     },
                 ]"
+                :style="componentInlineStyle"
                 :role="multiple ? 'group' : 'radiogroup'"
             >
                 <vs-button

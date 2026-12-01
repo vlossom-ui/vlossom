@@ -2,6 +2,10 @@
 @reference '../../styles/breakpoints.css';
 
 .vs-select-button {
+    /* fit-content로 좁히는 group 자신에 container-type을 두면 사이즈 컨테인먼트가
+       콘텐츠 기반 너비 계산을 막아버려 0에 가깝게 찌그러진다. 그래서 한 단계 위에 둔다 */
+    container-type: inline-size;
+
     .vs-select-button-skeleton {
         width: 100%;
         height: var(--vs-size-height, var(--vs-comp-height-md));
@@ -10,11 +14,24 @@
     .vs-select-button-group {
         @apply flex items-stretch overflow-x-auto;
 
-        container-type: inline-size;
         gap: var(--vs-size-padding, var(--vs-padding-md));
+        background-color: var(--vs-cs-bg-tinted);
+        padding: calc(var(--vs-size-padding, var(--vs-padding-md)) / 2);
+
+        /* 안쪽 버튼의 radius에 그룹 padding을 더해 모서리가 같은 중심을 공유하게 한다 */
+        border-radius: calc(
+            (var(--vs-radius-ratio) * var(--vs-size-radius, var(--vs-radius-md))) +
+                calc(var(--vs-size-padding, var(--vs-padding-md)) / 2)
+        );
+        width: fit-content;
+        max-width: 100%;
+
+        &.vs-select-button-filled {
+            width: 100%;
+        }
 
         &.vs-state-box {
-            @apply rounded-md border p-1;
+            @apply border;
         }
     }
 
@@ -27,11 +44,23 @@
 
         transition:
             background-color 0.2s ease,
-            color 0.2s ease;
+            color 0.2s ease,
+            transform 0.2s ease,
+            box-shadow 0.2s ease;
 
-        &.vs-selected:not(.vs-primary) {
-            background-color: var(--vs-cs-bg-tinted);
-            color: var(--vs-cs-text);
+        &.vs-selected {
+            animation: vs-select-button-pop 0.2s ease;
+
+            &:not(.vs-primary) {
+                @apply shadow-sm;
+
+                background-color: var(--vs-cs-bg-comp-tinted);
+                color: var(--vs-cs-text);
+            }
+        }
+
+        &:focus-visible {
+            animation: vs-select-button-focus-glow 0.6s ease-out;
         }
     }
 
@@ -40,12 +69,49 @@
     }
 
     @variant not-vs-md {
-        .vs-select-button-group.vs-select-button-responsive .vs-select-button-item {
-            @apply grow basis-0;
+        .vs-select-button-group.vs-select-button-responsive {
+            width: 100%;
+
+            .vs-select-button-item {
+                @apply grow basis-0;
+            }
         }
     }
 
     &.vs-disabled {
         @apply pointer-events-none opacity-60;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .vs-select-button-item {
+            animation: none !important;
+            transition:
+                background-color 0.2s ease,
+                color 0.2s ease !important;
+        }
+    }
+}
+
+@keyframes vs-select-button-pop {
+    0% {
+        transform: scale(0.94);
+    }
+
+    60% {
+        transform: scale(1.02);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes vs-select-button-focus-glow {
+    from {
+        box-shadow: 0 0 8px 1px var(--vs-cs-primary);
+    }
+
+    to {
+        box-shadow: 0 0 0 0 transparent;
     }
 }
