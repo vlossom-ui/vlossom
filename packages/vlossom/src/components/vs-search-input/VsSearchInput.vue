@@ -105,11 +105,6 @@ export default defineComponent({
                     backgroundColor: 'transparent',
                     padding: '0 0.3rem',
                 },
-                $toggle: {
-                    padding: '0',
-                    backgroundColor: 'transparent',
-                    $item: { $content: { padding: '0' } },
-                },
             };
         });
 
