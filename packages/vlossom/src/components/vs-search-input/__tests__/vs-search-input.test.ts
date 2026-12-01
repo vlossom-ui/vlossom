@@ -132,8 +132,9 @@ describe('VsSearchInput', () => {
             });
 
             // when
-            const toggle = wrapper.find('.vs-select-button-item');
-            await toggle.trigger('click');
+            const toggle = wrapper.find('.vs-select-button-item input');
+            (toggle.element as HTMLInputElement).checked = true;
+            await toggle.trigger('change');
             await nextTick();
 
             // then
@@ -173,8 +174,9 @@ describe('VsSearchInput', () => {
             });
 
             // when
-            const toggle = wrapper.find('.vs-select-button-item');
-            await toggle.trigger('click');
+            const toggle = wrapper.find('.vs-select-button-item input');
+            (toggle.element as HTMLInputElement).checked = true;
+            await toggle.trigger('change');
             await nextTick();
 
             // then
@@ -308,10 +310,11 @@ describe('VsSearchInput', () => {
             });
 
             // when
-            const toggle = wrapper.find('.vs-select-button-item');
+            const toggle = wrapper.find('.vs-select-button-item input');
             expect(wrapper.vm.isCaseSensitiveOn).toBe(false);
 
-            await toggle.trigger('click');
+            (toggle.element as HTMLInputElement).checked = true;
+            await toggle.trigger('change');
             await nextTick();
 
             // then
@@ -327,10 +330,11 @@ describe('VsSearchInput', () => {
             });
 
             // when
-            const toggle = wrapper.find('.vs-select-button-item');
+            const toggle = wrapper.find('.vs-select-button-item input');
             expect(wrapper.vm.isRegexOn).toBe(false);
 
-            await toggle.trigger('click');
+            (toggle.element as HTMLInputElement).checked = true;
+            await toggle.trigger('change');
             await nextTick();
 
             // then
@@ -345,7 +349,9 @@ describe('VsSearchInput', () => {
             await nextTick();
 
             // when
-            await wrapper.find('.vs-select-button-item').trigger('click');
+            const toggle = wrapper.find('.vs-select-button-item input');
+            (toggle.element as HTMLInputElement).checked = true;
+            await toggle.trigger('change');
             vi.advanceTimersByTime(400);
             await nextTick();
 
