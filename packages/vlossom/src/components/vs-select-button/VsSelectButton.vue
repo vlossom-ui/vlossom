@@ -99,8 +99,8 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, ref, toRefs, watch, type PropType, type TemplateRef } from 'vue';
-import { NOT_SELECTED, VsComponent, type Size } from '@/declaration';
+import { computed, defineComponent, ref, toRefs, type PropType, type TemplateRef } from 'vue';
+import { VsComponent, type Size } from '@/declaration';
 import {
     getColorSchemeProps,
     getInputProps,
@@ -111,7 +111,6 @@ import {
 } from '@/props';
 import {
     useColorScheme,
-    useIndexSelector,
     useInput,
     useInputOption,
     useSizeClass,
@@ -436,24 +435,6 @@ export default defineComponent({
         const groupRef: TemplateRef<HTMLDivElement> = ref(null);
         const inputRefs: TemplateRef<HTMLInputElement[]> = ref([]);
 
-        const { selectedIndex, syncIndex, findActiveIndexForwardFrom } = useIndexSelector(
-            options,
-            computed(() => isOptionEffectivelyDisabled),
-        );
-
-        // focus()가 선택값 없을 때 첫 활성 옵션을 찾는 데만 selectedIndex를 쓴다. 이동/선택은 네이티브 radio 그룹에 맡긴다
-        function syncSelectedIndex() {
-            if (multiple.value) {
-                return;
-            }
-            const idx = options.value.findIndex((option) =>
-                objectUtil.isEqual(getOptionValue(option), inputValue.value),
-            );
-            syncIndex(idx);
-        }
-
-        watch([inputValue, options, multiple], syncSelectedIndex, { immediate: true });
-
         const groupName = computed(() => `${computedId.value}-group`);
 
         function onOptionFocus(option: any, e: FocusEvent): void {
@@ -465,9 +446,12 @@ export default defineComponent({
         }
 
         function focus(): void {
-            const idx = multiple.value ? options.value.findIndex(isOptionSelected) : selectedIndex.value;
-            const targetIdx = idx === NOT_SELECTED || idx === -1 ? findActiveIndexForwardFrom(0) : idx;
-            if (targetIdx === NOT_SELECTED) {
+            const idx = multiple.value
+                ? options.value.findIndex(isOptionSelected)
+                : options.value.findIndex((option) => objectUtil.isEqual(getOptionValue(option), inputValue.value));
+            const targetIdx =
+                idx === -1 ? options.value.findIndex((option, i) => !isOptionEffectivelyDisabled(option, i)) : idx;
+            if (targetIdx === -1) {
                 return;
             }
             inputRefs.value?.[targetIdx]?.focus();
