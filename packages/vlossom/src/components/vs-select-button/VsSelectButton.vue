@@ -39,7 +39,7 @@
                         v-for="n in skeletonCount"
                         :key="`vs-select-button-skeleton-${n}`"
                         class="vs-select-button-item-skeleton"
-                        :style="{ width: getSkeletonWidth(n) }"
+                        :style="{ width: '4rem' }"
                         :color-scheme
                         :style-set="componentStyleSet.$skeleton"
                     />
@@ -472,12 +472,6 @@ export default defineComponent({
 
         const skeletonCount = computed(() => options.value.length || 3);
 
-        // 실제 옵션처럼 폭을 조금씩 다르게 줘서 로딩 중에도 버튼 그룹 모양을 유지한다
-        const skeletonWidths = ['3.5rem', '5rem', '4rem'];
-        function getSkeletonWidth(n: number): string {
-            return skeletonWidths[(n - 1) % skeletonWidths.length];
-        }
-
         return {
             groupRef,
             inputRefs,
@@ -506,7 +500,6 @@ export default defineComponent({
             onOptionBlur,
             hiddenInputValues,
             skeletonCount,
-            getSkeletonWidth,
             validate,
             clear,
             reset,
