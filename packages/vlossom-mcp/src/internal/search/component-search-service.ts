@@ -26,6 +26,7 @@ import {
 import { resolveCoverage } from './coverage-resolver';
 import { expandQuery, extractKeywords } from '../utils/synonym-expander';
 import { getRuleRegistry } from '../validation/rule-registry';
+import { RECIPES } from '../../data/recipes';
 import { brief } from '../utils/brief';
 
 export interface SearchVlossomInput {
@@ -35,6 +36,7 @@ export interface SearchVlossomInput {
     limit?: number;
     version?: string;
     packageJson?: string;
+    lockfile?: string;
 }
 
 export interface SearchChoice {
@@ -52,6 +54,16 @@ export interface SearchVlossomResult extends FacadeResultBase {
     error?: string;
     coverage?: CoverageEntry[];
     choices?: SearchChoice[];
+    /** intent:'build-ui' only: curated multi-component patterns matching the query. */
+    recipes?: Array<{ id: string; title: string; components: string[] }>;
+}
+
+function matchRecipes(query: string): Array<{ id: string; title: string; components: string[] }> | undefined {
+    const text = query.toLowerCase();
+    const matches = RECIPES.filter((recipe) => recipe.keywords.some((keyword) => text.includes(keyword)));
+    return matches.length
+        ? matches.map(({ id, title, components }) => ({ id, title, components }))
+        : undefined;
 }
 
 type SingleTarget = Exclude<SearchTarget, 'all'>;
@@ -190,7 +202,11 @@ export async function searchVlossom(input: SearchVlossomInput): Promise<SearchVl
     const target = input.target ?? 'component';
     const intent = input.intent ?? 'lookup';
     const limit = clampLimit(input.limit);
-    const unresolvedVersionContext = resolveVersionContext({ version: input.version, packageJson: input.packageJson });
+    const unresolvedVersionContext = resolveVersionContext({
+        version: input.version,
+        packageJson: input.packageJson,
+        lockfile: input.lockfile,
+    });
 
     try {
         let versionContext = await resolveGitHubVersionContext(unresolvedVersionContext);
@@ -198,11 +214,13 @@ export async function searchVlossom(input: SearchVlossomInput): Promise<SearchVl
             versionContext = withLatestStable(versionContext, await getLatestStableVersion());
         }
         const coverage = intent === 'build-ui' && query ? await resolveCoverage(query, versionContext) : undefined;
+        const recipes = intent === 'build-ui' && query ? matchRecipes(query) : undefined;
         const base = {
             query: query || undefined,
             target,
             intent,
             coverage,
+            recipes,
             versionContext: compactVersionContext(versionContext),
         };
 

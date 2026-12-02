@@ -4,7 +4,15 @@ export type SearchTarget = 'component' | 'directive' | 'composable' | 'token' | 
 
 export type SearchIntent = 'lookup' | 'build-ui' | 'style' | 'setup' | 'migration' | 'validate';
 
-export type ReferenceType = 'component' | 'directive' | 'composable' | 'token' | 'option' | 'changelog' | 'rule';
+export type ReferenceType =
+    | 'component'
+    | 'directive'
+    | 'composable'
+    | 'token'
+    | 'option'
+    | 'changelog'
+    | 'rule'
+    | 'recipe';
 
 export type ReferenceInclude = 'api' | 'props' | 'slots' | 'events' | 'methods' | 'styleSet' | 'examples' | 'source';
 
@@ -29,7 +37,7 @@ export interface FacadeResultBase {
     versionContext?: VersionContext;
 }
 
-export type VersionContextSource = 'input' | 'packageJson' | 'unknown';
+export type VersionContextSource = 'input' | 'lockfile' | 'packageJson' | 'unknown';
 
 export interface VersionContext {
     source: VersionContextSource;

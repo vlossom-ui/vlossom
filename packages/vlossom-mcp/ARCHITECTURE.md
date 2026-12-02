@@ -11,6 +11,7 @@ This document maps the current implementation. For mission, non-goals, and polic
 3. `scaffold_vlossom_code`
 4. `validate_vlossom_usage`
 5. core resources
+6. core prompts
 
 The old granular public tool surface and side-workflow tools have been removed rather than kept as opt-in modes.
 
@@ -20,8 +21,8 @@ The server uses the MCP TypeScript SDK v2 (`@modelcontextprotocol/server`). `src
 
 | Tool                     | Implementation Role                                                                                          |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `search_vlossom`         | Ranks the component index (or an explicit target) and returns ids, one-line descriptions, and categories.    |
-| `get_vlossom_reference`  | Returns one compact reference, or a compact index when `id` is omitted. `include` limits component fields.   |
+| `search_vlossom`         | Ranks the component index (or an explicit target) and returns ids, one-line descriptions, and categories. `intent:'build-ui'` also matches curated multi-component recipe ids. |
+| `get_vlossom_reference`  | Returns one compact reference, several with `ids`, or a compact index when `id` is omitted. `include` limits component fields. `type:'changelog'` with `compareTo` returns a structured component API diff instead of release notes. |
 | `scaffold_vlossom_code`  | Builds project setup from the latest stable release, or component tags and StyleSet objects from metadata.   |
 | `validate_vlossom_usage` | Runs setup, SFC/snippet, StyleSet, version-support, prop, event, slot, and default Vlossom-first validators. |
 
@@ -45,6 +46,7 @@ src/internal/
     issue.ts
     project-setup-validator.ts
     rule-registry.ts
+    script-validator.ts
     sfc-validator.ts
     style-set-validator.ts
     template-parser.ts
@@ -97,11 +99,14 @@ These are the only data points that don't follow the GitHub source-of-truth patt
 | `src/data/option-descriptions.ts`                                                                           | One-line descriptions for `createVlossom` options.                                       | `VlossomOptions` gains or loses a key.                 |
 | `src/data/coding-rules.ts`                                                                                  | Vlossom-first rule data exposed via `get_vlossom_reference({type:'rule'})`.              | Vlossom-first philosophy changes.                      |
 | `src/data/search-synonyms.ts`                                                                               | Natural-language to Vlossom-concept keyword expansion used by `search_vlossom`.          | New UI concept appears or a query misses the registry. |
+| `src/data/recipes.ts`                                                                                        | Multi-component patterns (`get_vlossom_reference(type:'recipe')`), surfaced by id in `search_vlossom(intent:'build-ui')`. Composed from the involved components' own Basic Usage examples. | A common multi-component pattern is missing, or a composed example drifts from the components' current Basic Usage. |
 | `src/internal/search/coverage-resolver.ts` `UI_PATTERN_COVERAGE`                                            | UI requirement to component mapping for `intent:'build-ui'` and the Vlossom-first guard. | A component covers a new UI pattern.                   |
 | `src/internal/validation/vlossom-first-validator.ts` `NATIVE_TAGS`                                          | Native HTML controls Vlossom can replace; surfaced as `PREFER_VLOSSOM_COMPONENT`.        | HTML adds a new native interactive control.            |
 | `src/internal/validation/vlossom-first-validator.ts` `THIRD_PARTY_UI_PACKAGES` / `THIRD_PARTY_TAG_PATTERNS` | Third-party Vue UI packages and tag prefixes detected as Vlossom-first violations.       | A Vue UI library reaches notable adoption.             |
 
-The registry uses process memory cache only. There is no persistent generated cache. Failed fetches are evicted so the next call retries.
+The registry uses process memory cache first. For version-pinned refs (`vlossom-v{version}`, `v{version}`, or a bare version — never `main`), reads also go through a disk cache at `VLOSSOM_MCP_CACHE_DIR` (default `~/.cache/vlossom-mcp/{ref}/`, see `src/services/disk-cache.ts`), so a fresh `npx vlossom-mcp` process does not refetch data for a ref whose content cannot change. Failed fetches are evicted from the memory cache so the next call retries; the disk cache is best-effort and never blocks a fetch on write failure.
+
+The package does not bundle a release snapshot for offline fallback: every Vlossom release would need its own snapshot to stay accurate, which grows the published package and goes stale between releases. The disk cache covers the common case (repeat sessions against an already-fetched version); a fully offline first run still needs network access.
 
 Version-sensitive behavior is centralized in `internal/version/version-service.ts`. Tools resolve the user's Vlossom version from explicit `version` input or `packageJson`, return a compact `versionContext`, attach `versionSupport` only to entries unavailable in the detected version, and report those APIs during scaffolding and validation.
 
@@ -132,6 +137,13 @@ vlossom://changelog
 vlossom://mcp/usage-examples
 ```
 
+## Prompts
+
+`src/prompts/core-prompts.ts` registers two client-invokable prompts without adding a tool:
+
+- `vlossom-new-project` — the project-setup workflow (scaffold, then validate, then search).
+- `vlossom-migrate` — the migration workflow (`get_vlossom_reference(type:'changelog', compareTo)` diff, then `validate_vlossom_usage(kind:'project-setup')`), with optional `fromVersion`/`toVersion` arguments.
+
 Resources take no version input, so data resources always read `main`.
 
 ## Validation Coverage
@@ -142,8 +154,11 @@ Resources take no version input, so data resources always read `main`.
 - component existence against `component-map.ts`
 - component availability against the detected Vlossom version
 - props, slots (including `v-slot:` and dynamic names such as `header-[key]`), events (kebab and camel case), and `v-model`
+- a static attribute value against a literal-union prop type (for example `size="xxl"` against `'xs' | 'sm' | 'md' | 'lg' | 'xl'`); bound (`:prop`) values are not checked
 - v2 StyleSet shape: declared `$` keys, root CSS properties, and the removed `variables` / `component` keys
 - native controls and third-party UI by default when Vlossom coverage exists
+- `<script setup>` imports from `'vlossom'`: composable names (`use*`) against the public composable index, and directive imports aliased to a local directive (`v*`) against the directive export names
+- a `VsXxxStyleSet`-typed object literal declared in `<script setup>`, checked the same way as `kind: 'style-set'`
 
 `validation/template-parser.ts` parses open tags with quoted attribute values, so words or `=>` inside values never become attributes. Prop checks are skipped when a README has no props table for that component.
 

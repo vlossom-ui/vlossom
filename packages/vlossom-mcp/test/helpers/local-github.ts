@@ -1,10 +1,16 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 /**
  * Serves GitHub tree/raw and npm dist-tags requests from the local monorepo,
  * so tests run the real fetch-and-parse path against the current vlossom source.
  */
+
+// The current vlossom version is a real semver, so the disk cache would treat it as a
+// pinned ref. Point it at a throwaway directory so tests never touch the real user cache.
+process.env['VLOSSOM_MCP_CACHE_DIR'] ??= mkdtempSync(path.join(tmpdir(), 'vlossom-mcp-cache-'));
+
 export const repoRoot = path.resolve(process.cwd(), '../..');
 export const vlossomRoot = path.join(repoRoot, 'packages/vlossom');
 export const localVersion: string = JSON.parse(readFileSync(path.join(vlossomRoot, 'package.json'), 'utf8')).version;

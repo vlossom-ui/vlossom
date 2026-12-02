@@ -8,6 +8,7 @@ import { scaffoldVlossomCode } from '../dist/internal/scaffold/scaffold-service'
 import { searchVlossom } from '../dist/internal/search/component-search-service';
 import { validateVlossomUsage } from '../dist/internal/validation/validate-vlossom-usage';
 import { createServer } from '../dist/server';
+import { RECIPES } from '../dist/data/recipes';
 import { parseReleases } from '../dist/services/github-reference-service';
 import { toolResult } from '../dist/utils/mcp-response';
 import { installLocalFetch, localVersion } from './helpers/local-github';
@@ -70,7 +71,7 @@ test('only the four read-only core tools are registered', () => {
         'vlossom.rules.style-set',
         'vlossom.mcp.usage-examples',
     ]);
-    assert.deepEqual(prompts, []);
+    assert.deepEqual(prompts, ['vlossom-new-project', 'vlossom-migrate']);
 });
 
 test('build output contains only current tool modules', () => {
@@ -140,6 +141,32 @@ test('sub-components in shared directories resolve', async () => {
     assert.ok((result.reference?.props as unknown[]).length > 0);
 });
 
+test('a lockfile version takes priority over a packageJson range', async () => {
+    const lockfile = `lockfileVersion: '9.0'\n\nimporters:\n  .:\n    dependencies:\n      vlossom:\n        specifier: ^2.0.0\n        version: ${localVersion}\n`;
+    const result = await searchVlossom({
+        query: 'button',
+        packageJson: JSON.stringify({ dependencies: { vlossom: '^2.0.0' } }),
+        lockfile,
+    });
+    assert.equal(result.versionContext?.detectedVersion, localVersion);
+    assert.equal(result.versionContext?.source, 'lockfile');
+});
+
+test('ids fetches several component references in one call', async () => {
+    const result = await getVlossomReference({
+        type: 'component',
+        ids: ['VsSelect', 'VsButton', 'does-not-exist'],
+        include: ['props'],
+        packageJson,
+    });
+    assert.ok(result.entries);
+    assert.equal(result.entries?.length, 3);
+    assert.equal(result.entries?.[0]?.id, 'VsSelect');
+    assert.equal(result.entries?.[0]?.found, true);
+    assert.equal(result.entries?.[2]?.found, false);
+    assert.ok(result.entries?.[2]?.message);
+});
+
 test('token index groups tokens and summarizes the palette', async () => {
     const result = await getVlossomReference({ type: 'token', packageJson });
     const reference = result.reference as {
@@ -180,6 +207,41 @@ test('a caret range resolves to the latest stable release it allows', async () =
         packageJson: JSON.stringify({ dependencies: { vlossom: '^2.0.0' } }),
     });
     assert.equal(result.versionContext?.detectedVersion, localVersion);
+});
+
+test('every curated recipe example validates cleanly', async () => {
+    for (const recipe of RECIPES) {
+        const result = await validateVlossomUsage({ kind: 'sfc', packageJson, code: recipe.example });
+        assert.deepEqual(errors(result), [], `${recipe.id}: ${JSON.stringify(errors(result))}`);
+    }
+});
+
+test("search_vlossom intent:'build-ui' surfaces matching recipe ids", async () => {
+    const result = await searchVlossom({ query: 'login form with validation', intent: 'build-ui', packageJson });
+    assert.ok(result.recipes?.some((recipe) => recipe.id === 'form-with-validation'));
+});
+
+test('get_vlossom_reference type:recipe returns the full example for one id', async () => {
+    const index = await getVlossomReference({ type: 'recipe', packageJson });
+    assert.ok((index.reference?.recipes as unknown[]).length > 0);
+
+    const one = await getVlossomReference({ type: 'recipe', id: 'table-with-pagination', packageJson });
+    assert.equal(one.found, true);
+    assert.match(String((one.reference?.recipe as { example: string }).example), /<vs-table/);
+});
+
+test('changelog compareTo diffs the component API between two versions', async () => {
+    const selfDiff = await getVlossomReference({ type: 'changelog', compareTo: localVersion, packageJson });
+    assert.equal(selfDiff.found, true);
+    const diff = (selfDiff.reference as { diff: Record<string, unknown> }).diff;
+    assert.equal(diff.from, localVersion);
+    assert.equal(diff.to, localVersion);
+    assert.equal(diff.componentsAdded, undefined);
+    assert.equal(diff.componentsRemoved, undefined);
+    assert.equal(diff.components, undefined);
+
+    const missingVersion = await getVlossomReference({ type: 'changelog', compareTo: localVersion });
+    assert.equal(missingVersion.status, 'error');
 });
 
 test('changelog parsing ignores other package releases and strips links', () => {
@@ -267,6 +329,48 @@ test('native and third-party UI follow the Vlossom-first mode', async () => {
     assert.equal(errors(strict).length, 2);
     const off = await validateVlossomUsage({ kind: 'sfc', packageJson, code, context: { vlossomFirst: 'off' } });
     assert.deepEqual(off.issues, []);
+});
+
+test('<script setup> composable and directive imports are checked against the registry', async () => {
+    const code = `<script setup>
+import { useClickOutside, useNotARealComposable } from 'vlossom';
+import { shake as vShake, bogus as vBogus } from 'vlossom';
+</script>
+<template><div>content</div></template>`;
+    const result = await validateVlossomUsage({ kind: 'sfc', packageJson, code });
+    const issueCodes = errors(result).map((entry) => entry.ruleId);
+    assert.ok(issueCodes.includes('COMPOSABLE_EXISTS'));
+    assert.ok(issueCodes.includes('DIRECTIVE_EXISTS'));
+    assert.ok(!result.issues.some((entry) => entry.message.includes('useClickOutside')));
+    assert.ok(!result.issues.some((entry) => entry.message.includes("'shake'")));
+});
+
+test('a StyleSet object typed in <script setup> is validated like a standalone StyleSet', async () => {
+    const code = `<script setup lang="ts">
+import type { VsButtonStyleSet } from 'vlossom';
+const buttonStyleSet: VsButtonStyleSet = { $bogusKey: {} };
+</script>
+<template><vs-button :style-set="buttonStyleSet">Save</vs-button></template>`;
+    const result = await validateVlossomUsage({ kind: 'sfc', packageJson, code });
+    assert.ok(errors(result).some((entry) => entry.ruleId === 'STYLESET_INTERFACE_KEY'));
+});
+
+test('a static attribute value is checked against a literal union prop type', async () => {
+    const invalid = await validateVlossomUsage({
+        kind: 'sfc',
+        packageJson,
+        code: `<template><vs-button size="xxl">Save</vs-button></template>`,
+    });
+    const typeIssue = errors(invalid).find((entry) => entry.ruleId === 'PROP_VALUE_TYPE');
+    assert.ok(typeIssue, 'expected a PROP_VALUE_TYPE error for an invalid size');
+    assert.match(typeIssue.message, /size/);
+
+    const valid = await validateVlossomUsage({
+        kind: 'sfc',
+        packageJson,
+        code: `<template><vs-button size="lg">Save</vs-button></template>`,
+    });
+    assert.equal(errors(valid).some((entry) => entry.ruleId === 'PROP_VALUE_TYPE'), false);
 });
 
 test('v2 StyleSet validation allows root CSS and checks $ keys and the legacy shape', async () => {

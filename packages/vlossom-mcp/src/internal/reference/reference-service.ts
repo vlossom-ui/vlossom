@@ -2,6 +2,7 @@ import {
     fetchComponentSource,
     getComponentIndex,
     getComponentMeta,
+    getLatestStableVersion,
     loadComposables,
     loadCssTokens,
     loadDirectives,
@@ -30,14 +31,26 @@ import {
     unsupportedOnly,
 } from '../version/version-service';
 import { getRule, getRuleRegistry } from '../validation/rule-registry';
+import { RECIPES } from '../../data/recipes';
 import { brief } from '../utils/brief';
 
 export interface GetVlossomReferenceInput {
     type: ReferenceType;
     id?: string;
+    ids?: string[];
     include?: ReferenceInclude[];
     version?: string;
     packageJson?: string;
+    lockfile?: string;
+    /** type:'changelog' only: a target version (or 'latest') to diff against the detected version. */
+    compareTo?: string;
+}
+
+export interface GetVlossomReferenceEntry {
+    id: string;
+    found: boolean;
+    reference?: Record<string, unknown>;
+    message?: string;
 }
 
 export interface GetVlossomReferenceResult extends FacadeResultBase {
@@ -45,11 +58,15 @@ export interface GetVlossomReferenceResult extends FacadeResultBase {
     type: ReferenceType;
     id?: string;
     reference?: Record<string, unknown>;
+    /** Present only when `ids` was passed: one entry per requested id, in the same order. */
+    entries?: GetVlossomReferenceEntry[];
     message?: string;
 }
 
 const DEFAULT_COMPONENT_INCLUDE: ReferenceInclude[] = ['api', 'examples'];
 const VALIDATE_NEXT: NextActionItem = { tool: 'validate_vlossom_usage', reason: 'validate code that uses this API' };
+/** Keeps a batch lookup an index-sized call, not a way to fetch the whole catalog in one shot. */
+const MAX_IDS = 20;
 
 function notFound(type: ReferenceType, id: string | undefined, message: string): GetVlossomReferenceResult {
     return {
@@ -314,10 +331,80 @@ async function optionReference(
     );
 }
 
+const MAX_DIFF_COMPONENTS = 30;
+
+/** Component-level API diff between two refs: additions, removals, and per-component prop/event changes. */
+async function buildMigrationDiff(
+    fromVersion: string,
+    toVersionInput: string,
+): Promise<Record<string, unknown> | undefined> {
+    const toVersion = toVersionInput === 'latest' ? await getLatestStableVersion() : toVersionInput;
+    if (!toVersion) return undefined;
+
+    const [fromContext, toContext] = await Promise.all([
+        resolveGitHubVersionContext(resolveVersionContext({ version: fromVersion })).catch(() => undefined),
+        resolveGitHubVersionContext(resolveVersionContext({ version: toVersion })).catch(() => undefined),
+    ]);
+    if (!fromContext || !toContext) return undefined;
+
+    const [fromIndex, toIndex] = await Promise.all([getComponentIndex(fromContext), getComponentIndex(toContext)]);
+    const fromNames = new Set(fromIndex.map((entry) => entry.name));
+    const toNames = new Set(toIndex.map((entry) => entry.name));
+    const componentsRemoved = [...fromNames].filter((name) => !toNames.has(name)).sort();
+    const componentsAdded = [...toNames].filter((name) => !fromNames.has(name)).sort();
+    const common = [...fromNames].filter((name) => toNames.has(name)).sort().slice(0, MAX_DIFF_COMPONENTS);
+
+    const components: Record<string, unknown> = {};
+    await Promise.all(
+        common.map(async (name) => {
+            const [fromMeta, toMeta] = await Promise.all([
+                getComponentMeta(name, fromContext),
+                getComponentMeta(name, toContext),
+            ]);
+            if (!fromMeta || !toMeta) return;
+            const byName = (list: Array<{ name: string }>) => new Set(list.map((entry) => entry.name));
+            const fromProps = byName(fromMeta.props);
+            const toProps = byName(toMeta.props);
+            const fromEvents = byName(fromMeta.events);
+            const toEvents = byName(toMeta.events);
+            const diff = {
+                propsAdded: nonEmpty([...toProps].filter((name) => !fromProps.has(name)).sort()),
+                propsRemoved: nonEmpty([...fromProps].filter((name) => !toProps.has(name)).sort()),
+                eventsAdded: nonEmpty([...toEvents].filter((name) => !fromEvents.has(name)).sort()),
+                eventsRemoved: nonEmpty([...fromEvents].filter((name) => !toEvents.has(name)).sort()),
+            };
+            if (diff.propsAdded || diff.propsRemoved || diff.eventsAdded || diff.eventsRemoved) components[name] = diff;
+        }),
+    );
+
+    return {
+        from: fromContext.detectedVersion ?? fromVersion,
+        to: toContext.detectedVersion ?? toVersion,
+        componentsAdded: nonEmpty(componentsAdded),
+        componentsRemoved: nonEmpty(componentsRemoved),
+        components: Object.keys(components).length ? components : undefined,
+    };
+}
+
 async function changelogReference(
     input: GetVlossomReferenceInput,
     versionContext: VersionContext,
 ): Promise<GetVlossomReferenceResult> {
+    if (input.compareTo) {
+        if (!versionContext.detectedVersion) {
+            return {
+                status: 'error',
+                found: false,
+                type: 'changelog',
+                message: 'Pass lockfile, version, or packageJson so the diff knows which version to compare from.',
+                next_actions: [{ tool: 'get_vlossom_reference', reason: 'retry with a detected version' }],
+            };
+        }
+        const diff = await buildMigrationDiff(versionContext.detectedVersion, input.compareTo);
+        if (!diff) return notFound('changelog', input.compareTo, `Could not resolve comparison version '${input.compareTo}'.`);
+        return ok('changelog', input.compareTo, { diff });
+    }
+
     const data = await fetchChangelog();
     const header = { latestStable: data.latestStable, latestPrerelease: data.latestPrerelease };
     const compact = (entry: ChangelogEntryRaw) => ({
@@ -356,29 +443,73 @@ function ruleReference(input: GetVlossomReferenceInput): GetVlossomReferenceResu
     return ok('rule', undefined, { rules: getRuleRegistry() });
 }
 
+function recipeReference(input: GetVlossomReferenceInput): GetVlossomReferenceResult {
+    if (input.id) {
+        const recipe = RECIPES.find((entry) => entry.id === input.id);
+        if (!recipe) return notFound('recipe', input.id, `Recipe '${input.id}' was not found.`);
+        return ok('recipe', recipe.id, { recipe });
+    }
+    return ok(
+        'recipe',
+        undefined,
+        { recipes: RECIPES.map(({ id, title, components }) => ({ id, title, components })) },
+        [{ tool: 'get_vlossom_reference', reason: 'retry with a recipe id for the full example' }],
+    );
+}
+
+function resolveByType(
+    input: GetVlossomReferenceInput,
+    versionContext: VersionContext,
+): Promise<GetVlossomReferenceResult> {
+    switch (input.type) {
+        case 'component':
+            return componentReference(input, versionContext);
+        case 'directive':
+            return directiveReference(input, versionContext);
+        case 'composable':
+            return composableReference(input, versionContext);
+        case 'token':
+            return tokenReference(input, versionContext);
+        case 'option':
+            return optionReference(input, versionContext);
+        case 'changelog':
+            return changelogReference(input, versionContext);
+        case 'rule':
+            return Promise.resolve(ruleReference(input));
+        case 'recipe':
+            return Promise.resolve(recipeReference(input));
+    }
+}
+
 export async function getVlossomReference(input: GetVlossomReferenceInput): Promise<GetVlossomReferenceResult> {
-    const unresolvedVersionContext = resolveVersionContext({ version: input.version, packageJson: input.packageJson });
+    const unresolvedVersionContext = resolveVersionContext({
+        version: input.version,
+        packageJson: input.packageJson,
+        lockfile: input.lockfile,
+    });
 
     try {
         const versionContext = await resolveGitHubVersionContext(unresolvedVersionContext);
-        const result = await (() => {
-            switch (input.type) {
-                case 'component':
-                    return componentReference(input, versionContext);
-                case 'directive':
-                    return directiveReference(input, versionContext);
-                case 'composable':
-                    return composableReference(input, versionContext);
-                case 'token':
-                    return tokenReference(input, versionContext);
-                case 'option':
-                    return optionReference(input, versionContext);
-                case 'changelog':
-                    return changelogReference(input, versionContext);
-                case 'rule':
-                    return Promise.resolve(ruleReference(input));
-            }
-        })();
+
+        const ids = input.ids?.length ? [...new Set(input.ids)].slice(0, MAX_IDS) : undefined;
+        if (ids) {
+            const entries = await Promise.all(
+                ids.map(async (id): Promise<GetVlossomReferenceEntry> => {
+                    const result = await resolveByType({ ...input, id, ids: undefined }, versionContext);
+                    return { id: result.id ?? id, found: result.found, reference: result.reference, message: result.message };
+                }),
+            );
+            return {
+                status: entries.some((entry) => entry.found) ? 'ok' : 'empty',
+                found: entries.some((entry) => entry.found),
+                type: input.type,
+                entries,
+                versionContext: compactVersionContext(versionContext),
+                next_actions: [VALIDATE_NEXT],
+            };
+        }
+
+        const result = await resolveByType(input, versionContext);
         return { ...result, versionContext: compactVersionContext(versionContext) };
     } catch (error) {
         const message = error instanceof Error ? error.message : 'GitHub repository data could not be loaded.';

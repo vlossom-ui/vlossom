@@ -8,6 +8,10 @@ const inputSchema = z.object({
     kind: z.enum(['sfc', 'snippet', 'style-set', 'project-setup']),
     code: z.string().optional(),
     packageJson: z.string().optional(),
+    lockfile: z
+        .string()
+        .optional()
+        .describe('pnpm-lock.yaml, package-lock.json, npm-shrinkwrap.json, or yarn.lock contents; exact vlossom version'),
     files: z
         .array(z.object({ path: z.string(), content: z.string() }))
         .optional()

@@ -48,6 +48,7 @@ Most reference data is GitHub-sourced at runtime. The following are hand-curated
 - `src/data/option-descriptions.ts`
 - `src/data/search-synonyms.ts`
 - `src/data/coding-rules.ts`
+- `src/data/recipes.ts` — keep each example composed from the involved components' own Basic Usage examples, not invented
 - `src/internal/search/coverage-resolver.ts` — `UI_PATTERN_COVERAGE`
 - `src/internal/validation/vlossom-first-validator.ts` — `NATIVE_TAGS`, `THIRD_PARTY_UI_PACKAGES`, `THIRD_PARTY_TAG_PATTERNS`
 

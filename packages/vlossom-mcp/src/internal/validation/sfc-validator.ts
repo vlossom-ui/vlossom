@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../types/meta';
 import type { VersionContext } from '../types';
 import { getVersionSupport } from '../version/version-service';
 import { issue, lineNumber, type VlossomFirstMode, type VlossomValidationIssue } from './issue';
+import { validateScript } from './script-validator';
 import {
     extractSlotUsages,
     extractVlossomImports,
@@ -37,6 +38,34 @@ function slotMatcher(slots: ComponentMeta['slots']): (name: string) => boolean {
         else prefixes.push(slot.name.slice(0, dynamic));
     }
     return (name) => name === 'default' || exact.has(name) || prefixes.some((prefix) => name.startsWith(prefix));
+}
+
+/** Parses a `'a' | 'b' | 'c'` prop type string into its literal values; undefined for any other type. */
+function literalUnionValues(type: string): string[] | undefined {
+    const trimmed = type.trim();
+    if (!/^'[^']*'(\s*\|\s*'[^']*')*$/.test(trimmed)) return undefined;
+    return [...trimmed.matchAll(/'([^']*)'/g)].map((match) => match[1] ?? '');
+}
+
+/** Checks a static attribute value against a prop's literal union type, e.g. size="xl" against 'xs'|'sm'|...|'xl'. */
+function validateLiteralValue(
+    meta: ComponentMeta,
+    prop: string,
+    value: string,
+    line: number,
+): VlossomValidationIssue[] {
+    const propMeta = meta.props.find((entry) => entry.name === prop);
+    const values = propMeta && literalUnionValues(propMeta.type);
+    if (!values || values.includes(value)) return [];
+    return [
+        issue(
+            'PROP_VALUE_TYPE',
+            'error',
+            `${meta.name} prop '${prop}' does not accept '${value}'.`,
+            `Allowed values: ${values.join(', ')}.`,
+            line,
+        ),
+    ];
 }
 
 function validateAttributes(meta: ComponentMeta, tag: VlossomTag): VlossomValidationIssue[] {
@@ -93,7 +122,12 @@ function validateAttributes(meta: ComponentMeta, tag: VlossomTag): VlossomValida
         const prop = kebabToCamelCase(name.replace(/^(?::|v-bind:)/, '').replace(/\..*$/, ''));
         if (!prop || /^(data|aria)[A-Z-]/.test(prop) || UNIVERSAL_ATTRIBUTES.has(prop)) continue;
         provided.add(prop);
-        if (!meta.propsDocumented || propNames.has(prop)) continue;
+        if (!meta.propsDocumented || propNames.has(prop)) {
+            if (meta.propsDocumented && propNames.has(prop) && !bound && value !== undefined) {
+                issues.push(...validateLiteralValue(meta, prop, value, tag.line));
+            }
+            continue;
+        }
 
         if (bound) {
             issues.push(
@@ -214,6 +248,7 @@ export async function validateSfc(code: string, options: SfcValidationOptions): 
     issues.push(
         ...validateInternalCssSelectors(code),
         ...(await validateVlossomFirst(code, vlossomFirst, versionContext)),
+        ...(await validateScript(code, versionContext)),
     );
     return issues;
 }

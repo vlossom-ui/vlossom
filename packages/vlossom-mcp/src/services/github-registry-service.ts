@@ -9,6 +9,7 @@ import type {
     StyleSetMeta,
 } from '../types/meta';
 import { compareVersions, getCandidateRefs, normalizeVersionRange } from '../internal/version/version-service';
+import { isPinnedRef, readDiskCache, writeDiskCache } from './disk-cache';
 import { fetchGitHubJson, fetchGitHubRawText, fetchGitHubTree, fetchNpmDistTags } from './github-client';
 
 const PACKAGE_PATH = 'packages/vlossom';
@@ -59,7 +60,15 @@ async function fetchRaw(path: string, ref: string): Promise<string> {
     const cacheKey = `${ref}:${path}`;
     const hit = rawCache.get(cacheKey);
     if (hit) return hit;
-    const promise = fetchGitHubRawText(path, ref).catch((error: unknown) => {
+    const promise = (async () => {
+        if (isPinnedRef(ref)) {
+            const cached = readDiskCache(ref, cacheKey);
+            if (cached !== undefined) return cached;
+        }
+        const text = await fetchGitHubRawText(path, ref);
+        if (isPinnedRef(ref)) writeDiskCache(ref, cacheKey, text);
+        return text;
+    })().catch((error: unknown) => {
         rawCache.delete(cacheKey);
         throw error;
     });
@@ -71,12 +80,20 @@ async function fetchRaw(path: string, ref: string): Promise<string> {
 async function loadSourceTree(ref: string): Promise<Set<string>> {
     const hit = treeCache.get(ref);
     if (hit) return hit;
-    const promise = fetchGitHubTree(SRC_PATH, ref)
-        .then((entries) => new Set(entries.filter((entry) => entry.type === 'blob').map((entry) => entry.path)))
-        .catch((error: unknown) => {
-            treeCache.delete(ref);
-            throw error;
-        });
+    const cacheKey = 'source-tree';
+    const promise = (async () => {
+        if (isPinnedRef(ref)) {
+            const cached = readDiskCache(ref, cacheKey);
+            if (cached !== undefined) return new Set(JSON.parse(cached) as string[]);
+        }
+        const entries = await fetchGitHubTree(SRC_PATH, ref);
+        const paths = entries.filter((entry) => entry.type === 'blob').map((entry) => entry.path);
+        if (isPinnedRef(ref)) writeDiskCache(ref, cacheKey, JSON.stringify(paths));
+        return new Set(paths);
+    })().catch((error: unknown) => {
+        treeCache.delete(ref);
+        throw error;
+    });
     treeCache.set(ref, promise);
     return promise;
 }

@@ -17,6 +17,37 @@ interface KeyOccurrence {
 // Keys from the pre-v2 StyleSet shape (`{ variables: {...}, component: {...} }`).
 const LEGACY_KEYS = new Set(['variables', 'component']);
 
+/** Index just past the `}` that closes the object opened at `openBraceIndex`, ignoring braces in strings. */
+function objectEnd(code: string, openBraceIndex: number): number {
+    let depth = 0;
+    for (let index = openBraceIndex; index < code.length; index += 1) {
+        const char = code[index];
+        if (char === '"' || char === "'" || char === '`') {
+            const end = code.indexOf(char, index + 1);
+            index = end === -1 ? code.length - 1 : end;
+            continue;
+        }
+        if (char === '{') depth += 1;
+        else if (char === '}') {
+            depth -= 1;
+            if (depth === 0) return index + 1;
+        }
+    }
+    return code.length;
+}
+
+/** Every `const x: VsXxxStyleSet = {...}` object literal in a <script> block, with its component name and extent. */
+export function findTypedStyleSetObjects(
+    code: string,
+): Array<{ componentName: string; start: number; end: number }> {
+    const results: Array<{ componentName: string; start: number; end: number }> = [];
+    for (const match of code.matchAll(/\b(Vs[A-Z][A-Za-z0-9]*)StyleSet\b[\s\S]{0,160}?=\s*\{/g)) {
+        const start = (match.index ?? 0) + match[0].length - 1;
+        results.push({ componentName: match[1] ?? '', start, end: objectEnd(code, start) });
+    }
+    return results;
+}
+
 function findStyleSetObjectStart(code: string): number {
     const typed = /\bVs[A-Z][A-Za-z0-9]*StyleSet\b[\s\S]{0,160}?=\s*\{/.exec(code);
     if (typed) return code.indexOf('{', typed.index);
@@ -101,12 +132,16 @@ async function resolveComponent(
     };
 }
 
-function validateKeys(code: string, meta: ComponentMeta): VlossomValidationIssue[] {
+export function validateKeys(
+    code: string,
+    meta: ComponentMeta,
+    objectStart: number = findStyleSetObjectStart(code),
+): VlossomValidationIssue[] {
     const issues: VlossomValidationIssue[] = [];
     const allowed = new Set(meta.styleSet.keys.map((entry) => entry.key));
     const hint = `Declared $ keys: ${[...allowed].join(', ') || '(none)'}; other keys are root CSS properties.`;
 
-    for (const { key, line } of topLevelKeys(code, findStyleSetObjectStart(code))) {
+    for (const { key, line } of topLevelKeys(code, objectStart)) {
         if (LEGACY_KEYS.has(key)) {
             issues.push(
                 issue(
@@ -126,7 +161,7 @@ function validateKeys(code: string, meta: ComponentMeta): VlossomValidationIssue
     return issues;
 }
 
-function validateTokens(code: string): VlossomValidationIssue[] {
+export function validateTokens(code: string): VlossomValidationIssue[] {
     const issues: VlossomValidationIssue[] = [];
     for (const match of code.matchAll(/#[0-9a-fA-F]{3,8}\b|rgba?\s*\(|hsla?\s*\(/g)) {
         issues.push(
