@@ -3,6 +3,7 @@ import type { ComponentMeta } from '../../types/meta';
 import type { VersionContext } from '../types';
 import { getVersionSupport } from '../version/version-service';
 import { issue, lineNumber, type VlossomFirstMode, type VlossomValidationIssue } from './issue';
+import { validateScript } from './script-validator';
 import {
     extractSlotUsages,
     extractVlossomImports,
@@ -214,6 +215,7 @@ export async function validateSfc(code: string, options: SfcValidationOptions): 
     issues.push(
         ...validateInternalCssSelectors(code),
         ...(await validateVlossomFirst(code, vlossomFirst, versionContext)),
+        ...(await validateScript(code, versionContext)),
     );
     return issues;
 }

@@ -295,6 +295,30 @@ test('native and third-party UI follow the Vlossom-first mode', async () => {
     assert.deepEqual(off.issues, []);
 });
 
+test('<script setup> composable and directive imports are checked against the registry', async () => {
+    const code = `<script setup>
+import { useClickOutside, useNotARealComposable } from 'vlossom';
+import { shake as vShake, bogus as vBogus } from 'vlossom';
+</script>
+<template><div>content</div></template>`;
+    const result = await validateVlossomUsage({ kind: 'sfc', packageJson, code });
+    const issueCodes = errors(result).map((entry) => entry.ruleId);
+    assert.ok(issueCodes.includes('COMPOSABLE_EXISTS'));
+    assert.ok(issueCodes.includes('DIRECTIVE_EXISTS'));
+    assert.ok(!result.issues.some((entry) => entry.message.includes('useClickOutside')));
+    assert.ok(!result.issues.some((entry) => entry.message.includes("'shake'")));
+});
+
+test('a StyleSet object typed in <script setup> is validated like a standalone StyleSet', async () => {
+    const code = `<script setup lang="ts">
+import type { VsButtonStyleSet } from 'vlossom';
+const buttonStyleSet: VsButtonStyleSet = { $bogusKey: {} };
+</script>
+<template><vs-button :style-set="buttonStyleSet">Save</vs-button></template>`;
+    const result = await validateVlossomUsage({ kind: 'sfc', packageJson, code });
+    assert.ok(errors(result).some((entry) => entry.ruleId === 'STYLESET_INTERFACE_KEY'));
+});
+
 test('v2 StyleSet validation allows root CSS and checks $ keys and the legacy shape', async () => {
     const valid = await validateVlossomUsage({
         kind: 'style-set',

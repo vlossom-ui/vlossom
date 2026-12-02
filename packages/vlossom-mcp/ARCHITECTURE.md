@@ -45,6 +45,7 @@ src/internal/
     issue.ts
     project-setup-validator.ts
     rule-registry.ts
+    script-validator.ts
     sfc-validator.ts
     style-set-validator.ts
     template-parser.ts
@@ -146,6 +147,8 @@ Resources take no version input, so data resources always read `main`.
 - props, slots (including `v-slot:` and dynamic names such as `header-[key]`), events (kebab and camel case), and `v-model`
 - v2 StyleSet shape: declared `$` keys, root CSS properties, and the removed `variables` / `component` keys
 - native controls and third-party UI by default when Vlossom coverage exists
+- `<script setup>` imports from `'vlossom'`: composable names (`use*`) against the public composable index, and directive imports aliased to a local directive (`v*`) against the directive export names
+- a `VsXxxStyleSet`-typed object literal declared in `<script setup>`, checked the same way as `kind: 'style-set'`
 
 `validation/template-parser.ts` parses open tags with quoted attribute values, so words or `=>` inside values never become attributes. Prop checks are skipped when a README has no props table for that component.
 
