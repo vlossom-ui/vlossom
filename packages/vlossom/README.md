@@ -227,6 +227,7 @@ function openEditor() {
 | [vs-switch](src/components/vs-switch/README.md)               | Toggle switch                   |
 | [vs-toggle](src/components/vs-toggle/README.md)               | Toggle button                   |
 | [vs-file-drop](src/components/vs-file-drop/README.md)         | Drag and drop file upload       |
+| [vs-file-input](src/components/vs-file-input/README.md)       | Input-style file selector       |
 | [vs-search-input](src/components/vs-search-input/README.md)   | Search input with suggestions   |
 | [vs-form](src/components/vs-form/README.md)                   | Form wrapper with validation    |
 | [vs-input-wrapper](src/components/vs-input-wrapper/README.md) | Input label and message wrapper |
@@ -278,7 +279,6 @@ function openEditor() {
 | [vs-focus-trap](src/components/vs-focus-trap/README.md)         | Focus trap for accessibility |
 | [vs-inner-scroll](src/components/vs-inner-scroll/README.md)     | Inner scrollable area        |
 | [vs-render](src/components/vs-render/README.md)                 | Conditional renderer         |
-| [vs-visible-render](src/components/vs-visible-render/README.md) | Visibility-based renderer    |
 | [vs-theme-button](src/components/vs-theme-button/README.md)     | Dark/light theme toggle      |
 | [vs-tooltip](src/components/vs-tooltip/README.md)               | Tooltip popup                |
 

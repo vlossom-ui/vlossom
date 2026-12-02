@@ -1,6 +1,7 @@
 const GITHUB_REPO = 'vlossom-ui/vlossom';
 const GITHUB_API_BASE_URL = `https://api.github.com/repos/${GITHUB_REPO}`;
 const GITHUB_RAW_BASE_URL = `https://raw.githubusercontent.com/${GITHUB_REPO}`;
+const NPM_DIST_TAGS_URL = 'https://registry.npmjs.org/-/package/vlossom/dist-tags';
 
 function getGitHubToken(): string | undefined {
     return process.env['VLOSSOM_GITHUB_TOKEN'] || undefined;
@@ -38,15 +39,16 @@ export async function fetchGitHubJson<T>(path: string): Promise<T> {
     return (await response.json()) as T;
 }
 
-export interface GitHubContentEntry {
-    name: string;
+export interface GitHubTreeEntry {
     path: string;
-    type: 'file' | 'dir' | 'symlink' | 'submodule';
+    type: 'blob' | 'tree' | 'commit';
 }
 
-export async function fetchGitHubDirectory(path: string, ref = 'main'): Promise<GitHubContentEntry[]> {
-    const cleanPath = path.replace(/^\/+/, '');
-    return fetchGitHubJson<GitHubContentEntry[]>(`/contents/${cleanPath}?ref=${encodeURIComponent(ref)}`);
+/** Lists every file under `path` at `ref` with a single (rate-limited) API call. */
+export async function fetchGitHubTree(path: string, ref: string): Promise<GitHubTreeEntry[]> {
+    const treeish = encodeURIComponent(`${ref}:${path.replace(/^\/+|\/+$/g, '')}`);
+    const data = await fetchGitHubJson<{ tree: GitHubTreeEntry[] }>(`/git/trees/${treeish}?recursive=1`);
+    return data.tree;
 }
 
 export function getRawGitHubUrl(path: string, ref = 'main'): string {
@@ -64,4 +66,10 @@ export async function fetchGitHubRawText(path: string, ref?: string): Promise<st
     }
 
     return response.text();
+}
+
+export async function fetchNpmDistTags(): Promise<Record<string, string>> {
+    const response = await fetch(NPM_DIST_TAGS_URL, { headers: { 'User-Agent': 'vlossom-mcp' } });
+    if (!response.ok) throw new Error('npm registry dist-tags request failed.');
+    return (await response.json()) as Record<string, string>;
 }

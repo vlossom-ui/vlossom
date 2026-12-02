@@ -19,7 +19,7 @@ export const SYNONYM_MAP: Record<string, string[]> = {
     overlay: ['modal', 'dimmed', 'drawer'],
     alert: ['toast', 'modal', 'message'],
     notification: ['toast', 'message'],
-    confirm: ['modal', 'alert'],
+    confirm: ['modal'],
     snackbar: ['toast'],
     dialog: ['modal'],
     banner: ['toast', 'bar'],
@@ -29,9 +29,11 @@ export const SYNONYM_MAP: Record<string, string[]> = {
     combobox: ['select', 'search-input'],
     autocomplete: ['search-input', 'select'],
     multiselect: ['select', 'checkbox'],
-    picker: ['select', 'date'],
+    picker: ['select', 'date-picker'],
+    calendar: ['date-picker'],
+    datepicker: ['date-picker'],
     toggle: ['switch'],
-    slider: ['input', 'range'],
+    slider: ['input'],
     rating: ['input'],
     typeahead: ['search-input'],
 
@@ -55,7 +57,7 @@ export const SYNONYM_MAP: Record<string, string[]> = {
 
     // Interaction
     drag: ['file-drop'],
-    'file upload': ['file-drop'],
+    upload: ['file-input', 'file-drop'],
     'drag and drop': ['file-drop'],
     collapse: ['accordion', 'expandable'],
     expand: ['accordion', 'expandable'],

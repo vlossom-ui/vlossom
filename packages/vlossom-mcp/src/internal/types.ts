@@ -1,67 +1,43 @@
-import type { ComponentMeta, ComponentSummary } from '../types/meta';
 import type { NextActionItem } from '../types/next-action';
 
 export type SearchTarget = 'component' | 'directive' | 'composable' | 'token' | 'option' | 'changelog' | 'rule' | 'all';
 
 export type SearchIntent = 'lookup' | 'build-ui' | 'style' | 'setup' | 'migration' | 'validate';
 
-export type ReferenceType = 'component' | 'directive' | 'composable' | 'token' | 'option' | 'changelog' | 'rule';
+export type ReferenceType =
+    | 'component'
+    | 'directive'
+    | 'composable'
+    | 'token'
+    | 'option'
+    | 'changelog'
+    | 'rule'
+    | 'recipe';
 
-export type ReferenceInclude =
-    | 'summary'
-    | 'api'
-    | 'props'
-    | 'slots'
-    | 'events'
-    | 'methods'
-    | 'styleSet'
-    | 'examples'
-    | 'source'
-    | 'relationships'
-    | 'migration'
-    | 'rules';
-
-export interface ResourceLink {
-    uri: string;
-    description: string;
-}
+export type ReferenceInclude = 'api' | 'props' | 'slots' | 'events' | 'methods' | 'styleSet' | 'examples' | 'source';
 
 export interface SearchableResult {
     type: Exclude<SearchTarget, 'all'>;
     id: string;
-    name: string;
-    description: string;
-    resourceUri: string;
-    score?: number;
+    description?: string;
+    category?: string;
+    /** Present only when the entry is unavailable in the detected version. */
     versionSupport?: VersionSupport;
-}
-
-export interface ComponentSearchResult extends SearchableResult {
-    type: 'component';
-    kebabName: string;
-    availableVersion: string;
-    propsCount: number;
-    hasVModel: boolean;
-    styleSetChildRefs: string[];
 }
 
 export interface CoverageEntry {
     requirement: string;
     covered: boolean;
-    components: ComponentSummary[];
-    alternatives?: string[];
-    confidence: 'direct' | 'related' | 'none';
-    notes: string;
+    components: string[];
 }
 
 export interface FacadeResultBase {
     status: 'ok' | 'empty' | 'ambiguous' | 'error' | 'skipped';
     next_actions: NextActionItem[];
-    resourceUris?: ResourceLink[];
     versionContext?: VersionContext;
 }
 
-export type VersionContextSource = 'input' | 'packageJson' | 'unknown';
+export type VersionContextSource = 'input' | 'lockfile' | 'packageJson' | 'unknown';
 
 export interface VersionContext {
     source: VersionContextSource;
@@ -70,15 +46,15 @@ export interface VersionContext {
     detectedVersion?: string;
     resolvedRef?: string;
     fallbackRef?: string;
+    /** Latest stable Vlossom on npm; set for setup and migration flows. */
+    latestStable?: string;
     warnings: string[];
 }
 
 export interface VersionSupport {
     status: 'supported' | 'unsupported' | 'unknown';
-    requestedVersion?: string;
     minimumVersion?: string;
-    availableVersion?: string;
-    message: string;
+    message?: string;
 }
 
 export interface DirectiveOption {
@@ -112,7 +88,7 @@ export interface ComposableMeta {
     availableVersion: string;
     isPublic: boolean;
     args: ComposableArg[];
-    returns: string;
+    returns: Array<{ name: string; type: string; description: string }>;
     example: string;
 }
 
@@ -130,24 +106,21 @@ export interface ChangelogEntryRaw {
     breaking: string[];
     features: string[];
     fixes: string[];
+    /** Raw release body, kept only when no section could be parsed. */
     notes?: string;
 }
 
 export interface ChangelogData {
     latestStable: string | null;
     latestPrerelease: string | null;
-    latestVersion: string;
-    currentVersion: string;
     entries: ChangelogEntryRaw[];
 }
 
 export interface VlossomOptionMeta {
     name: string;
     type: string;
-    default: string;
     required: boolean;
     description: string;
-    example: string;
 }
 
 export interface VlossomPluginMeta {
@@ -157,20 +130,4 @@ export interface VlossomPluginMeta {
     availableVersion: string;
     methods: Array<{ name: string; description: string }>;
     example: string;
-}
-
-export function toComponentSummary(meta: ComponentMeta): ComponentSummary {
-    const hasVModel =
-        meta.props.some((prop) => prop.name === 'modelValue') ||
-        meta.events.some((event) => event.name === 'update:modelValue');
-
-    return {
-        name: meta.name,
-        kebabName: meta.kebabName,
-        description: meta.description,
-        availableVersion: meta.availableVersion,
-        propsCount: meta.props.length,
-        hasVModel,
-        styleSetChildRefs: meta.styleSet.childRefs,
-    };
 }

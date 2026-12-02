@@ -56,7 +56,13 @@ For new projects, agents can scaffold Vlossom setup first, validate the returned
 
 Generated JSON metadata is not bundled because it can become stale for the user's installed Vlossom version. Vlossom API guidance should be resolved from the matching GitHub ref whenever `packageJson` or `version` is available.
 
-Agents should provide `packageJson` or an explicit `version` whenever they search, reference, scaffold, or validate Vlossom APIs. Core responses expose `versionContext`; component-like entries expose `versionSupport`; scaffolding and validation report APIs that are unavailable in the detected project version.
+Agents should provide `packageJson` or an explicit `version` whenever they search, reference, scaffold, or validate Vlossom APIs. Core responses expose `versionContext`; entries unavailable in the detected version expose `versionSupport`; scaffolding and validation report those APIs.
+
+New setups and migrations target the latest stable release. Setup and migration flows report it as `versionContext.latestStable` and warn when the project is older.
+
+## Token Policy
+
+Every response is read by a model. Responses stay compact: indexes before details, details only for an explicit id or `include`, and no fields that carry no information.
 
 ## Validation Policy
 
