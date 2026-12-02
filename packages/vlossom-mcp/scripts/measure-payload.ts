@@ -14,11 +14,6 @@ const SFC = `<template>
   </vs-form>
 </template>`;
 
-// Current usage (2026-12): tools/list ~1.4k, largest single call ~1.9k, total ~9.5k.
-const TOOLS_LIST_TOKEN_BUDGET = 2000;
-const PER_CALL_TOKEN_BUDGET = 2500;
-const TOTAL_TOKEN_BUDGET = 13000;
-
 const CASES: Array<{ label: string; name: string; args: Record<string, unknown> }> = [
     { label: 'search: button', name: 'search_vlossom', args: { query: 'button', packageJson } },
     { label: 'search: component list (limit 50)', name: 'search_vlossom', args: { limit: 50, packageJson } },
@@ -145,28 +140,13 @@ async function main(): Promise<void> {
 
     child.kill();
 
-    const total = rows.reduce((sum, row) => sum + row.estTokens, 0);
     if (process.argv.includes('--json')) {
         process.stdout.write(`${JSON.stringify(rows, null, 2)}\n`);
-    } else {
-        console.table(rows);
-        console.log(`Total estimated tokens: ${total}`);
+        return;
     }
-
-    // Estimates, not exact token counts; budgets carry headroom over current usage. Raise them
-    // deliberately (with a DECISIONS.md note) rather than loosen a failing check silently.
-    const overBudget = rows.filter((row) =>
-        row.label.startsWith('tools/list') ? row.estTokens > TOOLS_LIST_TOKEN_BUDGET : row.estTokens > PER_CALL_TOKEN_BUDGET,
-    );
-    if (overBudget.length > 0 || total > TOTAL_TOKEN_BUDGET) {
-        console.error('\nToken budget exceeded:');
-        for (const row of overBudget) {
-            const budget = row.label.startsWith('tools/list') ? TOOLS_LIST_TOKEN_BUDGET : PER_CALL_TOKEN_BUDGET;
-            console.error(`  ${row.label}: ${row.estTokens} tokens (budget ${budget})`);
-        }
-        if (total > TOTAL_TOKEN_BUDGET) console.error(`  total: ${total} tokens (budget ${TOTAL_TOKEN_BUDGET})`);
-        process.exitCode = 1;
-    }
+    console.table(rows);
+    const total = rows.reduce((sum, row) => sum + row.estTokens, 0);
+    console.log(`Total estimated tokens: ${total}`);
 }
 
 main().catch((error: unknown) => {

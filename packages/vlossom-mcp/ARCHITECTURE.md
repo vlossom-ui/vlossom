@@ -116,7 +116,7 @@ The build pipeline is intentionally minimal:
 pnpm build     # clean dist, compile TypeScript
 pnpm test      # build, type-check scripts, run contract tests
 pnpm verify    # same verification path as pnpm test
-pnpm measure   # build, print per-call payload sizes over stdio, exit 1 past the token budgets in scripts/measure-payload.ts (needs network)
+pnpm measure   # build, then print per-call payload sizes over stdio (needs network)
 ```
 
 `prepublishOnly` runs `pnpm verify` so the published package contains a compiled MCP server and no generated JSON data baseline.

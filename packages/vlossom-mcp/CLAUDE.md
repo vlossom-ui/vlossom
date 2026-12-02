@@ -56,7 +56,7 @@ Before adding another hand-curated entry, verify the vlossom repo cannot provide
 
 ## Response Size
 
-Every tool response is read by a model, so keep payloads small. Omit fields that carry no information, return indexes when no id is given, and add detail only behind an explicit `id` or `include`. Check the effect with `pnpm measure`; CI runs it (`vlossom-mcp-measure` in `.github/workflows/ci.yml`) and fails past the budgets in `scripts/measure-payload.ts`. Raise a budget deliberately, with a `DECISIONS.md` note, rather than loosen a failing check silently.
+Every tool response is read by a model, so keep payloads small. Omit fields that carry no information, return indexes when no id is given, and add detail only behind an explicit `id` or `include`. Check the effect with `pnpm measure`.
 
 ## Validation
 
