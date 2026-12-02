@@ -35,8 +35,6 @@ pr=$(gh pr list --base "$TARGET" --head "$branch" --json number --jq '.[0].numbe
 if [[ -n "$pr" ]]; then
   gh pr comment "$pr" --body-file "$result/summary.md"
 else
-  title=$(gh issue view "$ISSUE" --json title --jq .title)
-  echo >> "$result/summary.md"
-  echo "Closes #$ISSUE" >> "$result/summary.md"
-  gh pr create --draft --base "$TARGET" --head "$branch" --title "$title" --body-file "$result/summary.md"
+  gh pr create --draft --base "$TARGET" --head "$branch" \
+    --title "$(cat "$result/pr-title.txt")" --body-file "$result/pr-body.md"
 fi
