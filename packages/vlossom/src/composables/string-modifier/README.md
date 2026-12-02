@@ -12,7 +12,7 @@ Applies reactive string transformation modifiers (`capitalize`, `lower`, `upper`
 - Applies `lower` to convert the entire string to lowercase
 - Applies `upper` to convert the entire string to uppercase
 - Returns the original string unchanged when no modifiers are active
-- Modifiers are chained in the order `lower` → `upper` → `capitalize`, each applied to the previous result (e.g. `lower` + `capitalize` turns `HELLO` into `Hello`)
+- Modifiers are chained in the order they are declared, each applied to the previous result (e.g. `v-model.lower.capitalize` turns `HELLO` into `Hello`)
 
 ## Basic Usage
 
@@ -59,4 +59,4 @@ interface StringModifiers {
 
 ## Cautions
 
-- When multiple modifiers are enabled, each is applied to the result of the previous one in the order `lower` → `upper` → `capitalize`. Enabling both `lower` and `upper` results in uppercase.
+- When multiple modifiers are enabled, each is applied to the result of the previous one in the key order of the modifiers object, which matches the declared order for `v-model` modifiers. A later modifier can override an earlier one: `v-model.capitalize.lower` results in all lowercase, and `v-model.lower.upper` results in uppercase.
