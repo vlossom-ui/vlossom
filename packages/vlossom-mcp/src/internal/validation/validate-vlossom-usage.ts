@@ -12,6 +12,7 @@ export interface ValidateVlossomUsageInput {
     kind: ValidateKind;
     code?: string;
     packageJson?: string;
+    lockfile?: string;
     files?: ProjectFile[];
     context?: {
         version?: string;
@@ -37,6 +38,7 @@ export async function validateVlossomUsage(input: ValidateVlossomUsageInput): Pr
     const unresolvedVersionContext = resolveVersionContext({
         version: input.context?.version,
         packageJson: input.packageJson,
+        lockfile: input.lockfile,
     });
     const isSetup = input.kind === 'project-setup';
 

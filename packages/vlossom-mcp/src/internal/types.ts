@@ -29,7 +29,7 @@ export interface FacadeResultBase {
     versionContext?: VersionContext;
 }
 
-export type VersionContextSource = 'input' | 'packageJson' | 'unknown';
+export type VersionContextSource = 'input' | 'lockfile' | 'packageJson' | 'unknown';
 
 export interface VersionContext {
     source: VersionContextSource;

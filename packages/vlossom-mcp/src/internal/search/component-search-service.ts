@@ -35,6 +35,7 @@ export interface SearchVlossomInput {
     limit?: number;
     version?: string;
     packageJson?: string;
+    lockfile?: string;
 }
 
 export interface SearchChoice {
@@ -190,7 +191,11 @@ export async function searchVlossom(input: SearchVlossomInput): Promise<SearchVl
     const target = input.target ?? 'component';
     const intent = input.intent ?? 'lookup';
     const limit = clampLimit(input.limit);
-    const unresolvedVersionContext = resolveVersionContext({ version: input.version, packageJson: input.packageJson });
+    const unresolvedVersionContext = resolveVersionContext({
+        version: input.version,
+        packageJson: input.packageJson,
+        lockfile: input.lockfile,
+    });
 
     try {
         let versionContext = await resolveGitHubVersionContext(unresolvedVersionContext);

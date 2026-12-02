@@ -140,6 +140,32 @@ test('sub-components in shared directories resolve', async () => {
     assert.ok((result.reference?.props as unknown[]).length > 0);
 });
 
+test('a lockfile version takes priority over a packageJson range', async () => {
+    const lockfile = `lockfileVersion: '9.0'\n\nimporters:\n  .:\n    dependencies:\n      vlossom:\n        specifier: ^2.0.0\n        version: ${localVersion}\n`;
+    const result = await searchVlossom({
+        query: 'button',
+        packageJson: JSON.stringify({ dependencies: { vlossom: '^2.0.0' } }),
+        lockfile,
+    });
+    assert.equal(result.versionContext?.detectedVersion, localVersion);
+    assert.equal(result.versionContext?.source, 'lockfile');
+});
+
+test('ids fetches several component references in one call', async () => {
+    const result = await getVlossomReference({
+        type: 'component',
+        ids: ['VsSelect', 'VsButton', 'does-not-exist'],
+        include: ['props'],
+        packageJson,
+    });
+    assert.ok(result.entries);
+    assert.equal(result.entries?.length, 3);
+    assert.equal(result.entries?.[0]?.id, 'VsSelect');
+    assert.equal(result.entries?.[0]?.found, true);
+    assert.equal(result.entries?.[2]?.found, false);
+    assert.ok(result.entries?.[2]?.message);
+});
+
 test('token index groups tokens and summarizes the palette', async () => {
     const result = await getVlossomReference({ type: 'token', packageJson });
     const reference = result.reference as {

@@ -7,6 +7,11 @@ import { READ_ONLY, versionFields } from './shared';
 const inputSchema = z.object({
     type: z.enum(['component', 'directive', 'composable', 'token', 'option', 'changelog', 'rule']),
     id: z.string().optional().describe('Omit for a compact index of the type'),
+    ids: z
+        .array(z.string())
+        .max(20)
+        .optional()
+        .describe('Look up several ids of the same type in one call, e.g. the components in one form; takes priority over id'),
     include: z
         .array(z.enum(['api', 'props', 'slots', 'events', 'methods', 'styleSet', 'examples', 'source']))
         .optional()

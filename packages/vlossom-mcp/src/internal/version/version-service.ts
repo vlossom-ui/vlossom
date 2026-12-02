@@ -3,6 +3,7 @@ import type { VersionContext, VersionSupport } from '../types';
 export interface VersionContextInput {
     version?: string;
     packageJson?: string;
+    lockfile?: string;
 }
 
 interface ParsedVersion {
@@ -32,6 +33,30 @@ function parsePackageJson(packageJson: string | undefined): Record<string, strin
 
 export function extractVlossomVersionRange(packageJson: string | undefined): string | undefined {
     return parsePackageJson(packageJson).vlossom;
+}
+
+/** Exact installed vlossom version from pnpm-lock.yaml, package-lock.json, npm-shrinkwrap.json, or yarn.lock. */
+export function extractVlossomVersionFromLockfile(lockfile: string | undefined): string | undefined {
+    const content = lockfile?.trim();
+    if (!content) return undefined;
+
+    // pnpm-lock.yaml / yarn.lock package keys, e.g. "vlossom@2.3.1:" or "/vlossom@2.3.1:".
+    const keyMatch = content.match(/^\s*['"]?\/?vlossom@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)['"]?[,:]/m);
+    if (keyMatch?.[1]) return keyMatch[1];
+
+    // pnpm-lock.yaml importer entry: "vlossom:\n    specifier: ...\n    version: 2.3.1".
+    const importerMatch = content.match(/^\s*vlossom:\s*\n(?:\s+\S.*\n?)*?\s*version:\s*([\d.]+(?:-[0-9A-Za-z.]+)?)/m);
+    if (importerMatch?.[1]) return importerMatch[1];
+
+    try {
+        const parsed = JSON.parse(content) as {
+            packages?: Record<string, { version?: string }>;
+            dependencies?: Record<string, { version?: string }>;
+        };
+        return parsed.packages?.['node_modules/vlossom']?.version ?? parsed.dependencies?.['vlossom']?.version;
+    } catch {
+        return undefined;
+    }
 }
 
 export function normalizeVersionRange(value: string | undefined): string | undefined {
@@ -80,14 +105,17 @@ function compareVersionCores(a: string, b: string): number | undefined {
 
 export function resolveVersionContext(input: VersionContextInput = {}): VersionContext {
     const requestedVersion = input.version?.trim() || undefined;
+    const lockfileVersion = extractVlossomVersionFromLockfile(input.lockfile);
     const packageVersionRange = extractVlossomVersionRange(input.packageJson);
-    const source = requestedVersion ? 'input' : packageVersionRange ? 'packageJson' : 'unknown';
-    const rawVersion = requestedVersion ?? packageVersionRange;
+    const source = requestedVersion ? 'input' : lockfileVersion ? 'lockfile' : packageVersionRange ? 'packageJson' : 'unknown';
+    const rawVersion = requestedVersion ?? lockfileVersion ?? packageVersionRange;
     const detectedVersion = normalizeVersionRange(rawVersion);
     const warnings: string[] = [];
 
     if (!rawVersion) {
-        warnings.push('No vlossom version was provided. Pass packageJson or version for version-specific guidance.');
+        warnings.push(
+            'No vlossom version was provided. Pass lockfile (exact), version, or packageJson for version-specific guidance.',
+        );
     } else if (!detectedVersion) {
         warnings.push(`Could not resolve a concrete vlossom version from '${rawVersion}'. Version support is unknown.`);
     }

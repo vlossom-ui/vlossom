@@ -21,6 +21,7 @@ export interface ScaffoldVlossomCodeInput {
         typescript?: boolean;
         version?: string;
         packageJson?: string;
+        lockfile?: string;
     };
 }
 
@@ -164,12 +165,13 @@ export async function scaffoldVlossomCode(input: ScaffoldVlossomCodeInput): Prom
     const unresolved = resolveVersionContext({
         version: input.context?.version,
         packageJson: input.context?.packageJson,
+        lockfile: input.context?.lockfile,
     });
-    if (!unresolved.requestedVersion && !unresolved.packageVersionRange) {
+    if (!unresolved.requestedVersion && !unresolved.packageVersionRange && !unresolved.detectedVersion) {
         return {
             status: 'skipped',
             kind: input.kind,
-            error: 'Vlossom is not installed (no packageJson with vlossom or version was provided).',
+            error: 'Vlossom is not installed (no lockfile, packageJson with vlossom, or version was provided).',
             next_actions: [{ tool: 'scaffold_vlossom_code', reason: "run kind:'project-setup' first" }],
         };
     }

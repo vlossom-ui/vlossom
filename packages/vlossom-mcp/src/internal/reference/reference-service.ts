@@ -35,9 +35,18 @@ import { brief } from '../utils/brief';
 export interface GetVlossomReferenceInput {
     type: ReferenceType;
     id?: string;
+    ids?: string[];
     include?: ReferenceInclude[];
     version?: string;
     packageJson?: string;
+    lockfile?: string;
+}
+
+export interface GetVlossomReferenceEntry {
+    id: string;
+    found: boolean;
+    reference?: Record<string, unknown>;
+    message?: string;
 }
 
 export interface GetVlossomReferenceResult extends FacadeResultBase {
@@ -45,11 +54,15 @@ export interface GetVlossomReferenceResult extends FacadeResultBase {
     type: ReferenceType;
     id?: string;
     reference?: Record<string, unknown>;
+    /** Present only when `ids` was passed: one entry per requested id, in the same order. */
+    entries?: GetVlossomReferenceEntry[];
     message?: string;
 }
 
 const DEFAULT_COMPONENT_INCLUDE: ReferenceInclude[] = ['api', 'examples'];
 const VALIDATE_NEXT: NextActionItem = { tool: 'validate_vlossom_usage', reason: 'validate code that uses this API' };
+/** Keeps a batch lookup an index-sized call, not a way to fetch the whole catalog in one shot. */
+const MAX_IDS = 20;
 
 function notFound(type: ReferenceType, id: string | undefined, message: string): GetVlossomReferenceResult {
     return {
@@ -356,29 +369,57 @@ function ruleReference(input: GetVlossomReferenceInput): GetVlossomReferenceResu
     return ok('rule', undefined, { rules: getRuleRegistry() });
 }
 
+function resolveByType(
+    input: GetVlossomReferenceInput,
+    versionContext: VersionContext,
+): Promise<GetVlossomReferenceResult> {
+    switch (input.type) {
+        case 'component':
+            return componentReference(input, versionContext);
+        case 'directive':
+            return directiveReference(input, versionContext);
+        case 'composable':
+            return composableReference(input, versionContext);
+        case 'token':
+            return tokenReference(input, versionContext);
+        case 'option':
+            return optionReference(input, versionContext);
+        case 'changelog':
+            return changelogReference(input, versionContext);
+        case 'rule':
+            return Promise.resolve(ruleReference(input));
+    }
+}
+
 export async function getVlossomReference(input: GetVlossomReferenceInput): Promise<GetVlossomReferenceResult> {
-    const unresolvedVersionContext = resolveVersionContext({ version: input.version, packageJson: input.packageJson });
+    const unresolvedVersionContext = resolveVersionContext({
+        version: input.version,
+        packageJson: input.packageJson,
+        lockfile: input.lockfile,
+    });
 
     try {
         const versionContext = await resolveGitHubVersionContext(unresolvedVersionContext);
-        const result = await (() => {
-            switch (input.type) {
-                case 'component':
-                    return componentReference(input, versionContext);
-                case 'directive':
-                    return directiveReference(input, versionContext);
-                case 'composable':
-                    return composableReference(input, versionContext);
-                case 'token':
-                    return tokenReference(input, versionContext);
-                case 'option':
-                    return optionReference(input, versionContext);
-                case 'changelog':
-                    return changelogReference(input, versionContext);
-                case 'rule':
-                    return Promise.resolve(ruleReference(input));
-            }
-        })();
+
+        const ids = input.ids?.length ? [...new Set(input.ids)].slice(0, MAX_IDS) : undefined;
+        if (ids) {
+            const entries = await Promise.all(
+                ids.map(async (id): Promise<GetVlossomReferenceEntry> => {
+                    const result = await resolveByType({ ...input, id, ids: undefined }, versionContext);
+                    return { id: result.id ?? id, found: result.found, reference: result.reference, message: result.message };
+                }),
+            );
+            return {
+                status: entries.some((entry) => entry.found) ? 'ok' : 'empty',
+                found: entries.some((entry) => entry.found),
+                type: input.type,
+                entries,
+                versionContext: compactVersionContext(versionContext),
+                next_actions: [VALIDATE_NEXT],
+            };
+        }
+
+        const result = await resolveByType(input, versionContext);
         return { ...result, versionContext: compactVersionContext(versionContext) };
     } catch (error) {
         const message = error instanceof Error ? error.message : 'GitHub repository data could not be loaded.';
