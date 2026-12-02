@@ -20,7 +20,7 @@ The server uses the MCP TypeScript SDK v2 (`@modelcontextprotocol/server`). `src
 
 | Tool                     | Implementation Role                                                                                          |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `search_vlossom`         | Ranks the component index (or an explicit target) and returns ids, one-line descriptions, and categories.    |
+| `search_vlossom`         | Ranks the component index (or an explicit target) and returns ids, one-line descriptions, and categories. `intent:'build-ui'` also matches curated multi-component recipe ids. |
 | `get_vlossom_reference`  | Returns one compact reference, several with `ids`, or a compact index when `id` is omitted. `include` limits component fields. `type:'changelog'` with `compareTo` returns a structured component API diff instead of release notes. |
 | `scaffold_vlossom_code`  | Builds project setup from the latest stable release, or component tags and StyleSet objects from metadata.   |
 | `validate_vlossom_usage` | Runs setup, SFC/snippet, StyleSet, version-support, prop, event, slot, and default Vlossom-first validators. |
@@ -98,6 +98,7 @@ These are the only data points that don't follow the GitHub source-of-truth patt
 | `src/data/option-descriptions.ts`                                                                           | One-line descriptions for `createVlossom` options.                                       | `VlossomOptions` gains or loses a key.                 |
 | `src/data/coding-rules.ts`                                                                                  | Vlossom-first rule data exposed via `get_vlossom_reference({type:'rule'})`.              | Vlossom-first philosophy changes.                      |
 | `src/data/search-synonyms.ts`                                                                               | Natural-language to Vlossom-concept keyword expansion used by `search_vlossom`.          | New UI concept appears or a query misses the registry. |
+| `src/data/recipes.ts`                                                                                        | Multi-component patterns (`get_vlossom_reference(type:'recipe')`), surfaced by id in `search_vlossom(intent:'build-ui')`. Composed from the involved components' own Basic Usage examples. | A common multi-component pattern is missing, or a composed example drifts from the components' current Basic Usage. |
 | `src/internal/search/coverage-resolver.ts` `UI_PATTERN_COVERAGE`                                            | UI requirement to component mapping for `intent:'build-ui'` and the Vlossom-first guard. | A component covers a new UI pattern.                   |
 | `src/internal/validation/vlossom-first-validator.ts` `NATIVE_TAGS`                                          | Native HTML controls Vlossom can replace; surfaced as `PREFER_VLOSSOM_COMPONENT`.        | HTML adds a new native interactive control.            |
 | `src/internal/validation/vlossom-first-validator.ts` `THIRD_PARTY_UI_PACKAGES` / `THIRD_PARTY_TAG_PATTERNS` | Third-party Vue UI packages and tag prefixes detected as Vlossom-first violations.       | A Vue UI library reaches notable adoption.             |

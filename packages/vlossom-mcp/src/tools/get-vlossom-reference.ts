@@ -5,7 +5,7 @@ import { toolResult } from '../utils/mcp-response';
 import { READ_ONLY, versionFields } from './shared';
 
 const inputSchema = z.object({
-    type: z.enum(['component', 'directive', 'composable', 'token', 'option', 'changelog', 'rule']),
+    type: z.enum(['component', 'directive', 'composable', 'token', 'option', 'changelog', 'rule', 'recipe']),
     id: z.string().optional().describe('Omit for a compact index of the type'),
     ids: z
         .array(z.string())
@@ -31,7 +31,7 @@ export function registerGetVlossomReference(server: McpServer): void {
         {
             title: 'Get Vlossom reference',
             description:
-                'Exact API for one id: component props/events/slots/methods/StyleSet/example, directive, composable, CSS token, createVlossom option or $vs plugin, changelog, or rule. Use include to fetch only needed component fields.',
+                'Exact API for one id: component props/events/slots/methods/StyleSet/example, directive, composable, CSS token, createVlossom option or $vs plugin, changelog, rule, or a multi-component recipe. Use include to fetch only needed component fields.',
             inputSchema,
             annotations: READ_ONLY,
         },

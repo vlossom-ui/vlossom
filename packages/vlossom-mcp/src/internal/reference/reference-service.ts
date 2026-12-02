@@ -31,6 +31,7 @@ import {
     unsupportedOnly,
 } from '../version/version-service';
 import { getRule, getRuleRegistry } from '../validation/rule-registry';
+import { RECIPES } from '../../data/recipes';
 import { brief } from '../utils/brief';
 
 export interface GetVlossomReferenceInput {
@@ -442,6 +443,20 @@ function ruleReference(input: GetVlossomReferenceInput): GetVlossomReferenceResu
     return ok('rule', undefined, { rules: getRuleRegistry() });
 }
 
+function recipeReference(input: GetVlossomReferenceInput): GetVlossomReferenceResult {
+    if (input.id) {
+        const recipe = RECIPES.find((entry) => entry.id === input.id);
+        if (!recipe) return notFound('recipe', input.id, `Recipe '${input.id}' was not found.`);
+        return ok('recipe', recipe.id, { recipe });
+    }
+    return ok(
+        'recipe',
+        undefined,
+        { recipes: RECIPES.map(({ id, title, components }) => ({ id, title, components })) },
+        [{ tool: 'get_vlossom_reference', reason: 'retry with a recipe id for the full example' }],
+    );
+}
+
 function resolveByType(
     input: GetVlossomReferenceInput,
     versionContext: VersionContext,
@@ -461,6 +476,8 @@ function resolveByType(
             return changelogReference(input, versionContext);
         case 'rule':
             return Promise.resolve(ruleReference(input));
+        case 'recipe':
+            return Promise.resolve(recipeReference(input));
     }
 }
 

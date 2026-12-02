@@ -8,6 +8,7 @@ import { scaffoldVlossomCode } from '../dist/internal/scaffold/scaffold-service'
 import { searchVlossom } from '../dist/internal/search/component-search-service';
 import { validateVlossomUsage } from '../dist/internal/validation/validate-vlossom-usage';
 import { createServer } from '../dist/server';
+import { RECIPES } from '../dist/data/recipes';
 import { parseReleases } from '../dist/services/github-reference-service';
 import { toolResult } from '../dist/utils/mcp-response';
 import { installLocalFetch, localVersion } from './helpers/local-github';
@@ -206,6 +207,27 @@ test('a caret range resolves to the latest stable release it allows', async () =
         packageJson: JSON.stringify({ dependencies: { vlossom: '^2.0.0' } }),
     });
     assert.equal(result.versionContext?.detectedVersion, localVersion);
+});
+
+test('every curated recipe example validates cleanly', async () => {
+    for (const recipe of RECIPES) {
+        const result = await validateVlossomUsage({ kind: 'sfc', packageJson, code: recipe.example });
+        assert.deepEqual(errors(result), [], `${recipe.id}: ${JSON.stringify(errors(result))}`);
+    }
+});
+
+test("search_vlossom intent:'build-ui' surfaces matching recipe ids", async () => {
+    const result = await searchVlossom({ query: 'login form with validation', intent: 'build-ui', packageJson });
+    assert.ok(result.recipes?.some((recipe) => recipe.id === 'form-with-validation'));
+});
+
+test('get_vlossom_reference type:recipe returns the full example for one id', async () => {
+    const index = await getVlossomReference({ type: 'recipe', packageJson });
+    assert.ok((index.reference?.recipes as unknown[]).length > 0);
+
+    const one = await getVlossomReference({ type: 'recipe', id: 'table-with-pagination', packageJson });
+    assert.equal(one.found, true);
+    assert.match(String((one.reference?.recipe as { example: string }).example), /<vs-table/);
 });
 
 test('changelog compareTo diffs the component API between two versions', async () => {

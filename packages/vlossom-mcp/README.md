@@ -43,7 +43,7 @@ The default public MCP surface is intentionally limited to four tools:
 
 | Tool                     | Role                                                                                                                                    |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `search_vlossom`         | Return compact ids and one-line descriptions for components (default), directives, composables, tokens, options, changelog, or rules.   |
+| `search_vlossom`         | Return compact ids and one-line descriptions for components (default), directives, composables, tokens, options, changelog, or rules. `intent:'build-ui'` also matches curated recipe ids. |
 | `get_vlossom_reference`  | Return the exact API for one id, or several ids of the same type with `ids`. Without an id, return a compact index of that type. `include` selects component fields. |
 | `scaffold_vlossom_code`  | Create a project setup pinned to the latest stable Vlossom, a v2 StyleSet object, or component tags derived from metadata.              |
 | `validate_vlossom_usage` | Validate SFCs, snippets, StyleSets, and project setup against metadata for the installed version, with the default Vlossom-first guard. |
