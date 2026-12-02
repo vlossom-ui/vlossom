@@ -71,7 +71,7 @@ test('only the four read-only core tools are registered', () => {
         'vlossom.rules.style-set',
         'vlossom.mcp.usage-examples',
     ]);
-    assert.deepEqual(prompts, []);
+    assert.deepEqual(prompts, ['vlossom-new-project', 'vlossom-migrate']);
 });
 
 test('build output contains only current tool modules', () => {

@@ -127,6 +127,13 @@ An entry carries `versionSupport` only when it is unavailable in the detected ve
 
 `search_vlossom` with `intent: "setup"` or `"migration"`, and `validate_vlossom_usage` with `kind: "project-setup"`, add `versionContext.latestStable` from the npm registry. If the project is older, they add a warning that names the latest stable version.
 
+## Prompts
+
+Two MCP prompts give clients a one-click entry into the workflows above, without adding a tool:
+
+- `vlossom-new-project` — scaffold, validate, then search for components.
+- `vlossom-migrate(fromVersion?, toVersion?)` — diff the component API with `get_vlossom_reference(type:'changelog', compareTo)`, then validate project setup.
+
 ## Runtime Data
 
 Component, directive, composable, token, source, and release references are fetched from GitHub on demand instead of bundled into generated JSON data files. One GitHub tree call lists the source files for a ref; files are then read from `raw.githubusercontent.com` and cached in memory, plus on disk for version-pinned refs (not `main`) so a new session does not refetch data for an already-seen version.

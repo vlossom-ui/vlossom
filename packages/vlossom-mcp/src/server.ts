@@ -1,6 +1,7 @@
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { McpServer } from '@modelcontextprotocol/server';
+import { registerCorePrompts } from './prompts/core-prompts';
 import { registerCoreResources } from './resources/core-resources';
 import { registerGetVlossomReference } from './tools/get-vlossom-reference';
 import { registerScaffoldVlossomCode } from './tools/scaffold-vlossom-code';
@@ -37,6 +38,7 @@ export function createServer(): McpServer {
     registerScaffoldVlossomCode(server);
     registerValidateVlossomUsage(server);
     registerCoreResources(server);
+    registerCorePrompts(server);
 
     return server;
 }

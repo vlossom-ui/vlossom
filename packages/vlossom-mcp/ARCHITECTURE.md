@@ -11,6 +11,7 @@ This document maps the current implementation. For mission, non-goals, and polic
 3. `scaffold_vlossom_code`
 4. `validate_vlossom_usage`
 5. core resources
+6. core prompts
 
 The old granular public tool surface and side-workflow tools have been removed rather than kept as opt-in modes.
 
@@ -135,6 +136,13 @@ vlossom://rules/vlossom-first
 vlossom://changelog
 vlossom://mcp/usage-examples
 ```
+
+## Prompts
+
+`src/prompts/core-prompts.ts` registers two client-invokable prompts without adding a tool:
+
+- `vlossom-new-project` — the project-setup workflow (scaffold, then validate, then search).
+- `vlossom-migrate` — the migration workflow (`get_vlossom_reference(type:'changelog', compareTo)` diff, then `validate_vlossom_usage(kind:'project-setup')`), with optional `fromVersion`/`toVersion` arguments.
 
 Resources take no version input, so data resources always read `main`.
 
