@@ -168,3 +168,26 @@ jobs:
             - name: Run tests
               working-directory: ./packages/vlossom-mcp
               run: pnpm test
+
+    vlossom-mcp-measure:
+        timeout-minutes: 10
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - name: Install pnpm
+              uses: pnpm/action-setup@v6
+              with:
+                  version: 10
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: '.nvmrc'
+                  cache: 'pnpm'
+                  cache-dependency-path: ./packages/vlossom-mcp/pnpm-lock.yaml
+            - name: Install dependencies
+              working-directory: ./packages/vlossom-mcp
+              run: pnpm install --frozen-lockfile
+            # Fails when tools/list or any call's response grows past the budgets in
+            # scripts/measure-payload.ts, so token-cost regressions surface in CI.
+            - name: Measure response token budgets
+              working-directory: ./packages/vlossom-mcp
+              run: pnpm measure
