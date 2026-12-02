@@ -355,6 +355,24 @@ const buttonStyleSet: VsButtonStyleSet = { $bogusKey: {} };
     assert.ok(errors(result).some((entry) => entry.ruleId === 'STYLESET_INTERFACE_KEY'));
 });
 
+test('a static attribute value is checked against a literal union prop type', async () => {
+    const invalid = await validateVlossomUsage({
+        kind: 'sfc',
+        packageJson,
+        code: `<template><vs-button size="xxl">Save</vs-button></template>`,
+    });
+    const typeIssue = errors(invalid).find((entry) => entry.ruleId === 'PROP_VALUE_TYPE');
+    assert.ok(typeIssue, 'expected a PROP_VALUE_TYPE error for an invalid size');
+    assert.match(typeIssue.message, /size/);
+
+    const valid = await validateVlossomUsage({
+        kind: 'sfc',
+        packageJson,
+        code: `<template><vs-button size="lg">Save</vs-button></template>`,
+    });
+    assert.equal(errors(valid).some((entry) => entry.ruleId === 'PROP_VALUE_TYPE'), false);
+});
+
 test('v2 StyleSet validation allows root CSS and checks $ keys and the legacy shape', async () => {
     const valid = await validateVlossomUsage({
         kind: 'style-set',

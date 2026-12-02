@@ -146,6 +146,7 @@ Resources take no version input, so data resources always read `main`.
 - component existence against `component-map.ts`
 - component availability against the detected Vlossom version
 - props, slots (including `v-slot:` and dynamic names such as `header-[key]`), events (kebab and camel case), and `v-model`
+- a static attribute value against a literal-union prop type (for example `size="xxl"` against `'xs' | 'sm' | 'md' | 'lg' | 'xl'`); bound (`:prop`) values are not checked
 - v2 StyleSet shape: declared `$` keys, root CSS properties, and the removed `variables` / `component` keys
 - native controls and third-party UI by default when Vlossom coverage exists
 - `<script setup>` imports from `'vlossom'`: composable names (`use*`) against the public composable index, and directive imports aliased to a local directive (`v*`) against the directive export names
