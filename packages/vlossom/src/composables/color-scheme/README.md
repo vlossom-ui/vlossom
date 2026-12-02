@@ -45,7 +45,27 @@ const { computedColorScheme, colorSchemeClass } = useColorScheme('VsButton', col
 ## Types
 
 ```typescript
-type ColorScheme = string; // color scheme identifier e.g. 'blue', 'red'
+type ColorScheme =
+    | 'brown'
+    | 'red'
+    | 'orange'
+    | 'amber'
+    | 'yellow'
+    | 'lime'
+    | 'green'
+    | 'emerald'
+    | 'teal'
+    | 'cyan'
+    | 'sky'
+    | 'blue'
+    | 'indigo'
+    | 'violet'
+    | 'purple'
+    | 'fuchsia'
+    | 'pink'
+    | 'rose'
+    | 'gray'
+    | 'none';
 ```
 
 ## Return Refs
