@@ -101,7 +101,9 @@ These are the only data points that don't follow the GitHub source-of-truth patt
 | `src/internal/validation/vlossom-first-validator.ts` `NATIVE_TAGS`                                          | Native HTML controls Vlossom can replace; surfaced as `PREFER_VLOSSOM_COMPONENT`.        | HTML adds a new native interactive control.            |
 | `src/internal/validation/vlossom-first-validator.ts` `THIRD_PARTY_UI_PACKAGES` / `THIRD_PARTY_TAG_PATTERNS` | Third-party Vue UI packages and tag prefixes detected as Vlossom-first violations.       | A Vue UI library reaches notable adoption.             |
 
-The registry uses process memory cache only. There is no persistent generated cache. Failed fetches are evicted so the next call retries.
+The registry uses process memory cache first. For version-pinned refs (`vlossom-v{version}`, `v{version}`, or a bare version — never `main`), reads also go through a disk cache at `VLOSSOM_MCP_CACHE_DIR` (default `~/.cache/vlossom-mcp/{ref}/`, see `src/services/disk-cache.ts`), so a fresh `npx vlossom-mcp` process does not refetch data for a ref whose content cannot change. Failed fetches are evicted from the memory cache so the next call retries; the disk cache is best-effort and never blocks a fetch on write failure.
+
+The package does not bundle a release snapshot for offline fallback: every Vlossom release would need its own snapshot to stay accurate, which grows the published package and goes stale between releases. The disk cache covers the common case (repeat sessions against an already-fetched version); a fully offline first run still needs network access.
 
 Version-sensitive behavior is centralized in `internal/version/version-service.ts`. Tools resolve the user's Vlossom version from explicit `version` input or `packageJson`, return a compact `versionContext`, attach `versionSupport` only to entries unavailable in the detected version, and report those APIs during scaffolding and validation.
 

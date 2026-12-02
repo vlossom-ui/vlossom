@@ -44,7 +44,7 @@ The default public MCP surface is intentionally limited to four tools:
 | Tool                     | Role                                                                                                                                    |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `search_vlossom`         | Return compact ids and one-line descriptions for components (default), directives, composables, tokens, options, changelog, or rules.   |
-| `get_vlossom_reference`  | Return the exact API for one id. Without an id, return a compact index of that type. `include` selects component fields.                |
+| `get_vlossom_reference`  | Return the exact API for one id, or several ids of the same type with `ids`. Without an id, return a compact index of that type. `include` selects component fields. |
 | `scaffold_vlossom_code`  | Create a project setup pinned to the latest stable Vlossom, a v2 StyleSet object, or component tags derived from metadata.              |
 | `validate_vlossom_usage` | Validate SFCs, snippets, StyleSets, and project setup against metadata for the installed version, with the default Vlossom-first guard. |
 
@@ -110,16 +110,16 @@ Run `pnpm measure` to print per-call payload sizes.
 
 Vlossom metadata is resolved from GitHub for the user's installed version. The facade tools return `versionContext` when a project version is provided or detected.
 
-Pass the user's installed Vlossom version through `version` or `packageJson`:
+Pass the user's installed Vlossom version through `lockfile`, `version`, or `packageJson`:
 
 ```ts
 search_vlossom({ query: 'button', target: 'component', packageJson });
 get_vlossom_reference({ type: 'component', id: 'VsButton', version: '2.3.1' });
 scaffold_vlossom_code({ kind: 'component-usage', components: ['VsButton'], context: { packageJson } });
-validate_vlossom_usage({ kind: 'sfc', code, packageJson });
+validate_vlossom_usage({ kind: 'sfc', code, packageJson, lockfile });
 ```
 
-A caret or tilde range in `packageJson` (for example `^2.0.0`) resolves to the latest stable release that the range allows, because that is what a fresh install gets. Pass `version` with the lockfile version for exact metadata.
+A caret or tilde range in `packageJson` (for example `^2.0.0`) resolves to the latest stable release that the range allows, because that is what a fresh install gets. This is a guess about what a fresh install receives, not the version actually on disk. Pass `lockfile` (the contents of `pnpm-lock.yaml`, `package-lock.json`, `npm-shrinkwrap.json`, or `yarn.lock`) for the exact installed version instead; it takes priority over the `packageJson` range.
 
 The runtime checks refs in this order: `vlossom-v{version}`, `v{version}`, `{version}`, then `main`. If it falls back to `main`, `versionContext.warnings` states that the version-specific guarantee is weakened.
 
@@ -129,9 +129,9 @@ An entry carries `versionSupport` only when it is unavailable in the detected ve
 
 ## Runtime Data
 
-Component, directive, composable, token, source, and release references are fetched from GitHub on demand instead of bundled into generated JSON data files. One GitHub tree call lists the source files for a ref; files are then read from `raw.githubusercontent.com` and cached in memory.
+Component, directive, composable, token, source, and release references are fetched from GitHub on demand instead of bundled into generated JSON data files. One GitHub tree call lists the source files for a ref; files are then read from `raw.githubusercontent.com` and cached in memory, plus on disk for version-pinned refs (not `main`) so a new session does not refetch data for an already-seen version.
 
-Set `VLOSSOM_GITHUB_TOKEN` to raise the GitHub API rate limit.
+Set `VLOSSOM_GITHUB_TOKEN` to raise the GitHub API rate limit. Set `VLOSSOM_MCP_CACHE_DIR` to change the disk cache location (default `~/.cache/vlossom-mcp`).
 
 ## Local Development
 
