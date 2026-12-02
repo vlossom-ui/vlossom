@@ -2,6 +2,7 @@ import {
     fetchComponentSource,
     getComponentIndex,
     getComponentMeta,
+    getLatestStableVersion,
     loadComposables,
     loadCssTokens,
     loadDirectives,
@@ -40,6 +41,8 @@ export interface GetVlossomReferenceInput {
     version?: string;
     packageJson?: string;
     lockfile?: string;
+    /** type:'changelog' only: a target version (or 'latest') to diff against the detected version. */
+    compareTo?: string;
 }
 
 export interface GetVlossomReferenceEntry {
@@ -327,10 +330,80 @@ async function optionReference(
     );
 }
 
+const MAX_DIFF_COMPONENTS = 30;
+
+/** Component-level API diff between two refs: additions, removals, and per-component prop/event changes. */
+async function buildMigrationDiff(
+    fromVersion: string,
+    toVersionInput: string,
+): Promise<Record<string, unknown> | undefined> {
+    const toVersion = toVersionInput === 'latest' ? await getLatestStableVersion() : toVersionInput;
+    if (!toVersion) return undefined;
+
+    const [fromContext, toContext] = await Promise.all([
+        resolveGitHubVersionContext(resolveVersionContext({ version: fromVersion })).catch(() => undefined),
+        resolveGitHubVersionContext(resolveVersionContext({ version: toVersion })).catch(() => undefined),
+    ]);
+    if (!fromContext || !toContext) return undefined;
+
+    const [fromIndex, toIndex] = await Promise.all([getComponentIndex(fromContext), getComponentIndex(toContext)]);
+    const fromNames = new Set(fromIndex.map((entry) => entry.name));
+    const toNames = new Set(toIndex.map((entry) => entry.name));
+    const componentsRemoved = [...fromNames].filter((name) => !toNames.has(name)).sort();
+    const componentsAdded = [...toNames].filter((name) => !fromNames.has(name)).sort();
+    const common = [...fromNames].filter((name) => toNames.has(name)).sort().slice(0, MAX_DIFF_COMPONENTS);
+
+    const components: Record<string, unknown> = {};
+    await Promise.all(
+        common.map(async (name) => {
+            const [fromMeta, toMeta] = await Promise.all([
+                getComponentMeta(name, fromContext),
+                getComponentMeta(name, toContext),
+            ]);
+            if (!fromMeta || !toMeta) return;
+            const byName = (list: Array<{ name: string }>) => new Set(list.map((entry) => entry.name));
+            const fromProps = byName(fromMeta.props);
+            const toProps = byName(toMeta.props);
+            const fromEvents = byName(fromMeta.events);
+            const toEvents = byName(toMeta.events);
+            const diff = {
+                propsAdded: nonEmpty([...toProps].filter((name) => !fromProps.has(name)).sort()),
+                propsRemoved: nonEmpty([...fromProps].filter((name) => !toProps.has(name)).sort()),
+                eventsAdded: nonEmpty([...toEvents].filter((name) => !fromEvents.has(name)).sort()),
+                eventsRemoved: nonEmpty([...fromEvents].filter((name) => !toEvents.has(name)).sort()),
+            };
+            if (diff.propsAdded || diff.propsRemoved || diff.eventsAdded || diff.eventsRemoved) components[name] = diff;
+        }),
+    );
+
+    return {
+        from: fromContext.detectedVersion ?? fromVersion,
+        to: toContext.detectedVersion ?? toVersion,
+        componentsAdded: nonEmpty(componentsAdded),
+        componentsRemoved: nonEmpty(componentsRemoved),
+        components: Object.keys(components).length ? components : undefined,
+    };
+}
+
 async function changelogReference(
     input: GetVlossomReferenceInput,
     versionContext: VersionContext,
 ): Promise<GetVlossomReferenceResult> {
+    if (input.compareTo) {
+        if (!versionContext.detectedVersion) {
+            return {
+                status: 'error',
+                found: false,
+                type: 'changelog',
+                message: 'Pass lockfile, version, or packageJson so the diff knows which version to compare from.',
+                next_actions: [{ tool: 'get_vlossom_reference', reason: 'retry with a detected version' }],
+            };
+        }
+        const diff = await buildMigrationDiff(versionContext.detectedVersion, input.compareTo);
+        if (!diff) return notFound('changelog', input.compareTo, `Could not resolve comparison version '${input.compareTo}'.`);
+        return ok('changelog', input.compareTo, { diff });
+    }
+
     const data = await fetchChangelog();
     const header = { latestStable: data.latestStable, latestPrerelease: data.latestPrerelease };
     const compact = (entry: ChangelogEntryRaw) => ({

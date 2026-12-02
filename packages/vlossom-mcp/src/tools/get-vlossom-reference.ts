@@ -16,6 +16,12 @@ const inputSchema = z.object({
         .array(z.enum(['api', 'props', 'slots', 'events', 'methods', 'styleSet', 'examples', 'source']))
         .optional()
         .describe("Component fields; default ['api','examples']"),
+    compareTo: z
+        .string()
+        .optional()
+        .describe(
+            "type:'changelog' only: a target version, or 'latest', to diff against the detected version. Returns componentsAdded/componentsRemoved and per-component propsAdded/propsRemoved/eventsAdded/eventsRemoved.",
+        ),
     ...versionFields,
 });
 

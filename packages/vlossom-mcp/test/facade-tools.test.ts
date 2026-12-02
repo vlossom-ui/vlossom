@@ -208,6 +208,20 @@ test('a caret range resolves to the latest stable release it allows', async () =
     assert.equal(result.versionContext?.detectedVersion, localVersion);
 });
 
+test('changelog compareTo diffs the component API between two versions', async () => {
+    const selfDiff = await getVlossomReference({ type: 'changelog', compareTo: localVersion, packageJson });
+    assert.equal(selfDiff.found, true);
+    const diff = (selfDiff.reference as { diff: Record<string, unknown> }).diff;
+    assert.equal(diff.from, localVersion);
+    assert.equal(diff.to, localVersion);
+    assert.equal(diff.componentsAdded, undefined);
+    assert.equal(diff.componentsRemoved, undefined);
+    assert.equal(diff.components, undefined);
+
+    const missingVersion = await getVlossomReference({ type: 'changelog', compareTo: localVersion });
+    assert.equal(missingVersion.status, 'error');
+});
+
 test('changelog parsing ignores other package releases and strips links', () => {
     const data = parseReleases([
         {

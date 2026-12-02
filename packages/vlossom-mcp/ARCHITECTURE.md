@@ -21,7 +21,7 @@ The server uses the MCP TypeScript SDK v2 (`@modelcontextprotocol/server`). `src
 | Tool                     | Implementation Role                                                                                          |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------ |
 | `search_vlossom`         | Ranks the component index (or an explicit target) and returns ids, one-line descriptions, and categories.    |
-| `get_vlossom_reference`  | Returns one compact reference, or a compact index when `id` is omitted. `include` limits component fields.   |
+| `get_vlossom_reference`  | Returns one compact reference, several with `ids`, or a compact index when `id` is omitted. `include` limits component fields. `type:'changelog'` with `compareTo` returns a structured component API diff instead of release notes. |
 | `scaffold_vlossom_code`  | Builds project setup from the latest stable release, or component tags and StyleSet objects from metadata.   |
 | `validate_vlossom_usage` | Runs setup, SFC/snippet, StyleSet, version-support, prop, event, slot, and default Vlossom-first validators. |
 
