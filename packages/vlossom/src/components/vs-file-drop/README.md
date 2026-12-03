@@ -150,7 +150,7 @@ interface VsFileDropStyleSet extends CSSProperties {
 | Event               | Payload      | Description                                                           |
 | ------------------- | ------------ | --------------------------------------------------------------------- |
 | `update:modelValue` | `File[]`     | Emitted when the selected files change                                |
-| `update:changed`    | `File[]`     | Emitted when files are changed                                        |
+| `update:changed`    | `boolean`    | Emitted when the changed state updates                                |
 | `update:valid`      | `boolean`    | Emitted when the validation state changes                             |
 | `change`            | `File[]`     | Emitted on file selection change                                      |
 | `clear`             | `File[]`     | Emitted with the previously selected files when all files are cleared |
