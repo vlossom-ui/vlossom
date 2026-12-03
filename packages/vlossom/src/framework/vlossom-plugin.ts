@@ -1,6 +1,7 @@
-import type { App } from 'vue';
+import type { App, Plugin } from 'vue';
 import { Vlossom } from './vlossom-class';
 import type { VlossomOptions } from '@/declaration';
+import { logUtil } from '@/utils';
 import { mountOverlayApp } from './overlay-helper';
 
 declare module 'vue' {
@@ -11,15 +12,18 @@ declare module 'vue' {
 
 let vlossom: Vlossom;
 
-export function createVlossom(options: VlossomOptions): any {
+export function createVlossom(options: VlossomOptions): Plugin {
     vlossom = new Vlossom(options);
 
     return {
-        install: (app: App): any => {
+        install: (app: App) => {
             app.config.globalProperties.$vs = vlossom;
 
-            // 전달받은 컴포넌트들을 등록
-            Object.entries(options.components).forEach(([name, component]) => {
+            // 타입상 필수지만 JS 사용처에서 빠뜨려도 설치 자체는 실패하지 않도록 경고만 남긴다
+            if (!options.components) {
+                logUtil.warning('createVlossom', 'components option is missing. No component is registered globally.');
+            }
+            Object.entries(options.components ?? {}).forEach(([name, component]) => {
                 if (component && typeof component === 'object') {
                     app.component(name, component);
                 } else {
