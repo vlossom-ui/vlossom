@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import VsSwitch from './../VsSwitch.vue';
 
@@ -71,7 +71,7 @@ describe('VsSwitch', () => {
             });
 
             // when
-            await wrapper.find('input').trigger('change');
+            await wrapper.find('input').trigger('click');
 
             // then
             const updateModelValueEvent = wrapper.emitted('update:modelValue');
@@ -91,7 +91,7 @@ describe('VsSwitch', () => {
             });
 
             // when
-            await wrapper.find('input').trigger('change');
+            await wrapper.find('input').trigger('click');
 
             // then
             const updateModelValueEvent = wrapper.emitted('update:modelValue');
@@ -141,7 +141,7 @@ describe('VsSwitch', () => {
             });
 
             const target = wrapper.find('input.vs-switch-input');
-            await target.trigger('change');
+            await target.trigger('click');
 
             // then
             const label = wrapper.find('.vs-status-label[data-value=true]');
@@ -178,7 +178,7 @@ describe('VsSwitch', () => {
             });
 
             // when
-            await wrapper.find('input').trigger('change');
+            await wrapper.find('input').trigger('click');
 
             // then
             const updateModelValueEvent = wrapper.emitted('update:modelValue');
@@ -266,7 +266,7 @@ describe('VsSwitch', () => {
             });
 
             // when
-            await wrapper.find('input').trigger('change');
+            await wrapper.find('input').trigger('click');
 
             // then
             const updateModelValueEvent = wrapper.emitted('update:modelValue');
@@ -444,7 +444,7 @@ describe('VsSwitch', () => {
             });
 
             // when
-            await wrapper.find('input').trigger('change');
+            await wrapper.find('input').trigger('click');
 
             // then
             expect(beforeChange).toHaveBeenCalledWith('B', 'A');
@@ -461,12 +461,30 @@ describe('VsSwitch', () => {
             });
 
             // when
-            await wrapper.find('input').trigger('change');
+            await wrapper.find('input').trigger('click');
 
             // then
             const updateModelValueEvent = wrapper.emitted('update:modelValue');
             expect(updateModelValueEvent).toHaveLength(1);
             expect(updateModelValueEvent?.[0][0]).toEqual(true);
+        });
+
+        it('beforeChange가 false를 반환하면 네이티브 checked 상태도 바뀌지 않는다', async () => {
+            // given
+            const wrapper = mount(VsSwitch, {
+                props: { modelValue: false, beforeChange: () => Promise.resolve(false) },
+                attachTo: document.body,
+            });
+            await nextTick();
+            const input = wrapper.find('input').element as HTMLInputElement;
+
+            // when
+            input.click();
+            await flushPromises();
+
+            // then
+            expect(input.checked).toBe(false);
+            wrapper.unmount();
         });
 
         it('beforeChange 함수가 Promise<false>를 리턴하면 값이 업데이트되지 않는다', async () => {
@@ -480,7 +498,7 @@ describe('VsSwitch', () => {
             });
 
             // when
-            await wrapper.find('input').trigger('change');
+            await wrapper.find('input').trigger('click');
 
             // then
             const updateModelValueEvent = wrapper.emitted('update:modelValue');

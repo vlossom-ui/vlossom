@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { mount, type VueWrapper } from '@vue/test-utils';
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { defineComponent, nextTick, ref } from 'vue';
 
 import VsRadioSet from './../VsRadioSet.vue';
@@ -175,7 +175,7 @@ describe('VsRadioSet', () => {
             expect(radios[0].vm.isChecked).toBe(true);
 
             // when
-            await radios[1].find('input').trigger('change');
+            await radios[1].find('input').trigger('click');
             await nextTick();
 
             // then
@@ -214,7 +214,7 @@ describe('VsRadioSet', () => {
             const targetRadio = wrapper.findAllComponents({ name: 'VsRadio' })[0];
 
             // when
-            await targetRadio.find('input').trigger('change');
+            await targetRadio.find('input').trigger('click');
             await nextTick();
 
             // then
@@ -305,7 +305,7 @@ describe('VsRadioSet', () => {
             (input.element as HTMLInputElement).checked = true;
 
             // when
-            await input.trigger('change');
+            await input.trigger('click');
 
             // then
             expect(beforeChange).toHaveBeenCalledWith('A', 'B', 'B');
@@ -327,7 +327,7 @@ describe('VsRadioSet', () => {
             (input.element as HTMLInputElement).checked = true;
 
             // when
-            await input.trigger('change');
+            await input.trigger('click');
             await nextTick();
 
             // then
@@ -335,6 +335,25 @@ describe('VsRadioSet', () => {
             expect(updateModelValueEvent).toHaveLength(1);
             expect(updateModelValueEvent?.[0][0]).toBe('B');
             expect(wrapper.props('modelValue')).toBe('B');
+        });
+
+        it('beforeChange가 false를 반환하면 클릭한 라디오가 체크되지 않고 기존 선택이 유지된다', async () => {
+            // given
+            const wrapper = mount(VsRadioSet, {
+                props: { options: ['A', 'B'], modelValue: 'A', beforeChange: () => Promise.resolve(false) } as any,
+                attachTo: document.body,
+            });
+            await nextTick();
+            const [radioA, radioB] = wrapper.findAll('input').map((input) => input.element as HTMLInputElement);
+
+            // when
+            radioB.click();
+            await flushPromises();
+
+            // then
+            expect(radioA.checked).toBe(true);
+            expect(radioB.checked).toBe(false);
+            wrapper.unmount();
         });
 
         it('beforeChange가 Promise<false>를 반환하면 값이 업데이트 되지 않는다', async () => {
@@ -353,7 +372,7 @@ describe('VsRadioSet', () => {
             (input.element as HTMLInputElement).checked = true;
 
             // when
-            await input.trigger('change');
+            await input.trigger('click');
             await nextTick();
 
             // then
