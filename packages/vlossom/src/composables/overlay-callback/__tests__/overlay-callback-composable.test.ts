@@ -242,4 +242,37 @@ describe('useOverlayCallback', () => {
             expect(overlayCallbackStore.overlays.value).toHaveLength(0);
         });
     });
+
+    describe('id 변경', () => {
+        it('활성 중에 id가 바뀌어도 비활성화하면 push했던 항목이 스토어에서 제거되어야 한다', async () => {
+            // given
+            const id = ref('before-id');
+            const { activate, deactivate } = useOverlayCallback(id, ref<OverlayCallbacks>({}));
+            activate();
+            await nextTick();
+
+            // when
+            id.value = 'after-id';
+            deactivate();
+            await nextTick();
+
+            // then
+            expect(overlayCallbackStore.overlays.value).toHaveLength(0);
+        });
+
+        it('활성 중에 id가 바뀐 뒤 scope가 정리되어도 push했던 항목이 제거되어야 한다', async () => {
+            // given
+            const scope = effectScope();
+            const id = ref('before-id');
+            scope.run(() => useOverlayCallback(id, ref<OverlayCallbacks>({})).activate());
+            await nextTick();
+
+            // when
+            id.value = 'after-id';
+            scope.stop();
+
+            // then
+            expect(overlayCallbackStore.overlays.value).toHaveLength(0);
+        });
+    });
 });
