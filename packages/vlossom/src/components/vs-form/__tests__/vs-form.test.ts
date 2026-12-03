@@ -330,6 +330,27 @@ describe('VsForm', () => {
         });
     });
 
+    describe('비동기 rule 예외', () => {
+        it('rule이 reject되면 validate가 reject되지 않고 false를 반환하며 error 이벤트를 발생시킨다', async () => {
+            // given
+            vi.spyOn(console, 'error').mockImplementation(() => {});
+            const wrapper = mount(VsForm, {
+                slots: {
+                    default: () =>
+                        h(VsInput, { id: 'async-input', rules: [() => Promise.reject(new Error('network error'))] }),
+                },
+            });
+            await nextTick();
+
+            // when
+            const result = await wrapper.vm.validate();
+
+            // then
+            expect(result).toBe(false);
+            expect(wrapper.emitted('error')).toEqual([[['async-input']]]);
+        });
+    });
+
     describe('events', () => {
         it('validate 실패 시 error 이벤트가 잘못된 필드 ID 배열과 함께 emit되어야 한다', async () => {
             // given
