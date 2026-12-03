@@ -40,7 +40,7 @@ export default defineComponent({
             return wrapperRef.value instanceof HTMLElement ? wrapperRef.value : (wrapperRef.value.$el as HTMLElement);
         });
 
-        const previousFocused: HTMLElement | null = document.activeElement as HTMLElement;
+        let previousFocused: HTMLElement | null = null;
 
         let firstFocusable: HTMLElement | null = null;
         let lastFocusable: HTMLElement | null = null;
@@ -66,18 +66,10 @@ export default defineComponent({
         }
 
         function activateCycle() {
-            if (!firstFocusable || !lastFocusable) {
-                return;
-            }
-
             focusTrapRef.value?.addEventListener('keydown', cycleTabKey);
         }
 
         function deactivateCycle() {
-            if (!firstFocusable || !lastFocusable) {
-                return;
-            }
-
             focusTrapRef.value?.removeEventListener('keydown', cycleTabKey);
         }
 
@@ -89,7 +81,10 @@ export default defineComponent({
             const focusables = wrapperElement.value.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
 
             const shownFocusables = Array.from(focusables).filter(
-                (focusable) => focusable.style.display !== 'none' || !focusable.hasAttribute('disabled'),
+                (focusable) =>
+                    focusable.style.display !== 'none' &&
+                    !focusable.matches(':disabled') &&
+                    !focusable.closest('[hidden]'),
             );
 
             if (!shownFocusables.length) {
@@ -114,6 +109,11 @@ export default defineComponent({
         }
 
         function focus() {
+            const activeElement = document.activeElement as HTMLElement | null;
+            if (activeElement && activeElement.closest('.vs-focus-trap') !== focusTrapRef.value) {
+                previousFocused = activeElement;
+            }
+
             nextTick(() => {
                 const isChildOfFocusTrap = document.activeElement?.closest('.vs-focus-trap') === focusTrapRef.value;
                 if (isChildOfFocusTrap) {
@@ -127,13 +127,11 @@ export default defineComponent({
         }
 
         function blur() {
-            if (previousFocused?.focus) {
-                previousFocused.focus();
-            }
+            previousFocused?.focus?.();
+            previousFocused = null;
         }
 
         onMounted(() => {
-            catchFocusables();
             if (!disabled.value) {
                 activateCycle();
             }
@@ -144,7 +142,6 @@ export default defineComponent({
             if (newVal) {
                 deactivateCycle();
             } else {
-                catchFocusables();
                 activateCycle();
             }
         });
