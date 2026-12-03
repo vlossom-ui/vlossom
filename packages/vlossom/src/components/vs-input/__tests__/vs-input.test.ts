@@ -505,6 +505,45 @@ describe('VsInput', () => {
             expect(wrapper.vm.shake).toBe(true);
         });
 
+        it('required가 아니면 값이 비어 있을 때 min/max 검사를 하지 않는다', async () => {
+            // given
+            const wrapper = mount(VsInput, { props: { min: 3, max: 5, modelValue: '' } });
+
+            // when
+            const isValid = await wrapper.vm.validate();
+            await nextTick();
+
+            // then
+            expect(isValid).toBe(true);
+            expect(wrapper.vm.computedMessages.map(({ text }) => text)).toEqual([]);
+        });
+
+        it('number 타입도 required가 아니면 값이 비어 있을 때 min 검사를 하지 않는다', async () => {
+            // given
+            const wrapper = mount(VsInput, { props: { type: 'number', min: 3, modelValue: null } });
+
+            // when
+            const isValid = await wrapper.vm.validate();
+            await nextTick();
+
+            // then
+            expect(isValid).toBe(true);
+            expect(wrapper.vm.computedMessages.map(({ text }) => text)).toEqual([]);
+        });
+
+        it('required이면서 값이 비어 있으면 required 메시지만 표시한다', async () => {
+            // given
+            const wrapper = mount(VsInput, { props: { required: true, min: 3, modelValue: '' } });
+
+            // when
+            const isValid = await wrapper.vm.validate();
+            await nextTick();
+
+            // then
+            expect(isValid).toBe(false);
+            expect(wrapper.vm.computedMessages.map(({ text }) => text)).toEqual(['required']);
+        });
+
         it('input type이 number가 아닐 때 min 길이 체크가 가능하다', async () => {
             // given
             const wrapper = mount(VsInput, {
