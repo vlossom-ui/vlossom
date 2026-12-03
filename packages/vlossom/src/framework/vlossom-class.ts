@@ -28,9 +28,10 @@ export class Vlossom {
     private _alert: AlertPlugin = createAlertPlugin(this._modal);
     private _confirm: ConfirmPlugin = createConfirmPlugin(this._modal);
     private _prompt: PromptPlugin = createPromptPlugin(this._modal);
+    private _followSystemTheme = false;
 
     constructor(options: VlossomOptions) {
-        const { colorScheme = {}, styleSet = {}, theme = 'light', radiusRatio = 1, messages = {} } = options;
+        const { colorScheme = {}, styleSet = {}, theme, radiusRatio = 1, messages = {} } = options;
 
         this._optionsStore.setColorScheme(colorScheme);
         this._optionsStore.setStyleSet(styleSet);
@@ -78,10 +79,9 @@ export class Vlossom {
     }
 
     set theme(theme: Theme) {
-        this._optionsStore.setTheme(theme);
-        if (domUtil.isBrowser()) {
-            document.documentElement.classList.toggle('vs-dark', theme === 'dark');
-        }
+        this._followSystemTheme = false;
+        this.applyTheme(theme);
+        localStorageUtil.setItem(THEME_KEY, theme);
     }
 
     get theme(): Theme {
@@ -113,14 +113,34 @@ export class Vlossom {
 
     public toggleTheme() {
         this.theme = this._optionsStore.theme.value === 'light' ? 'dark' : 'light';
-        localStorageUtil.setItem(THEME_KEY, this.theme);
     }
 
-    private setDefaultTheme(optionTheme: Theme) {
-        const savedTheme = localStorageUtil.getItem(THEME_KEY);
-        const prefersDark = domUtil.isBrowser() && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
-        if (savedTheme === 'dark' || (!savedTheme && (prefersDark || optionTheme === 'dark'))) {
-            this.theme = 'dark';
+    private applyTheme(theme: Theme) {
+        this._optionsStore.setTheme(theme);
+        if (domUtil.isBrowser()) {
+            document.documentElement.classList.toggle('vs-dark', theme === 'dark');
         }
+    }
+
+    // 우선순위: 사용자가 고른 테마(저장값) > createVlossom의 theme 옵션 > OS 설정
+    private setDefaultTheme(optionTheme?: Theme) {
+        const savedTheme = localStorageUtil.getItem(THEME_KEY);
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+            this.applyTheme(savedTheme);
+            return;
+        }
+        if (optionTheme) {
+            this.applyTheme(optionTheme);
+            return;
+        }
+
+        const media = domUtil.isBrowser() ? window.matchMedia?.('(prefers-color-scheme: dark)') : undefined;
+        this.applyTheme(media?.matches ? 'dark' : 'light');
+        this._followSystemTheme = true;
+        media?.addEventListener?.('change', (event) => {
+            if (this._followSystemTheme) {
+                this.applyTheme(event.matches ? 'dark' : 'light');
+            }
+        });
     }
 }
