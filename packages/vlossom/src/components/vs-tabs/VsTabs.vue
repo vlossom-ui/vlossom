@@ -34,7 +34,7 @@
                     :aria-disabled="isDisabled(index)"
                     :tabindex="isSelected(index) ? 0 : -1"
                     @click.stop="selectTab(index)"
-                    @keydown.stop="(e) => handleKeydown(e, vertical)"
+                    @keydown="(e) => handleKeydown(e, vertical)"
                 >
                     <span :style="getTabActiveStyleSet(index)" class="vs-tab-fill" aria-hidden="true" />
                     <span class="vs-tab-label">

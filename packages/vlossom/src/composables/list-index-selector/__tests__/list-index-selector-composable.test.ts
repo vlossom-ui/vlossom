@@ -538,6 +538,7 @@ describe('list-index-selector-composable', () => {
             return {
                 key,
                 preventDefault: preventDefaultSpy,
+                stopPropagation: vi.fn(),
             } as unknown as KeyboardEvent;
         }
 
