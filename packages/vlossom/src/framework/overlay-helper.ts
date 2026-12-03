@@ -27,6 +27,8 @@ export function mountOverlayApp(parentApp: App) {
     });
 
     inheritAppContext(parentApp, overlayApp);
+    // overlay 앱은 별도 앱이라 useId 카운터가 메인 앱과 겹치므로 prefix를 분리한다
+    overlayApp.config.idPrefix = 'vs-overlay';
 
     // 마운트
     overlayApp.mount(overlayContainer);
