@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createApp, defineComponent, h, nextTick, type App } from 'vue';
+import { createApp, defineComponent, h, nextTick, ref, type App } from 'vue';
 import { createVlossom, useVlossom } from '@/framework';
 import * as components from '@/components';
 import { CONFIRM_CANCEL, CONFIRM_OK, DIALOG_MODAL_SIZE } from '@/declaration';
+import { useOverlayCallbackStore } from '@/stores';
 import { createConfirmPlugin } from './../confirm-plugin';
 import type { ModalPlugin } from '@/plugins/modal-plugin';
 
@@ -57,6 +58,13 @@ describe('confirm-plugin', () => {
 
         await expect(promise).resolves.toBe(false);
         expect(closeWithId).toHaveBeenCalledWith('modal-id');
+    });
+
+    it('모달 컨테이너를 찾지 못해 모달이 열리지 않으면 즉시 false로 resolve되어 pending으로 남지 않는다', async () => {
+        modalPlugin.open = vi.fn(() => '');
+        const plugin = createConfirmPlugin(modalPlugin);
+
+        await expect(plugin.open('content', { container: '#missing' })).resolves.toBe(false);
     });
 
     it('escClose가 false면 Escape 키 콜백이 등록되지 않는다', () => {
@@ -121,8 +129,14 @@ describe('confirm-plugin (실제 오버레이)', () => {
         }
     }
 
+    // 이전 테스트에서 닫힌 모달이 leave transition 중에 DOM에 남아 있을 수 있어 가장 최근 모달에서 찾는다
+    function currentModal() {
+        const nodes = document.querySelectorAll<HTMLElement>('.vs-modal-node');
+        return nodes[nodes.length - 1]!;
+    }
+
     function findButton(text: string) {
-        return Array.from(document.querySelectorAll<HTMLButtonElement>('.vs-modal-node button')).find((b) =>
+        return Array.from(currentModal().querySelectorAll<HTMLButtonElement>('button')).find((b) =>
             b.textContent?.includes(text),
         )!;
     }
@@ -171,5 +185,17 @@ describe('confirm-plugin (실제 오버레이)', () => {
         pressEnter(cancel);
 
         await expect(promise).resolves.toBe(false);
+    });
+
+    it('다른 overlay가 최상단에 있어도 OK 버튼을 누르면 자신의 confirm이 true로 resolve한다', async () => {
+        const promise = useVlossom().confirm.open('정말 삭제할까요?');
+        await flush();
+        const overlayCallbackStore = useOverlayCallbackStore();
+        await overlayCallbackStore.push('other-overlay', ref({}));
+
+        findButton('OK').click();
+
+        await expect(promise).resolves.toBe(true);
+        overlayCallbackStore.remove('other-overlay');
     });
 });

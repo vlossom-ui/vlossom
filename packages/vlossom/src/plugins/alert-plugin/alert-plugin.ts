@@ -10,16 +10,13 @@ import type { AlertModalOptions, AlertPlugin, VsAlertStyleSet } from './types';
 export function createAlertPlugin(modalPlugin: ModalPlugin): AlertPlugin {
     const overlayCallback = useOverlayCallbackStore();
 
-    function handleOk() {
-        const overlayId = overlayCallback.getLastOverlayId();
-        if (!overlayId) {
-            return;
-        }
-        overlayCallback.run<void>(overlayId, ALERT_OK);
+    function handleOk(modalId: string) {
+        overlayCallback.run<void>(modalId, ALERT_OK);
     }
 
     return {
         open(content: string | Component, options: AlertModalOptions = {}): Promise<void> {
+            let modalId = '';
             const optionsStore = useOptionsStore();
             const { componentProps, okText = optionsStore.messages.value.VS_ALERT_OK, ...modalOptions } = options;
             const { colorScheme, styleSet, escClose = true } = modalOptions;
@@ -39,7 +36,7 @@ export function createAlertPlugin(modalPlugin: ModalPlugin): AlertPlugin {
             const okButton = vnodeUtils.createVsButton({
                 props: { colorScheme, styleSet: componentStyleSet.value.$okButton, primary: true },
                 content: okText,
-                onClickEvent: handleOk,
+                onClickEvent: () => handleOk(modalId),
                 autofocus: true,
             });
 
@@ -48,7 +45,7 @@ export function createAlertPlugin(modalPlugin: ModalPlugin): AlertPlugin {
             const alert = h('div', { class: contentClass }, [contents, buttons]);
 
             return new Promise((resolve) => {
-                const modalId = modalPlugin.open(alert, {
+                modalId = modalPlugin.open(alert, {
                     ...modalOptions,
                     escClose: false,
                     callbacks: {
@@ -69,6 +66,9 @@ export function createAlertPlugin(modalPlugin: ModalPlugin): AlertPlugin {
                     },
                     size: modalOptions.size ?? DIALOG_MODAL_SIZE,
                 });
+                if (!modalId) {
+                    resolve();
+                }
             });
         },
     };

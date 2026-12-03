@@ -11,16 +11,13 @@ export function createPromptPlugin(modalPlugin: ModalPlugin): PromptPlugin {
     const overlayCallback = useOverlayCallbackStore();
     const { optionMessages } = useMessages();
 
-    function handleButton(eventName: typeof PROMPT_OK | typeof PROMPT_CANCEL) {
-        const overlayId = overlayCallback.getLastOverlayId();
-        if (!overlayId) {
-            return;
-        }
-        overlayCallback.run<VsInputValueType>(overlayId, eventName);
+    function handleButton(modalId: string, eventName: typeof PROMPT_OK | typeof PROMPT_CANCEL) {
+        overlayCallback.run<VsInputValueType>(modalId, eventName);
     }
 
     return {
         open(content: string | Component, options: PromptModalOptions = {}): Promise<string | number | null> {
+            let modalId = '';
             const {
                 componentProps,
                 okText = optionMessages.value.VS_PROMPT_OK,
@@ -51,12 +48,12 @@ export function createPromptPlugin(modalPlugin: ModalPlugin): PromptPlugin {
             const okButton = vnodeUtils.createVsButton({
                 props: { colorScheme, styleSet: componentStyleSet.value.$okButton, primary: true },
                 content: okText,
-                onClickEvent: () => handleButton(PROMPT_OK),
+                onClickEvent: () => handleButton(modalId, PROMPT_OK),
             });
             const cancelButton = vnodeUtils.createVsButton({
                 props: { colorScheme, styleSet: componentStyleSet.value.$cancelButton },
                 content: cancelText,
-                onClickEvent: () => handleButton(PROMPT_CANCEL),
+                onClickEvent: () => handleButton(modalId, PROMPT_CANCEL),
             });
             const buttons = h(
                 'div',
@@ -74,7 +71,7 @@ export function createPromptPlugin(modalPlugin: ModalPlugin): PromptPlugin {
                 }
                 // NOTE. 모달이 닫히며 포커스가 트리거 버튼으로 돌아가므로, 기본 동작을 막지 않으면 트리거 버튼이 다시 눌린다
                 event.preventDefault();
-                handleButton(PROMPT_OK);
+                handleButton(modalId, PROMPT_OK);
             }
 
             // NOTE. 함수형 VNode를 사용하여 컴포넌트 인스턴스(`inputRef`)를 가져올 수 있도록 하기 위함
@@ -98,7 +95,7 @@ export function createPromptPlugin(modalPlugin: ModalPlugin): PromptPlugin {
             };
 
             return new Promise((resolve) => {
-                const modalId = modalPlugin.open(prompt, {
+                modalId = modalPlugin.open(prompt, {
                     ...modalOptions,
                     escClose: false,
                     callbacks: {
@@ -128,6 +125,9 @@ export function createPromptPlugin(modalPlugin: ModalPlugin): PromptPlugin {
                     },
                     size: modalOptions.size ?? DIALOG_MODAL_SIZE,
                 });
+                if (!modalId) {
+                    resolve(null);
+                }
             });
         },
     };
