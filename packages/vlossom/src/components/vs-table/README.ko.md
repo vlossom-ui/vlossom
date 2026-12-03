@@ -173,7 +173,7 @@ const selectedItems = ref([]);
 
 ### 빈 상태
 
-행이 없을 때 기본 "NO DATA" 자리표시자 대신 `empty` 슬롯을 렌더링합니다. `loading`이 true이면 로딩 인디케이터가 우선합니다.
+행이 없을 때 기본 "No data" 자리표시자 대신 `empty` 슬롯을 렌더링합니다. `loading`이 true이면 로딩 인디케이터가 우선합니다.
 
 ```html live
 <template>
