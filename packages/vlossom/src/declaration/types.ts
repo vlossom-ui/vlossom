@@ -8,12 +8,17 @@ export type ColorScheme = (typeof COLOR_SCHEMES)[number];
 
 export type Theme = 'light' | 'dark';
 
-export type GlobalColorSchemes = { [key in VsComponent]?: ColorScheme } & { default?: ColorScheme } & {
-    [key: string]: ColorScheme;
-};
+export type GlobalColorSchemes = { [K in VsComponent]?: ColorScheme } & { default?: ColorScheme };
+
+// 레지스트리에 없는 컴포넌트(plugin 다이얼로그 등)는 StyleSet 타입을 prop에서 얻을 수 없어 넓게 둔다
+type ComponentStyleSet<K extends VsComponent> = K extends keyof VsComponentRegistry
+    ? PropsOf<K> extends { styleSet?: infer S }
+        ? Exclude<NonNullable<S>, string>
+        : never
+    : Record<string, any>;
 
 export type GlobalStyleSets = {
-    [key: string]: { [key in VsComponent]?: any } & { [key: string]: any };
+    [styleSetName: string]: { [K in VsComponent]?: ComponentStyleSet<K> };
 };
 
 export interface VlossomOptions {
