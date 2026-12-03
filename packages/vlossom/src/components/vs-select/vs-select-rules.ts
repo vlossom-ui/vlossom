@@ -21,7 +21,7 @@ export function useSelectRules(
             return '';
         }
         const isSelected = multiple.value ? countSelected(inputValue) > 0 : isOptionValue(inputValue);
-        return isSelected ? '' : optionMessages.value.VS_VALIDATION_REQUIRED;
+        return isSelected ? '' : formatMessage(optionMessages.value.VS_VALIDATION_REQUIRED);
     }
 
     function maxCheck(inputValue: any): string {

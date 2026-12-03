@@ -126,7 +126,9 @@
                         <div class="vs-select-empty" @keydown.stop>
                             <slot name="empty">
                                 <BanIcon class="vs-select-empty-icon" />
-                                <p class="vs-select-empty-text">{{ optionMessages.VS_SELECT_NO_OPTIONS }}</p>
+                                <p class="vs-select-empty-text">
+                                    {{ formatMessage(optionMessages.VS_SELECT_NO_OPTIONS) }}
+                                </p>
                             </slot>
                         </div>
                     </template>
@@ -244,7 +246,7 @@ export default defineComponent({
         'clear',
     ],
     setup(props, { emit }) {
-        const { optionMessages } = useMessages();
+        const { optionMessages, formatMessage } = useMessages();
         const {
             colorScheme,
             styleSet,
@@ -724,6 +726,7 @@ export default defineComponent({
             styleSetVariables,
             componentStyleSet,
             optionMessages,
+            formatMessage,
             classObj,
             computedId,
             computedMessages,

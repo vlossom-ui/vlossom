@@ -21,7 +21,7 @@ export function useVsInputRules(
 
     function requiredCheck(v: VsInputValueType) {
         if (required.value && isEmpty(v)) {
-            return optionMessages.value.VS_VALIDATION_REQUIRED;
+            return formatMessage(optionMessages.value.VS_VALIDATION_REQUIRED);
         }
 
         return '';

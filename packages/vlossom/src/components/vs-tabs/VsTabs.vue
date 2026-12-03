@@ -10,8 +10,8 @@
             class="vs-tab-control"
             :aria-label="
                 vertical
-                    ? optionMessages.VS_ARIA_TABS_PREVIOUS_VERTICAL
-                    : optionMessages.VS_ARIA_TABS_PREVIOUS_HORIZONTAL
+                    ? formatMessage(optionMessages.VS_ARIA_TABS_PREVIOUS_VERTICAL)
+                    : formatMessage(optionMessages.VS_ARIA_TABS_PREVIOUS_HORIZONTAL)
             "
             :disabled="isFirstEdge || isAllDisabled()"
             :style-set="componentStyleSet.$control"
@@ -51,7 +51,9 @@
             v-if="showControls"
             class="vs-tab-control"
             :aria-label="
-                vertical ? optionMessages.VS_ARIA_TABS_NEXT_VERTICAL : optionMessages.VS_ARIA_TABS_NEXT_HORIZONTAL
+                vertical
+                    ? formatMessage(optionMessages.VS_ARIA_TABS_NEXT_VERTICAL)
+                    : formatMessage(optionMessages.VS_ARIA_TABS_NEXT_HORIZONTAL)
             "
             :disabled="isLastEdge || isAllDisabled()"
             :style-set="componentStyleSet.$control"
@@ -122,7 +124,7 @@ export default defineComponent({
     emits: ['update:modelValue', 'change'],
     // expose: ['goPrev', 'goNext'],
     setup(props, { emit }) {
-        const { optionMessages } = useMessages();
+        const { optionMessages, formatMessage } = useMessages();
         const { colorScheme, styleSet, size, disabled, primary, height, controls, tabs, modelValue, vertical } =
             toRefs(props);
         const { colorSchemeClass } = useColorScheme(componentName, colorScheme);
@@ -320,6 +322,7 @@ export default defineComponent({
             isFirstEdge,
             isLastEdge,
             optionMessages,
+            formatMessage,
 
             // DOM Refs
             tabsRef,

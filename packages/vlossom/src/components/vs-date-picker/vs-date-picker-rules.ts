@@ -9,7 +9,7 @@ export function useVsDatePickerRules(
     const { optionMessages, formatMessage } = useMessages();
     function requiredCheck(v: string): string {
         if (required.value && !v) {
-            return optionMessages.value.VS_VALIDATION_REQUIRED;
+            return formatMessage(optionMessages.value.VS_VALIDATION_REQUIRED);
         }
         return '';
     }

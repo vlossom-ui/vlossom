@@ -11,7 +11,7 @@ export function useFileRules(
 
     function requiredCheck(files: File[]): string {
         if (required.value && files.length === 0) {
-            return optionMessages.value.VS_VALIDATION_REQUIRED;
+            return formatMessage(optionMessages.value.VS_VALIDATION_REQUIRED);
         }
 
         return '';

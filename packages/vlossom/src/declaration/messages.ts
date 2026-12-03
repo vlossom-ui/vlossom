@@ -1,4 +1,4 @@
-import type { MessageParams } from './types';
+import type { MessageParams, VlossomMessage } from './types';
 
 export const DEFAULT_MESSAGES = {
     VS_VALIDATION_REQUIRED: 'required',
@@ -51,4 +51,5 @@ export const DEFAULT_MESSAGES = {
     VS_PROMPT_CANCEL: 'Cancel',
 };
 
-export type VlossomMessages = typeof DEFAULT_MESSAGES;
+// 기본값이 문자열인 키에도 함수를, 함수인 키에도 문자열을 넣어 오버라이드할 수 있게 한다
+export type VlossomMessages = Record<keyof typeof DEFAULT_MESSAGES, VlossomMessage>;

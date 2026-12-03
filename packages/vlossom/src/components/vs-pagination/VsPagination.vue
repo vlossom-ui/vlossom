@@ -11,7 +11,7 @@
             :disabled="disabled || isFirstEdge"
             :ghost
             :outline
-            :aria-label="optionMessages.VS_ARIA_PAGINATION_FIRST"
+            :aria-label="formatMessage(optionMessages.VS_ARIA_PAGINATION_FIRST)"
             :size
             @click.prevent.stop="goFirst()"
         >
@@ -26,7 +26,7 @@
             :disabled="disabled || isFirstEdge"
             :ghost
             :outline
-            :aria-label="optionMessages.VS_ARIA_PAGINATION_PREVIOUS"
+            :aria-label="formatMessage(optionMessages.VS_ARIA_PAGINATION_PREVIOUS)"
             :size
             @click.prevent.stop="goPrev()"
         >
@@ -61,7 +61,7 @@
             :disabled="disabled || isLastEdge"
             :ghost
             :outline
-            :aria-label="optionMessages.VS_ARIA_PAGINATION_NEXT"
+            :aria-label="formatMessage(optionMessages.VS_ARIA_PAGINATION_NEXT)"
             :size
             @click.prevent.stop="goNext()"
         >
@@ -77,7 +77,7 @@
             :disabled="disabled || isLastEdge"
             :ghost
             :outline
-            :aria-label="optionMessages.VS_ARIA_PAGINATION_LAST"
+            :aria-label="formatMessage(optionMessages.VS_ARIA_PAGINATION_LAST)"
             :size
             @click.prevent.stop="goLast()"
         >
