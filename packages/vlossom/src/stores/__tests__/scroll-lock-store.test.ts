@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { deviceUtil } from '@/utils';
 import { ScrollLockStore } from './../scroll-lock-store';
 
 describe('scroll-lock-store', () => {
@@ -13,6 +14,7 @@ describe('scroll-lock-store', () => {
 
     afterEach(() => {
         element.remove();
+        vi.restoreAllMocks();
     });
 
     it('lock 시 element의 스크롤을 잠그고, 마지막 unlock 시 원래 상태로 복원해야 한다', () => {
@@ -112,5 +114,26 @@ describe('scroll-lock-store', () => {
         expect(other.style.overflow).toBe('');
 
         other.remove();
+    });
+
+    it('기존 padding을 유지한 채 실제 스크롤바 폭만큼 더하고, unlock 시 원래 padding으로 복원해야 한다', () => {
+        // given
+        vi.spyOn(deviceUtil, 'isTouchDevice').mockReturnValue(false);
+        element.style.paddingRight = '24px';
+        vi.spyOn(element, 'offsetWidth', 'get').mockReturnValue(117);
+        vi.spyOn(element, 'clientWidth', 'get').mockReturnValue(100);
+
+        // when
+        store.lock('owner-1', element);
+
+        // then
+        expect(element.style.paddingRight).toBe('41px');
+        expect(element.style.paddingBottom).toBe('');
+
+        // when
+        store.unlock('owner-1', element);
+
+        // then
+        expect(element.style.paddingRight).toBe('24px');
     });
 });

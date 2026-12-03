@@ -11,8 +11,6 @@ interface ScrollLockEntry {
     original: ScrollLockState;
 }
 
-const SCROLLBAR_WIDTH = '8px';
-
 export class ScrollLockStore {
     private _locks: Map<HTMLElement, ScrollLockEntry> = new Map();
 
@@ -58,24 +56,30 @@ export class ScrollLockStore {
         };
     }
 
+    // overflow: hidden으로 사라지는 스크롤바 폭만큼 기존 padding에 더해, 잠금 중에도 콘텐츠가 밀리지 않게 한다
     private _apply(element: HTMLElement): void {
-        const hasVerticalScrollbar = domUtil.isViewport(element)
-            ? window.innerWidth > document.documentElement.clientWidth
-            : element.scrollHeight > element.clientHeight;
-        const hasHorizontalScrollbar = domUtil.isViewport(element)
-            ? window.innerHeight > document.documentElement.clientHeight
-            : element.scrollWidth > element.clientWidth;
+        const isViewport = domUtil.isViewport(element);
+        const style = getComputedStyle(element);
+        const px = (value: string) => parseFloat(value) || 0;
+        const scrollbarWidth = isViewport
+            ? window.innerWidth - document.documentElement.clientWidth
+            : element.offsetWidth - element.clientWidth - px(style.borderLeftWidth) - px(style.borderRightWidth);
+        const scrollbarHeight = isViewport
+            ? window.innerHeight - document.documentElement.clientHeight
+            : element.offsetHeight - element.clientHeight - px(style.borderTopWidth) - px(style.borderBottomWidth);
+        const paddingRight = px(style.paddingRight);
+        const paddingBottom = px(style.paddingBottom);
 
         element.style.overflow = 'hidden';
 
         if (domUtil.isBrowser() && deviceUtil.isTouchDevice()) {
             return;
         }
-        if (hasVerticalScrollbar) {
-            element.style.paddingRight = SCROLLBAR_WIDTH;
+        if (scrollbarWidth > 0) {
+            element.style.paddingRight = `${paddingRight + scrollbarWidth}px`;
         }
-        if (hasHorizontalScrollbar) {
-            element.style.paddingBottom = SCROLLBAR_WIDTH;
+        if (scrollbarHeight > 0) {
+            element.style.paddingBottom = `${paddingBottom + scrollbarHeight}px`;
         }
     }
 
