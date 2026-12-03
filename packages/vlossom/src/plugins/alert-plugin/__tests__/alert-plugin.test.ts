@@ -49,6 +49,13 @@ describe('alert-plugin', () => {
         expect(closeWithId).toHaveBeenCalledWith('modal-id');
     });
 
+    it('모달 컨테이너를 찾지 못해 모달이 열리지 않으면 즉시 resolve되어 pending으로 남지 않는다', async () => {
+        modalPlugin.open = vi.fn(() => '');
+        const plugin = createAlertPlugin(modalPlugin);
+
+        await expect(plugin.open('content', { container: '#missing' })).resolves.toBeUndefined();
+    });
+
     it('escClose가 false면 Escape 키 콜백이 등록되지 않는다', () => {
         const alertPlugin = createAlertPlugin(modalPlugin);
         alertPlugin.open('알림입니다.', { escClose: false });
@@ -103,8 +110,14 @@ describe('alert-plugin (실제 오버레이)', () => {
         }
     }
 
+    // 이전 테스트에서 닫힌 모달이 leave transition 중에 DOM에 남아 있을 수 있어 가장 최근 모달에서 찾는다
+    function currentModal() {
+        const nodes = document.querySelectorAll<HTMLElement>('.vs-modal-node');
+        return nodes[nodes.length - 1]!;
+    }
+
     function findButton(text: string) {
-        return Array.from(document.querySelectorAll<HTMLButtonElement>('.vs-modal-node button')).find((b) =>
+        return Array.from(currentModal().querySelectorAll<HTMLButtonElement>('button')).find((b) =>
             b.textContent?.includes(text),
         )!;
     }
