@@ -153,6 +153,7 @@ function openModal() {
 
 ```typescript
 interface ModalOptions {
+    attrs?: Record<string, unknown>; // dialog 요소에 바인딩 (예: aria-labelledby, class)
     beforeClose?: () => Promise<boolean> | boolean;
     container?: string;
     colorScheme?: ColorScheme;

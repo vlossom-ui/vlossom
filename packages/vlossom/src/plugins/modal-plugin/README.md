@@ -153,6 +153,7 @@ function openModal() {
 
 ```typescript
 interface ModalOptions {
+    attrs?: Record<string, unknown>; // bound to the dialog element (e.g. aria-labelledby, class)
     beforeClose?: () => Promise<boolean> | boolean;
     container?: string;
     colorScheme?: ColorScheme;

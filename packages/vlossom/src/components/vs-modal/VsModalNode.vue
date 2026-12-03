@@ -9,6 +9,7 @@
         <vs-focus-trap :disabled="!focusLock" ref="focusTrapRef">
             <div
                 ref="wrapRef"
+                v-bind="$attrs"
                 class="vs-modal-wrap"
                 role="dialog"
                 :aria-label="optionMessages.VS_ARIA_MODAL_LABEL"
@@ -26,7 +27,10 @@
                 >
                     <GripHorizontalIcon />
                 </div>
-                <div class="vs-modal-content" :style="componentStyleSet.$content">
+                <div
+                    :class="['vs-modal-content', { 'vs-hide-scroll': hideScroll }]"
+                    :style="componentStyleSet.$content"
+                >
                     <slot />
                 </div>
             </div>
@@ -57,6 +61,8 @@ import VsFocusTrap from '@/components/vs-focus-trap/VsFocusTrap.vue';
 const componentName = VsComponent.VsModalNode;
 export default defineComponent({
     name: componentName,
+    // aria-labelledby 같은 속성은 루트가 아니라 role="dialog" 요소에 있어야 보조기술이 읽는다
+    inheritAttrs: false,
     components: { GripHorizontalIcon, VsDimmed, VsFocusTrap },
     props: {
         ...getColorSchemeProps(),
