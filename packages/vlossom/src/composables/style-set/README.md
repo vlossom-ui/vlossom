@@ -90,5 +90,6 @@ interface ExampleStyleSet extends CSSProperties {
 
 - Only **root-level** `$X` primitive keys are converted to CSS custom properties. `$X` object values are exposed via `componentStyleSet` for direct binding (`:style` / `:style-set`).
 - `componentInlineStyle` only collects **root-level** non-`$` keys. Nested CSSProperties (e.g. `componentStyleSet.$content`) must be bound on the corresponding element/slot manually.
+- When `styleSet` is a name that is not defined in the `styleSet` option of `createVlossom`, a console warning is logged once per name and the component renders with its default styles.
 - `objectUtil.shake` is applied to `baseStyleSet` and `additionalStyleSet` before merging, removing `undefined` and empty values.
 - When forwarding an already-merged style-set to a child component (e.g. `VsSelectTrigger` receiving `componentStyleSet` from `VsSelect`), call `useStyleSet` again on that prop to re-derive `componentInlineStyle` — no extra helper is needed.
