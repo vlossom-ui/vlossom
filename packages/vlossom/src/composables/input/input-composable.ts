@@ -7,13 +7,14 @@ import {
     onUnmounted,
     ref,
     shallowRef,
+    useId,
     watch,
 } from 'vue';
 import type { InputComponentParams } from '@/declaration';
 import { useInputForm } from '@/composables/input-form/input-form-composable';
 import { useInputMessages } from '@/composables/input-messages/input-messages-composable';
 import { useInputRules } from '@/composables/input-rules/input-rules-composable';
-import { objectUtil, stringUtil } from '@/utils';
+import { objectUtil } from '@/utils';
 
 export function useInput<T = unknown>(ctx: any, inputParams: InputComponentParams<T>) {
     const { emit } = ctx;
@@ -31,7 +32,7 @@ export function useInput<T = unknown>(ctx: any, inputParams: InputComponentParam
         callbacks = {},
     } = inputParams;
 
-    const innerId = `vs-input-${stringUtil.createID()}`;
+    const innerId = `vs-input-${useId()}`;
     const computedId = computed(() => id.value || innerId);
 
     const isInitialized = ref(false);

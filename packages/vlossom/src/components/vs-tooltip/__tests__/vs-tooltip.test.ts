@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
+import { defineComponent } from 'vue';
 import { mount } from '@vue/test-utils';
 import VsTooltip from './../VsTooltip.vue';
 
@@ -145,19 +146,21 @@ describe('vs-tooltip', () => {
 
         it('wrapper 엘리먼트에는 인스턴스마다 유니크한 클래스가 부여된다', () => {
             //given
-            const otherWrapper = mount(VsTooltip, {
-                slots: {
-                    default: '<button>Another</button>',
-                    tooltip: 'Other tooltip',
-                },
-                attachTo: document.body,
-            });
+            const pairWrapper = mount(
+                defineComponent({
+                    components: { VsTooltip },
+                    template: `
+                        <vs-tooltip><button>A</button><template #tooltip>A tooltip</template></vs-tooltip>
+                        <vs-tooltip><button>B</button><template #tooltip>B tooltip</template></vs-tooltip>
+                    `,
+                }),
+                { attachTo: document.body },
+            );
 
             //when
-            const classA = wrapper.find('.vs-tooltip-trigger').classes();
-            const classB = otherWrapper.find('.vs-tooltip-trigger').classes();
-            const uniqueA = classA.find((c) => c.startsWith('vs-tooltip-trigger-'));
-            const uniqueB = classB.find((c) => c.startsWith('vs-tooltip-trigger-'));
+            const [uniqueA, uniqueB] = pairWrapper
+                .findAll('.vs-tooltip-trigger')
+                .map((trigger) => trigger.classes().find((c) => c.startsWith('vs-tooltip-trigger-')));
 
             //then
             expect(uniqueA).toBeTruthy();
@@ -165,7 +168,7 @@ describe('vs-tooltip', () => {
             expect(uniqueA).not.toBe(uniqueB);
 
             //cleanup
-            otherWrapper.unmount();
+            pairWrapper.unmount();
         });
 
         it('wrapper 엘리먼트에 마우스를 올리면 툴팁이 노출된다', async () => {
