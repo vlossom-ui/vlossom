@@ -46,11 +46,12 @@ const { getOptionLabel, getOptionValue } = useInputOption(inputValue, options, o
 
 ## Return Methods
 
-| 메서드           | 파라미터      | 설명                                                            |
-| ---------------- | ------------- | --------------------------------------------------------------- |
-| `getOptionLabel` | `option: any` | 주어진 옵션의 표시 레이블 문자열을 반환합니다.                  |
-| `getOptionValue` | `option: any` | `optionValue` 키 경로를 사용하여 주어진 옵션의 값을 반환합니다. |
-| `isOptionValue`  | `value: any`  | 값이 현재 옵션에 있는지 반환합니다.                             |
+| 메서드                  | 파라미터        | 설명                                                                    |
+| ----------------------- | --------------- | ----------------------------------------------------------------------- |
+| `getOptionLabel`        | `option: any`   | 주어진 옵션의 표시 레이블 문자열을 반환합니다.                          |
+| `getOptionValue`        | `option: any`   | `optionValue` 키 경로를 사용하여 주어진 옵션의 값을 반환합니다.         |
+| `isOptionValue`         | `value: any`    | 값이 현재 옵션에 있는지 반환합니다.                                     |
+| `partitionOptionValues` | `values: any[]` | `values`를 현재 options에 있는지에 따라 `{ kept, removed }`로 나눕니다. |
 
 ## Hooks
 

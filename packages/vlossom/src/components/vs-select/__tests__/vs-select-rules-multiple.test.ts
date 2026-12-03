@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { ref } from 'vue';
-import { useVsCheckboxSetRules } from './../vs-checkbox-set-rules';
+import { useSelectRules } from './../vs-select-rules';
 
-describe('useVsCheckboxSetRules', () => {
+describe('useSelectRules (multiple: VsSelect multiple, VsCheckboxSet)', () => {
     const isAnyValue = () => true;
 
     describe('isOptionValue', () => {
         it('options에 있는 값만 세어 required, min, max를 판단한다', () => {
             // given
             const isOptionValue = (value: string) => value === 'A';
-            const { requiredCheck, minCheck, maxCheck } = useVsCheckboxSetRules(
+            const { requiredCheck, minCheck, maxCheck } = useSelectRules(
+                ref(true),
                 ref(true),
                 ref(1),
                 ref(1),
@@ -29,7 +30,7 @@ describe('useVsCheckboxSetRules', () => {
             const required = ref(false);
             const max = ref(Number.MAX_SAFE_INTEGER);
             const min = ref(0);
-            const { requiredCheck } = useVsCheckboxSetRules(required, max, min, isAnyValue);
+            const { requiredCheck } = useSelectRules(required, ref(true), min, max, isAnyValue);
 
             // when
             const result = requiredCheck([]);
@@ -43,7 +44,7 @@ describe('useVsCheckboxSetRules', () => {
             const required = ref(true);
             const max = ref(Number.MAX_SAFE_INTEGER);
             const min = ref(0);
-            const { requiredCheck } = useVsCheckboxSetRules(required, max, min, isAnyValue);
+            const { requiredCheck } = useSelectRules(required, ref(true), min, max, isAnyValue);
 
             // when
             const result = requiredCheck([]);
@@ -57,7 +58,7 @@ describe('useVsCheckboxSetRules', () => {
             const required = ref(true);
             const max = ref(Number.MAX_SAFE_INTEGER);
             const min = ref(0);
-            const { requiredCheck } = useVsCheckboxSetRules(required, max, min, isAnyValue);
+            const { requiredCheck } = useSelectRules(required, ref(true), min, max, isAnyValue);
 
             // when
             const result = requiredCheck(['A', 'B']);
@@ -66,32 +67,32 @@ describe('useVsCheckboxSetRules', () => {
             expect(result).toBe('');
         });
 
-        it('required가 true이고 배열이 null이면 빈 문자열을 반환한다', () => {
+        it('required가 true이고 값이 null이면 선택이 없는 것으로 보고 required 메시지를 반환한다', () => {
             // given
             const required = ref(true);
             const max = ref(Number.MAX_SAFE_INTEGER);
             const min = ref(0);
-            const { requiredCheck } = useVsCheckboxSetRules(required, max, min, isAnyValue);
+            const { requiredCheck } = useSelectRules(required, ref(true), min, max, isAnyValue);
 
             // when
             const result = requiredCheck(null as any);
 
             // then
-            expect(result).toBe('');
+            expect(result).toBe('required');
         });
 
-        it('required가 true이고 배열이 undefined이면 빈 문자열을 반환한다', () => {
+        it('required가 true이고 값이 undefined이면 선택이 없는 것으로 보고 required 메시지를 반환한다', () => {
             // given
             const required = ref(true);
             const max = ref(Number.MAX_SAFE_INTEGER);
             const min = ref(0);
-            const { requiredCheck } = useVsCheckboxSetRules(required, max, min, isAnyValue);
+            const { requiredCheck } = useSelectRules(required, ref(true), min, max, isAnyValue);
 
             // when
             const result = requiredCheck(undefined as any);
 
             // then
-            expect(result).toBe('');
+            expect(result).toBe('required');
         });
     });
 
@@ -101,7 +102,7 @@ describe('useVsCheckboxSetRules', () => {
             const required = ref(false);
             const max = ref(3);
             const min = ref(0);
-            const { maxCheck } = useVsCheckboxSetRules(required, max, min, isAnyValue);
+            const { maxCheck } = useSelectRules(required, ref(true), min, max, isAnyValue);
 
             // when
             const result = maxCheck(['A', 'B']);
@@ -115,7 +116,7 @@ describe('useVsCheckboxSetRules', () => {
             const required = ref(false);
             const max = ref(2);
             const min = ref(0);
-            const { maxCheck } = useVsCheckboxSetRules(required, max, min, isAnyValue);
+            const { maxCheck } = useSelectRules(required, ref(true), min, max, isAnyValue);
 
             // when
             const result = maxCheck(['A', 'B']);
@@ -129,7 +130,7 @@ describe('useVsCheckboxSetRules', () => {
             const required = ref(false);
             const max = ref(2);
             const min = ref(0);
-            const { maxCheck } = useVsCheckboxSetRules(required, max, min, isAnyValue);
+            const { maxCheck } = useSelectRules(required, ref(true), min, max, isAnyValue);
 
             // when
             const result = maxCheck(['A', 'B', 'C']);
@@ -143,7 +144,7 @@ describe('useVsCheckboxSetRules', () => {
             const required = ref(false);
             const max = ref('3');
             const min = ref(0);
-            const { maxCheck } = useVsCheckboxSetRules(required, max, min, isAnyValue);
+            const { maxCheck } = useSelectRules(required, ref(true), min, max, isAnyValue);
 
             // when
             const result = maxCheck(['A', 'B', 'C', 'D']);
@@ -157,7 +158,7 @@ describe('useVsCheckboxSetRules', () => {
             const required = ref(false);
             const max = ref(2);
             const min = ref(0);
-            const { maxCheck } = useVsCheckboxSetRules(required, max, min, isAnyValue);
+            const { maxCheck } = useSelectRules(required, ref(true), min, max, isAnyValue);
 
             // when
             const result = maxCheck(null as any);
@@ -173,7 +174,7 @@ describe('useVsCheckboxSetRules', () => {
             const required = ref(false);
             const max = ref(Number.MAX_SAFE_INTEGER);
             const min = ref(2);
-            const { minCheck } = useVsCheckboxSetRules(required, max, min, isAnyValue);
+            const { minCheck } = useSelectRules(required, ref(true), min, max, isAnyValue);
 
             // when
             const result = minCheck(['A', 'B', 'C']);
@@ -187,7 +188,7 @@ describe('useVsCheckboxSetRules', () => {
             const required = ref(false);
             const max = ref(Number.MAX_SAFE_INTEGER);
             const min = ref(2);
-            const { minCheck } = useVsCheckboxSetRules(required, max, min, isAnyValue);
+            const { minCheck } = useSelectRules(required, ref(true), min, max, isAnyValue);
 
             // when
             const result = minCheck(['A', 'B']);
@@ -201,7 +202,7 @@ describe('useVsCheckboxSetRules', () => {
             const required = ref(false);
             const max = ref(Number.MAX_SAFE_INTEGER);
             const min = ref(2);
-            const { minCheck } = useVsCheckboxSetRules(required, max, min, isAnyValue);
+            const { minCheck } = useSelectRules(required, ref(true), min, max, isAnyValue);
 
             // when
             const result = minCheck(['A']);
@@ -215,7 +216,7 @@ describe('useVsCheckboxSetRules', () => {
             const required = ref(false);
             const max = ref(Number.MAX_SAFE_INTEGER);
             const min = ref(1);
-            const { minCheck } = useVsCheckboxSetRules(required, max, min, isAnyValue);
+            const { minCheck } = useSelectRules(required, ref(true), min, max, isAnyValue);
 
             // when
             const result = minCheck([]);
@@ -229,7 +230,7 @@ describe('useVsCheckboxSetRules', () => {
             const required = ref(false);
             const max = ref(Number.MAX_SAFE_INTEGER);
             const min = ref('2');
-            const { minCheck } = useVsCheckboxSetRules(required, max, min, isAnyValue);
+            const { minCheck } = useSelectRules(required, ref(true), min, max, isAnyValue);
 
             // when
             const result = minCheck(['A']);
@@ -238,18 +239,18 @@ describe('useVsCheckboxSetRules', () => {
             expect(result).toBe('min number of items: 2');
         });
 
-        it('배열이 null이면 빈 문자열을 반환한다', () => {
+        it('값이 null이면 선택이 없는 것으로 보고 min 메시지를 반환한다 (minCheck)', () => {
             // given
             const required = ref(false);
             const max = ref(Number.MAX_SAFE_INTEGER);
             const min = ref(2);
-            const { minCheck } = useVsCheckboxSetRules(required, max, min, isAnyValue);
+            const { minCheck } = useSelectRules(required, ref(true), min, max, isAnyValue);
 
             // when
             const result = minCheck(null as any);
 
             // then
-            expect(result).toBe('');
+            expect(result).toBe('min number of items: 2');
         });
     });
 });
