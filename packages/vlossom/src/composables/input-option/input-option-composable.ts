@@ -10,11 +10,46 @@ export function useInputOption(
     multiple = ref(false),
     emptyValue: Ref<any> = computed(() => (multiple.value ? [] : null)),
 ) {
-    const { getOptionLabel, getOptionValue } = useOptionLabelValue(optionLabel, optionValue);
+    const { getOptionLabel, getOptionValue, getOptionKey } = useOptionLabelValue(optionLabel, optionValue);
 
     function isOptionValue(value: any) {
         return options.value.some((option) => objectUtil.isEqual(getOptionValue(option), value));
     }
+
+    /**
+     * 각 option의 렌더링 key 배열을 반환합니다.
+     * 중복 기본 key는 `key#1`, `key#2`, ... 로 고유하게 만듭니다.
+     * dev 환경에서는 중복 option 값에 대해 경고를 출력합니다.
+     */
+    const computedOptionKeys = computed<string[]>(() => {
+        const baseKeys = options.value.map((option) => getOptionKey(option));
+        const counts = new Map<string, number>();
+        const keys: string[] = [];
+
+        for (const base of baseKeys) {
+            const count = counts.get(base) ?? 0;
+            keys.push(count === 0 ? base : `${base}#${count}`);
+            counts.set(base, count + 1);
+        }
+
+        if (import.meta.env.DEV) {
+            const valueCounts = new Map<string, number>();
+            for (const option of options.value) {
+                const valKey = getOptionKey(option);
+                valueCounts.set(valKey, (valueCounts.get(valKey) ?? 0) + 1);
+            }
+            for (const [key, count] of valueCounts) {
+                if (count > 1) {
+                    logUtil.warning(
+                        'option',
+                        `Duplicate option value detected (key: "${key}", count: ${count}). This may cause unexpected v-model behavior.`,
+                    );
+                }
+            }
+        }
+
+        return keys;
+    });
 
     watch(options, (newOptions, oldOptions) => {
         // 빈 options는 아직 불러오는 중(또는 다시 불러오는 중)일 수 있어 정리를 미룬다
@@ -55,6 +90,8 @@ export function useInputOption(
     return {
         getOptionLabel,
         getOptionValue,
+        getOptionKey,
+        computedOptionKeys,
         isOptionValue,
     };
 }
