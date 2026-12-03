@@ -254,3 +254,4 @@ interface VsRadioSetStyleSet extends CSSProperties {
     - 비어 있는 `options`와 아직 불러오는 중인 `options`는 구분되지 않습니다. `options`가 계속 비어 있으면 값도 그대로 유지됩니다.
     - 그동안 검증은 선택된 옵션이 없는 것으로 판단하므로 `VsRadioSet`의 `required`는 실패합니다.
 - `VsRadioSet`에서 `emptyValue`와 같은 값의 옵션이 있으면 그 값은 해당 옵션을 선택합니다. `required`는 옵션이 선택되어 있으면 `''`나 `0` 같은 값이어도 통과합니다.
+- `VsRadio`의 `required`는 자신의 `modelValue`만 확인합니다. 그룹으로 검증하려면 모든 radio를 같은 `v-model`에 바인딩하거나 `VsRadioSet`을 사용하세요. `name`을 같게 하거나 `checked`를 쓰는 것만으로는 부족합니다.
