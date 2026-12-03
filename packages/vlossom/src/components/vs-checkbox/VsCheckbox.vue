@@ -13,7 +13,7 @@
         :shake
         :width
     >
-        <template #label v-if="label || $slots['label']">
+        <template #label v-if="!noLabel && (label || $slots['label'])">
             <slot name="label" />
         </template>
 
