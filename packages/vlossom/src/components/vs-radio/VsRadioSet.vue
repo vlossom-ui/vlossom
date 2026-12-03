@@ -28,7 +28,7 @@
                 :color-scheme
                 :style-set="componentStyleSet.$skeleton"
             />
-            <template v-else>
+            <vs-form-exclude v-else>
                 <vs-radio
                     v-for="(option, index) in options"
                     :key="getOptionValue(option)"
@@ -64,7 +64,7 @@
                         />
                     </template>
                 </vs-radio>
-            </template>
+            </vs-form-exclude>
         </div>
 
         <template #messages v-if="!noMessages">
@@ -84,11 +84,12 @@ import type { VsRadioSetStyleSet } from './types';
 import VsInputWrapper from '@/components/vs-input-wrapper/VsInputWrapper.vue';
 import VsRadio from '@/components/vs-radio/VsRadio.vue';
 import VsSkeleton from '@/components/vs-skeleton/VsSkeleton.vue';
+import VsFormExclude from '@/components/vs-form/VsFormExclude';
 
 const componentName = VsComponent.VsRadioSet;
 export default defineComponent({
     name: componentName,
-    components: { VsInputWrapper, VsRadio, VsSkeleton },
+    components: { VsInputWrapper, VsRadio, VsFormExclude, VsSkeleton },
     props: {
         ...getColorSchemeProps(),
         ...getStyleSetProps<VsRadioSetStyleSet>(),

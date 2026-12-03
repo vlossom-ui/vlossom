@@ -18,39 +18,41 @@
             <slot name="label" />
         </template>
 
-        <vs-input
-            ref="dateInputRef"
-            class="vs-date-picker"
-            :model-value="displayValue"
-            :style-set="componentStyleSet.$input"
-            :placeholder="computedPlaceholder"
-            :disabled="computedDisabled"
-            :readonly="computedReadonly"
-            :state="computedState"
-            :color-scheme
-            :type="deceiveType"
-            :no-clear
-            :name
-            :required
-            :size
-            no-label
-            no-messages
-            no-default-rules
-            @update:model-value="onDateInput"
-            @focus="onFocus"
-            @blur="onBlur"
-            @click.prevent.stop="onClick"
-            @keydown.enter.stop="open"
-            @keydown.space.prevent.stop="open"
-        >
-            <template #prepend>
-                <slot v-if="$slots['prepend']" name="prepend" />
-                <component v-else :is="computedIcon" class="vs-date-picker-icon" />
-            </template>
-            <template v-if="$slots['append']" #append>
-                <slot name="append" />
-            </template>
-        </vs-input>
+        <vs-form-exclude>
+            <vs-input
+                ref="dateInputRef"
+                class="vs-date-picker"
+                :model-value="displayValue"
+                :style-set="componentStyleSet.$input"
+                :placeholder="computedPlaceholder"
+                :disabled="computedDisabled"
+                :readonly="computedReadonly"
+                :state="computedState"
+                :color-scheme
+                :type="deceiveType"
+                :no-clear
+                :name
+                :required
+                :size
+                no-label
+                no-messages
+                no-default-rules
+                @update:model-value="onDateInput"
+                @focus="onFocus"
+                @blur="onBlur"
+                @click.prevent.stop="onClick"
+                @keydown.enter.stop="open"
+                @keydown.space.prevent.stop="open"
+            >
+                <template #prepend>
+                    <slot v-if="$slots['prepend']" name="prepend" />
+                    <component v-else :is="computedIcon" class="vs-date-picker-icon" />
+                </template>
+                <template v-if="$slots['append']" #append>
+                    <slot name="append" />
+                </template>
+            </vs-input>
+        </vs-form-exclude>
 
         <template #messages v-if="!noMessages">
             <slot name="messages" />
@@ -85,6 +87,7 @@ import { useVsDatePickerRules } from './vs-date-picker-rules';
 import { CalendarIcon, ClockIcon } from '@lucide/vue';
 import VsInput from '@/components/vs-input/VsInput.vue';
 import VsInputWrapper from '@/components/vs-input-wrapper/VsInputWrapper.vue';
+import VsFormExclude from '@/components/vs-form/VsFormExclude';
 
 const componentName = VsComponent.VsDatePicker;
 
@@ -94,7 +97,7 @@ function isValidFormat(value: string, type: VsDatePickerType): boolean {
 
 export default defineComponent({
     name: componentName,
-    components: { CalendarIcon, ClockIcon, VsInput, VsInputWrapper },
+    components: { CalendarIcon, ClockIcon, VsFormExclude, VsInput, VsInputWrapper },
     props: {
         ...getInputProps<VsDatePickerValueType>(),
         ...getResponsiveProps(),

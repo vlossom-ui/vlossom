@@ -18,16 +18,17 @@
                     :value="selectedAll || selectedPartial"
                     :rowIdx="0"
                 />
-                <vs-checkbox
-                    v-else
-                    :color-scheme
-                    :disabled="loading"
-                    :size
-                    :style-set="checkboxStyleSet"
-                    :model-value="selectedAll"
-                    :indeterminate="selectedPartial"
-                    @toggle="toggleSelectAll"
-                />
+                <vs-form-exclude v-else>
+                    <vs-checkbox
+                        :color-scheme
+                        :disabled="loading"
+                        :size
+                        :style-set="checkboxStyleSet"
+                        :model-value="selectedAll"
+                        :indeterminate="selectedPartial"
+                        @toggle="toggleSelectAll"
+                    />
+                </vs-form-exclude>
             </th>
 
             <th v-for="(column, colIdx) in columns" :key="column.key" class="vs-table-th" :style="getCellStyle(column)">
@@ -71,9 +72,10 @@ import { JUSTIFY_CONTENTS, TABLE_DRAG_HANDLE_CLASS } from './constants';
 import type { VsCheckboxStyleSet } from '@/components/vs-checkbox/types';
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, GripVerticalIcon } from '@lucide/vue';
 import VsCheckbox from '@/components/vs-checkbox/VsCheckbox.vue';
+import VsFormExclude from '@/components/vs-form/VsFormExclude';
 
 export default defineComponent({
-    components: { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, GripVerticalIcon, VsCheckbox },
+    components: { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, GripVerticalIcon, VsCheckbox, VsFormExclude },
     props: {
         columns: { type: Array as PropType<VsTableColumnDef[]>, default: () => [] },
         sort: { type: Object as PropType<VsTableSort>, default: () => ({ key: '', type: VsTableSortType.NONE }) },

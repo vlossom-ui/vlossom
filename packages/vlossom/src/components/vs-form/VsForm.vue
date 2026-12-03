@@ -6,7 +6,7 @@
 
 <script lang="ts">
 import { computed, defineComponent, provide, toRefs, watch } from 'vue';
-import { FORM_STORE_KEY, VsComponent } from '@/declaration';
+import { FORM_EXCLUDE_KEY, FORM_STORE_KEY, VsComponent } from '@/declaration';
 import { getGridProps } from '@/props';
 import { FormStore } from '@/stores';
 
@@ -29,6 +29,7 @@ export default defineComponent({
 
         const formStore = FormStore.getDefaultFormStore();
         provide(FORM_STORE_KEY, formStore);
+        provide(FORM_EXCLUDE_KEY, false);
 
         const inputs = computed(() => [...formStore.inputs.values()]);
         const valid = computed(() => inputs.value.every((input) => input.valid.value));

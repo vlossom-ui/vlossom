@@ -4,16 +4,16 @@
             <GripVerticalIcon />
         </td>
 
-        <td v-if="showSelect" class="vs-table-td vs-table-select-handle" :style="cellStyle" @click.stop="toggleSelect(!selected, $event)">
+        <td
+            v-if="showSelect"
+            class="vs-table-td vs-table-select-handle"
+            :style="cellStyle"
+            @click.stop="toggleSelect(!selected, $event)"
+        >
             <slot v-if="$slots['select']" name="select" :item :value="selected" :rowIdx="index" />
-            <vs-checkbox
-                v-else-if="selectable"
-                :color-scheme
-                :disabled="loading"
-                :size
-                :model-value="selected"
-                @toggle="toggleSelect"
-            />
+            <vs-form-exclude v-else-if="selectable">
+                <vs-checkbox :color-scheme :disabled="loading" :size :model-value="selected" @toggle="toggleSelect" />
+            </vs-form-exclude>
         </td>
 
         <td
@@ -76,9 +76,10 @@ import VsButton from '@/components/vs-button/VsButton.vue';
 import VsCheckbox from '@/components/vs-checkbox/VsCheckbox.vue';
 import VsExpandable from '@/components/vs-expandable/VsExpandable.vue';
 import VsSkeleton from '@/components/vs-skeleton/VsSkeleton.vue';
+import VsFormExclude from '@/components/vs-form/VsFormExclude';
 
 export default defineComponent({
-    components: { ChevronDownIcon, GripVerticalIcon, VsButton, VsCheckbox, VsExpandable, VsSkeleton },
+    components: { ChevronDownIcon, GripVerticalIcon, VsButton, VsCheckbox, VsExpandable, VsFormExclude, VsSkeleton },
     props: {
         item: { type: null as unknown as PropType<VsTableItem>, required: true },
         index: { type: Number, required: true },
