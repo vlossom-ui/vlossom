@@ -254,6 +254,25 @@ describe('VsTabs', () => {
         });
     });
 
+    describe('keydown propagation', () => {
+        it('처리하지 않는 키(Escape)는 상위로 전파되어야 한다', async () => {
+            // given
+            const wrapper = mount(VsTabs, { props: { tabs: ['Tab 1', 'Tab 2', 'Tab 3'] }, attachTo: document.body });
+            const parentKeys: string[] = [];
+            const onKeydown = (e: KeyboardEvent) => parentKeys.push(e.key);
+            document.addEventListener('keydown', onKeydown);
+
+            // when
+            await wrapper.find('.vs-tab-item').trigger('keydown', { key: 'Escape' });
+            await wrapper.find('.vs-tab-item').trigger('keydown', { key: 'ArrowRight' });
+
+            // then
+            expect(parentKeys).toEqual(['Escape']);
+            document.removeEventListener('keydown', onKeydown);
+            wrapper.unmount();
+        });
+    });
+
     describe('events', () => {
         it('탭을 클릭하면 update:modelValue 이벤트가 발생해야 한다', async () => {
             // given

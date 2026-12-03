@@ -28,7 +28,7 @@
                 role="tab"
                 :tabindex="isSelected(index) ? 0 : -1"
                 @click.stop="selectStep(index)"
-                @keydown.stop="(e) => handleKeydown(e, vertical)"
+                @keydown="(e) => handleKeydown(e, vertical)"
             >
                 <div class="vs-step-num" :style="getStepStyleSet(index)">
                     <slot

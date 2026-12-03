@@ -126,30 +126,25 @@ export function useIndexSelector(
     });
 
     function handleKeydown(e: KeyboardEvent, isVertical: boolean) {
-        const keyMap = {
-            prev: isVertical ? 'ArrowUp' : 'ArrowLeft',
-            next: isVertical ? 'ArrowDown' : 'ArrowRight',
-        };
+        const prevKey = isVertical ? 'ArrowUp' : 'ArrowLeft';
+        const nextKey = isVertical ? 'ArrowDown' : 'ArrowRight';
 
-        if (e.key === keyMap.prev) {
-            if (isFirstEdge.value) {
-                return;
-            }
-            e.preventDefault();
-            selectIndex(findActiveIndexBackwardFrom(selectedIndex.value - 1));
-        } else if (e.key === keyMap.next) {
-            if (isLastEdge.value) {
-                return;
-            }
-            e.preventDefault();
-            selectIndex(findActiveIndexForwardFrom(selectedIndex.value + 1));
+        let targetIndex: number;
+        if (e.key === prevKey && !isFirstEdge.value) {
+            targetIndex = findActiveIndexBackwardFrom(selectedIndex.value - 1);
+        } else if (e.key === nextKey && !isLastEdge.value) {
+            targetIndex = findActiveIndexForwardFrom(selectedIndex.value + 1);
         } else if (e.key === 'Home') {
-            e.preventDefault();
-            selectIndex(findActiveIndexForwardFrom(0));
+            targetIndex = findActiveIndexForwardFrom(0);
         } else if (e.key === 'End') {
-            e.preventDefault();
-            selectIndex(findActiveIndexBackwardFrom(list.value.length - 1));
+            targetIndex = findActiveIndexBackwardFrom(list.value.length - 1);
+        } else {
+            return;
         }
+
+        e.preventDefault();
+        e.stopPropagation();
+        selectIndex(targetIndex);
     }
 
     watch(

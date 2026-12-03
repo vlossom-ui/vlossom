@@ -226,6 +226,28 @@ describe('VsSteps', () => {
         });
     });
 
+    describe('keydown propagation', () => {
+        it('처리하지 않는 키(Escape)는 상위로 전파되어야 한다', async () => {
+            // given
+            const wrapper = mount(VsSteps, {
+                props: { steps: ['Step 1', 'Step 2', 'Step 3'] },
+                attachTo: document.body,
+            });
+            const parentKeys: string[] = [];
+            const onKeydown = (e: KeyboardEvent) => parentKeys.push(e.key);
+            document.addEventListener('keydown', onKeydown);
+
+            // when
+            await wrapper.find('[role="tab"]').trigger('keydown', { key: 'Escape' });
+            await wrapper.find('[role="tab"]').trigger('keydown', { key: 'ArrowRight' });
+
+            // then
+            expect(parentKeys).toEqual(['Escape']);
+            document.removeEventListener('keydown', onKeydown);
+            wrapper.unmount();
+        });
+    });
+
     describe('events', () => {
         it('스텝을 클릭하면 update:modelValue 이벤트가 발생해야 한다', async () => {
             // given
