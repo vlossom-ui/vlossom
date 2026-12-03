@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { nextTick, defineComponent } from 'vue';
+import { nextTick, defineComponent, ref } from 'vue';
 import VsFocusTrap from './../VsFocusTrap.vue';
 
 const FocusableComponent = defineComponent({
@@ -321,6 +321,52 @@ describe('VsFocusTrap', () => {
             // then
             expect(firstFocusable.element).toBe(document.activeElement);
         });
+
+        it('마지막 요소가 disabled이면, 활성화된 마지막 요소에서 tab 시 첫번째 요소로 순환해야 한다', async () => {
+            // given
+            const ComponentWithLastDisabled = defineComponent({
+                template: `
+                    <div>
+                        <input placeholder="첫번째 요소" />
+                        <button>취소</button>
+                        <button disabled>저장</button>
+                    </div>
+                `,
+            });
+            const wrapper = mountWith({ default: ComponentWithLastDisabled });
+            const focusTrap = wrapper.find('.vs-focus-trap');
+            await nextTick();
+
+            // when
+            wrapper.findAll('button')[0].element.focus();
+            focusTrap.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+
+            // then
+            expect(document.activeElement).toBe(wrapper.find('input').element);
+        });
+
+        it('hidden 영역 안의 요소는 포커스 가능한 요소에서 제외되어야 한다', async () => {
+            // given
+            const ComponentWithHidden = defineComponent({
+                template: `
+                    <div>
+                        <input placeholder="첫번째 요소" />
+                        <button>마지막 요소</button>
+                        <div hidden><button>숨김 버튼</button></div>
+                    </div>
+                `,
+            });
+            const wrapper = mountWith({ default: ComponentWithHidden });
+            const focusTrap = wrapper.find('.vs-focus-trap');
+            await nextTick();
+
+            // when
+            wrapper.findAll('button')[0].element.focus();
+            focusTrap.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+
+            // then
+            expect(document.activeElement).toBe(wrapper.find('input').element);
+        });
     });
 
     describe('return focus', () => {
@@ -338,6 +384,52 @@ describe('VsFocusTrap', () => {
 
             // then
             expect(button).toBe(document.activeElement);
+        });
+        it('focus()를 호출한 시점에 focus되어 있던 요소로 blur() 시 focus를 반환해야 한다', async () => {
+            // given
+            const wrapper = mountWith({ default: FocusableComponent });
+            await nextTick();
+            const trigger = document.createElement('button');
+            document.body.appendChild(trigger);
+            trigger.focus();
+
+            // when
+            (wrapper.vm as any).focus();
+            await nextTick();
+            (wrapper.vm as any).blur();
+
+            // then
+            expect(document.activeElement).toBe(trigger);
+        });
+    });
+
+    describe('late focusables', () => {
+        it('마운트 시점에 포커스 가능한 요소가 없어도, 이후 추가된 요소 사이에서 tab 순환이 동작해야 한다', async () => {
+            // given
+            const loaded = ref(false);
+            const LateComponent = defineComponent({
+                setup: () => ({ loaded }),
+                template: `
+                    <div>
+                        <template v-if="loaded">
+                            <input placeholder="첫번째 요소" />
+                            <button>마지막 요소</button>
+                        </template>
+                    </div>
+                `,
+            });
+            const wrapper = mountWith({ default: LateComponent });
+            const focusTrap = wrapper.find('.vs-focus-trap');
+            await nextTick();
+
+            // when
+            loaded.value = true;
+            await nextTick();
+            wrapper.find('button').element.focus();
+            focusTrap.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+
+            // then
+            expect(document.activeElement).toBe(wrapper.find('input').element);
         });
     });
 });
