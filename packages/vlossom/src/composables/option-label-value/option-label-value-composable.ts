@@ -7,7 +7,7 @@ export function useOptionLabelValue(optionLabel: Ref<string>, optionValue: Ref<s
             if (optionLabel.value) {
                 const label = objectUtil.get(option, optionLabel.value);
 
-                if (!label) {
+                if (label === undefined || label === null) {
                     logUtil.error(
                         'option-label',
                         `${optionLabel.value} is not found in option: ${JSON.stringify(option)}`,
