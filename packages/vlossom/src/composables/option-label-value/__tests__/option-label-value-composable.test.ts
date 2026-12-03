@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 import { useOptionLabelValue } from './../option-label-value-composable';
 
@@ -83,6 +83,38 @@ describe('useInputOption', () => {
 
                 // then
                 expect(label).toBe('100');
+            });
+
+            it.each([
+                [0, '0'],
+                ['', ''],
+                [false, 'false'],
+            ])('라벨이 falsy 값(%j)이어도 에러 없이 라벨로 사용한다', (rawLabel, expected) => {
+                // given
+                const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+                const { getOptionLabel } = useOptionLabelValue(ref('label'), ref('value'));
+
+                // when
+                const label = getOptionLabel({ label: rawLabel, value: 'zero' });
+
+                // then
+                expect(label).toBe(expected);
+                expect(errorSpy).not.toHaveBeenCalled();
+                errorSpy.mockRestore();
+            });
+
+            it('라벨 속성이 없으면 에러를 기록하고 객체를 JSON 문자열로 반환한다', () => {
+                // given
+                const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+                const { getOptionLabel } = useOptionLabelValue(ref('label'), ref('value'));
+
+                // when
+                const label = getOptionLabel({ value: 'zero' });
+
+                // then
+                expect(label).toBe('{"value":"zero"}');
+                expect(errorSpy).toHaveBeenCalledTimes(1);
+                errorSpy.mockRestore();
             });
         });
     });
