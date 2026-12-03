@@ -53,7 +53,7 @@ export default defineComponent({
 
         const { appendOverlayDom } = useOverlayDom();
 
-        const { isVisible, computedPlacement, appear, disappear } = usePositioning(target.value, floatingRef);
+        const { isVisible, computedPlacement, appear, disappear } = usePositioning(target, floatingRef);
 
         const isFloated = ref(false);
         let timer: any = null;

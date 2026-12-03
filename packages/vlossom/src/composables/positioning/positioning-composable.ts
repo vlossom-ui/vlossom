@@ -1,4 +1,4 @@
-import { ref, nextTick, type Ref, type TemplateRef } from 'vue';
+import { ref, nextTick, toValue, type MaybeRefOrGetter, type Ref, type TemplateRef } from 'vue';
 import { domUtil, functionUtil, logUtil } from '@/utils';
 import type { Placement, Alignment } from '@/declaration';
 
@@ -9,7 +9,7 @@ export interface AttachInfo {
     followWidth?: boolean;
 }
 
-export function usePositioning(target: string, attachment: TemplateRef<HTMLElement>) {
+export function usePositioning(target: MaybeRefOrGetter<string>, attachment: TemplateRef<HTMLElement>) {
     const isVisible = ref(false);
     const computedPlacement: Ref<Placement | null> = ref(null);
     let throttledComputePosition: ((...args: any) => any) | null = null;
@@ -42,7 +42,7 @@ export function usePositioning(target: string, attachment: TemplateRef<HTMLEleme
     }
 
     function computePosition({ placement = 'top', align = 'center', margin = 0, followWidth = false }: AttachInfo) {
-        const targetElement: HTMLElement | null = document.querySelector(target);
+        const targetElement: HTMLElement | null = document.querySelector(toValue(target));
         if (!targetElement || !attachment.value) {
             return;
         }
@@ -115,7 +115,7 @@ export function usePositioning(target: string, attachment: TemplateRef<HTMLEleme
         // for waiting the attachment to be mounted
         nextTick(() => {
             try {
-                const targetElement = document.querySelector(target);
+                const targetElement = document.querySelector(toValue(target));
                 if (!targetElement || !attachment.value) {
                     return;
                 }
