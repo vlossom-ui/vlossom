@@ -23,16 +23,20 @@
             <label class="vs-switch-wrap" :for="computedId">
                 <input
                     ref="switchRef"
+                    v-bind="inputAriaAttrs"
                     type="checkbox"
+                    role="switch"
                     class="vs-switch-input"
                     :id="computedId"
-                    :disabled="computedDisabled || computedReadonly"
+                    :disabled="computedDisabled"
+                    :aria-readonly="computedReadonly || undefined"
                     :name
                     :value="String(trueValue)"
                     :checked="isChecked"
                     :aria-required="required"
                     @focus.stop="onFocus"
                     @blur.stop="onBlur"
+                    @click="computedReadonly && $event.preventDefault()"
                     @change.stop="onChange"
                 />
 
@@ -161,6 +165,7 @@ export default defineComponent({
         }
 
         const {
+            inputAriaAttrs,
             computedId,
             computedMessages,
             computedState,
@@ -250,6 +255,7 @@ export default defineComponent({
         }
 
         return {
+            inputAriaAttrs,
             switchRef,
             colorSchemeClass,
             styleSetVariables,

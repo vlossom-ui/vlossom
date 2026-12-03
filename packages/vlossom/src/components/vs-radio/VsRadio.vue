@@ -20,14 +20,17 @@
             <label class="vs-radio-wrap" :for="computedId">
                 <input
                     ref="radioRef"
+                    v-bind="inputAriaAttrs"
                     type="radio"
                     class="vs-radio-input"
                     :id="computedId"
-                    :disabled="computedDisabled || computedReadonly"
+                    :disabled="computedDisabled"
+                    :aria-readonly="computedReadonly || undefined"
                     :value="convertToString(radioValue)"
                     :checked="isChecked"
                     :aria-required="required"
                     :name
+                    @click="computedReadonly && $event.preventDefault()"
                     @change.stop="onToggle"
                     @focus.stop="onFocus"
                     @blur.stop="onBlur"
@@ -123,6 +126,7 @@ export default defineComponent({
         }
 
         const {
+            inputAriaAttrs,
             computedId,
             computedMessages,
             computedState,
@@ -203,6 +207,7 @@ export default defineComponent({
         }
 
         return {
+            inputAriaAttrs,
             computedId,
             radioRef,
             isChecked,

@@ -25,6 +25,7 @@
 
             <input
                 ref="inputRef"
+                v-bind="inputAriaAttrs"
                 :style="componentStyleSet.$input"
                 :id="computedId"
                 :type
@@ -207,6 +208,7 @@ export default defineComponent({
         }
 
         const {
+            inputAriaAttrs,
             computedId,
             computedMessages,
             computedState,
@@ -305,6 +307,7 @@ export default defineComponent({
         }
 
         return {
+            inputAriaAttrs,
             // Refs
             inputRef,
 
