@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
+import { defineComponent, nextTick, ref } from 'vue';
 import VsSwitch from './../VsSwitch.vue';
 
 describe('VsSwitch', () => {
@@ -325,6 +325,47 @@ describe('VsSwitch', () => {
 
             // then
             expect(wrapper.vm.inputValue).toEqual([true]);
+        });
+    });
+
+    describe('checked (multiple true)', () => {
+        it('부모 배열을 직접 바꾸지 않고 trueValue를 추가한 새 배열을 emit한다', async () => {
+            // given
+            const parentArray: string[] = [];
+
+            // when
+            const wrapper = mount(VsSwitch, {
+                props: { modelValue: parentArray, multiple: true, trueValue: 'a', checked: true },
+            });
+            await nextTick();
+
+            // then
+            expect(parentArray).toEqual([]);
+            expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([['a']]);
+        });
+
+        it('같은 v-model을 쓰는 여러 입력이 checked로 마운트되면 모든 trueValue가 반영된다', async () => {
+            // given
+            const value = ref<string[]>([]);
+
+            // when
+            mount(
+                defineComponent({
+                    components: { VsSwitch },
+                    setup: () => ({ value }),
+                    template: `
+                        <div>
+                            <vs-switch v-model="value" multiple true-value="a" checked />
+                            <vs-switch v-model="value" multiple true-value="b" checked />
+                        </div>
+                    `,
+                }),
+            );
+            await nextTick();
+            await nextTick();
+
+            // then
+            expect(value.value).toEqual(['a', 'b']);
         });
     });
 
