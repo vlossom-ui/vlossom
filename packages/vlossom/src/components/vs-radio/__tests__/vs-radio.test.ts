@@ -382,4 +382,17 @@ describe('vs-radio (multiple inputs)', () => {
         expect(radio2.vm.computedMessages).toHaveLength(1);
         expect(radio2.html()).toContain('required');
     });
+
+    it('선택하면 change 이벤트를 값과 함께 한 번만 emit한다', async () => {
+        // given
+        const wrapper = mount(VsRadio, { props: { radioValue: 'A', modelValue: null } });
+        await nextTick();
+
+        // when
+        await wrapper.find('input').trigger('change');
+        await nextTick();
+
+        // then
+        expect(wrapper.emitted('change')).toEqual([['A']]);
+    });
 });
