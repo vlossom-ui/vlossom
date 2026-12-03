@@ -79,13 +79,13 @@ export function createModalPlugin(): ModalPlugin {
             return modalInfo.id;
         },
 
-        emit(eventName: string, ...args: any[]): Promise<any> {
+        emit<T = unknown>(eventName: string, ...args: any[]): Promise<T | void> {
             const lastOverlayId = overlayCallbackStore.getLastOverlayId();
-            return overlayCallbackStore.run(lastOverlayId, eventName, ...args);
+            return overlayCallbackStore.run<T>(lastOverlayId, eventName, ...args);
         },
 
-        emitWithId(id: string, eventName: string, ...args: any[]): Promise<any> {
-            return overlayCallbackStore.run(id, eventName, ...args);
+        emitWithId<T = unknown>(id: string, eventName: string, ...args: any[]): Promise<T | void> {
+            return overlayCallbackStore.run<T>(id, eventName, ...args);
         },
 
         async close(container?: string): Promise<boolean> {
