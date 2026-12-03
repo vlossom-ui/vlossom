@@ -184,11 +184,13 @@ export function useSelectKeyboard({
                     closeOptions();
                 }
             },
-            'key-Escape': (e: KeyboardEvent) => {
-                e.preventDefault();
-                e.stopPropagation();
-                closeOptions();
-            },
+            ...(isOpen.value && {
+                'key-Escape': (e: KeyboardEvent) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    closeOptions();
+                },
+            }),
         };
     });
 

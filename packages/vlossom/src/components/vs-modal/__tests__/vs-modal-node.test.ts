@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { nextTick } from 'vue';
+import { useOverlayCallbackStore } from '@/stores';
 import VsModalNode from './../VsModalNode.vue';
 
 describe('VsModalNode', () => {
@@ -285,6 +287,29 @@ describe('VsModalNode', () => {
             // then
             expect(target.style.overflow).toBe('');
             target.remove();
+        });
+    });
+
+    describe('중첩된 모달의 Escape', () => {
+        it('위 모달이 escClose가 아니면 Escape를 눌러도 아래 escClose 모달은 닫히지 않는다', async () => {
+            // given
+            const lower = mount(VsModalNode, { props: { id: 'lower-modal', escClose: true }, attachTo: document.body });
+            const upper = mount(VsModalNode, {
+                props: { id: 'upper-modal', escClose: false },
+                attachTo: document.body,
+            });
+            await nextTick();
+            const overlayIds = () => useOverlayCallbackStore().overlays.value.map(([id]) => id);
+            expect(overlayIds().slice(-2)).toEqual(['lower-modal', 'upper-modal']);
+
+            // when
+            document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }));
+            await Promise.resolve();
+
+            // then
+            expect(overlayIds().slice(-2)).toEqual(['lower-modal', 'upper-modal']);
+            upper.unmount();
+            lower.unmount();
         });
     });
 });

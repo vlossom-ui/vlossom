@@ -17,22 +17,16 @@ export class OverlayCallbackStore {
         this._keyListenerAdded = true;
 
         document.addEventListener('keydown', (event: KeyboardEvent) => {
-            if (this.overlays.value.length === 0) {
-                return;
-            }
-
-            const overlay = this.getLastOverlay();
+            const keyEventName = `key-${event.code}`;
+            // 툴팁처럼 키를 처리하지 않는 overlay가 위에 있어도 아래 overlay(모달 등)가 키를 받을 수 있도록 내려간다
+            const overlay = [...this._overlays.value]
+                .reverse()
+                .find(([, callbacks]) => !!callbacks.value[keyEventName]);
             if (!overlay) {
                 return;
             }
 
-            const keyEventName = `key-${event.code}`;
-            const [lastOverlayId, callbacks] = overlay;
-            if (!callbacks.value[keyEventName]) {
-                return;
-            }
-
-            this.run(lastOverlayId, keyEventName, event);
+            this.run(overlay[0], keyEventName, event);
         });
     }
 
