@@ -224,6 +224,7 @@ function openEditor() {
 | [vs-checkbox](src/components/vs-checkbox/README.md)           | Checkbox and checkbox set       |
 | [vs-radio](src/components/vs-radio/README.md)                 | Radio button and radio set      |
 | [vs-select](src/components/vs-select/README.md)               | Dropdown select                 |
+| [vs-select-button](src/components/vs-select-button/README.md) | Button-style option selector    |
 | [vs-switch](src/components/vs-switch/README.md)               | Toggle switch                   |
 | [vs-toggle](src/components/vs-toggle/README.md)               | Toggle button                   |
 | [vs-file-drop](src/components/vs-file-drop/README.md)         | Drag and drop file upload       |
