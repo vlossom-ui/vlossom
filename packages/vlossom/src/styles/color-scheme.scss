@@ -25,11 +25,11 @@ $colors:
         --vs-cs-text-tinted: var(--vs-gray-800);
         --vs-cs-text-primary: var(--vs-white);
 
-        --vs-cs-surface: var(--vs-white);
+        --vs-cs-surface: var(--vs-no-color);
         --vs-cs-surface-tinted: var(--vs-gray-50);
-        --vs-cs-bg: var(--vs-white);
+        --vs-cs-bg: var(--vs-no-color);
         --vs-cs-bg-tinted: var(--vs-gray-100);
-        --vs-cs-bg-comp: var(--vs-white);
+        --vs-cs-bg-comp: var(--vs-no-color);
         --vs-cs-bg-comp-tinted: var(--vs-gray-200);
         --vs-cs-primary: var(--vs-black);
 
@@ -45,11 +45,8 @@ $colors:
             --vs-cs-text-tinted: var(--vs-gray-100);
             --vs-cs-text-primary: var(--vs-black);
 
-            --vs-cs-surface: var(--vs-black);
             --vs-cs-surface-tinted: var(--vs-gray-800);
-            --vs-cs-bg: var(--vs-black);
             --vs-cs-bg-tinted: var(--vs-gray-700);
-            --vs-cs-bg-comp: var(--vs-black);
             --vs-cs-bg-comp-tinted: var(--vs-gray-600);
             --vs-cs-primary: var(--vs-white);
 
