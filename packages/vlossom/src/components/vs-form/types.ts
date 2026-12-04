@@ -1,4 +1,4 @@
-import type { ComponentPublicInstance, ComputedRef } from 'vue';
+import type { ComponentPublicInstance } from 'vue';
 import type VsForm from './VsForm.vue';
 
 declare module 'vue' {
@@ -10,8 +10,8 @@ declare module 'vue' {
 export type { VsForm };
 
 export interface VsFormRef extends ComponentPublicInstance<typeof VsForm> {
-    valid: ComputedRef<boolean>;
-    changed: ComputedRef<boolean>;
+    valid: boolean;
+    changed: boolean;
     clear: () => void;
     reset: () => void;
     validate: () => Promise<boolean>;
