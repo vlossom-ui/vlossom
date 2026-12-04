@@ -54,7 +54,9 @@ export function useResponsive(
 
                 Object.assign(styles, widthStyles);
             } else {
-                styles['width'] = stringUtil.toStringSize(width.value);
+                const widthValue = stringUtil.toStringSize(width.value);
+                styles['width'] = widthValue;
+                styles['min-width'] = widthValue;
             }
         }
 
