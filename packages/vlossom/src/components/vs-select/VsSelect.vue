@@ -102,7 +102,7 @@
                     <template #item="{ item, ...itemSlotProps }">
                         <div
                             :class="[
-                                'vs-select-option-wrap',
+                                'vs-select-option',
                                 {
                                     selected: isSelected(itemSlotProps.id),
                                     'vs-focusable-active': isFocusedKey(itemSlotProps.id),
@@ -116,9 +116,7 @@
                                 name="option"
                                 v-bind="{ ...itemSlotProps, option: item, selected: isSelected(itemSlotProps.id) }"
                             >
-                                <div class="vs-select-option">
-                                    {{ itemSlotProps.label }}
-                                </div>
+                                {{ itemSlotProps.label }}
                             </slot>
                         </div>
                     </template>
