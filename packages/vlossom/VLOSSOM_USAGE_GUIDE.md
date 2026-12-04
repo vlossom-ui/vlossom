@@ -11,6 +11,7 @@ Import `VlossomComponents` to register all components at once.
 ```typescript
 import { createApp } from 'vue';
 import { createVlossom, VlossomComponents } from 'vlossom';
+import 'vlossom/styles';
 import App from './App.vue';
 
 const app = createApp(App);
@@ -37,6 +38,7 @@ Import only the components you need for full tree shaking.
 ```typescript
 import { createApp } from 'vue';
 import { createVlossom, VsAvatar, VsButton } from 'vlossom';
+import 'vlossom/styles';
 import App from './App.vue';
 
 const app = createApp(App);
@@ -52,11 +54,12 @@ app.mount('#app');
 
 ### 2. Individual Registration (Minimal Bundle)
 
-Use pure components without Vlossom features.
+Register components with Vue's API only, without installing `createVlossom`.
 
 ```typescript
 import { createApp } from 'vue';
 import { VsAvatar, VsButton } from 'vlossom';
+import 'vlossom/styles';
 // VlossomComponents is not imported → all other components are excluded!
 import App from './App.vue';
 
@@ -69,12 +72,22 @@ app.component('VsButton', VsButton);
 app.mount('#app');
 ```
 
+> **Limitations**: Without `createVlossom`, the `$vs` instance and the overlay app are not set up.
+>
+> - `useVlossom()` throws, and `$vs.toast` / `modal` / `alert` / `confirm` / `prompt` are unavailable.
+> - Components that rely on the instance, such as `VsModal` and `VsThemeButton`, do not work.
+> - Global options (`theme`, `colorScheme`, `styleSet`, `messages`) are not applied.
+>
+> To keep these features with the smallest bundle, use Optimized Usage instead: `createVlossom({ components: {} })` installs the features without registering any component globally, and you can still import components locally.
+
+> **Styles**: The ES build does not import CSS. Always add `import 'vlossom/styles'` once in your entry file.
+
 ## Comparison
 
 |                        | Basic Usage | Optimized Usage | Individual Registration |
 | ---------------------- | :---------: | :-------------: | :---------------------: |
 | **Ease of Use**        |    Best     |      Good       |        Moderate         |
-| **Tree Shaking**       |   Partial   |      Full       |          Full           |
+| **Tree Shaking**       |     No      |      Full       |          Full           |
 | **Bundle Size**        |   Largest   |    Smallest     |        Smallest         |
 | **Vlossom Features**   |     Yes     |       Yes       |           No            |
 | **Component Register** |    Auto     |      Auto       |         Manual          |
@@ -83,7 +96,7 @@ app.mount('#app');
 
 - **Most cases** → Basic Usage (all components available, rapid development)
 - **Performance-critical production** → Optimized Usage (full tree shaking)
-- **Extreme optimization needed** → Individual Registration (pure components without Vlossom features)
+- **Only presentational components, no Vlossom features** → Individual Registration (see the limitations above)
 
 **Highlights:**
 
@@ -97,21 +110,3 @@ app.mount('#app');
 2. **Explicit registration**: Specify only the components to use in the components option
 3. **Bundler analysis**: Components not imported are completely removed
 4. **Result**: Optimal bundle size achieved
-
-## Optimized Structure
-
-```
-src/
-├── main.ts
-├── framework/
-│   └── vlossom-plugin.ts     # Component registration
-├── components/
-│   ├── index.ts              # Named exports for individual components
-│   ├── component-map.ts      # Exports all components
-│   ├── component-types.ts    # Exports component types only
-│   └── vs-button/
-│       ├── VsButton.vue      # Component
-│       └── types.ts          # Per-component types
-```
-
----
