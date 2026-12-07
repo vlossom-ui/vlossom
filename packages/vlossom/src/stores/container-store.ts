@@ -26,6 +26,18 @@ export class ContainerStore<T extends { container: string; id: string }> {
         this._map.value.set(container, [...current, value]);
     }
 
+    update(container: string, id: string, patch: Partial<T>): void {
+        const current = this._map.value.get(container);
+        if (!current?.some((item) => item.id === id)) {
+            return;
+        }
+
+        this._map.value.set(
+            container,
+            current.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+        );
+    }
+
     remove(container: string, id: string): void {
         const current = this._map.value.get(container);
         if (!current) {
