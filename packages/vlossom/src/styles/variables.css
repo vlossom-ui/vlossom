@@ -3,11 +3,6 @@
         --vs-no-color: var(--vs-white);
         --vs-no-color-inverse: var(--vs-black);
 
-        &.vs-dark {
-            --vs-no-color: var(--vs-black);
-            --vs-no-color-inverse: var(--vs-white);
-        }
-
         --vs-app-bg: var(--vs-no-color);
 
         --vs-line-height: 1.6;
@@ -42,5 +37,11 @@
         --vs-padding-md: 0.8rem;
         --vs-padding-lg: 1rem;
         --vs-padding-xl: 1.2rem;
+
+        &.vs-dark {
+            /* 순수 #000 위의 흰 글씨는 대비(21:1)가 과해 눈부심이 생김. #141414 수준으로 띄움 */
+            --vs-no-color: oklch(19% 0 0);
+            --vs-no-color-inverse: var(--vs-white);
+        }
     }
 }
