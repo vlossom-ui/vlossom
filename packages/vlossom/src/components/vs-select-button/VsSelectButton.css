@@ -79,7 +79,7 @@
         }
 
         &:not(.vs-primary) {
-            border-width: 0;
+            border-color: transparent;
             background-color: transparent;
 
             &:hover:not(:has(:disabled)):not(.vs-selected) {
@@ -92,8 +92,7 @@
 
             &:not(.vs-primary) {
                 box-shadow: 0 2px 6px 0 var(--vs-cs-shadow);
-                border-width: 1px;
-                border-color: color-mix(in oklch, var(--vs-cs-border) 55%, var(--vs-cs-text) 45%);
+                border-color: color-mix(in oklch, var(--vs-cs-border) 80%, var(--vs-cs-text) 20%);
                 background-color: var(--vs-cs-bg);
                 color: var(--vs-cs-text);
             }
