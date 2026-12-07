@@ -147,7 +147,7 @@ describe('useResponsive', () => {
             });
         });
 
-        it('width가 단일 값일 때 width 스타일을 생성해야 한다', () => {
+        it('width가 단일 값일 때 width와 min-width 스타일을 생성해야 한다', () => {
             // given
             const width = ref('150px');
             const grid: Ref<Breakpoints | undefined> = ref(undefined);
@@ -158,10 +158,11 @@ describe('useResponsive', () => {
             // then
             expect(responsiveStyles.value).toEqual({
                 width: '150px',
+                'min-width': '150px',
             });
         });
 
-        it('width가 숫자일 때 px 단위를 추가해야 한다', () => {
+        it('width가 숫자일 때 px 단위를 추가하고 min-width도 함께 생성해야 한다', () => {
             // given
             const width = ref(250);
             const grid: Ref<Breakpoints | undefined> = ref(undefined);
@@ -172,6 +173,7 @@ describe('useResponsive', () => {
             // then
             expect(responsiveStyles.value).toEqual({
                 width: '250px',
+                'min-width': '250px',
             });
         });
 
