@@ -78,3 +78,4 @@ interface StateMessage {
 
 - A rule should return a non-empty string to indicate an error. A falsy return value (`false`, `null`, `undefined`, empty string) means the rule passed.
 - Async rules are resolved with `Promise.all` after all synchronous rules are processed.
+- A rule that throws or returns a rejected promise is treated as failed: the error message (or the stringified reason) is shown as an error message and logged to the console.

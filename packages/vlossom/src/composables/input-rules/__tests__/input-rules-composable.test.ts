@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ref, type Ref, nextTick } from 'vue';
 import { flushPromises } from '@vue/test-utils';
 import type { Rule } from '@/declaration';
@@ -316,6 +316,41 @@ describe('useInputRules', () => {
 
             // then
             expect(ruleMessages.value).toEqual([{ state: 'error', text: 'thenable error' }]);
+        });
+    });
+
+    describe('예외를 던지는 rule', () => {
+        beforeEach(() => {
+            vi.spyOn(console, 'error').mockImplementation(() => {});
+        });
+
+        it('Promise를 반환하는 rule이 reject되면 reject 사유를 에러 메시지로 표시하고 checkRules는 reject되지 않는다', async () => {
+            // given
+            rules.value = [() => Promise.reject(new Error('network error'))];
+            const { ruleMessages, checkRules } = useInputRules(inputValue, rules, defaultRules, noDefaultRules);
+
+            // when
+            await expect(checkRules()).resolves.toBeUndefined();
+
+            // then
+            expect(ruleMessages.value).toEqual([{ state: 'error', text: 'network error' }]);
+        });
+
+        it('동기 rule이 throw해도 에러 메시지로 표시하고 나머지 rule을 계속 검사한다', async () => {
+            // given
+            rules.value = [
+                () => {
+                    throw new Error('sync error');
+                },
+                () => 'next rule error',
+            ];
+            const { ruleMessages, checkRules } = useInputRules(inputValue, rules, defaultRules, noDefaultRules);
+
+            // when
+            await checkRules();
+
+            // then
+            expect(ruleMessages.value.map(({ text }) => text)).toEqual(['sync error', 'next rule error']);
         });
     });
 });

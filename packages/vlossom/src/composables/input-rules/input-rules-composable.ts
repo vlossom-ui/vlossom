@@ -1,5 +1,12 @@
 import { ref, type Ref, computed, watch } from 'vue';
 import type { Rule, StateMessage } from '@/declaration';
+import { logUtil } from '@/utils';
+
+// 예외를 던지는 rule도 검증 실패로 표시해야 valid가 true로 남거나 validate()가 reject되지 않는다
+function toRuleErrorText(error: unknown): string {
+    logUtil.error('useInputRules', `rule threw an error: ${String(error)}`);
+    return error instanceof Error && error.message ? error.message : String(error);
+}
 
 export function useInputRules<T>(
     inputValue: Ref<T>,
@@ -38,7 +45,12 @@ export function useInputRules<T>(
         const pendingRules: PromiseLike<string>[] = [];
 
         computedRules.value.forEach((rule) => {
-            const result = rule(inputValue.value);
+            let result: ReturnType<Rule<T>>;
+            try {
+                result = rule(inputValue.value);
+            } catch (error) {
+                result = toRuleErrorText(error);
+            }
             if (!result) {
                 return;
             }
@@ -54,12 +66,15 @@ export function useInputRules<T>(
             return;
         }
 
-        const resolved = await Promise.all(pendingRules);
+        const settled = await Promise.allSettled(pendingRules);
         // drop results of outdated calls (value or rules changed while pending)
         if (id !== checkId) {
             return;
         }
-        const asyncMessages: StateMessage[] = resolved.filter(Boolean).map((text) => ({ state: 'error', text }));
+        const asyncMessages: StateMessage[] = settled
+            .map((result) => (result.status === 'fulfilled' ? result.value : toRuleErrorText(result.reason)))
+            .filter(Boolean)
+            .map((text) => ({ state: 'error', text }));
         ruleMessages.value = [...syncMessages, ...asyncMessages];
     }
     watch(computedRules, checkRules, { deep: true });
