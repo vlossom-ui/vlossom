@@ -43,9 +43,9 @@ const size = stringUtil.toStringSize(100); // '100px'
 
 ### compareUtil
 
-| Category    | Method          | Parameters                         | Description                                                                                                                                                                  |
-| ----------- | --------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| compareUtil | `compareValues` | `aValue: unknown, bValue: unknown` | Compares two values and returns a number: negative if `a < b`, positive if `a > b`, `0` if equal. Handles `null`, `string`, `number`, `Date`, `boolean`, and `object` types. |
+| Category    | Method          | Parameters                         | Description                                                                                                                                                                                                                                                            |
+| ----------- | --------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| compareUtil | `compareValues` | `aValue: unknown, bValue: unknown` | Compares two values and returns a number: negative if `a < b`, positive if `a > b`, `0` if equal. `null` and `undefined` sort last; values of different types are ordered `boolean` < `number` < `string` < `Date` < `object`, so mixed arrays sort deterministically. |
 
 ### deviceUtil
 
