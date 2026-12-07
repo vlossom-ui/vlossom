@@ -132,7 +132,7 @@ const options = [
 | `min`              | `number \| string`                                                     | `0`                       | -        | 최소 선택 수 (다중 선택 모드)                                                                  |
 | `max`              | `number \| string`                                                     | `Number.MAX_SAFE_INTEGER` | -        | 최대 선택 수 (다중 선택 모드)                                                                  |
 | `search`           | `boolean \| SearchProps`                                               | `false`                   | -        | 내장 검색 기능 활성화                                                                          |
-| `closableChips`    | `boolean`                                                              | `false`                   | -        | 선택된 칩에 닫기 버튼 표시                                                                     |
+| `closableChips`    | `boolean`                                                              | `false`                   | -        | 선택된 칩에 닫기 버튼 표시 (disabled/readonly일 때는 숨김)                                     |
 | `collapseChips`    | `boolean`                                                              | `false`                   | -        | 선택된 칩을 개수 표시로 접기                                                                   |
 | `emptyValue`       | `any`                                                                  | -                         | -        | 선택이 없을 때 사용하는 값. 기본값은 `null` (다중 선택은 `[]`)                                 |
 | `loading`          | `boolean`                                                              | `false`                   | -        | 트리거에 로딩 표시를 보여 주고 옵션 목록이 열리지 않게 함                                      |
