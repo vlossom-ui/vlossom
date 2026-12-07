@@ -296,7 +296,7 @@ app.use(
             brand: {
                 VsButton: {
                     backgroundColor: '#1a1a1a',
-                    fontColor: '#fff',
+                    color: '#fff',
                 },
             },
         },

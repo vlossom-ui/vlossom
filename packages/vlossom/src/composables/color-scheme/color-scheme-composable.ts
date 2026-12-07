@@ -7,7 +7,10 @@ export function useColorScheme(component: VsComponent | string, colorScheme: Ref
 
     // 'none' is kept as-is so that child components receiving it also render the default theme
     const computedColorScheme: ComputedRef<ColorScheme | undefined> = computed(
-        () => colorScheme.value || optionsStore.colorScheme.value[component] || optionsStore.colorScheme.value.default,
+        () =>
+            colorScheme.value ||
+            (optionsStore.colorScheme.value as Record<string, ColorScheme | undefined>)[component] ||
+            optionsStore.colorScheme.value.default,
     );
 
     const colorSchemeClass = computed(() => {

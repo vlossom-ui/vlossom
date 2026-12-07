@@ -1,7 +1,7 @@
 import { ref, type Ref } from 'vue';
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import * as stores from '@/stores';
-import { VsComponent, type ColorScheme } from '@/declaration';
+import { VsComponent, type ColorScheme, type GlobalColorSchemes } from '@/declaration';
 import { OptionsStore } from '@/stores';
 import { useColorScheme } from './../color-scheme-composable';
 
@@ -52,9 +52,10 @@ describe('useColorScheme', () => {
             // given
             const colorScheme: Ref<ColorScheme | undefined> = ref(undefined);
             const component = 'CustomComponent';
+            // 전역 옵션 타입은 Vlossom 컴포넌트 키만 허용하므로, 커스텀 컴포넌트 이름은 단언이 필요하다
             optionsStore.setColorScheme({
                 [component]: 'green',
-            });
+            } as GlobalColorSchemes);
 
             // when
             const { computedColorScheme } = useColorScheme(component, colorScheme);
