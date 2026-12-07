@@ -60,10 +60,12 @@
                         :name="multiple ? undefined : groupName"
                         :checked="isOptionSelected(option)"
                         :disabled="isOptionEffectivelyDisabled(option, index)"
+                        :tabindex="index === activeIndex ? 0 : -1"
                         :aria-label="$slots['option'] ? getOptionLabel(option) : undefined"
                         @click="onItemClick(option, index, $event)"
                         @change="onItemChange(option, index, $event)"
-                        @focus="onOptionFocus(option, $event)"
+                        @keydown="onItemKeydown($event, index)"
+                        @focus="onOptionFocus(option, index, $event)"
                         @blur="onOptionBlur(option, $event)"
                     />
                     <span class="vs-select-button-item-content">
@@ -458,7 +460,71 @@ export default defineComponent({
 
         const groupName = computed(() => `${computedId.value}-group`);
 
-        function onOptionFocus(option: any, e: FocusEvent): void {
+        // roving tabindex: 그룹의 Tab 정지점은 하나, 이전에 포커스했던 옵션을 기억한다
+        const lastFocusedIndex = ref<number | null>(null);
+
+        const defaultFocusIndex = computed<number>(() => {
+            const selectedIdx = multiple.value
+                ? options.value.findIndex(isOptionSelected)
+                : options.value.findIndex((option) => objectUtil.isEqual(getOptionValue(option), inputValue.value));
+            // 선택된 옵션이 비활성화 상태면 focus()가 조용히 실패하므로, 첫 활성 옵션으로 대신 보낸다
+            return selectedIdx !== -1 && !isOptionEffectivelyDisabled(options.value[selectedIdx], selectedIdx)
+                ? selectedIdx
+                : options.value.findIndex((option, i) => !isOptionEffectivelyDisabled(option, i));
+        });
+
+        const activeIndex = computed<number>(() => lastFocusedIndex.value ?? defaultFocusIndex.value);
+
+        function getEnabledIndices(): number[] {
+            return options.value.reduce<number[]>((acc, option, i) => {
+                if (!isOptionEffectivelyDisabled(option, i)) {
+                    acc.push(i);
+                }
+                return acc;
+            }, []);
+        }
+
+        function moveFocusTo(index: number): void {
+            lastFocusedIndex.value = index;
+            getOptionInputs()[index]?.focus();
+        }
+
+        // 화살표/Home/End는 포커스만 옮긴다. radio의 네이티브 "화살표 = 선택" 동작을 막기 위해 preventDefault한다
+        function onItemKeydown(event: KeyboardEvent, index: number): void {
+            const { key } = event;
+            const isArrowKey = key === 'ArrowLeft' || key === 'ArrowRight' || key === 'ArrowUp' || key === 'ArrowDown';
+            if (!isArrowKey && key !== 'Home' && key !== 'End') {
+                return;
+            }
+            event.preventDefault();
+
+            const enabled = getEnabledIndices();
+            if (enabled.length === 0) {
+                return;
+            }
+
+            if (key === 'Home') {
+                moveFocusTo(enabled[0]);
+                return;
+            }
+            if (key === 'End') {
+                moveFocusTo(enabled[enabled.length - 1]);
+                return;
+            }
+
+            const prevKey = vertical.value ? 'ArrowUp' : 'ArrowLeft';
+            const nextKey = vertical.value ? 'ArrowDown' : 'ArrowRight';
+            if (key !== prevKey && key !== nextKey) {
+                return;
+            }
+
+            const pos = enabled.indexOf(index);
+            const delta = key === nextKey ? 1 : -1;
+            moveFocusTo(enabled[(pos + delta + enabled.length) % enabled.length]);
+        }
+
+        function onOptionFocus(option: any, index: number, e: FocusEvent): void {
+            lastFocusedIndex.value = index;
             emit('focus', option, e);
         }
 
@@ -467,18 +533,10 @@ export default defineComponent({
         }
 
         function focus(): void {
-            const selectedIdx = multiple.value
-                ? options.value.findIndex(isOptionSelected)
-                : options.value.findIndex((option) => objectUtil.isEqual(getOptionValue(option), inputValue.value));
-            // 선택된 옵션이 비활성화 상태면 focus()가 조용히 실패하므로, 첫 활성 옵션으로 대신 보낸다
-            const targetIdx =
-                selectedIdx !== -1 && !isOptionEffectivelyDisabled(options.value[selectedIdx], selectedIdx)
-                    ? selectedIdx
-                    : options.value.findIndex((option, i) => !isOptionEffectivelyDisabled(option, i));
-            if (targetIdx === -1) {
+            if (activeIndex.value === -1) {
                 return;
             }
-            getOptionInputs()[targetIdx]?.focus();
+            moveFocusTo(activeIndex.value);
         }
 
         function blur(): void {
@@ -517,8 +575,10 @@ export default defineComponent({
             isOptionEffectivelyDisabled,
             getItemStyleSet,
             groupName,
+            activeIndex,
             onItemClick,
             onItemChange,
+            onItemKeydown,
             onOptionFocus,
             onOptionBlur,
             hiddenInputValues,

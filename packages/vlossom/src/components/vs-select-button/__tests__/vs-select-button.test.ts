@@ -97,7 +97,7 @@ describe('VsSelectButton', () => {
             expect((inputs[1].element as HTMLInputElement).checked).toBe(false);
         });
 
-        it('같은 name을 공유해 네이티브 radio 그룹을 이루고, 별도 tabindex를 지정하지 않는다', () => {
+        it('같은 name을 공유해 네이티브 radio 그룹을 이루고, roving tabindex로 Tab 정지점이 하나다', () => {
             // given
             const wrapper = mount(VsSelectButton, { props: { options: ['A', 'B', 'C'], modelValue: 'B' } });
 
@@ -105,7 +105,7 @@ describe('VsSelectButton', () => {
             const inputs = wrapper.findAll('.vs-select-button-item input');
             const names = inputs.map((input) => input.attributes('name'));
             expect(new Set(names).size).toBe(1);
-            expect(inputs.every((input) => input.attributes('tabindex') === undefined)).toBe(true);
+            expect(inputs.map((input) => input.attributes('tabindex'))).toEqual(['-1', '0', '-1']);
         });
 
         it('beforeChange가 거부되면 네이티브가 바꾼 checked 상태를 실제 선택값으로 되돌린다', async () => {
@@ -496,6 +496,154 @@ describe('VsSelectButton', () => {
 
             // then
             expect(document.activeElement).toBe(document.body);
+
+            wrapper.unmount();
+        });
+    });
+
+    describe('keyboard navigation', () => {
+        it('ArrowRight/ArrowLeft로 옵션 사이를 이동하고 선택은 바뀌지 않는다 (single)', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: { options: ['A', 'B', 'C'], modelValue: 'A' },
+                attachTo: document.body,
+            });
+            const inputs = wrapper.findAll('.vs-select-button-item input');
+            (inputs[0].element as HTMLInputElement).focus();
+
+            // when
+            await inputs[0].trigger('keydown', { key: 'ArrowRight' });
+
+            // then
+            expect(document.activeElement).toBe(inputs[1].element);
+            expect(wrapper.props('modelValue')).toBe('A');
+            expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+
+            // when
+            await inputs[1].trigger('keydown', { key: 'ArrowLeft' });
+
+            // then
+            expect(document.activeElement).toBe(inputs[0].element);
+
+            wrapper.unmount();
+        });
+
+        it('끝에서 이동하면 처음으로, 처음에서 반대로 이동하면 끝으로 순환한다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: { options: ['A', 'B', 'C'], modelValue: 'A', multiple: true },
+                attachTo: document.body,
+            });
+            const inputs = wrapper.findAll('.vs-select-button-item input');
+            (inputs[2].element as HTMLInputElement).focus();
+
+            // when
+            await inputs[2].trigger('keydown', { key: 'ArrowRight' });
+
+            // then
+            expect(document.activeElement).toBe(inputs[0].element);
+
+            wrapper.unmount();
+        });
+
+        it('disabled 옵션은 건너뛴다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    options: ['A', 'B', 'C'],
+                    modelValue: 'A',
+                    optionsDisabled: (option: string) => option === 'B',
+                },
+                attachTo: document.body,
+            });
+            const inputs = wrapper.findAll('.vs-select-button-item input');
+            (inputs[0].element as HTMLInputElement).focus();
+
+            // when
+            await inputs[0].trigger('keydown', { key: 'ArrowRight' });
+
+            // then
+            expect(document.activeElement).toBe(inputs[2].element);
+
+            wrapper.unmount();
+        });
+
+        it('vertical이면 ArrowUp/ArrowDown으로 이동한다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: { options: ['A', 'B', 'C'], modelValue: 'A', vertical: true },
+                attachTo: document.body,
+            });
+            const inputs = wrapper.findAll('.vs-select-button-item input');
+            (inputs[0].element as HTMLInputElement).focus();
+
+            // when
+            await inputs[0].trigger('keydown', { key: 'ArrowDown' });
+
+            // then
+            expect(document.activeElement).toBe(inputs[1].element);
+
+            wrapper.unmount();
+        });
+
+        it('Home/End는 첫/마지막 활성 옵션으로 이동한다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: { options: ['A', 'B', 'C'], modelValue: 'B' },
+                attachTo: document.body,
+            });
+            const inputs = wrapper.findAll('.vs-select-button-item input');
+            (inputs[1].element as HTMLInputElement).focus();
+
+            // when
+            await inputs[1].trigger('keydown', { key: 'End' });
+
+            // then
+            expect(document.activeElement).toBe(inputs[2].element);
+
+            // when
+            await inputs[2].trigger('keydown', { key: 'Home' });
+
+            // then
+            expect(document.activeElement).toBe(inputs[0].element);
+
+            wrapper.unmount();
+        });
+
+        it('포커스가 옮겨가면 그 옵션이 새 roving tabindex 대상이 된다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: { options: ['A', 'B', 'C'], modelValue: 'A' },
+                attachTo: document.body,
+            });
+            const inputs = wrapper.findAll('.vs-select-button-item input');
+            (inputs[0].element as HTMLInputElement).focus();
+
+            // when
+            await inputs[0].trigger('keydown', { key: 'ArrowRight' });
+            await nextTick();
+
+            // then
+            expect(inputs[0].attributes('tabindex')).toBe('-1');
+            expect(inputs[1].attributes('tabindex')).toBe('0');
+
+            wrapper.unmount();
+        });
+
+        it('Space는 가로채지 않고 네이티브 선택 동작에 맡긴다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: { options: ['A', 'B'], modelValue: 'A' },
+                attachTo: document.body,
+            });
+            const input = wrapper.findAll('.vs-select-button-item input')[0];
+            const event = new KeyboardEvent('keydown', { key: ' ', cancelable: true });
+
+            // when
+            input.element.dispatchEvent(event);
+
+            // then
+            expect(event.defaultPrevented).toBe(false);
 
             wrapper.unmount();
         });

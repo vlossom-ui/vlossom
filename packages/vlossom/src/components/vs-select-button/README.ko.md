@@ -13,7 +13,8 @@
 - 선택한 옵션을 다시 눌러 단일 선택을 해제하는 `allowEmpty`
 - `optionsDisabled`로 옵션별 비활성화
 - `required`, `min`, `max`, 커스텀 규칙을 쓰는 내장 유효성 검사와 `VsForm` 지원
-- 각 옵션은 네이티브 `<input type="radio">` 또는 `<input type="checkbox">`라서 브라우저가 키보드 이동, 포커스, 폼 전송을 직접 처리
+- 각 옵션은 네이티브 `<input type="radio">` 또는 `<input type="checkbox">`라서 브라우저가 포커스와 폼 전송을 직접 처리
+- 그룹 전체는 Tab 정지점 하나를 쓴다(roving tabindex). 화살표 키는 옵션 사이의 포커스를 옮기고, Space 키는 포커스를 가진 옵션을 선택한다
 
 ## Basic Usage
 
@@ -60,7 +61,7 @@ const filter = ref(null);
 
 ### 비활성화된 옵션
 
-`optionsDisabled`로 모든 옵션이나 특정 옵션을 비활성화합니다. 네이티브 radio/checkbox 그룹은 키보드 이동에서 비활성화된 옵션을 건너뜁니다.
+`optionsDisabled`로 모든 옵션이나 특정 옵션을 비활성화합니다. 키보드 이동은 비활성화된 옵션을 건너뜁니다.
 
 ```html live
 <template>
@@ -318,8 +319,8 @@ const theme = ref('시스템');
 ## Caution
 
 - 각 옵션은 `label` 안에 시각적으로 숨긴 네이티브 `<input type="radio">`(단일 선택) 또는 `<input type="checkbox">`(`multiple`)입니다. 브라우저가 네이티브 `radio`/`checkbox` role과 checked 상태를 그대로 노출하므로 별도의 `role`이나 `aria-checked`/`aria-pressed`를 쓰지 않습니다.
-- 단일 선택은 내부적으로 생성한 고유한 `name`으로 옵션을 묶어, 브라우저가 탭 순서에 옵션 하나만 넣고 화살표 키로 포커스와 선택을 함께 옮깁니다. 이 내부 name은 `name` prop과 별개이며, `name` prop은 폼 전송용 hidden input의 이름에만 쓰입니다.
-- 다중 선택은 네이티브 checkbox 동작을 그대로 씁니다. Tab 키로 옵션 사이를 이동하고, Space 키는 포커스를 가진 옵션을 토글합니다.
+- 단일 선택은 내부적으로 생성한 고유한 `name`으로 옵션을 묶어 네이티브 폼 semantics를 맞춥니다. 이 내부 name은 `name` prop과 별개이며, `name` prop은 폼 전송용 hidden input의 이름에만 쓰입니다.
+- 단일 선택과 다중 선택은 같은 키보드 동작을 씁니다. 그룹은 Tab 정지점을 하나만 두고, 선택한 옵션(없으면 첫 번째 활성 옵션)에서 시작합니다. 화살표 왼쪽/오른쪽은 옵션 사이의 포커스를 옮기고(`vertical`이면 위/아래), 마지막 옵션에서 처음으로, 처음에서 마지막으로 순환하며, 비활성화된 옵션은 건너뜁니다. Home/End는 포커스를 첫/마지막 활성 옵션으로 옮깁니다. 화살표 키는 포커스만 옮기고, Space 키가 포커스를 가진 옵션을 선택합니다.
 - `readonly`는 클릭과 키보드로 값을 바꾸지 못하게 합니다. 네이티브 input은 radio/checkbox의 readonly를 지원하지 않으므로, 브라우저가 바꾼 네이티브 checked 상태를 컴포넌트가 바로 되돌립니다. 옵션은 계속 포커스를 받을 수 있습니다.
 - 옵션이 너비 안에 들어가지 않으면 그룹이 가로로 스크롤됩니다. 옵션은 줄바꿈하지 않습니다.
 - 다중 선택에서는 클릭할 때마다 옵션 하나를 토글하므로 `allowEmpty`가 효과가 없습니다.

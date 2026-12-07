@@ -13,7 +13,8 @@ A form input component that shows options as a connected button group. The selec
 - `allowEmpty` to clear the single selection when you click the selected option again
 - Per-option disabled state with `optionsDisabled`
 - Built-in validation with `required`, `min`, `max`, and custom rules, and support for `VsForm`
-- Each option is a native `<input type="radio">` or `<input type="checkbox">`, so the browser handles keyboard navigation, focus, and form submission
+- Each option is a native `<input type="radio">` or `<input type="checkbox">`, so the browser handles focus and form submission
+- A single Tab stop for the whole group (roving tabindex). Arrow keys move focus between options; Space selects the focused option
 
 ## Basic Usage
 
@@ -60,7 +61,7 @@ const filter = ref(null);
 
 ### Disabled Options
 
-Use `optionsDisabled` to disable all options or specific options. The native radio/checkbox group skips disabled options during keyboard navigation.
+Use `optionsDisabled` to disable all options or specific options. Keyboard navigation skips disabled options.
 
 ```html live
 <template>
@@ -318,8 +319,8 @@ const theme = ref('System');
 ## Caution
 
 - Each option is a native `<input type="radio">` (single selection) or `<input type="checkbox">` (`multiple`), visually hidden inside a `label`. The browser exposes the native `radio`/`checkbox` role and checked state, so there is no explicit `role` or `aria-checked`/`aria-pressed` on the option.
-- Single selection groups the options with a shared, internally generated `name`, so the browser puts only one option in the tab order and moves the focus and selection with the arrow keys. This internal name is separate from the `name` prop, which only names the hidden form-submission input.
-- Multiple selection relies on native checkbox behavior: the Tab key moves between the options, and the Space key toggles the focused option.
+- Single selection groups the options with a shared, internally generated `name` for native form semantics. This internal name is separate from the `name` prop, which only names the hidden form-submission input.
+- Both single and multiple selection use the same keyboard model: the group has one Tab stop, which lands on the selected option (or the first enabled option if none is selected). Arrow Left/Right moves focus between options (Arrow Up/Down when `vertical`), wrapping from the last option to the first and back, skipping disabled options. Home and End move focus to the first and last enabled option. Arrow keys only move focus; Space selects the focused option.
 - `readonly` blocks value changes by click and keyboard. Because native inputs do not support `readonly` for radio/checkbox, the component reverts the native checked state right after the browser changes it. The options can still get focus.
 - When the options do not fit in the width, the group scrolls horizontally. The options do not wrap.
 - `allowEmpty` has no effect in multiple selection, because each click always toggles one option.

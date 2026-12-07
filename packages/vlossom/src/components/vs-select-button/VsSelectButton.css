@@ -108,9 +108,8 @@
         }
 
         &:has(.vs-select-button-item-input:focus-visible) {
-            animation: vs-select-button-focus-glow 0.6s ease-out;
-            outline: 1px solid var(--vs-cs-border-strong);
-            outline-offset: 2px;
+            outline: 1px solid var(--vs-cs-border-strong) !important;
+            outline-offset: 2px !important;
         }
     }
 
@@ -152,15 +151,5 @@
 
     100% {
         transform: scale(1);
-    }
-}
-
-@keyframes vs-select-button-focus-glow {
-    from {
-        box-shadow: 0 0 8px 1px var(--vs-cs-primary);
-    }
-
-    to {
-        box-shadow: 0 0 0 0 transparent;
     }
 }
