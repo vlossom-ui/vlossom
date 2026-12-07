@@ -79,7 +79,7 @@
         }
 
         &:not(.vs-primary) {
-            border-color: transparent;
+            border-width: 0;
             background-color: transparent;
 
             &:hover:not(:has(:disabled)):not(.vs-selected) {
@@ -92,9 +92,8 @@
 
             &:not(.vs-primary) {
                 box-shadow: 0 2px 6px 0 var(--vs-cs-shadow);
-
-                /* 키보드 포커스 링은 --vs-cs-border-strong을 쓰므로, 선택 테두리는 겹치지 않게 --vs-cs-border를 쓴다 */
-                border-color: var(--vs-cs-border);
+                border-width: 1px;
+                border-color: color-mix(in oklch, var(--vs-cs-border) 55%, var(--vs-cs-text) 45%);
                 background-color: var(--vs-cs-bg);
                 color: var(--vs-cs-text);
             }
@@ -138,7 +137,6 @@
         @apply hover:brightness-96 active:brightness-92;
     }
 
-    /* 다크에서는 text가 밝은 색이라, bg를 그대로 쓰면 트랙(5% 틴트)보다 선택 항목이 더 어두워져 역전된다 */
     &.vs-selected:not(.vs-primary) {
         background-color: color-mix(in oklch, var(--vs-cs-bg) 89%, var(--vs-cs-text) 11%);
     }
