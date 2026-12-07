@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { MODAL_HISTORY_STATE_KEY } from '../../../declaration/constants';
 
-const fixturePath = '/e2e/index.html?fixture=modal-back-close';
+const fixturePath = '/e2e/index.html?fixture=modal-back-close.e2e';
 
 async function establishHistoryBaseline(page: Page): Promise<void> {
     await page.evaluate((path) => {
