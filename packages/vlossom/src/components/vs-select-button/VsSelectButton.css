@@ -51,8 +51,8 @@
 
         transition:
             background-color 0.2s ease,
+            border-color 0.2s ease,
             color 0.2s ease,
-            transform 0.2s ease,
             box-shadow 0.2s ease;
 
         .vs-select-button-item-input {
@@ -87,8 +87,6 @@
         }
 
         &.vs-selected {
-            animation: vs-select-button-pop 0.2s ease;
-
             &:not(.vs-primary) {
                 box-shadow: 0 2px 6px 0 var(--vs-cs-shadow);
                 border-color: color-mix(in oklch, var(--vs-cs-border) 90%, var(--vs-cs-text) 10%);
@@ -115,15 +113,6 @@
     &.vs-disabled {
         @apply pointer-events-none opacity-60;
     }
-
-    @media (prefers-reduced-motion: reduce) {
-        .vs-select-button-item {
-            animation: none !important;
-            transition:
-                background-color 0.2s ease,
-                color 0.2s ease !important;
-        }
-    }
 }
 
 :root.vs-dark .vs-select-button-item {
@@ -135,19 +124,5 @@
 
     &.vs-selected:not(.vs-primary) {
         background-color: color-mix(in oklch, var(--vs-cs-bg) 92%, var(--vs-cs-text) 8%);
-    }
-}
-
-@keyframes vs-select-button-pop {
-    0% {
-        transform: scale(0.92);
-    }
-
-    60% {
-        transform: scale(1.02);
-    }
-
-    100% {
-        transform: scale(1);
     }
 }
