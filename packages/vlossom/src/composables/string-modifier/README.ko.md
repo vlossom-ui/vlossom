@@ -12,7 +12,7 @@
 - `lower`를 적용하여 전체 문자열을 소문자로 변환합니다
 - `upper`를 적용하여 전체 문자열을 대문자로 변환합니다
 - 활성 수정자가 없을 때 원래 문자열을 변경 없이 반환합니다
-- 수정자 우선순위: `capitalize` → `lower` → `upper` (나중에 적용되는 수정자가 이전 것을 덮어씁니다)
+- 수정자는 선언한 순서대로 이전 결과에 이어서 적용됩니다 (예: `v-model.lower.capitalize`는 `HELLO`를 `Hello`로 바꿉니다)
 
 ## Basic Usage
 
@@ -59,4 +59,4 @@ interface StringModifiers {
 
 ## Cautions
 
-- 여러 수정자가 동시에 활성화되면 코드 순서(`capitalize` → `lower` → `upper`)대로 순차적으로 적용되므로 마지막으로 활성화된 수정자가 우선합니다.
+- 여러 수정자가 동시에 활성화되면 수정자 객체의 키 순서대로 각각 이전 결과에 적용되며, `v-model` 수정자는 선언한 순서가 곧 키 순서입니다. 뒤에 오는 수정자가 앞의 결과를 덮어쓸 수 있습니다: `v-model.capitalize.lower`는 전부 소문자, `v-model.lower.upper`는 대문자가 됩니다.
