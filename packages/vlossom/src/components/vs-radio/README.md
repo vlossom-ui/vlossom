@@ -254,3 +254,4 @@ interface VsRadioSetStyleSet extends CSSProperties {
     - An empty `options` cannot be told apart from options that are still loading. If `options` stays empty, the value is kept as is.
     - In the meantime, validation treats no option as selected, so `required` of `VsRadioSet` fails.
 - In `VsRadioSet`, if an option has the same value as `emptyValue`, that value selects the option. `required` passes whenever an option is selected, including options such as `''` or `0`.
+- `required` of `VsRadio` checks only its own `modelValue`. To validate a group, bind every radio to the same `v-model` or use `VsRadioSet`; sharing a `name` or using `checked` is not enough.
