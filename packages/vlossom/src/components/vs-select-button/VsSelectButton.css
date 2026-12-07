@@ -13,7 +13,7 @@
         @apply flex items-stretch overflow-x-auto;
 
         /* surface-tinted는 색상 스킴마다 surface와의 대비가 들쭉날쭉해, bg/text를 직접 섞어 대비를 일정하게 만든다 */
-        --vs-select-button-track: color-mix(in oklch, var(--vs-cs-bg) 95%, var(--vs-cs-text) 5%);
+        --vs-select-button-track: color-mix(in oklch, var(--vs-cs-bg) 97%, var(--vs-cs-text) 3%);
 
         gap: calc(var(--vs-size-padding, var(--vs-padding-md)) * 2 / 3);
 
@@ -137,7 +137,7 @@
     }
 
     &.vs-selected:not(.vs-primary) {
-        background-color: color-mix(in oklch, var(--vs-cs-bg) 89%, var(--vs-cs-text) 11%);
+        background-color: color-mix(in oklch, var(--vs-cs-bg) 92%, var(--vs-cs-text) 8%);
     }
 }
 
