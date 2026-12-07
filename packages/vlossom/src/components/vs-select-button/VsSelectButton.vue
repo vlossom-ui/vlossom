@@ -39,7 +39,6 @@
                         v-for="n in skeletonCount"
                         :key="`vs-select-button-skeleton-${n}`"
                         class="vs-select-button-item-skeleton"
-                        :style="{ width: '4rem' }"
                         :color-scheme
                         :style-set="componentStyleSet.$skeleton"
                     />
@@ -56,7 +55,6 @@
                     :style="getItemStyleSet(option)"
                 >
                     <input
-                        ref="inputRefs"
                         :type="multiple ? 'checkbox' : 'radio'"
                         class="vs-select-button-item-input"
                         :name="multiple ? undefined : groupName"
@@ -309,7 +307,20 @@ export default defineComponent({
         }
 
         function isOptionEffectivelyDisabled(option: any, index: number): boolean {
-            return computedDisabled.value || isOptionDisabled(option, index);
+            if (computedDisabled.value || isOptionDisabled(option, index)) {
+                return true;
+            }
+            // multiple에서 max에 도달하면, 선택되지 않은 나머지 옵션은 더 고를 수 없게 막는다
+            if (
+                multiple.value &&
+                Number(max.value) < Number.MAX_SAFE_INTEGER &&
+                Array.isArray(inputValue.value) &&
+                inputValue.value.length >= Number(max.value) &&
+                !isOptionSelected(option)
+            ) {
+                return true;
+            }
+            return false;
         }
 
         function isOptionSelected(option: any): boolean {
@@ -331,11 +342,16 @@ export default defineComponent({
             return base;
         }
 
+        // v-for로 모은 ref 배열은 렌더 순서와 일치한다는 보장이 없어, DOM에서 직접 순서대로 조회한다
+        function getOptionInputs(): HTMLInputElement[] {
+            return Array.from(groupRef.value?.querySelectorAll<HTMLInputElement>('.vs-select-button-item-input') ?? []);
+        }
+
         function restorePreviousChecked() {
             const idx = options.value.findIndex((option) =>
                 objectUtil.isEqual(getOptionValue(option), inputValue.value),
             );
-            const el = idx === -1 ? undefined : inputRefs.value?.[idx];
+            const el = idx === -1 ? undefined : getOptionInputs()[idx];
             if (el) {
                 el.checked = true;
             }
@@ -391,20 +407,26 @@ export default defineComponent({
                 return;
             }
             const optionVal = getOptionValue(option);
-            const current = Array.isArray(inputValue.value) ? inputValue.value : [];
-            const exists = current.some((v: any) => objectUtil.isEqual(v, optionVal));
-            const next = exists
-                ? current.filter((v: any) => !objectUtil.isEqual(v, optionVal))
-                : [...current, optionVal];
+            const nowChecked = target.checked;
             const beforeChangeFn = beforeChange.value;
             if (beforeChangeFn) {
-                const ok = await beforeChangeFn(inputValue.value, next, optionVal);
+                const current = Array.isArray(inputValue.value) ? inputValue.value : [];
+                const prospective = nowChecked
+                    ? [...current, optionVal]
+                    : current.filter((v: any) => !objectUtil.isEqual(v, optionVal));
+                const ok = await beforeChangeFn(inputValue.value, prospective, optionVal);
                 if (!ok) {
-                    target.checked = exists;
+                    target.checked = !nowChecked;
                     return;
                 }
             }
-            inputValue.value = next;
+            // beforeChange를 기다리는 동안 다른 옵션의 변경이 먼저 반영됐을 수 있어, 커밋 직전 값을 다시 읽는다
+            const latest = Array.isArray(inputValue.value) ? inputValue.value : [];
+            inputValue.value = nowChecked
+                ? latest.some((v: any) => objectUtil.isEqual(v, optionVal))
+                    ? latest
+                    : [...latest, optionVal]
+                : latest.filter((v: any) => !objectUtil.isEqual(v, optionVal));
         }
 
         function onItemClick(option: any, index: number, event: Event) {
@@ -433,7 +455,6 @@ export default defineComponent({
         });
 
         const groupRef: TemplateRef<HTMLDivElement> = ref(null);
-        const inputRefs: TemplateRef<HTMLInputElement[]> = ref([]);
 
         const groupName = computed(() => `${computedId.value}-group`);
 
@@ -446,15 +467,18 @@ export default defineComponent({
         }
 
         function focus(): void {
-            const idx = multiple.value
+            const selectedIdx = multiple.value
                 ? options.value.findIndex(isOptionSelected)
                 : options.value.findIndex((option) => objectUtil.isEqual(getOptionValue(option), inputValue.value));
+            // 선택된 옵션이 비활성화 상태면 focus()가 조용히 실패하므로, 첫 활성 옵션으로 대신 보낸다
             const targetIdx =
-                idx === -1 ? options.value.findIndex((option, i) => !isOptionEffectivelyDisabled(option, i)) : idx;
+                selectedIdx !== -1 && !isOptionEffectivelyDisabled(options.value[selectedIdx], selectedIdx)
+                    ? selectedIdx
+                    : options.value.findIndex((option, i) => !isOptionEffectivelyDisabled(option, i));
             if (targetIdx === -1) {
                 return;
             }
-            inputRefs.value?.[targetIdx]?.focus();
+            getOptionInputs()[targetIdx]?.focus();
         }
 
         function blur(): void {
@@ -474,7 +498,6 @@ export default defineComponent({
 
         return {
             groupRef,
-            inputRefs,
             colorSchemeClass,
             sizeClass,
             componentStyleSet,

@@ -226,6 +226,21 @@ describe('VsSelectButton', () => {
         });
     });
 
+    describe('max', () => {
+        it('multiple에서 선택 개수가 max에 도달하면 선택되지 않은 옵션이 비활성화된다', () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: { options: ['A', 'B', 'C'], modelValue: ['A', 'B'], multiple: true, max: 2 },
+            });
+
+            // then
+            const inputs = wrapper.findAll('.vs-select-button-item input');
+            expect(inputs[0].attributes('disabled')).toBeUndefined();
+            expect(inputs[1].attributes('disabled')).toBeUndefined();
+            expect(inputs[2].attributes('disabled')).toBeDefined();
+        });
+    });
+
     describe('readonly', () => {
         it('클릭으로 값을 바꿀 수 없고 네이티브 checked도 되돌아가지만 포커스는 된다', async () => {
             // given
@@ -447,6 +462,26 @@ describe('VsSelectButton', () => {
             wrapper.unmount();
         });
 
+        it('선택된 옵션이 비활성화 상태면 포커스를 건너뛰고 첫 활성 옵션으로 보낸다', () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    options: ['A', 'B', 'C'],
+                    modelValue: 'B',
+                    optionsDisabled: (option: string) => option === 'B',
+                },
+                attachTo: document.body,
+            });
+
+            // when
+            wrapper.vm.focus();
+
+            // then
+            expect(document.activeElement).toBe(wrapper.findAll('.vs-select-button-item input')[0].element);
+
+            wrapper.unmount();
+        });
+
         it('blur 함수는 포커스를 제거한다', () => {
             // given
             const wrapper = mount(VsSelectButton, {
@@ -510,6 +545,43 @@ describe('VsSelectButton', () => {
 
             // then
             expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+        });
+
+        it('multiple에서 beforeChange 처리 중 먼저 확정된 선택을 잃지 않는다', async () => {
+            // given
+            const resolvers: Record<string, (ok: boolean) => void> = {};
+            const beforeChange = (_from: any, _to: any, optionValue: string) =>
+                new Promise<boolean>((resolve) => {
+                    resolvers[optionValue] = resolve;
+                });
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    modelValue: [],
+                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
+                    options: ['A', 'B'],
+                    multiple: true,
+                    beforeChange,
+                },
+            });
+            const inputs = wrapper.findAll('.vs-select-button-item input');
+
+            // when: A와 B를 연달아 선택하고, A의 beforeChange가 먼저 확정된다
+            (inputs[0].element as HTMLInputElement).checked = true;
+            const changeA = inputs[0].trigger('change');
+            (inputs[1].element as HTMLInputElement).checked = true;
+            const changeB = inputs[1].trigger('change');
+
+            resolvers['A']!(true);
+            await changeA;
+            await nextTick();
+
+            resolvers['B']!(true);
+            await changeB;
+            await nextTick();
+
+            // then
+            expect(wrapper.props('modelValue')).toEqual(expect.arrayContaining(['A', 'B']));
+            expect(wrapper.props('modelValue')).toHaveLength(2);
         });
     });
 

@@ -5,6 +5,7 @@
         @apply pointer-events-none shrink-0;
         border-radius: calc(var(--vs-radius-ratio) * var(--vs-size-radius, var(--vs-radius-md)));
 
+        width: 4rem;
         height: var(--vs-size-height, var(--vs-comp-height-md));
     }
 
@@ -31,6 +32,10 @@
 
     &.vs-vertical .vs-select-button-group {
         @apply flex-col items-stretch overflow-x-visible;
+
+        .vs-select-button-item-skeleton {
+            width: auto;
+        }
     }
 
     .vs-select-button-item {
@@ -104,6 +109,8 @@
 
         &:has(.vs-select-button-item-input:focus-visible) {
             animation: vs-select-button-focus-glow 0.6s ease-out;
+            outline: 1px solid var(--vs-cs-border-strong);
+            outline-offset: 2px;
         }
     }
 
