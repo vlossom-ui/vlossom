@@ -4,7 +4,7 @@ import VsResponsive from './../VsResponsive.vue';
 
 describe('VsResponsive', () => {
     describe('width props', () => {
-        it('문자열 width가 주어지면 width 스타일이 적용되어야 한다', () => {
+        it('문자열 width가 주어지면 width와 min-width 스타일이 적용되어야 한다', () => {
             // given, when
             const wrapper = mount(VsResponsive, {
                 props: {
@@ -15,10 +15,11 @@ describe('VsResponsive', () => {
             // then
             expect(wrapper.vm.responsiveStyles).toEqual({
                 width: '300px',
+                'min-width': '300px',
             });
         });
 
-        it('숫자 width가 주어지면 width 스타일이 적용되어야 한다', () => {
+        it('숫자 width가 주어지면 width와 min-width 스타일이 적용되어야 한다', () => {
             // given, when
             const wrapper = mount(VsResponsive, {
                 props: {
@@ -29,6 +30,7 @@ describe('VsResponsive', () => {
             // then
             expect(wrapper.vm.responsiveStyles).toEqual({
                 width: '500px',
+                'min-width': '500px',
             });
         });
 
@@ -172,6 +174,7 @@ describe('VsResponsive', () => {
             // then
             expect(wrapper.vm.responsiveStyles).toEqual({
                 width: '600px',
+                'min-width': '600px',
                 '--vs-grid-xs': '8',
             });
         });

@@ -8,10 +8,12 @@
     @apply relative box-border;
     grid-column-start: span var(--vs-grid-xs, 12);
     width: var(--vs-width-xs, 100%);
+    min-width: var(--vs-width-xs);
 
     @variant vs-sm {
         &.vs-width-sm {
             width: var(--vs-width-sm);
+            min-width: var(--vs-width-sm);
         }
         &.vs-grid-sm {
             grid-column-start: span var(--vs-grid-sm);
@@ -21,6 +23,7 @@
     @variant vs-md {
         &.vs-width-md {
             width: var(--vs-width-md);
+            min-width: var(--vs-width-md);
         }
         &.vs-grid-md {
             grid-column-start: span var(--vs-grid-md);
@@ -30,6 +33,7 @@
     @variant vs-lg {
         &.vs-width-lg {
             width: var(--vs-width-lg);
+            min-width: var(--vs-width-lg);
         }
         &.vs-grid-lg {
             grid-column-start: span var(--vs-grid-lg);
@@ -39,6 +43,7 @@
     @variant vs-xl {
         &.vs-width-xl {
             width: var(--vs-width-xl);
+            min-width: var(--vs-width-xl);
         }
         &.vs-grid-xl {
             grid-column-start: span var(--vs-grid-xl);
