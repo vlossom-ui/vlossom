@@ -13,7 +13,7 @@
         @apply flex items-stretch overflow-x-auto;
 
         /* surface-tinted는 색상 스킴마다 surface와의 대비가 들쭉날쭉해, bg/text를 직접 섞어 대비를 일정하게 만든다 */
-        --vs-select-button-track: color-mix(in oklch, var(--vs-cs-bg) 93%, var(--vs-cs-text) 7%);
+        --vs-select-button-track: color-mix(in oklch, var(--vs-cs-bg) 95%, var(--vs-cs-text) 5%);
 
         gap: calc(var(--vs-size-padding, var(--vs-padding-md)) * 2 / 3);
 
@@ -92,7 +92,9 @@
 
             &:not(.vs-primary) {
                 box-shadow: 0 2px 6px 0 var(--vs-cs-shadow);
-                border-color: var(--vs-cs-border-strong);
+
+                /* 키보드 포커스 링은 --vs-cs-border-strong을 쓰므로, 선택 테두리는 겹치지 않게 --vs-cs-border를 쓴다 */
+                border-color: var(--vs-cs-border);
                 background-color: var(--vs-cs-bg);
                 color: var(--vs-cs-text);
             }
@@ -136,9 +138,9 @@
         @apply hover:brightness-96 active:brightness-92;
     }
 
-    /* 다크에서는 text가 밝은 색이라, bg를 그대로 쓰면 트랙(7% 틴트)보다 선택 항목이 더 어두워져 역전된다 */
+    /* 다크에서는 text가 밝은 색이라, bg를 그대로 쓰면 트랙(5% 틴트)보다 선택 항목이 더 어두워져 역전된다 */
     &.vs-selected:not(.vs-primary) {
-        background-color: color-mix(in oklch, var(--vs-cs-bg) 85%, var(--vs-cs-text) 15%);
+        background-color: color-mix(in oklch, var(--vs-cs-bg) 89%, var(--vs-cs-text) 11%);
     }
 }
 
