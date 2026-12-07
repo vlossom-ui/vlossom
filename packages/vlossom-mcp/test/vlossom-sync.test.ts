@@ -90,8 +90,7 @@ test('README Basic Usage examples pass validation', async () => {
         const result = await validateVlossomUsage({
             kind: 'sfc',
             code: meta.example,
-            packageJson,
-            context: { vlossomFirst: 'off' },
+            context: { vlossomFirst: 'off', version: meta.availableVersion },
         });
         for (const issue of result.issues.filter((item) => item.severity === 'error')) {
             failures.push(`${entry.name}: ${issue.message}`);
