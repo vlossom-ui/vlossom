@@ -12,7 +12,6 @@
     .vs-select-button-group {
         @apply flex items-stretch overflow-x-auto;
 
-        /* surface-tinted는 색상 스킴마다 surface와의 대비가 들쭉날쭉해, bg/text를 직접 섞어 대비를 일정하게 만든다 */
         --vs-select-button-track: color-mix(in oklch, var(--vs-cs-bg) 97%, var(--vs-cs-text) 3%);
 
         gap: calc(var(--vs-size-padding, var(--vs-padding-md)) * 2 / 3);
@@ -92,15 +91,13 @@
 
             &:not(.vs-primary) {
                 box-shadow: 0 2px 6px 0 var(--vs-cs-shadow);
-                border-color: color-mix(in oklch, var(--vs-cs-border) 80%, var(--vs-cs-text) 20%);
+                border-color: color-mix(in oklch, var(--vs-cs-border) 90%, var(--vs-cs-text) 10%);
                 background-color: var(--vs-cs-bg);
                 color: var(--vs-cs-text);
             }
 
             &.vs-primary {
-                box-shadow:
-                    0 2px 6px 0 color-mix(in oklch, var(--vs-cs-primary) 65%, transparent),
-                    0 2px 6px 0 var(--vs-cs-shadow);
+                box-shadow: 0 1px 3px 0 color-mix(in oklch, var(--vs-cs-primary) 40%, transparent);
             }
         }
 

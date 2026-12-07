@@ -153,7 +153,6 @@ export default defineComponent({
         responsive: { type: Boolean, default: false },
         size: { type: String as PropType<Size>, default: 'md' },
         vertical: { type: Boolean, default: false },
-        // v-model
         modelValue: { type: null, default: null },
     },
     emits: ['update:modelValue', 'update:changed', 'update:valid', 'change', 'focus', 'blur', 'clear'],
@@ -226,7 +225,6 @@ export default defineComponent({
         });
 
         function sanitizeValue(value: any): any {
-            // options를 비동기로 불러오는 중일 수 있어 정리를 미루고, options가 들어오면 useInputOption이 정리한다
             if (options.value.length === 0) {
                 return value;
             }
@@ -313,7 +311,6 @@ export default defineComponent({
             if (computedDisabled.value || isOptionDisabled(option, index)) {
                 return true;
             }
-            // multiple에서 max에 도달하면, 선택되지 않은 나머지 옵션은 더 고를 수 없게 막는다
             if (
                 multiple.value &&
                 Number(max.value) < Number.MAX_SAFE_INTEGER &&
@@ -345,7 +342,6 @@ export default defineComponent({
             return base;
         }
 
-        // v-for로 모은 ref 배열은 렌더 순서와 일치한다는 보장이 없어, DOM에서 직접 순서대로 조회한다
         function getOptionInputs(): HTMLInputElement[] {
             return Array.from(groupRef.value?.querySelectorAll<HTMLInputElement>('.vs-select-button-item-input') ?? []);
         }
@@ -360,7 +356,6 @@ export default defineComponent({
             }
         }
 
-        // 네이티브 radio는 재클릭으로 해제되지 않아 allowEmpty는 change가 아닌 click에서 따로 처리한다
         async function onSingleClick(option: any, index: number, event: Event) {
             if (computedReadonly.value || isOptionEffectivelyDisabled(option, index)) {
                 return;
@@ -382,7 +377,6 @@ export default defineComponent({
             emit('clear', prev);
         }
 
-        // readonly/beforeChange 거부 시 네이티브가 이미 바꿔놓은 checked를 직접 되돌린다
         async function onSingleChange(option: any, index: number, event: Event) {
             const target = event.target as HTMLInputElement;
             if (computedReadonly.value) {
@@ -423,7 +417,6 @@ export default defineComponent({
                     return;
                 }
             }
-            // beforeChange를 기다리는 동안 다른 옵션의 변경이 먼저 반영됐을 수 있어, 커밋 직전 값을 다시 읽는다
             const latest = Array.isArray(inputValue.value) ? inputValue.value : [];
             inputValue.value = nowChecked
                 ? latest.some((v: any) => objectUtil.isEqual(v, optionVal))
@@ -461,14 +454,12 @@ export default defineComponent({
 
         const groupName = computed(() => `${computedId.value}-group`);
 
-        // roving tabindex: 그룹의 Tab 정지점은 하나, 이전에 포커스했던 옵션을 기억한다
         const lastFocusedIndex = ref<number | null>(null);
 
         const defaultFocusIndex = computed<number>(() => {
             const selectedIdx = multiple.value
                 ? options.value.findIndex(isOptionSelected)
                 : options.value.findIndex((option) => objectUtil.isEqual(getOptionValue(option), inputValue.value));
-            // 선택된 옵션이 비활성화 상태면 focus()가 조용히 실패하므로, 첫 활성 옵션으로 대신 보낸다
             return selectedIdx !== -1 && !isOptionEffectivelyDisabled(options.value[selectedIdx], selectedIdx)
                 ? selectedIdx
                 : options.value.findIndex((option, i) => !isOptionEffectivelyDisabled(option, i));
@@ -487,10 +478,14 @@ export default defineComponent({
 
         function moveFocusTo(index: number): void {
             lastFocusedIndex.value = index;
-            getOptionInputs()[index]?.focus();
+            const input = getOptionInputs()[index];
+            input?.focus();
+            if (!multiple.value && input && !input.checked) {
+                input.checked = true;
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            }
         }
 
-        // 화살표/Home/End는 포커스만 옮긴다. radio의 네이티브 "화살표 = 선택" 동작을 막기 위해 preventDefault한다
         function onItemKeydown(event: KeyboardEvent, index: number): void {
             const { key } = event;
             const isArrowKey = key === 'ArrowLeft' || key === 'ArrowRight' || key === 'ArrowUp' || key === 'ArrowDown';

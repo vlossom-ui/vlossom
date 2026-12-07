@@ -519,10 +519,14 @@ describe('VsSelectButton', () => {
     });
 
     describe('keyboard navigation', () => {
-        it('ArrowRight/ArrowLeft로 옵션 사이를 이동하고 선택은 바뀌지 않는다 (single)', async () => {
+        it('ArrowRight/ArrowLeft로 옵션 사이를 이동하면 다른 단일 선택 컴포넌트처럼 그 옵션이 바로 선택된다 (single)', async () => {
             // given
             const wrapper = mount(VsSelectButton, {
-                props: { options: ['A', 'B', 'C'], modelValue: 'A' },
+                props: {
+                    options: ['A', 'B', 'C'],
+                    modelValue: 'A',
+                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
+                },
                 attachTo: document.body,
             });
             const inputs = wrapper.findAll('.vs-select-button-item input');
@@ -533,14 +537,33 @@ describe('VsSelectButton', () => {
 
             // then
             expect(document.activeElement).toBe(inputs[1].element);
-            expect(wrapper.props('modelValue')).toBe('A');
-            expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+            expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['B']);
 
             // when
             await inputs[1].trigger('keydown', { key: 'ArrowLeft' });
 
             // then
             expect(document.activeElement).toBe(inputs[0].element);
+            expect(wrapper.emitted('update:modelValue')?.[1]).toEqual(['A']);
+
+            wrapper.unmount();
+        });
+
+        it('multiple이면 화살표로 이동해도 선택은 바뀌지 않는다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: { options: ['A', 'B', 'C'], modelValue: ['A'], multiple: true },
+                attachTo: document.body,
+            });
+            const inputs = wrapper.findAll('.vs-select-button-item input');
+            (inputs[0].element as HTMLInputElement).focus();
+
+            // when
+            await inputs[0].trigger('keydown', { key: 'ArrowRight' });
+
+            // then
+            expect(document.activeElement).toBe(inputs[1].element);
+            expect(wrapper.emitted('update:modelValue')).toBeUndefined();
 
             wrapper.unmount();
         });
@@ -606,7 +629,11 @@ describe('VsSelectButton', () => {
         it('Home/End는 첫/마지막 활성 옵션으로 이동한다', async () => {
             // given
             const wrapper = mount(VsSelectButton, {
-                props: { options: ['A', 'B', 'C'], modelValue: 'B' },
+                props: {
+                    options: ['A', 'B', 'C'],
+                    modelValue: 'B',
+                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
+                },
                 attachTo: document.body,
             });
             const inputs = wrapper.findAll('.vs-select-button-item input');
@@ -617,12 +644,14 @@ describe('VsSelectButton', () => {
 
             // then
             expect(document.activeElement).toBe(inputs[2].element);
+            expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['C']);
 
             // when
             await inputs[2].trigger('keydown', { key: 'Home' });
 
             // then
             expect(document.activeElement).toBe(inputs[0].element);
+            expect(wrapper.emitted('update:modelValue')?.[1]).toEqual(['A']);
 
             wrapper.unmount();
         });
