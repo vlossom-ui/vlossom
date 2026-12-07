@@ -17,7 +17,7 @@
                 <template v-if="collapseChips && selectedOptions.length > 1">
                     <vs-chip
                         :color-scheme
-                        :closable="closableChips && !loading"
+                        :closable="closableChips && !loading && !disabled && !readonly"
                         :style-set="chipStyleSet"
                         size="xs"
                         @close="$emit('deselect', selectedOptions[0].id)"
@@ -31,7 +31,7 @@
                         v-for="option in selectedOptions"
                         :key="option.id"
                         :color-scheme
-                        :closable="closableChips && !loading"
+                        :closable="closableChips && !loading && !disabled && !readonly"
                         :style-set="chipStyleSet"
                         size="xs"
                         @close="$emit('deselect', option.id)"
