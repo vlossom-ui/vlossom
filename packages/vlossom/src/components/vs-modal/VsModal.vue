@@ -100,6 +100,19 @@ export default defineComponent({
             modalStore.remove(modalOptions.value.container, id);
         }
 
+        // 열린 뒤 바뀐 props도 store의 모달 항목에 반영한다(container와 id는 항목을 찾는 키라 그대로 둔다)
+        watch(
+            modalOptions,
+            (options) => {
+                if (!modalId.value) {
+                    return;
+                }
+                const { container, id, modelValue: _modelValue, ...patch } = options;
+                modalStore.update(container || 'body', modalId.value, patch);
+            },
+            { deep: true },
+        );
+
         watch(isOpen, (o) => {
             emit('update:modelValue', o);
             emit(o ? 'open' : 'close');

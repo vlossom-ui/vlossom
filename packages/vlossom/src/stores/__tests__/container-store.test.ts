@@ -4,6 +4,7 @@ import { ContainerStore } from './../container-store';
 interface TestItem {
     container: string;
     id: string;
+    label?: string;
 }
 
 describe('container-store', () => {
@@ -148,6 +149,36 @@ describe('container-store', () => {
             // then
             expect(store.get('container1')).toHaveLength(1);
             expect(store.get('container1')).toContainEqual(item);
+        });
+    });
+
+    describe('update', () => {
+        it('지정한 id의 항목만 새 객체로 갱신해야 한다', () => {
+            // given
+            const first = { container: 'body', id: 'a', label: 'A' };
+            const second = { container: 'body', id: 'b', label: 'B' };
+            store.push('body', first);
+            store.push('body', second);
+
+            // when
+            store.update('body', 'a', { label: 'A2' });
+
+            // then
+            expect(store.get('body')).toEqual([{ container: 'body', id: 'a', label: 'A2' }, second]);
+            expect(first.label).toBe('A');
+        });
+
+        it('없는 id면 아무 것도 바꾸지 않아야 한다', () => {
+            // given
+            store.push('body', { container: 'body', id: 'a', label: 'A' });
+
+            // when
+            store.update('body', 'missing', { label: 'X' });
+            store.update('other', 'a', { label: 'X' });
+
+            // then
+            expect(store.get('body')).toEqual([{ container: 'body', id: 'a', label: 'A' }]);
+            expect(store.has('other')).toBe(false);
         });
     });
 
