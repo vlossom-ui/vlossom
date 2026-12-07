@@ -51,6 +51,7 @@
                     :class="{
                         'vs-selected': isOptionSelected(option),
                         'vs-primary': isOptionSelected(option) && primary,
+                        'vs-disabled': isOptionEffectivelyDisabled(option, index),
                     }"
                     :style="getItemStyleSet(option)"
                 >

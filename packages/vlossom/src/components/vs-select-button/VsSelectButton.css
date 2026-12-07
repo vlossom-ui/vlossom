@@ -12,7 +12,8 @@
     .vs-select-button-group {
         @apply flex items-stretch overflow-x-auto;
 
-        --vs-select-button-track: var(--vs-cs-surface-tinted);
+        /* surface-tinted는 색상 스킴마다 surface와의 대비가 들쭉날쭉해, bg/text를 직접 섞어 대비를 일정하게 만든다 */
+        --vs-select-button-track: color-mix(in oklch, var(--vs-cs-bg) 97%, var(--vs-cs-text) 3%);
 
         gap: calc(var(--vs-size-padding, var(--vs-padding-md)) * 2 / 3);
 
@@ -65,10 +66,6 @@
             padding: 0 var(--vs-size-padding, var(--vs-padding-md));
         }
 
-        &:has(.vs-select-button-item-input:disabled) {
-            @apply pointer-events-none cursor-default;
-        }
-
         &.vs-primary {
             @apply font-medium hover:brightness-104 active:brightness-108;
 
@@ -82,9 +79,8 @@
         }
 
         &:not(.vs-primary) {
-            border-color: color-mix(in oklch, var(--vs-cs-border) 25%, transparent);
+            border-color: var(--vs-cs-border);
             background-color: transparent;
-            color: color-mix(in oklch, var(--vs-cs-text) 45%, transparent);
 
             &:hover:not(:has(:disabled)):not(.vs-selected) {
                 background-color: color-mix(in oklch, var(--vs-cs-bg) 95%, var(--vs-cs-text) 5%);

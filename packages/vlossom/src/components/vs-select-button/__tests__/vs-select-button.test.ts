@@ -224,6 +224,23 @@ describe('VsSelectButton', () => {
             expect(inputs[1].attributes('disabled')).toBeDefined();
             expect(inputs[2].attributes('disabled')).toBeUndefined();
         });
+
+        it('비활성화된 옵션만 vs-disabled 클래스를 받아 선택되지 않은 옵션과 구분된다', () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    options: ['A', 'B', 'C'],
+                    modelValue: null,
+                    optionsDisabled: (option: string) => option === 'B',
+                },
+            });
+
+            // then
+            const items = wrapper.findAll('.vs-select-button-item');
+            expect(items[0].classes()).not.toContain('vs-disabled');
+            expect(items[1].classes()).toContain('vs-disabled');
+            expect(items[2].classes()).not.toContain('vs-disabled');
+        });
     });
 
     describe('max', () => {
