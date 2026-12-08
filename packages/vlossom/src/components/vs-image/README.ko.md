@@ -10,11 +10,12 @@
 
 - `src`, `alt`, `fallback` props를 통해 이미지를 표시합니다.
 - 이미지 로딩 중 스켈레톤 플레이스홀더를 보여줍니다.
-- Intersection Observer API를 통한 지연 로딩을 지원합니다.
+- 브라우저 네이티브의 `loading="lazy"`를 사용해 지연 로딩을 지원합니다.
 - 로드 오류 시 `fallback` 이미지로 자동 전환됩니다.
 - `fallback` prop 또는 `fallback` slot으로 커스텀 fallback UI를 표시할 수 있습니다. 둘 다 제공되면 prop이 우선합니다.
 - `fallback` prop과 slot이 모두 없을 경우 no image icon을 표시합니다.
 - 이미지 로드 실패 시 `error` 이벤트를 발생시킵니다.
+- `src`가 빈 문자열이면 로딩 스켈레톤 대신 no image UI를 표시합니다.
 
 ## Basic Usage
 
@@ -26,7 +27,7 @@
 
 ### 지연 로딩
 
-요소가 뷰포트에 진입할 때까지 이미지 로딩을 지연합니다.
+브라우저가 이미지가 뷰포트에 가까워졌다고 판단할 때까지 로딩을 지연합니다.
 
 ```html live
 <template>
@@ -81,7 +82,7 @@
 | `styleSet`   | `string \| VsImageStyleSet` | -       | -        | 컴포넌트의 커스텀 스타일 셋.                                                               |
 | `alt`        | `string`                    | `''`    | -        | 이미지 요소의 alt 텍스트.                                                                  |
 | `fallback`   | `string`                    | `''`    | -        | 기본 src 실패 시 표시할 대체 이미지 URL. 생략되었거나 실패하면 no image icon을 표시합니다. |
-| `lazy`       | `boolean`                   | `false` | -        | Intersection Observer를 사용한 지연 로딩 활성화.                                           |
+| `lazy`       | `boolean`                   | `false` | -        | 브라우저 네이티브 지연 로딩 활성화.                                                        |
 | `noSkeleton` | `boolean`                   | `false` | -        | 로딩 중 스켈레톤 플레이스홀더 비활성화.                                                    |
 | `src`        | `string`                    | `''`    | `true`   | 이미지의 소스 URL.                                                                         |
 | `width`      | `string \| number`          | -       | -        | 이미지 컴포넌트의 너비.                                                                    |

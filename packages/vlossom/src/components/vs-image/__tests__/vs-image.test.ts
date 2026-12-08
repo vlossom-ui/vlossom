@@ -1,5 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
-import { nextTick } from 'vue';
+import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import VsImage from './../VsImage.vue';
 
@@ -236,21 +235,8 @@ describe('vs-image', () => {
     });
 
     describe('lazy', () => {
-        let observerCallback: IntersectionObserverCallback | null = null;
-        const mockIntersectionObserver = class IntersectionObserver {
-            constructor(callback: IntersectionObserverCallback) {
-                observerCallback = callback;
-            }
-            observe = () => null;
-            disconnect = () => null;
-            unobserve = () => null;
-        };
-        const originalIntersectionObserver = window.IntersectionObserver;
-
-        it('IntersectionObserver가 존재하면 image를 lazy loading 해야 한다', () => {
+        it('lazy가 true면 브라우저 네이티브 lazy 로딩을 적용해야 한다', () => {
             // given
-            window.IntersectionObserver = mockIntersectionObserver as any;
-
             const imagePath = '/images/test.png';
             const wrapper = mount(VsImage, {
                 props: {
@@ -260,54 +246,20 @@ describe('vs-image', () => {
             });
 
             // then
-            expect(wrapper.html()).not.toContain(imagePath);
+            expect(wrapper.find('img').attributes('src')).toBe(imagePath);
+            expect(wrapper.find('img').attributes('loading')).toBe('lazy');
         });
 
-        it('IntersectionObserver를 사용할 수 없는 경우 image를 eager loading 해야 한다', () => {
+        it('lazy가 false면 브라우저 네이티브 eager 로딩을 적용해야 한다', () => {
             // given
-            window.IntersectionObserver = undefined as any;
-
-            const imagePath = '/images/test.png';
             const wrapper = mount(VsImage, {
                 props: {
-                    src: imagePath,
-                    lazy: true,
+                    src: '/images/test.png',
                 },
             });
 
             // then
-            expect(wrapper.html()).toContain(imagePath);
-        });
-
-        it('교차 변화가 batch로 묶여 전달되어도, intersecting entry가 있으면 lazy 이미지를 로드해야 한다', async () => {
-            // given
-            window.IntersectionObserver = mockIntersectionObserver as any;
-
-            const imagePath = '/images/test.png';
-            const wrapper = mount(VsImage, {
-                props: {
-                    src: imagePath,
-                    lazy: true,
-                },
-            });
-            await nextTick();
-
-            expect(wrapper.html()).not.toContain(imagePath);
-
-            // when: 첫 entry가 stale(false)이고 최신 entry가 true인 batch 전달
-            observerCallback?.(
-                [{ isIntersecting: false }, { isIntersecting: true }] as IntersectionObserverEntry[],
-                {} as IntersectionObserver,
-            );
-            await nextTick();
-
-            // then
-            expect(wrapper.vm.computedSrc).toBe(imagePath);
-        });
-
-        afterEach(() => {
-            window.IntersectionObserver = originalIntersectionObserver;
-            observerCallback = null;
+            expect(wrapper.find('img').attributes('loading')).toBe('eager');
         });
     });
 });

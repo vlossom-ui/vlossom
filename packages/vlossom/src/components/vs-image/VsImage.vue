@@ -1,11 +1,12 @@
 <template>
-    <div class="vs-image" ref="vsImageRef" :style="{ ...styleSetVariables, ...componentInlineStyle }">
+    <div class="vs-image" :style="{ ...styleSetVariables, ...componentInlineStyle }">
         <vs-skeleton v-if="isLoading && !noSkeleton" :style-set="componentStyleSet.$skeleton">
             <slot name="skeleton" />
         </vs-skeleton>
         <img
             :class="['vs-image-tag', { 'vs-hidden': isLoading || isNoImage }]"
             :src="computedSrc"
+            :loading="lazy ? 'lazy' : 'eager'"
             :alt
             :style="componentStyleSet.$image"
             @load.stop="onImageLoad"
@@ -21,7 +22,6 @@
 
 <script lang="ts">
 import { type ComputedRef, computed, defineComponent, ref, toRefs, watch } from 'vue';
-import { useIntersectionObserver } from '@vueuse/core';
 import { useStyleSet } from '@/composables';
 import { VsComponent } from '@/declaration';
 import { getStyleSetProps } from '@/props';
@@ -48,7 +48,7 @@ export default defineComponent({
     },
     emits: ['error'],
     setup(props, { emit }) {
-        const { styleSet, src, fallback, lazy, width, height } = toRefs(props);
+        const { styleSet, src, fallback, width, height } = toRefs(props);
 
         const baseStyleSet: ComputedRef<VsImageStyleSet> = computed(() => ({}));
         const additionalStyleSet: ComputedRef<Partial<VsImageStyleSet>> = computed(() => {
@@ -65,19 +65,11 @@ export default defineComponent({
             additionalStyleSet,
         );
 
-        const vsImageRef = ref(null);
-
-        const hasIntersectionObserver = window && window.IntersectionObserver !== undefined;
-
-        const isLoading = ref(src.value !== ''); // false immediately when src is empty
-        const isLoaded = ref(hasIntersectionObserver && lazy.value && src.value !== '' ? false : true);
+        const isLoading = ref(src.value !== '');
         const isFallback = ref(false);
-        const isNoImage = ref(src.value === ''); // true immediately when src is empty
+        const isNoImage = ref(src.value === '');
 
         const computedSrc: ComputedRef<string> = computed(() => {
-            if (!isLoaded.value) {
-                return '';
-            }
             if (isFallback.value) {
                 return fallback.value;
             }
@@ -100,10 +92,6 @@ export default defineComponent({
         }
 
         function onImageError() {
-            if (!isLoaded.value) {
-                return;
-            }
-
             emit('error');
             isLoading.value = false;
 
@@ -115,22 +103,11 @@ export default defineComponent({
             isNoImage.value = true;
         }
 
-        if (hasIntersectionObserver && lazy.value) {
-            // Use Intersection Observer for Lazy Load
-            const { pause } = useIntersectionObserver(vsImageRef, (entries) => {
-                if (entries.some((entry) => entry.isIntersecting)) {
-                    isLoaded.value = true;
-                    pause();
-                }
-            });
-        }
-
         return {
             componentStyleSet,
             styleSetVariables,
             componentInlineStyle,
             computedSrc,
-            vsImageRef,
             isLoading,
             isNoImage,
             onImageLoad,

@@ -10,11 +10,12 @@ A component for displaying images with support for lazy loading, fallback images
 
 - Displays an image with configurable `src`, `alt`, and `fallback` props.
 - Shows a skeleton placeholder while the image is loading.
-- Supports lazy loading via the Intersection Observer API.
+- Uses the browser's native `loading="lazy"` to support lazy loading.
 - Automatically switches to the `fallback` image on load error.
 - Supports custom fallback UI with the `fallback` prop or `fallback` slot. If both are provided, the prop takes priority.
 - Displays the no image icon when neither the `fallback` prop nor slot is provided.
 - Fires an `error` event when an image fails to load.
+- Displays the no-image UI instead of a loading skeleton when `src` is an empty string.
 
 ## Basic Usage
 
@@ -26,7 +27,7 @@ A component for displaying images with support for lazy loading, fallback images
 
 ### Lazy Loading
 
-Defer image loading until the element enters the viewport.
+The browser defers image loading until it determines the image is near the viewport.
 
 ```html live
 <template>
@@ -81,7 +82,7 @@ Disable the skeleton placeholder during loading.
 | `styleSet`   | `string \| VsImageStyleSet` | -       | -        | Custom style set for the component.                                                                    |
 | `alt`        | `string`                    | `''`    | -        | Alt text for the image element.                                                                        |
 | `fallback`   | `string`                    | `''`    | -        | Fallback image URL shown when the primary src fails. If omitted or failed, the no image icon is shown. |
-| `lazy`       | `boolean`                   | `false` | -        | Enables lazy loading using the Intersection Observer.                                                  |
+| `lazy`       | `boolean`                   | `false` | -        | Enables native browser lazy loading.                                                                   |
 | `noSkeleton` | `boolean`                   | `false` | -        | Disables the skeleton placeholder during loading.                                                      |
 | `src`        | `string`                    | `''`    | `true`   | The source URL of the image.                                                                           |
 | `width`      | `string \| number`          | -       | -        | Width of the image component.                                                                          |
