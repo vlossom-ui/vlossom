@@ -31,7 +31,7 @@
             <template v-else>
                 <vs-radio
                     v-for="(option, index) in options"
-                    :key="getOptionValue(option)"
+                    :key="optionKeys[index]"
                     ref="radioRefs"
                     class="vs-radio-item"
                     width="unset"
@@ -146,7 +146,7 @@ export default defineComponent({
 
         const { componentStyleSet, componentInlineStyle } = useStyleSet<VsRadioSetStyleSet>(componentName, styleSet);
 
-        const { getOptionLabel, getOptionValue, isOptionValue } = useInputOption(
+        const { getOptionLabel, getOptionValue, computedOptionKeys, isOptionValue } = useInputOption(
             inputValue,
             options,
             optionLabel,
@@ -271,6 +271,7 @@ export default defineComponent({
             inputValue,
             getOptionLabel,
             getOptionValue,
+            optionKeys: computedOptionKeys,
             resolvedName,
             onRadioUpdate,
             onFocus,
