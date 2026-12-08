@@ -10,7 +10,7 @@ A progress bar component that displays the completion status of a task.
 
 - Uses the native HTML `<progress>` element for accessibility
 - Supports numeric `value` and `max` props for flexible progress representation
-- Optional `label` text displayed over the progress bar
+- Optional `label` text displayed over the progress bar, also exposed to assistive technology via `aria-valuetext`
 - Color scheme support for consistent theming
 - Customizable bar, value indicator, and label styles via `variables`
 

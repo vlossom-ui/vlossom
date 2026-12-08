@@ -1,6 +1,10 @@
 <template>
-    <div :class="['vs-message', colorClass]" :style="{ ...styleSetVariables, ...componentInlineStyle }">
-        <component :is="icon" class="vs-message-icon" />
+    <div
+        :class="['vs-message', colorClass]"
+        :style="{ ...styleSetVariables, ...componentInlineStyle }"
+        :role="ariaRole"
+    >
+        <component :is="icon" class="vs-message-icon" aria-hidden="true" />
         <span class="vs-message-text">{{ text }}</span>
     </div>
 </template>
@@ -57,7 +61,9 @@ export default defineComponent({
             return iconMap[state.value];
         });
 
-        return { colorClass, icon, styleSetVariables, componentInlineStyle };
+        const ariaRole = computed(() => (state.value === 'error' || state.value === 'warning' ? 'alert' : 'status'));
+
+        return { colorClass, icon, ariaRole, styleSetVariables, componentInlineStyle };
     },
 });
 </script>

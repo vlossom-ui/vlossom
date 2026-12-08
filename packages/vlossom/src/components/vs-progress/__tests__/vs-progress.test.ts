@@ -161,6 +161,26 @@ describe('VsProgress', () => {
             // then
             expect(wrapper.vm.label).toBe('');
         });
+
+        it('label이 주어지면 aria-valuetext로 노출되어야 한다', () => {
+            // given, when
+            const wrapper = mount(VsProgress, {
+                props: {
+                    label: '3 / 10',
+                },
+            });
+
+            // then
+            expect(wrapper.find('progress').attributes('aria-valuetext')).toBe('3 / 10');
+        });
+
+        it('label이 없으면 aria-valuetext 속성이 설정되지 않아야 한다', () => {
+            // given, when
+            const wrapper = mount(VsProgress);
+
+            // then
+            expect(wrapper.find('progress').attributes('aria-valuetext')).toBeUndefined();
+        });
     });
 
     describe('경계값 테스트', () => {

@@ -5,6 +5,7 @@
         :value="computedValue"
         :max="computedMax"
         :data-label="label"
+        :aria-valuetext="label || undefined"
     />
 </template>
 

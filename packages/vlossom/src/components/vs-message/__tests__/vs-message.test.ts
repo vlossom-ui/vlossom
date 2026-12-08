@@ -87,4 +87,42 @@ describe('VsMessage', () => {
             expect(uniqueIcons.size).toBe(states.length);
         });
     });
+
+    describe('role', () => {
+        it('error state일 때 role="alert"이 설정되어야 한다', () => {
+            // given, when
+            const wrapper = mount(VsMessage, { props: { state: 'error' } });
+
+            // then
+            expect(wrapper.attributes('role')).toBe('alert');
+        });
+
+        it('warning state일 때 role="alert"이 설정되어야 한다', () => {
+            // given, when
+            const wrapper = mount(VsMessage, { props: { state: 'warning' } });
+
+            // then
+            expect(wrapper.attributes('role')).toBe('alert');
+        });
+
+        it('info, success, idle state일 때 role="status"가 설정되어야 한다', () => {
+            // given, when
+            const wrappers = (['info', 'success', 'idle'] as const).map((state) =>
+                mount(VsMessage, { props: { state } }),
+            );
+
+            // then
+            wrappers.forEach((wrapper) => {
+                expect(wrapper.attributes('role')).toBe('status');
+            });
+        });
+
+        it('아이콘은 장식용이므로 aria-hidden 처리되어야 한다', () => {
+            // given, when
+            const wrapper = mount(VsMessage, { props: { state: 'info' } });
+
+            // then
+            expect(wrapper.find('.vs-message-icon').attributes('aria-hidden')).toBe('true');
+        });
+    });
 });
