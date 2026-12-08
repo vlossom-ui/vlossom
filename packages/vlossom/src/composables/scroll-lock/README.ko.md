@@ -9,7 +9,7 @@
 ## Feature
 
 - 대상 컨테이너에 `overflow: hidden`을 설정하여 스크롤을 잠급니다
-- 비터치 디바이스에서는 스크롤바 여백을 보상하기 위해 `paddingRight` / `paddingBottom`을 추가합니다(고정값 `8px`)
+- 비터치 디바이스에서는 실제 측정한 스크롤바 폭/높이를 기존 `paddingRight` / `paddingBottom`에 더해 콘텐츠가 밀리지 않게 합니다
 - 잠금 전 원래 overflow와 padding 값을 저장하고 잠금 해제 시 복원합니다
 - 부드러운 스타일 적용/복원을 위해 `requestAnimationFrame`을 사용합니다
 - 반응형 `isLocked` ref를 통해 잠금 상태를 추적합니다
