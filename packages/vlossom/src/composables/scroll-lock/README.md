@@ -9,7 +9,7 @@ Prevents scrolling on a container element (defaults to `body`) by setting `overf
 ## Feature
 
 - Locks scroll by setting `overflow: hidden` on the target container
-- On non-touch devices, adds `paddingRight` / `paddingBottom` to compensate for the scrollbar gutter (fixed at `8px`)
+- On non-touch devices, adds the measured scrollbar width / height to the existing `paddingRight` / `paddingBottom` so content does not shift
 - Saves the original overflow and padding values before locking and restores them on unlock
 - Uses `requestAnimationFrame` for smooth style application/restoration
 - Tracks locked state via the reactive `isLocked` ref
