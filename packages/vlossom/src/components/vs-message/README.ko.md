@@ -12,6 +12,7 @@ idle, info, success, warning, error 등 다양한 UI 상태에 맞는 아이콘�
 - 각 상태는 대응하는 아이콘을 렌더링하고 맞는 색상을 적용합니다.
 - 아이콘과 텍스트 크기는 `variables.size` CSS 커스텀 속성으로 제어됩니다.
 - 메시지 콘텐츠를 위한 `text` prop을 직접 받습니다.
+- `error`/`warning` 상태에는 `role="alert"`을, 나머지 상태에는 `role="status"`를 적용해 메시지가 나타날 때 보조 기술이 알립니다.
 
 ## Basic Usage
 
