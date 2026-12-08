@@ -158,7 +158,7 @@ describe('VsSelect', () => {
 
             // then: 선택된 옵션이 없으므로 required 실패, max는 0개로 통과
             expect(await wrapper.vm.validate()).toBe(false);
-            expect(wrapper.vm.computedMessages.map((m: any) => m.text)).toEqual(['required']);
+            expect(wrapper.vm.computedMessages.map((m: any) => m.text)).toEqual(['Required']);
 
             // when
             await wrapper.setProps({ options: ['A', 'C', 'D'] });
@@ -361,7 +361,7 @@ describe('VsSelect', () => {
             // then
             const empty = document.querySelector('.vs-select-empty');
             expect(empty).not.toBeNull();
-            expect(empty?.textContent).toContain('No Options');
+            expect(empty?.textContent).toContain('No options');
 
             wrapper.unmount();
         });
@@ -385,7 +385,7 @@ describe('VsSelect', () => {
 
             // then
             const empty = document.querySelector('.vs-select-empty');
-            expect(empty?.textContent).not.toContain('No Options');
+            expect(empty?.textContent).not.toContain('No options');
             expect(document.querySelector('.custom-empty')?.textContent).toBe('옵션이 없습니다');
 
             wrapper.unmount();
@@ -685,7 +685,7 @@ describe('VsSelect', () => {
 
             // then
             expect(wrapper.vm.computedMessages).toHaveLength(1);
-            expect(wrapper.html()).toContain('required');
+            expect(wrapper.html()).toContain('Required');
         });
 
         it('다중 선택 모드에서 min 검증이 가능하다', async () => {
@@ -705,7 +705,7 @@ describe('VsSelect', () => {
 
             // then
             expect(wrapper.vm.computedMessages).toHaveLength(1);
-            expect(wrapper.html()).toContain('min number of items');
+            expect(wrapper.html()).toContain('Min number of items');
         });
 
         it('다중 선택 모드에서 max 검증이 가능하다', async () => {
@@ -725,7 +725,7 @@ describe('VsSelect', () => {
 
             // then
             expect(wrapper.vm.computedMessages).toHaveLength(1);
-            expect(wrapper.html()).toContain('max number of items');
+            expect(wrapper.html()).toContain('Max number of items');
         });
     });
 

@@ -174,7 +174,7 @@ describe('VsCheckboxSet', () => {
 
             // then
             expect(wrapper.vm.computedMessages).toHaveLength(1);
-            expect(wrapper.html()).toContain('required');
+            expect(wrapper.html()).toContain('Required');
         });
 
         it('min 검증이 가능하다', async () => {
@@ -194,7 +194,7 @@ describe('VsCheckboxSet', () => {
 
             // then
             expect(wrapper.vm.computedMessages).toHaveLength(1);
-            expect(wrapper.html()).toContain('min number of items');
+            expect(wrapper.html()).toContain('Min number of items');
         });
 
         it('max 검증이 가능하다', async () => {
@@ -214,7 +214,7 @@ describe('VsCheckboxSet', () => {
 
             // then
             expect(wrapper.vm.computedMessages).toHaveLength(1);
-            expect(wrapper.html()).toContain('max number of items');
+            expect(wrapper.html()).toContain('Max number of items');
         });
     });
 
