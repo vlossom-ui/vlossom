@@ -31,7 +31,7 @@
             <template v-else>
                 <vs-checkbox
                     v-for="(option, index) in options"
-                    :key="getOptionValue(option)"
+                    :key="optionKeys[index]"
                     ref="checkboxRefs"
                     class="vs-checkbox-item"
                     width="unset"
@@ -152,7 +152,7 @@ export default defineComponent({
 
         const inputValue = ref<any[]>(modelValue.value || []);
 
-        const { getOptionLabel, getOptionValue, isOptionValue } = useInputOption(
+        const { getOptionLabel, getOptionValue, computedOptionKeys, isOptionValue } = useInputOption(
             inputValue,
             options,
             optionLabel,
@@ -290,6 +290,7 @@ export default defineComponent({
             inputValue,
             getOptionLabel,
             getOptionValue,
+            optionKeys: computedOptionKeys,
             onCheckboxUpdate,
             onFocus,
             onBlur,

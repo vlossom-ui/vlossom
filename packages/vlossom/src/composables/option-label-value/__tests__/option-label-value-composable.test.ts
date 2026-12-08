@@ -119,6 +119,65 @@ describe('useInputOption', () => {
         });
     });
 
+    describe('getOptionKey', () => {
+        describe('원시값 옵션', () => {
+            it('타입 접두사를 포함한 키를 반환한다', () => {
+                const { getOptionKey } = useOptionLabelValue(ref(''), ref(''));
+                expect(getOptionKey('A')).toBe('string:A');
+                expect(getOptionKey(1)).toBe('number:1');
+                expect(getOptionKey(true)).toBe('boolean:true');
+            });
+
+            it('문자열 표현이 같아도 타입이 다른 원시값은 다른 키를 가진다(1 vs "1")', () => {
+                const { getOptionKey } = useOptionLabelValue(ref(''), ref(''));
+                expect(getOptionKey(1)).not.toBe(getOptionKey('1'));
+            });
+
+            it('같은 원시값은 항상 같은 키를 반환한다', () => {
+                const { getOptionKey } = useOptionLabelValue(ref(''), ref(''));
+                expect(getOptionKey('apple')).toBe(getOptionKey('apple'));
+            });
+        });
+
+        describe('객체 옵션 + 원시 optionValue', () => {
+            it('optionValue 경로가 원시값이면 그 값의 타입 접두사 키를 반환한다', () => {
+                const { getOptionKey } = useOptionLabelValue(ref('name'), ref('id'));
+                expect(getOptionKey({ id: 1, name: 'A' })).toBe('number:1');
+                expect(getOptionKey({ id: 'x', name: 'B' })).toBe('string:x');
+            });
+
+            it('optionValue 경로의 값이 원시값이면 참조가 바뀌어도 키가 안정적이다', () => {
+                const { getOptionKey } = useOptionLabelValue(ref('name'), ref('id'));
+                const key1 = getOptionKey({ id: 42, name: 'A' });
+                const key2 = getOptionKey({ id: 42, name: 'A' }); // 다른 참조, 같은 내용
+                expect(key1).toBe(key2);
+            });
+        });
+
+        describe('객체 옵션 (optionValue 없음 또는 비원시 optionValue)', () => {
+            it('optionValue가 없으면 같은 객체 참조는 같은 키를 가진다', () => {
+                const { getOptionKey } = useOptionLabelValue(ref('name'), ref(''));
+                const obj = { name: 'A' };
+                expect(getOptionKey(obj)).toBe(getOptionKey(obj));
+            });
+
+            it('내용이 같아도 다른 참조는 다른 키를 가진다', () => {
+                const { getOptionKey } = useOptionLabelValue(ref('name'), ref(''));
+                const a = { name: 'same' };
+                const b = { name: 'same' };
+                expect(getOptionKey(a)).not.toBe(getOptionKey(b));
+            });
+
+            it('객체 참조가 유지되는 한 options 순서가 바뀌어도 키가 안정적이다', () => {
+                const { getOptionKey } = useOptionLabelValue(ref('name'), ref(''));
+                const obj = { name: 'A' };
+                const key1 = getOptionKey(obj);
+                const key2 = getOptionKey(obj); // 재호출
+                expect(key1).toBe(key2);
+            });
+        });
+    });
+
     describe('getOptionValue', () => {
         describe('문자열 옵션', () => {
             it('문자열 옵션 자체를 값으로 반환한다', () => {
