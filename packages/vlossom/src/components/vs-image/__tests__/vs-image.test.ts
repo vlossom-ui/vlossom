@@ -181,6 +181,60 @@ describe('vs-image', () => {
         });
     });
 
+    describe('empty src', () => {
+        it('src가 빈 문자열이면 스켈레톤 없이 no-image UI를 즉시 보여줘야 한다', () => {
+            // given
+            const wrapper = mount(VsImage, {
+                props: { src: '' },
+            });
+
+            // then
+            expect(wrapper.vm.isLoading).toBe(false);
+            expect(wrapper.vm.isNoImage).toBe(true);
+            expect(wrapper.find('.vs-image-fallback').exists()).toBe(true);
+        });
+
+        it('lazy=true이고 src가 빈 문자열이면 뷰포트 진입 여부와 관계없이 no-image UI를 즉시 보여줘야 한다', () => {
+            // given
+            const mockIntersectionObserver = class IntersectionObserver {
+                constructor() {}
+                observe = () => null;
+                disconnect = () => null;
+                unobserve = () => null;
+            };
+            window.IntersectionObserver = mockIntersectionObserver as any;
+            const originalIntersectionObserver = window.IntersectionObserver;
+
+            const wrapper = mount(VsImage, {
+                props: { src: '', lazy: true },
+            });
+
+            // then
+            expect(wrapper.vm.isLoading).toBe(false);
+            expect(wrapper.vm.isNoImage).toBe(true);
+            expect(wrapper.find('.vs-image-fallback').exists()).toBe(true);
+
+            window.IntersectionObserver = originalIntersectionObserver;
+        });
+
+        it('src가 빈 문자열로 변경되면 스켈레톤 없이 no-image UI를 보여줘야 한다', async () => {
+            // given
+            const wrapper = mount(VsImage, {
+                props: { src: '/images/test.png' },
+            });
+            await wrapper.find('img').trigger('load');
+            expect(wrapper.vm.isNoImage).toBe(false);
+
+            // when
+            await wrapper.setProps({ src: '' });
+
+            // then
+            expect(wrapper.vm.isLoading).toBe(false);
+            expect(wrapper.vm.isNoImage).toBe(true);
+            expect(wrapper.find('.vs-image-fallback').exists()).toBe(true);
+        });
+    });
+
     describe('lazy', () => {
         let observerCallback: IntersectionObserverCallback | null = null;
         const mockIntersectionObserver = class IntersectionObserver {

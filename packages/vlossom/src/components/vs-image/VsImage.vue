@@ -69,10 +69,10 @@ export default defineComponent({
 
         const hasIntersectionObserver = window && window.IntersectionObserver !== undefined;
 
-        const isLoading = ref(true); // check if img tag src is loaded
-        const isLoaded = ref(hasIntersectionObserver && lazy.value ? false : true);
+        const isLoading = ref(src.value !== ''); // false immediately when src is empty
+        const isLoaded = ref(hasIntersectionObserver && lazy.value && src.value !== '' ? false : true);
         const isFallback = ref(false);
-        const isNoImage = ref(false);
+        const isNoImage = ref(src.value === ''); // true immediately when src is empty
 
         const computedSrc: ComputedRef<string> = computed(() => {
             if (!isLoaded.value) {
@@ -87,7 +87,12 @@ export default defineComponent({
 
         watch([src, fallback], () => {
             isFallback.value = false;
-            isNoImage.value = false;
+            if (!src.value) {
+                isLoading.value = false;
+                isNoImage.value = true;
+            } else {
+                isNoImage.value = false;
+            }
         });
 
         function onImageLoad() {
