@@ -21,7 +21,7 @@ export default defineComponent({
     name: componentName,
     props: {
         ...getStyleSetProps<VsExpandableStyleSet>(),
-        open: { type: Boolean, required: true, default: false },
+        open: { type: Boolean, default: false },
         size: { type: String as PropType<Size>, default: 'md' },
     },
     setup(props) {
