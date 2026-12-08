@@ -173,7 +173,7 @@ Dragging reorders the rows on screen — including while a column is sorted — 
 
 ### Empty State
 
-Provide an `empty` slot to replace the default "NO DATA" placeholder when there are no rows. When `loading` is true, the loading indicator takes priority over this slot.
+Provide an `empty` slot to replace the default "No data" placeholder when there are no rows. When `loading` is true, the loading indicator takes priority over this slot.
 
 ```html live
 <template>

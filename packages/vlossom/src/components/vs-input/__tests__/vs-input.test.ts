@@ -322,7 +322,7 @@ describe('VsInput', () => {
             expect(isValid).toBe(false);
             expect(wrapper.vm.computedMessages.length).toBeGreaterThan(0);
             expect(wrapper.vm.computedMessages[0].state).toBe('error');
-            expect(wrapper.vm.computedMessages[0].text).toBe('required');
+            expect(wrapper.vm.computedMessages[0].text).toBe('Required');
             expect(wrapper.vm.shake).toBe(true);
         });
 
@@ -501,7 +501,7 @@ describe('VsInput', () => {
             expect(isValid).toBe(false);
             expect(wrapper.vm.computedMessages.length).toBeGreaterThan(0);
             expect(wrapper.vm.computedMessages[0].state).toBe('error');
-            expect(wrapper.vm.computedMessages[0].text).toBe('max length: 5');
+            expect(wrapper.vm.computedMessages[0].text).toBe('Max length: 5');
             expect(wrapper.vm.shake).toBe(true);
         });
 
@@ -523,7 +523,7 @@ describe('VsInput', () => {
             expect(isValid).toBe(false);
             expect(wrapper.vm.computedMessages.length).toBeGreaterThan(0);
             expect(wrapper.vm.computedMessages[0].state).toBe('error');
-            expect(wrapper.vm.computedMessages[0].text).toBe('min length: 3');
+            expect(wrapper.vm.computedMessages[0].text).toBe('Min length: 3');
             expect(wrapper.vm.shake).toBe(true);
         });
 
@@ -545,7 +545,7 @@ describe('VsInput', () => {
             expect(isValid).toBe(false);
             expect(wrapper.vm.computedMessages.length).toBeGreaterThan(0);
             expect(wrapper.vm.computedMessages[0].state).toBe('error');
-            expect(wrapper.vm.computedMessages[0].text).toBe('max value: 100');
+            expect(wrapper.vm.computedMessages[0].text).toBe('Max value: 100');
             expect(wrapper.vm.shake).toBe(true);
         });
 
@@ -567,7 +567,7 @@ describe('VsInput', () => {
             expect(isValid).toBe(false);
             expect(wrapper.vm.computedMessages.length).toBeGreaterThan(0);
             expect(wrapper.vm.computedMessages[0].state).toBe('error');
-            expect(wrapper.vm.computedMessages[0].text).toBe('min value: 10');
+            expect(wrapper.vm.computedMessages[0].text).toBe('Min value: 10');
             expect(wrapper.vm.shake).toBe(true);
         });
     });

@@ -45,7 +45,7 @@ describe('options-store', () => {
 
     describe('messages', () => {
         it('기본 메시지를 제공해야 한다', () => {
-            expect(store.messages.value.VS_TABLE_NO_DATA).toBe('NO DATA');
+            expect(store.messages.value.VS_TABLE_NO_DATA).toBe('No data');
         });
 
         it('메시지를 설정하면 새로운 설정 객체로 교체해야 한다', () => {
@@ -61,7 +61,7 @@ describe('options-store', () => {
             store.setMessages({ VS_TABLE_NO_DATA: '데이터가 없습니다' });
             store.resetMessages();
 
-            expect(store.messages.value.VS_TABLE_NO_DATA).toBe('NO DATA');
+            expect(store.messages.value.VS_TABLE_NO_DATA).toBe('No data');
         });
 
         it('메시지를 부분적으로 설정해도 기존 설정을 유지해야 한다', () => {

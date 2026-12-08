@@ -189,7 +189,7 @@ describe('vs-file-drop', () => {
                 // then
                 expect(wrapper.vm.computedMessages).toHaveLength(1);
                 expect(wrapper.vm.computedMessages[0]).toEqual({
-                    text: 'required',
+                    text: 'Required',
                     state: 'error',
                 });
             });

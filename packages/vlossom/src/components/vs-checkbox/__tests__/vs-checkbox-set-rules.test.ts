@@ -17,7 +17,7 @@ describe('useVsCheckboxSetRules', () => {
             );
 
             // then
-            expect(requiredCheck(['B', 'C'])).toBe('required');
+            expect(requiredCheck(['B', 'C'])).toBe('Required');
             expect(minCheck(['B', 'C'])).not.toBe('');
             expect(maxCheck(['A', 'B', 'C'])).toBe('');
         });
@@ -49,7 +49,7 @@ describe('useVsCheckboxSetRules', () => {
             const result = requiredCheck([]);
 
             // then
-            expect(result).toBe('required');
+            expect(result).toBe('Required');
         });
 
         it('required가 true이고 배열이 비어있지 않으면 빈 문자열을 반환한다', () => {
@@ -135,7 +135,7 @@ describe('useVsCheckboxSetRules', () => {
             const result = maxCheck(['A', 'B', 'C']);
 
             // then
-            expect(result).toBe('max number of items: 2');
+            expect(result).toBe('Max number of items: 2');
         });
 
         it('max가 문자열이어도 정상적으로 처리한다', () => {
@@ -149,7 +149,7 @@ describe('useVsCheckboxSetRules', () => {
             const result = maxCheck(['A', 'B', 'C', 'D']);
 
             // then
-            expect(result).toBe('max number of items: 3');
+            expect(result).toBe('Max number of items: 3');
         });
 
         it('배열이 null이면 빈 문자열을 반환한다', () => {
@@ -207,7 +207,7 @@ describe('useVsCheckboxSetRules', () => {
             const result = minCheck(['A']);
 
             // then
-            expect(result).toBe('min number of items: 2');
+            expect(result).toBe('Min number of items: 2');
         });
 
         it('배열이 비어있고 min이 0보다 크면 에러 메시지를 반환한다', () => {
@@ -221,7 +221,7 @@ describe('useVsCheckboxSetRules', () => {
             const result = minCheck([]);
 
             // then
-            expect(result).toBe('min number of items: 1');
+            expect(result).toBe('Min number of items: 1');
         });
 
         it('min이 문자열이어도 정상적으로 처리한다', () => {
@@ -235,7 +235,7 @@ describe('useVsCheckboxSetRules', () => {
             const result = minCheck(['A']);
 
             // then
-            expect(result).toBe('min number of items: 2');
+            expect(result).toBe('Min number of items: 2');
         });
 
         it('배열이 null이면 빈 문자열을 반환한다', () => {
