@@ -50,7 +50,8 @@ const isOpen = ref(false);
 | Prop       | 타입                             | 기본값  | 필수 | 설명                             |
 | ---------- | -------------------------------- | ------- | ---- | -------------------------------- |
 | `styleSet` | `string \| VsExpandableStyleSet` |         |      | 컴포넌트의 사용자 정의 스타일 셋 |
-| `open`     | `boolean`                        | `false` | ✓    | 콘텐츠가 확장되어 있는지 제어    |
+| `open`     | `boolean`                        | `false` |      | 콘텐츠가 확장되어 있는지 제어    |
+| `size`     | `Size`                           | `'md'`  |      | 콘텐츠 padding과 글자 크기       |
 
 ## 타입
 
