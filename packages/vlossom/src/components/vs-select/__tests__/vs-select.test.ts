@@ -1685,7 +1685,7 @@ describe('VsSelect', () => {
 
             // then
             expect(wrapper.findComponent({ name: 'VsGroupedList' }).props('noVirtual')).toBe(true);
-            expect(document.querySelectorAll('.vs-select-option-wrap')).toHaveLength(150);
+            expect(document.querySelectorAll('.vs-select-option')).toHaveLength(150);
             vi.useRealTimers();
         });
     });
@@ -1887,7 +1887,7 @@ describe('VsSelect', () => {
         it('마우스를 올린 옵션으로 포커스가 이동하고 Enter로 선택할 수 있다', async () => {
             // given
             const wrapper = await mountOpenedSelect({ options: manyOptions, search: true });
-            const thirdOption = findAllInDocument('.vs-select-option-wrap')[2];
+            const thirdOption = findAllInDocument('.vs-select-option')[2];
 
             // when
             thirdOption.element.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
@@ -1907,7 +1907,7 @@ describe('VsSelect', () => {
         it('마우스를 옵션에 올려도 검색창에서 누른 Enter/Space는 옵션을 선택하지 않는다', async () => {
             // given
             const wrapper = await mountOpenedSelect({ options: manyOptions, search: true });
-            findAllInDocument('.vs-select-option-wrap')[2].element.dispatchEvent(
+            findAllInDocument('.vs-select-option')[2].element.dispatchEvent(
                 new MouseEvent('mousemove', { bubbles: true }),
             );
             await nextTick();
@@ -1946,7 +1946,7 @@ describe('VsSelect', () => {
             const wrapper = await mountOpenedSelect({ options: manyOptions });
 
             // when
-            await findAllInDocument('.vs-select-option-wrap')[2].trigger('click');
+            await findAllInDocument('.vs-select-option')[2].trigger('click');
 
             // then
             expect(wrapper.emitted('update:modelValue')?.slice(-1)[0]).toEqual(['Option 3']);

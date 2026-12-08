@@ -100,22 +100,16 @@
             calc(var(--vs-size-padding, var(--vs-padding-md)) * 1.5);
     }
 
-    .vs-select-option-wrap {
+    .vs-select-option {
+        @apply cursor-pointer;
+
         overflow-wrap: anywhere;
-
-        .vs-select-option {
-            @apply cursor-pointer;
-
-            padding: calc(var(--vs-size-padding, var(--vs-padding-md)) * 0.25)
-                calc(var(--vs-size-padding, var(--vs-padding-md)) * 1.5);
-        }
+        padding: calc(var(--vs-size-padding, var(--vs-padding-md)) * 0.25)
+            calc(var(--vs-size-padding, var(--vs-padding-md)) * 1.5);
 
         &.selected {
             background-color: var(--vs-cs-bg-tinted);
-
-            .vs-select-option {
-                font-weight: 500;
-            }
+            font-weight: 500;
         }
     }
 
