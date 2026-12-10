@@ -4,9 +4,7 @@
     @apply relative;
 
     .vs-search-input-toggles {
-        @apply flex items-center gap-1;
-
-        .vs-search-input-toggle {
+        .vs-select-button-item {
             @apply cursor-pointer;
 
             width: calc(var(--vs-size-height, var(--vs-comp-height-md)) * 0.8);
