@@ -1,4 +1,5 @@
-import { type Ref } from 'vue';
+import { computed, type Ref } from 'vue';
+import type { Rule } from '@/declaration';
 import { useMessages } from '@/composables/messages/messages-composable';
 
 export function useFileRules(
@@ -70,10 +71,28 @@ export function useFileRules(
         return '';
     }
 
+    const defaultRules = computed(() => {
+        const arr: Rule<File[]>[] = [];
+        if (required.value) {
+            arr.push(requiredCheck);
+        }
+        if (accept.value) {
+            arr.push(acceptCheck);
+        }
+        if (Number(max.value) < Number.MAX_SAFE_INTEGER) {
+            arr.push(maxCheck);
+        }
+        if (Number(min.value) > 0) {
+            arr.push(minCheck);
+        }
+        return arr;
+    });
+
     return {
         requiredCheck,
         maxCheck,
         minCheck,
         acceptCheck,
+        defaultRules,
     };
 }

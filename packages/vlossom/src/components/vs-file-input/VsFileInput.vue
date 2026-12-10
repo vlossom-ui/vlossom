@@ -178,24 +178,7 @@ export default defineComponent({
 
         const { componentStyleSet, componentInlineStyle } = useStyleSet<VsFileInputStyleSet>(componentName, styleSet);
 
-        const { requiredCheck, acceptCheck, maxCheck, minCheck } = useFileRules(accept, required, max, min);
-
-        const defaultRules = computed(() => {
-            const arr = [];
-            if (required.value) {
-                arr.push(requiredCheck);
-            }
-            if (accept.value) {
-                arr.push(acceptCheck);
-            }
-            if (Number(max.value) < Number.MAX_SAFE_INTEGER) {
-                arr.push(maxCheck);
-            }
-            if (Number(min.value) > 0) {
-                arr.push(minCheck);
-            }
-            return arr;
-        });
+        const { defaultRules } = useFileRules(accept, required, max, min);
 
         const {
             computedId,

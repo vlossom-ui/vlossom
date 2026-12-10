@@ -184,10 +184,10 @@ import {
     useClickOutside,
     useSizeClass,
     useMessages,
+    useOptionRules,
 } from '@/composables';
 import { logUtil, objectUtil } from '@/utils';
 import type { VsSelectStyleSet, VsSelectTriggerRef } from './types';
-import { useSelectRules } from './vs-select-rules';
 import { useSelectValue, useSelectSearch, useSelectKeyboard } from './composables';
 import { SELECT_FOCUS_KEY } from './constants';
 
@@ -359,23 +359,7 @@ export default defineComponent({
             computedEmptyValue,
         );
 
-        const { requiredCheck, maxCheck, minCheck } = useSelectRules(required, multiple, min, max, isOptionValue);
-
-        const defaultRules = computed(() => {
-            const arr = [];
-            if (required.value) {
-                arr.push(requiredCheck);
-            }
-            if (multiple.value) {
-                if (Number(min.value) > 0) {
-                    arr.push(minCheck);
-                }
-                if (Number(max.value) < Number.MAX_SAFE_INTEGER) {
-                    arr.push(maxCheck);
-                }
-            }
-            return arr;
-        });
+        const { defaultRules } = useOptionRules(required, isOptionValue, multiple, max, min);
 
         const {
             computedId,

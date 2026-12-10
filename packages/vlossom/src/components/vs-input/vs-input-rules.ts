@@ -1,6 +1,7 @@
-import type { Ref } from 'vue';
+import { computed, type Ref } from 'vue';
+import type { Rule } from '@/declaration';
 import type { VsInputType, VsInputValueType } from './types';
-import { useMessages } from '@/composables';
+import { useMessages, useTextRules } from '@/composables';
 
 export function useVsInputRules(
     required: Ref<boolean>,
@@ -10,54 +11,44 @@ export function useVsInputRules(
     isEmpty: (v: VsInputValueType) => boolean,
 ) {
     const { getMessage } = useMessages();
-
-    // emptyValue에 상관없이 min/max가 같은 빈 값 기준으로 동작하도록 정규화
-    function normalize(v: VsInputValueType): VsInputValueType {
-        if (!isEmpty(v)) {
-            return v;
-        }
-        return type.value === 'number' ? null : '';
-    }
-
-    function requiredCheck(v: VsInputValueType) {
-        if (required.value && isEmpty(v)) {
-            return getMessage('VS_VALIDATION_REQUIRED');
-        }
-
-        return '';
-    }
+    const textRules = useTextRules(required, max, min, isEmpty);
 
     function maxCheck(v: VsInputValueType) {
-        const value = normalize(v);
-        const limit = Number(max.value);
-        if (type.value === 'number' && typeof value === 'number' && value > limit) {
-            return getMessage('VS_VALIDATION_MAX_VALUE', { value: max.value });
+        if (type.value !== 'number') {
+            return textRules.maxCheck(v);
         }
-
-        if (type.value !== 'number' && typeof value === 'string' && value.length > limit) {
-            return getMessage('VS_VALIDATION_MAX_LENGTH', { value: max.value });
-        }
-
-        return '';
+        return !isEmpty(v) && typeof v === 'number' && v > Number(max.value)
+            ? getMessage('VS_VALIDATION_MAX_VALUE', { value: max.value })
+            : '';
     }
 
     function minCheck(v: VsInputValueType) {
-        const value = normalize(v);
-        const limit = Number(min.value);
-        if (type.value === 'number' && typeof value === 'number' && value < limit) {
-            return getMessage('VS_VALIDATION_MIN_VALUE', { value: min.value });
+        if (type.value !== 'number') {
+            return textRules.minCheck(v);
         }
-
-        if (type.value !== 'number' && typeof value === 'string' && value.length < limit) {
-            return getMessage('VS_VALIDATION_MIN_LENGTH', { value: min.value });
-        }
-
-        return '';
+        return !isEmpty(v) && typeof v === 'number' && v < Number(min.value)
+            ? getMessage('VS_VALIDATION_MIN_VALUE', { value: min.value })
+            : '';
     }
 
+    const defaultRules = computed(() => {
+        const arr: Rule<VsInputValueType>[] = [];
+        if (required.value) {
+            arr.push(textRules.requiredCheck);
+        }
+        if (Number(max.value) < Number.MAX_SAFE_INTEGER) {
+            arr.push(maxCheck);
+        }
+        if (Number(min.value) > 0) {
+            arr.push(minCheck);
+        }
+        return arr;
+    });
+
     return {
-        requiredCheck,
+        requiredCheck: textRules.requiredCheck,
         maxCheck,
         minCheck,
+        defaultRules,
     };
 }

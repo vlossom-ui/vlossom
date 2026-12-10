@@ -129,4 +129,32 @@ describe('useFileRules', () => {
             expect(acceptCheck([createFile('report.pdf', 'application/pdf')])).toBe('');
         });
     });
+
+    describe('defaultRules', () => {
+        it('설정된 조건의 rule만 required, accept, max, min 순서로 담는다', () => {
+            // given
+            const accept = ref('');
+            const required = ref(false);
+            const max = ref<number | string>(Number.MAX_SAFE_INTEGER);
+            const min = ref<number | string>(0);
+            const { requiredCheck, acceptCheck, maxCheck, minCheck, defaultRules } = useFileRules(
+                accept,
+                required,
+                max,
+                min,
+            );
+
+            // then
+            expect(defaultRules.value).toEqual([]);
+
+            // when
+            accept.value = 'image/*';
+            required.value = true;
+            max.value = 3;
+            min.value = 1;
+
+            // then
+            expect(defaultRules.value).toEqual([requiredCheck, acceptCheck, maxCheck, minCheck]);
+        });
+    });
 });

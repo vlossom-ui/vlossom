@@ -17,10 +17,7 @@
             <slot name="label" />
         </template>
 
-        <div
-            :class="['vs-select-button', colorSchemeClass, sizeClass, classObj]"
-            :aria-busy="loading || undefined"
-        >
+        <div :class="['vs-select-button', colorSchemeClass, sizeClass, classObj]" :aria-busy="loading || undefined">
             <div
                 ref="groupRef"
                 :class="[
@@ -114,6 +111,7 @@ import {
     useColorScheme,
     useInput,
     useInputOption,
+    useOptionRules,
     useSizeClass,
     useStateClass,
     useStyleSet,
@@ -121,7 +119,6 @@ import {
 import { logUtil, objectUtil, stringUtil } from '@/utils';
 
 import type { VsSelectButtonStyleSet } from './types';
-import { useVsSelectButtonRules } from './vs-select-button-rules';
 
 import VsInputWrapper from '@/components/vs-input-wrapper/VsInputWrapper.vue';
 import VsSkeleton from '@/components/vs-skeleton/VsSkeleton.vue';
@@ -194,7 +191,7 @@ export default defineComponent({
             multiple.value ? (Array.isArray(modelValue.value) ? modelValue.value : []) : (modelValue.value ?? null),
         );
 
-        const { getOptionLabel, getOptionValue, isOptionValue } = useInputOption(
+        const { getOptionLabel, getOptionValue, isOptionValue, partitionOptionValues } = useInputOption(
             inputValue,
             options,
             optionLabel,
@@ -202,27 +199,7 @@ export default defineComponent({
             multiple,
         );
 
-        const { requiredCheck, maxCheck, minCheck } = useVsSelectButtonRules(
-            multiple,
-            required,
-            max,
-            min,
-            isOptionValue,
-        );
-
-        const defaultRules = computed(() => {
-            const arr = [];
-            if (required.value) {
-                arr.push(requiredCheck);
-            }
-            if (multiple.value && Number(min.value) > 0) {
-                arr.push(minCheck);
-            }
-            if (multiple.value && Number(max.value) < Number.MAX_SAFE_INTEGER) {
-                arr.push(maxCheck);
-            }
-            return arr;
-        });
+        const { defaultRules } = useOptionRules(required, isOptionValue, multiple, max, min);
 
         function sanitizeValue(value: any): any {
             if (options.value.length === 0) {
@@ -233,14 +210,7 @@ export default defineComponent({
                 if (!Array.isArray(value)) {
                     return [];
                 }
-                const removed: any[] = [];
-                const kept = value.filter((v: any) => {
-                    const found = isOptionValue(v);
-                    if (!found) {
-                        removed.push(v);
-                    }
-                    return found;
-                });
+                const { kept, removed } = partitionOptionValues(value);
                 if (removed.length > 0) {
                     const attempted = JSON.stringify(value);
                     const missing = JSON.stringify(removed);
@@ -327,8 +297,7 @@ export default defineComponent({
             const value = getOptionValue(option);
             if (multiple.value) {
                 return (
-                    Array.isArray(inputValue.value) &&
-                    inputValue.value.some((v: any) => objectUtil.isEqual(v, value))
+                    Array.isArray(inputValue.value) && inputValue.value.some((v: any) => objectUtil.isEqual(v, value))
                 );
             }
             return objectUtil.isEqual(inputValue.value, value);
