@@ -4,6 +4,7 @@ import { defineComponent, nextTick, ref } from 'vue';
 
 import VsSelectButton from './../VsSelectButton.vue';
 import VsForm from '@/components/vs-form/VsForm.vue';
+import { DEFAULT_MESSAGES } from '@/declaration';
 
 describe('VsSelectButton', () => {
     describe('loading', () => {
@@ -349,7 +350,7 @@ describe('VsSelectButton', () => {
             await nextTick();
 
             // then
-            expect(wrapper.html()).toContain('required');
+            expect(wrapper.html()).toContain(DEFAULT_MESSAGES.VS_VALIDATION_REQUIRED);
         });
 
         it('min/max 검증은 multiple selection에서만 동작한다', async () => {
@@ -363,7 +364,7 @@ describe('VsSelectButton', () => {
             await nextTick();
 
             // then
-            expect(wrapper.html()).toContain('min number of items');
+            expect(wrapper.html()).toContain(DEFAULT_MESSAGES.VS_VALIDATION_MIN_ITEMS({ value: 2 }));
         });
 
         it('validate 함수는 통과 여부를 boolean으로 반환한다', async () => {

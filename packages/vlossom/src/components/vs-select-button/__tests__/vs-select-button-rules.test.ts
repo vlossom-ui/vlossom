@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ref } from 'vue';
+import { DEFAULT_MESSAGES } from '@/declaration';
 import { useVsSelectButtonRules } from './../vs-select-button-rules';
 
 describe('useVsSelectButtonRules', () => {
@@ -20,7 +21,7 @@ describe('useVsSelectButtonRules', () => {
             const result = requiredCheck(null);
 
             // then
-            expect(result).toBe('required');
+            expect(result).toBe(DEFAULT_MESSAGES.VS_VALIDATION_REQUIRED);
         });
 
         it('required가 true이고 값이 있으면 빈 문자열을 반환한다', () => {
@@ -55,7 +56,7 @@ describe('useVsSelectButtonRules', () => {
             const result = requiredCheck('Z');
 
             // then
-            expect(result).toBe('required');
+            expect(result).toBe(DEFAULT_MESSAGES.VS_VALIDATION_REQUIRED);
         });
     });
 
@@ -66,7 +67,7 @@ describe('useVsSelectButtonRules', () => {
 
             // then
             expect(minCheck(['A'])).toBe('');
-            expect(maxCheck(['A', 'B', 'C'])).toBe('max number of items: 2');
+            expect(maxCheck(['A', 'B', 'C'])).toBe(DEFAULT_MESSAGES.VS_VALIDATION_MAX_ITEMS({ value: 2 }));
         });
 
         it('required가 true이고 배열이 비어있으면 required를 반환한다', () => {
@@ -83,7 +84,7 @@ describe('useVsSelectButtonRules', () => {
             const result = requiredCheck([]);
 
             // then
-            expect(result).toBe('required');
+            expect(result).toBe(DEFAULT_MESSAGES.VS_VALIDATION_REQUIRED);
         });
 
         it('options에 있는 값만 세어 required, min, max를 판단한다', () => {
@@ -98,7 +99,7 @@ describe('useVsSelectButtonRules', () => {
             );
 
             // then
-            expect(requiredCheck(['B', 'C'])).toBe('required');
+            expect(requiredCheck(['B', 'C'])).toBe(DEFAULT_MESSAGES.VS_VALIDATION_REQUIRED);
             expect(minCheck(['B', 'C'])).not.toBe('');
             expect(maxCheck(['A', 'B', 'C'])).toBe('');
         });
@@ -117,7 +118,7 @@ describe('useVsSelectButtonRules', () => {
             const result = requiredCheck(null as any);
 
             // then
-            expect(result).toBe('required');
+            expect(result).toBe(DEFAULT_MESSAGES.VS_VALIDATION_REQUIRED);
         });
     });
 });
