@@ -33,12 +33,12 @@ export function useTableSearchComposable(
         );
     });
 
-    function getItemSearchText(item: VsTableItem): string {
+    function getItemSearchTexts(item: VsTableItem): string[] {
         const cellTexts = columns.value
             .filter((column) => !column.skipSearch)
             .map((column) => stringUtil.toSearchText(getCellValue(item, column)));
         const extraTexts = extraKeys.value.map((key) => stringUtil.toSearchText(objectUtil.get(item, key)));
-        return [...cellTexts, ...extraTexts].filter(Boolean).join(' ');
+        return [...cellTexts, ...extraTexts].filter(Boolean);
     }
 
     const searchedItems: ComputedRef<VsTableItem[]> = computed(() => {
@@ -46,7 +46,7 @@ export function useTableSearchComposable(
         if (!searchInput?.debouncedText) {
             return items.value;
         }
-        return items.value.filter((item) => searchInput.match(getItemSearchText(item)));
+        return items.value.filter((item) => searchInput.match(getItemSearchTexts(item)));
     });
 
     return { searchOptions, searchedItems };

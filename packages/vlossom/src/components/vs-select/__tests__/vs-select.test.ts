@@ -769,6 +769,37 @@ describe('VsSelect', () => {
                 wholeLabel.unmount();
             });
 
+            it('class instance 옵션도 getter와 중첩 값을 extraKeys로 검색할 수 있다', async () => {
+                // given
+                class User {
+                    constructor(
+                        public id: number,
+                        public name: string,
+                        public profile: { team: string },
+                    ) {}
+
+                    get email() {
+                        return `${this.name.toLowerCase()}@vlossom.com`;
+                    }
+                }
+                const jane = new User(2, 'Jane', { team: 'Platform' });
+                const props = {
+                    options: [new User(1, 'John', { team: 'Design' }), jane],
+                    search: { extraKeys: ['email', 'profile.team'] },
+                };
+
+                // when
+                const byGetter = await searchOptions(props, 'jane@');
+                const byNested = await searchOptions(props, 'Platform');
+
+                // then
+                expect(byGetter.vm.filteredOptions.map((option: any) => option.item)).toEqual([jane]);
+                expect(byNested.vm.filteredOptions.map((option: any) => option.item)).toEqual([jane]);
+
+                byGetter.unmount();
+                byNested.unmount();
+            });
+
             it('원시값 옵션에서는 extraKeys를 무시하고 label로만 검색한다', async () => {
                 // given, when
                 const wrapper = await searchOptions(

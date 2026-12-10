@@ -124,10 +124,10 @@ interface VsSearchInputStyleSet extends VsInputStyleSet {
 
 ## Methods
 
-| Method   | Parameters     | Description                                                 |
-| -------- | -------------- | ----------------------------------------------------------- |
-| `match`  | `text: string` | Returns `true` if the text matches the current search query |
-| `select` | -              | Selects all text in the input                               |
-| `focus`  | -              | Focuses the input                                           |
-| `blur`   | -              | Blurs the input                                             |
-| `clear`  | -              | Clears the search text                                      |
+| Method   | Parameters                 | Description                                                                                                    |
+| -------- | -------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `match`  | `text: string \| string[]` | Returns `true` if the text matches the current search query. With an array, returns `true` if any item matches |
+| `select` | -                          | Selects all text in the input                                                                                  |
+| `focus`  | -                          | Focuses the input                                                                                              |
+| `blur`   | -                          | Blurs the input                                                                                                |
+| `clear`  | -                          | Clears the search text                                                                                         |

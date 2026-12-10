@@ -497,6 +497,50 @@ describe('VsSearchInput', () => {
             expect(result1).toBe(true);
             expect(result2).toBe(false);
         });
+
+        it('배열을 전달하면 하나라도 일치할 때 true를 반환해야 한다', async () => {
+            // given
+            const wrapper = mount(VsSearchInput);
+            await nextTick();
+            await wrapper.find('input').setValue('vip');
+            vi.advanceTimersByTime(400);
+            await nextTick();
+
+            // when, then
+            expect(wrapper.vm.match(['Alice', 'VIP member'])).toBe(true);
+            expect(wrapper.vm.match(['Bob', 'normal'])).toBe(false);
+            expect(wrapper.vm.match([])).toBe(false);
+        });
+
+        it('배열을 전달하면 정규식 ^, $가 각 텍스트 기준으로 동작해야 한다', async () => {
+            // given
+            const wrapper = mount(VsSearchInput, { props: { useRegex: true } });
+            await nextTick();
+            await wrapper.find('input').setValue('^jane@');
+            wrapper.vm.isRegexOn = true;
+            vi.advanceTimersByTime(400);
+            await nextTick();
+
+            // when, then
+            expect(wrapper.vm.match(['Jane', 'jane@vlossom.com'])).toBe(true);
+            expect(wrapper.vm.match(['Jane', 'john@vlossom.com'])).toBe(false);
+        });
+
+        it('정규식으로 여러 번 검사해도 이전 검사 결과에 영향을 받지 않아야 한다', async () => {
+            // given
+            const wrapper = mount(VsSearchInput, { props: { useRegex: true } });
+            await nextTick();
+            await wrapper.find('input').setValue('test');
+            wrapper.vm.isRegexOn = true;
+            vi.advanceTimersByTime(400);
+            await nextTick();
+
+            // when, then
+            expect(wrapper.vm.match(['test', 'test'])).toBe(true);
+            expect(wrapper.vm.match(['no', 'test'])).toBe(true);
+            expect(wrapper.vm.match('test')).toBe(true);
+            expect(wrapper.vm.match('test')).toBe(true);
+        });
     });
 
     describe('match 메서드 - debounce', () => {

@@ -308,7 +308,6 @@ export default defineComponent({
 
         const { isUsingSearch, searchProps, extraKeys } = useSelectSearch(search);
 
-        // 필드를 이어 붙이지 않고 따로 검사해야 정규식 ^, $가 각 필드 기준으로 동작한다
         function getOptionSearchTexts(option: OptionItem): string[] {
             if (!option.item || typeof option.item !== 'object') {
                 return [option.label];
@@ -323,7 +322,7 @@ export default defineComponent({
                 return computedOptions.value;
             }
             return computedOptions.value.filter((option) => {
-                return getOptionSearchTexts(option).some((text) => searchInput.match(text));
+                return searchInput.match(getOptionSearchTexts(option));
             });
         });
 

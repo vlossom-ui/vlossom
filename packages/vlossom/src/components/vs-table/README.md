@@ -62,7 +62,7 @@ const items = [
 
 ### Search Scope
 
-Search matches against the values rendered in the table body, so a column's `transform` result is searched exactly as it is displayed. Two options adjust that scope:
+Search matches against the values rendered in the table body, so a column's `transform` result is searched exactly as it is displayed. A row matches when any one cell or extra key matches; values are not joined across cells, so regex anchors like `^` and `$` apply to each cell. Two options adjust that scope:
 
 - `skipSearch` on a column excludes a rendered column from the search.
 - `search.extraKeys` adds item fields that no column renders — useful when a slot pulls the value into another cell, or when you want to filter on hidden metadata.
