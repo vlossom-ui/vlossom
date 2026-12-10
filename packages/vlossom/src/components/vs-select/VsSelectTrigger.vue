@@ -48,7 +48,7 @@
             v-if="renderClearButton"
             type="button"
             class="vs-select-clear-button"
-            :aria-label="formatMessage(optionMessages.VS_ARIA_SELECT_CLEAR)"
+            :aria-label="getMessage('VS_ARIA_SELECT_CLEAR')"
             @click.stop="$emit('clear')"
         >
             <XIcon class="vs-select-clear-icon" />
@@ -95,7 +95,7 @@ export default defineComponent({
     },
     emits: ['click', 'deselect', 'clear', 'focus', 'blur'],
     setup(props) {
-        const { optionMessages, formatMessage } = useMessages();
+        const { getMessage } = useMessages();
         const { isEmpty, selectedOptions, state, noClear, disabled, readonly, loading, styleSet } = toRefs(props);
 
         const triggerRef: TemplateRef<HTMLElement> = useTemplateRef('triggerRef');
@@ -146,8 +146,7 @@ export default defineComponent({
             triggerClassObj,
             componentStyleSet,
             chipStyleSet,
-            optionMessages,
-            formatMessage,
+            getMessage,
             componentInlineStyle,
             focus,
             blur,

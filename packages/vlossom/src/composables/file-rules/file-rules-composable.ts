@@ -7,11 +7,11 @@ export function useFileRules(
     max: Ref<number | string>,
     min: Ref<number | string>,
 ) {
-    const { optionMessages, formatMessage } = useMessages();
+    const { getMessage } = useMessages();
 
     function requiredCheck(files: File[]): string {
         if (required.value && files.length === 0) {
-            return formatMessage(optionMessages.value.VS_VALIDATION_REQUIRED);
+            return getMessage('VS_VALIDATION_REQUIRED');
         }
 
         return '';
@@ -20,7 +20,7 @@ export function useFileRules(
     function maxCheck(files: File[]): string {
         const limit = Number(max.value);
         if (files.length > limit) {
-            return formatMessage(optionMessages.value.VS_VALIDATION_FILE_MAX, { value: max.value });
+            return getMessage('VS_VALIDATION_FILE_MAX', { value: max.value });
         }
 
         return '';
@@ -29,7 +29,7 @@ export function useFileRules(
     function minCheck(files: File[]): string {
         const limit = Number(min.value);
         if (files.length < limit) {
-            return formatMessage(optionMessages.value.VS_VALIDATION_FILE_MIN, { value: min.value });
+            return getMessage('VS_VALIDATION_FILE_MIN', { value: min.value });
         }
 
         return '';
@@ -63,7 +63,7 @@ export function useFileRules(
             });
 
             if (invalidFiles.length > 0) {
-                return formatMessage(optionMessages.value.VS_VALIDATION_FILE_TYPE, { value: acceptedTypes.join(', ') });
+                return getMessage('VS_VALIDATION_FILE_TYPE', { value: acceptedTypes.join(', ') });
             }
         }
 

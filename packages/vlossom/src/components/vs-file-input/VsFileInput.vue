@@ -72,7 +72,7 @@
                 v-if="!noClear && hasValue && !computedReadonly && !computedDisabled"
                 type="button"
                 class="vs-file-input-clear"
-                :aria-label="formatMessage(optionMessages.VS_ARIA_FILE_INPUT_CLEAR)"
+                :aria-label="getMessage('VS_ARIA_FILE_INPUT_CLEAR')"
                 tabindex="-1"
                 @click.prevent.stop="clear"
             >
@@ -151,7 +151,7 @@ export default defineComponent({
     },
     emits: ['update:modelValue', 'update:changed', 'update:valid', 'change', 'focus', 'blur', 'clear'],
     setup(props, { emit }) {
-        const { optionMessages, formatMessage } = useMessages();
+        const { getMessage } = useMessages();
         const {
             colorScheme,
             styleSet,
@@ -303,8 +303,7 @@ export default defineComponent({
             computedDisabled,
             computedReadonly,
             computedState,
-            optionMessages,
-            formatMessage,
+            getMessage,
             sizeClass,
             shake,
             stateBoxClasses,

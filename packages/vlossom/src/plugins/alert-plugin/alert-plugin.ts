@@ -1,6 +1,6 @@
 import { h, ref, type Component, type Ref } from 'vue';
 import { ALERT_OK, DIALOG_MODAL_SIZE, OVERLAY_CLOSE, VsComponent } from '@/declaration';
-import { useOverlayCallbackStore, useOptionsStore } from '@/stores';
+import { useOverlayCallbackStore } from '@/stores';
 import { useMessages, useStyleSet } from '@/composables';
 import { VsRender } from '@/components';
 import { vnodeUtils } from './../utils/vnode-utils';
@@ -17,13 +17,8 @@ export function createAlertPlugin(modalPlugin: ModalPlugin): AlertPlugin {
     return {
         open(content: string | Component, options: AlertModalOptions = {}): Promise<void> {
             let modalId = '';
-            const optionsStore = useOptionsStore();
-            const { formatMessage } = useMessages();
-            const {
-                componentProps,
-                okText = formatMessage(optionsStore.messages.value.VS_ALERT_OK),
-                ...modalOptions
-            } = options;
+            const { getMessage } = useMessages();
+            const { componentProps, okText = getMessage('VS_ALERT_OK'), ...modalOptions } = options;
             const { colorScheme, styleSet, escClose = true } = modalOptions;
 
             const baseStyleSet: Ref<Partial<VsAlertStyleSet>> = ref({

@@ -9,7 +9,7 @@ export function useVsInputRules(
     type: Ref<VsInputType>,
     isEmpty: (v: VsInputValueType) => boolean,
 ) {
-    const { optionMessages, formatMessage } = useMessages();
+    const { getMessage } = useMessages();
 
     // emptyValue에 상관없이 min/max가 같은 빈 값 기준으로 동작하도록 정규화
     function normalize(v: VsInputValueType): VsInputValueType {
@@ -21,7 +21,7 @@ export function useVsInputRules(
 
     function requiredCheck(v: VsInputValueType) {
         if (required.value && isEmpty(v)) {
-            return formatMessage(optionMessages.value.VS_VALIDATION_REQUIRED);
+            return getMessage('VS_VALIDATION_REQUIRED');
         }
 
         return '';
@@ -31,11 +31,11 @@ export function useVsInputRules(
         const value = normalize(v);
         const limit = Number(max.value);
         if (type.value === 'number' && typeof value === 'number' && value > limit) {
-            return formatMessage(optionMessages.value.VS_VALIDATION_MAX_VALUE, { value: max.value });
+            return getMessage('VS_VALIDATION_MAX_VALUE', { value: max.value });
         }
 
         if (type.value !== 'number' && typeof value === 'string' && value.length > limit) {
-            return formatMessage(optionMessages.value.VS_VALIDATION_MAX_LENGTH, { value: max.value });
+            return getMessage('VS_VALIDATION_MAX_LENGTH', { value: max.value });
         }
 
         return '';
@@ -45,11 +45,11 @@ export function useVsInputRules(
         const value = normalize(v);
         const limit = Number(min.value);
         if (type.value === 'number' && typeof value === 'number' && value < limit) {
-            return formatMessage(optionMessages.value.VS_VALIDATION_MIN_VALUE, { value: min.value });
+            return getMessage('VS_VALIDATION_MIN_VALUE', { value: min.value });
         }
 
         if (type.value !== 'number' && typeof value === 'string' && value.length < limit) {
-            return formatMessage(optionMessages.value.VS_VALIDATION_MIN_LENGTH, { value: min.value });
+            return getMessage('VS_VALIDATION_MIN_LENGTH', { value: min.value });
         }
 
         return '';

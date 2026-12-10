@@ -158,4 +158,4 @@ export interface OptionItem {
 }
 
 export type MessageParams = Record<string, string | number>;
-export type VlossomMessage = string | ((params: MessageParams) => string);
+export type VlossomMessage<P = MessageParams> = string | ((params: P) => string);

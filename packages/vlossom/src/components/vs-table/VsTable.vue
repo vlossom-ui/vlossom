@@ -98,7 +98,7 @@
                                 <template v-else>
                                     <BanIcon class="vs-table-no-data-icon" />
                                     <p class="vs-table-no-data-text">
-                                        {{ formatMessage(optionMessages.VS_TABLE_NO_DATA) }}
+                                        {{ getMessage('VS_TABLE_NO_DATA') }}
                                     </p>
                                 </template>
                             </div>
@@ -337,7 +337,7 @@ export default defineComponent({
             pageSize: rawPageSize,
         } = toRefs(props);
 
-        const { optionMessages, formatMessage } = useMessages();
+        const { getMessage } = useMessages();
         const { colorSchemeClass, computedColorScheme } = useColorScheme(componentName, colorScheme);
         const { componentStyleSet, componentInlineStyle } = useStyleSet<VsTableStyleSet>(
             componentName,
@@ -581,8 +581,7 @@ export default defineComponent({
 
         return {
             DEFAULT_SORTABLE_OPTIONS,
-            optionMessages,
-            formatMessage,
+            getMessage,
             colorSchemeClass,
             computedColorScheme,
             componentStyleSet,

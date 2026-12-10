@@ -8,10 +8,10 @@ export function useVsTextareaRules(
     min: Ref<number | string>,
     isEmpty: (v: VsTextareaValueType) => boolean,
 ) {
-    const { optionMessages, formatMessage } = useMessages();
+    const { getMessage } = useMessages();
     function requiredCheck(v: VsTextareaValueType) {
         if (required.value && isEmpty(v)) {
-            return formatMessage(optionMessages.value.VS_VALIDATION_REQUIRED);
+            return getMessage('VS_VALIDATION_REQUIRED');
         }
 
         return '';
@@ -21,7 +21,7 @@ export function useVsTextareaRules(
         const value = isEmpty(v) ? '' : v;
         const limit = Number(max.value);
         if (typeof value === 'string' && value.length > limit) {
-            return formatMessage(optionMessages.value.VS_VALIDATION_MAX_LENGTH, { value: max.value });
+            return getMessage('VS_VALIDATION_MAX_LENGTH', { value: max.value });
         }
 
         return '';
@@ -31,7 +31,7 @@ export function useVsTextareaRules(
         const value = isEmpty(v) ? '' : v;
         const limit = Number(min.value);
         if (typeof value === 'string' && value.length < limit) {
-            return formatMessage(optionMessages.value.VS_VALIDATION_MIN_LENGTH, { value: min.value });
+            return getMessage('VS_VALIDATION_MIN_LENGTH', { value: min.value });
         }
 
         return '';
