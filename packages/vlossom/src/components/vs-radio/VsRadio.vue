@@ -50,7 +50,6 @@
 import {
     computed,
     defineComponent,
-    nextTick,
     ref,
     toRefs,
     watch,
@@ -196,10 +195,11 @@ export default defineComponent({
         }
 
         // click을 preventDefault해 beforeChange 거부 시 네이티브 checked가 먼저 바뀌지 않게 하고, 실제 상태는 값 기준으로 맞춘다
+        // 브라우저는 click dispatch가 끝난 뒤 checked를 되돌리므로, 마이크로태스크(nextTick)가 아닌 다음 태스크에서 맞춰야 한다
         watch(
             isChecked,
             (value) => {
-                nextTick(() => {
+                setTimeout(() => {
                     if (radioRef.value) {
                         radioRef.value.checked = value;
                     }

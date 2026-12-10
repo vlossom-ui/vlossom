@@ -286,6 +286,7 @@ describe('VsRadioSet', () => {
     describe('before change', () => {
         afterEach(() => {
             vi.restoreAllMocks();
+            vi.useRealTimers();
         });
 
         it('beforeChange 함수에 from, to, optionValue 인자가 전달된다', async () => {
@@ -335,6 +336,38 @@ describe('VsRadioSet', () => {
             expect(updateModelValueEvent).toHaveLength(1);
             expect(updateModelValueEvent?.[0][0]).toBe('B');
             expect(wrapper.props('modelValue')).toBe('B');
+        });
+
+        it.each([
+            ['beforeChange가 없으면', undefined],
+            ['beforeChange가 Promise<true>를 반환하면', () => Promise.resolve(true)],
+        ])('%s 클릭한 라디오의 네이티브 checked 상태도 바뀐다', async (_, beforeChange) => {
+            // given
+            vi.useFakeTimers({ toFake: ['setTimeout'] });
+            const wrapper: VueWrapper<InstanceType<typeof VsRadioSet>> = mount(VsRadioSet, {
+                props: {
+                    options: ['A', 'B'],
+                    modelValue: 'A',
+                    beforeChange,
+                    'onUpdate:modelValue': (value: any) => wrapper.setProps({ modelValue: value }),
+                } as any,
+                attachTo: document.body,
+            });
+            await nextTick();
+            const [radioA, radioB] = wrapper.findAll('input').map((input) => input.element as HTMLInputElement);
+
+            // when
+            radioB.click();
+            await flushPromises();
+            // 실제 브라우저는 마이크로태스크 처리 후 preventDefault된 click의 checked를 되돌린다
+            radioA.checked = true;
+            vi.runAllTimers();
+
+            // then
+            expect(wrapper.props('modelValue')).toBe('B');
+            expect(radioA.checked).toBe(false);
+            expect(radioB.checked).toBe(true);
+            wrapper.unmount();
         });
 
         it('beforeChange가 false를 반환하면 클릭한 라디오가 체크되지 않고 기존 선택이 유지된다', async () => {

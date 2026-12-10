@@ -428,6 +428,7 @@ describe('VsSwitch', () => {
     describe('before change', () => {
         afterEach(() => {
             vi.restoreAllMocks();
+            vi.useRealTimers();
         });
 
         it('beforeChange 함수에 from, to 인자가 전달된다', async () => {
@@ -484,6 +485,32 @@ describe('VsSwitch', () => {
 
             // then
             expect(input.checked).toBe(false);
+            wrapper.unmount();
+        });
+
+        it.each([
+            ['beforeChange가 없으면', undefined],
+            ['beforeChange가 Promise<true>를 반환하면', () => Promise.resolve(true)],
+        ])('%s 클릭 후 네이티브 checked 상태도 켜진다', async (_, beforeChange) => {
+            // given
+            vi.useFakeTimers({ toFake: ['setTimeout'] });
+            const wrapper = mount(VsSwitch, {
+                props: { modelValue: false, beforeChange },
+                attachTo: document.body,
+            });
+            await nextTick();
+            const input = wrapper.find('input').element as HTMLInputElement;
+
+            // when
+            input.click();
+            await flushPromises();
+            // 실제 브라우저는 마이크로태스크 처리 후 preventDefault된 click의 checked를 되돌린다
+            input.checked = false;
+            vi.runAllTimers();
+
+            // then
+            expect(wrapper.vm.isChecked).toBe(true);
+            expect(input.checked).toBe(true);
             wrapper.unmount();
         });
 
