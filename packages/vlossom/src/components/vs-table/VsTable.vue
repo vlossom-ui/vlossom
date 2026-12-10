@@ -155,7 +155,6 @@ import type {
     VsTableItem,
     VsTableItemKey,
     VsTablePaginationOptions,
-    VsTableSearchOptions,
     VsTableStyleSet,
 } from './types';
 import { DEFAULT_SORTABLE_OPTIONS, VS_TABLE_HEADER_SLOT_PREFIXES, VS_TABLE_ITEM_SLOT_PREFIXES } from './constants';
@@ -198,7 +197,7 @@ export default defineComponent({
     props: {
         ...getColorSchemeProps(),
         ...getStyleSetProps<VsTableStyleSet>(),
-        ...getSearchProps<VsTableSearchOptions>(),
+        ...getSearchProps(),
         columns: {
             type: Array as PropType<VsTableColumnDef[] | string[]>,
             default: () => [],

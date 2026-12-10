@@ -221,7 +221,7 @@ const selectedItems = ref([]);
 | `pagination`    | `boolean \| VsTablePaginationOptions`          | `false`  | 페이지네이션 활성화                                                                                                  |
 | `primary`       | `boolean`                                      | `false`  | 헤더에 primary 색상 적용                                                                                             |
 | `responsive`    | `boolean`                                      | `false`  | 테이블 너비가 `sm` [브레이크포인트](../vs-responsive/README.md#breakpoints) 미만이면 각 행을 세로로 쌓아 표시        |
-| `search`        | `boolean \| VsTableSearchOptions`              | `false`  | 내장 검색 활성화                                                                                                     |
+| `search`        | `boolean \| SearchOptions`                     | `false`  | 내장 검색 활성화                                                                                                     |
 | `selectable`    | `boolean \| (item, index?, items?) => boolean` | `false`  | 행 선택 활성화                                                                                                       |
 | `selectedItems` | `VsTableItem[]`                                | `[]`     | 선택된 행, v-model                                                                                                   |
 | `serverMode`    | `boolean`                                      | `false`  | 서버 사이드 페이지네이션 모드                                                                                        |
@@ -250,11 +250,11 @@ interface VsTableStyleSet extends CSSProperties {
 
 type VsTableItemKey<I = VsTableItem> = VsTableColumnKey<I> | ((item: I) => string | number);
 
-interface VsTableSearchOptions<I = VsTableItem> {
+interface SearchOptions {
     useRegex?: boolean;
     useCaseSensitive?: boolean;
     placeholder?: string;
-    extraKeys?: VsTableColumnKey<I>[];
+    extraKeys?: string[];
 }
 
 interface VsTableColumnDef<I = VsTableItem> {

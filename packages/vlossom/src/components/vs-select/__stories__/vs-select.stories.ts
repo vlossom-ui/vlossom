@@ -140,6 +140,42 @@ export const WithSearchOptions: Story = {
     },
 };
 
+export const WithSearchExtraKeys: Story = {
+    parameters: {
+        docs: {
+            description: {
+                story: 'search.extraKeys로 label 외에 객체 옵션의 다른 필드(점 경로 포함)도 검색합니다.',
+            },
+        },
+    },
+    render: () => ({
+        components: { VsSelect },
+        setup() {
+            const users = [
+                { id: 1, name: 'John Doe', email: 'john@example.com', profile: { team: 'Design' } },
+                { id: 2, name: 'Jane Smith', email: 'jane@example.com', profile: { team: 'Platform' } },
+                { id: 3, name: 'Bob Johnson', email: 'bob@example.com', profile: { team: 'Marketing' } },
+            ];
+            return { users };
+        },
+        template: `
+            <vs-select
+                label="Search by name, email, or team"
+                :options="users"
+                option-label="name"
+                option-value="id"
+                :search="{ extraKeys: ['email', 'profile.team'] }"
+                :model-value="null"
+            >
+                <template #option="{ option }">
+                    <div>{{ option.name }}</div>
+                    <div class="text-sm text-gray-500">{{ option.email }} / {{ option.profile.team }}</div>
+                </template>
+            </vs-select>
+        `,
+    }),
+};
+
 export const WithSelectAll: Story = {
     args: {
         label: 'Multiple with Select All',

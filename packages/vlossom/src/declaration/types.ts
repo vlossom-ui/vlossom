@@ -144,6 +144,7 @@ export interface SearchOptions {
     useRegex?: boolean;
     useCaseSensitive?: boolean;
     placeholder?: string;
+    extraKeys?: string[];
 }
 
 export type SearchProps = boolean | SearchOptions;

@@ -113,15 +113,16 @@ const size = stringUtil.toStringSize(100); // '100px'
 
 ### stringUtil
 
-| 카테고리   | 메서드             | 파라미터                    | 설명                                                                                                            |
-| ---------- | ------------------ | --------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| stringUtil | `createID`         | `size?: number` (기본값 10) | 주어진 길이의 무작위 알파벳 문자열 ID를 생성합니다. ID는 숫자로 시작하지 않습니다.                              |
-| stringUtil | `convertToString`  | `value: any`                | 임의의 값을 문자열로 변환합니다. 객체는 `JSON.stringify`로 직렬화되고, 다른 타입은 `String()`을 사용합니다.     |
-| stringUtil | `toStringSize`     | `value: number \| string`   | 순수한 숫자를 픽셀 문자열로 변환합니다 (예: `100` → `'100px'`). 기존 단위가 있는 문자열은 그대로 반환됩니다.    |
-| stringUtil | `toFileSizeFormat` | `bytes: number`             | 바이트 수를 사람이 읽기 쉬운 문자열로 포맷합니다 (예: `1024` → `'1 KB'`).                                       |
-| stringUtil | `hash`             | `str: string`               | `vs-` 접두사가 붙은 짧은 결정론적 해시 문자열을 계산합니다 (base-36 인코딩).                                    |
-| stringUtil | `kebabCase`        | _(change-case에서 가져옴)_  | 문자열을 kebab-case로 변환합니다 (예: `'fooBar'` → `'foo-bar'`).                                                |
-| stringUtil | `sanitizeHtml`     | `html: string`              | HTML 문자열에서 XSS 위험 요소(script, 이벤트 핸들러 속성, `javascript:` URL)를 제거한 HTML 문자열을 반환합니다. |
+| 카테고리   | 메서드             | 파라미터                    | 설명                                                                                                                                                                          |
+| ---------- | ------------------ | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| stringUtil | `createID`         | `size?: number` (기본값 10) | 주어진 길이의 무작위 알파벳 문자열 ID를 생성합니다. ID는 숫자로 시작하지 않습니다.                                                                                            |
+| stringUtil | `convertToString`  | `value: any`                | 임의의 값을 문자열로 변환합니다. 객체는 `JSON.stringify`로 직렬화되고, 다른 타입은 `String()`을 사용합니다.                                                                   |
+| stringUtil | `toStringSize`     | `value: number \| string`   | 순수한 숫자를 픽셀 문자열로 변환합니다 (예: `100` → `'100px'`). 기존 단위가 있는 문자열은 그대로 반환됩니다.                                                                  |
+| stringUtil | `toFileSizeFormat` | `bytes: number`             | 바이트 수를 사람이 읽기 쉬운 문자열로 포맷합니다 (예: `1024` → `'1 KB'`).                                                                                                     |
+| stringUtil | `hash`             | `str: string`               | `vs-` 접두사가 붙은 짧은 결정론적 해시 문자열을 계산합니다 (base-36 인코딩).                                                                                                  |
+| stringUtil | `kebabCase`        | _(change-case에서 가져옴)_  | 문자열을 kebab-case로 변환합니다 (예: `'fooBar'` → `'foo-bar'`).                                                                                                              |
+| stringUtil | `sanitizeHtml`     | `html: string`              | HTML 문자열에서 XSS 위험 요소(script, 이벤트 핸들러 속성, `javascript:` URL)를 제거한 HTML 문자열을 반환합니다.                                                               |
+| stringUtil | `toSearchText`     | `value: unknown`            | 값을 검색용 텍스트로 변환합니다. 객체, 배열, `Map`, `Set`의 중첩된 값은 공백으로 이어 붙이고, `Date`는 ISO 문자열로, `null`·`undefined`·함수·바이너리 값은 `''`로 변환합니다. |
 
 ## 주의사항
 

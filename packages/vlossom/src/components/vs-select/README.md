@@ -48,6 +48,34 @@ const options = ['Apple', 'Banana', 'Cherry'];
 </template>
 ```
 
+Search matches the option label by default. Use `search.extraKeys` to also match other fields of object options — useful when the `option` slot shows values that are not part of the label.
+
+```html live
+<template>
+    <vs-select
+        v-model="selected"
+        :options="options"
+        option-label="name"
+        option-value="id"
+        :search="{ extraKeys: ['email', 'profile.team'] }"
+        label="Search by name, email, or team"
+    >
+        <template #option="{ option }">{{ option.name }} ({{ option.email }} / {{ option.profile.team }})</template>
+    </vs-select>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const selected = ref(null);
+const options = [
+    { id: 1, name: 'Alice', email: 'alice@vlossom.com', profile: { team: 'Design' } },
+    { id: 2, name: 'Bob', email: 'bob@vlossom.com', profile: { team: 'Platform' } },
+];
+</script>
+```
+
+Keys accept dot paths (`'profile.team'`). When a key points at an object or array, every nested value inside it is searched. Only the listed keys are searched, and `extraKeys` is ignored for primitive options.
+
 ### Focus Placeholder
 
 Show a different placeholder while the select is focused or open. It falls back to `placeholder` otherwise.
@@ -131,7 +159,7 @@ When there is no option to show — because `options` is empty or the search key
 | `groupOrder`       | `string[]`                                                             | `[]`                      | -        | Order of groups                                                                                     |
 | `min`              | `number \| string`                                                     | `0`                       | -        | Minimum number of selections (multiple mode)                                                        |
 | `max`              | `number \| string`                                                     | `Number.MAX_SAFE_INTEGER` | -        | Maximum number of selections (multiple mode)                                                        |
-| `search`           | `boolean \| SearchProps`                                               | `false`                   | -        | Enables built-in search                                                                             |
+| `search`           | `boolean \| SearchOptions`                                             | `false`                   | -        | Enables built-in search                                                                             |
 | `closableChips`    | `boolean`                                                              | `false`                   | -        | Shows a close button on selected chips (hidden while disabled or readonly)                          |
 | `collapseChips`    | `boolean`                                                              | `false`                   | -        | Collapses selected chips into a count display                                                       |
 | `emptyValue`       | `any`                                                                  | -                         | -        | Value used when nothing is selected. Defaults to `null` (`[]` in multiple mode)                     |
@@ -159,6 +187,13 @@ interface VsSelectStyleSet extends CSSProperties {
         $focused?: CSSProperties;
         $selected?: CSSProperties;
     };
+}
+
+interface SearchOptions {
+    useRegex?: boolean;
+    useCaseSensitive?: boolean;
+    placeholder?: string;
+    extraKeys?: string[];
 }
 ```
 

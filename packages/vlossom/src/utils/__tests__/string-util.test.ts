@@ -183,4 +183,41 @@ describe('string-util', () => {
             expect(stringUtil.sanitizeHtml('<a href="javascript:alert(1)">링크</a>')).toBe('<a>링크</a>');
         });
     });
+
+    describe('toSearchText', () => {
+        it('원시값은 문자열로 변환한다', () => {
+            expect(stringUtil.toSearchText('hello')).toBe('hello');
+            expect(stringUtil.toSearchText(0)).toBe('0');
+            expect(stringUtil.toSearchText(false)).toBe('false');
+        });
+
+        it('null, undefined, 함수는 빈 문자열로 변환한다', () => {
+            expect(stringUtil.toSearchText(null)).toBe('');
+            expect(stringUtil.toSearchText(undefined)).toBe('');
+            expect(stringUtil.toSearchText(() => 'value')).toBe('');
+        });
+
+        it('객체와 배열은 중첩된 값까지 공백으로 이어 붙인다', () => {
+            expect(stringUtil.toSearchText({ name: 'John', profile: { tags: ['ui', 'ux'], memo: null } })).toBe(
+                'John ui ux',
+            );
+        });
+
+        it('Map과 Set은 값을 순회한다', () => {
+            expect(stringUtil.toSearchText(new Map([['key', 'value']]))).toBe('value');
+            expect(stringUtil.toSearchText(new Set(['a', 'b']))).toBe('a b');
+        });
+
+        it('Date는 ISO 문자열로 변환하고 바이너리 값은 무시한다', () => {
+            const date = new Date('2026-01-01T00:00:00.000Z');
+            expect(stringUtil.toSearchText(date)).toBe('2026-01-01T00:00:00.000Z');
+            expect(stringUtil.toSearchText(new Uint8Array([1, 2]))).toBe('');
+        });
+
+        it('순환 참조가 있어도 무한 루프 없이 변환한다', () => {
+            const obj: Record<string, unknown> = { name: 'loop' };
+            obj.self = obj;
+            expect(stringUtil.toSearchText(obj)).toBe('loop');
+        });
+    });
 });
