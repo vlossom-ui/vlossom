@@ -2,7 +2,49 @@ import { describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 import { useOptionLabelValue } from './../option-label-value-composable';
 
+class User {
+    constructor(
+        public id: number,
+        public name: string,
+    ) {}
+
+    get displayName() {
+        return `${this.name} (#${this.id})`;
+    }
+}
+
 describe('useInputOption', () => {
+    describe('class instance 옵션', () => {
+        it('optionLabel, optionValue로 속성과 getter 값을 읽는다', () => {
+            // given
+            const { getOptionLabel, getOptionValue } = useOptionLabelValue(ref('displayName'), ref('id'));
+            const user = new User(1, 'Jane');
+
+            // when, then
+            expect(getOptionLabel(user)).toBe('Jane (#1)');
+            expect(getOptionValue(user)).toBe(1);
+        });
+
+        it('optionValue가 원시값이면 그 값으로 키를 만든다', () => {
+            // given
+            const { getOptionKey } = useOptionLabelValue(ref('name'), ref('id'));
+
+            // when, then
+            expect(getOptionKey(new User(1, 'Jane'))).toBe('number:1');
+            expect(getOptionKey(new User(2, 'John'))).toBe('number:2');
+        });
+
+        it('optionValue가 없으면 instance마다 다른 키를 가진다', () => {
+            // given
+            const { getOptionKey } = useOptionLabelValue(ref('name'), ref(''));
+            const jane = new User(1, 'Jane');
+
+            // when, then
+            expect(getOptionKey(jane)).toBe(getOptionKey(jane));
+            expect(getOptionKey(jane)).not.toBe(getOptionKey(new User(2, 'John')));
+        });
+    });
+
     describe('getOptionLabel', () => {
         describe('문자열 옵션', () => {
             it('문자열 옵션의 라벨을 반환한다', () => {

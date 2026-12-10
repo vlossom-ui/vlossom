@@ -303,6 +303,37 @@ describe('VsSelect', () => {
             expect(wrapper.vm.filteredOptions[0].value).toBe(1);
         });
 
+        it('class instance 옵션도 optionLabel, optionValue로 렌더링하고 선택할 수 있다', async () => {
+            // given
+            class Product {
+                constructor(
+                    public id: number,
+                    public name: string,
+                ) {}
+
+                get displayName() {
+                    return `${this.name} #${this.id}`;
+                }
+            }
+            const wrapper = mount(VsSelect, {
+                props: {
+                    options: [new Product(1, 'Apple'), new Product(2, 'Banana')],
+                    optionLabel: 'displayName',
+                    optionValue: 'id',
+                    multiple: true,
+                    modelValue: [],
+                },
+            });
+
+            // when
+            await wrapper.setProps({ modelValue: [2] });
+
+            // then
+            expect(wrapper.vm.filteredOptions.map((option: any) => option.label)).toEqual(['Apple #1', 'Banana #2']);
+            expect(new Set(wrapper.vm.filteredOptions.map((option: any) => option.id)).size).toBe(2);
+            expect(wrapper.vm.selectedOptions.map((option: any) => option.label)).toEqual(['Banana #2']);
+        });
+
         it('빈 배열 옵션을 전달하면 표시할 옵션이 없다', () => {
             // given
             const wrapper = mount(VsSelect, {
@@ -782,9 +813,8 @@ describe('VsSelect', () => {
                         return `${this.name.toLowerCase()}@vlossom.com`;
                     }
                 }
-                const jane = new User(2, 'Jane', { team: 'Platform' });
                 const props = {
-                    options: [new User(1, 'John', { team: 'Design' }), jane],
+                    options: [new User(1, 'John', { team: 'Design' }), new User(2, 'Jane', { team: 'Platform' })],
                     search: { extraKeys: ['email', 'profile.team'] },
                 };
 
@@ -793,9 +823,8 @@ describe('VsSelect', () => {
                 const byNested = await searchOptions(props, 'Platform');
 
                 // then
-                expect(byGetter.vm.filteredOptions.map((option: any) => option.item)).toEqual([jane]);
-                expect(byNested.vm.filteredOptions.map((option: any) => option.item)).toEqual([jane]);
-
+                expect(byGetter.vm.filteredOptions.map((option: any) => option.label)).toEqual(['Jane']);
+                expect(byNested.vm.filteredOptions.map((option: any) => option.label)).toEqual(['Jane']);
                 byGetter.unmount();
                 byNested.unmount();
             });
