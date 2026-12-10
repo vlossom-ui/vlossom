@@ -74,7 +74,7 @@ const options = [
 </script>
 ```
 
-Keys accept dot paths (`'profile.team'`). When a key points at an object or array, every nested value inside it is searched. Only the listed keys are searched, and `extraKeys` is ignored for primitive options.
+Keys accept dot paths (`'profile.team'`). When a key points at an object or array, every nested value inside it is searched. An option matches when its label or any listed key's value matches, so regex anchors like `^` and `$` apply to each field. Only the listed keys are searched, and `extraKeys` is ignored for primitive options.
 
 ### Focus Placeholder
 

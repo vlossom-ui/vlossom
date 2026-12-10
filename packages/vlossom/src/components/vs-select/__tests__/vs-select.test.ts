@@ -673,7 +673,7 @@ describe('VsSelect', () => {
                 { id: 2, name: 'Jane', email: 'jane@vlossom.com', profile: { team: 'Platform', tags: ['infra'] } },
             ];
 
-            async function searchOptions(props: Record<string, any>, keyword: string) {
+            async function searchOptions(props: Record<string, any>, keyword: string, regex = false) {
                 const wrapper = mount(VsSelect, {
                     attachTo: document.body,
                     props: { modelValue: null, optionLabel: 'name', optionValue: 'id', ...props },
@@ -683,6 +683,10 @@ describe('VsSelect', () => {
                 vi.advanceTimersByTime(100);
                 await nextTick();
 
+                if (regex) {
+                    (wrapper.vm.searchInputRef as any).isRegexOn = true;
+                    await nextTick();
+                }
                 (wrapper.vm.searchInputRef as any).onInputChange(keyword);
                 vi.advanceTimersByTime(400);
                 await nextTick();
@@ -749,6 +753,20 @@ describe('VsSelect', () => {
                 expect(wrapper.vm.filteredOptions.map((option: any) => option.label)).toEqual(['Jane']);
 
                 wrapper.unmount();
+            });
+
+            it('정규식 모드에서 ^, $는 label과 extraKeys 값 각각을 기준으로 동작한다', async () => {
+                // given, when
+                const props = { options: users, search: { extraKeys: ['email'] } };
+                const startOfEmail = await searchOptions(props, '^jane@', true);
+                const wholeLabel = await searchOptions(props, '^John$', true);
+
+                // then
+                expect(startOfEmail.vm.filteredOptions.map((option: any) => option.label)).toEqual(['Jane']);
+                expect(wholeLabel.vm.filteredOptions.map((option: any) => option.label)).toEqual(['John']);
+
+                startOfEmail.unmount();
+                wholeLabel.unmount();
             });
 
             it('원시값 옵션에서는 extraKeys를 무시하고 label로만 검색한다', async () => {

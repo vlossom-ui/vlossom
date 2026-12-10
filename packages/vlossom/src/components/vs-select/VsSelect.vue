@@ -308,20 +308,22 @@ export default defineComponent({
 
         const { isUsingSearch, searchProps, extraKeys } = useSelectSearch(search);
 
-        function getOptionSearchText(option: OptionItem): string {
+        // 필드를 이어 붙이지 않고 따로 검사해야 정규식 ^, $가 각 필드 기준으로 동작한다
+        function getOptionSearchTexts(option: OptionItem): string[] {
             if (!option.item || typeof option.item !== 'object') {
-                return option.label;
+                return [option.label];
             }
             const extraTexts = extraKeys.value.map((key) => stringUtil.toSearchText(objectUtil.get(option.item, key)));
-            return [option.label, ...extraTexts].filter(Boolean).join(' ');
+            return [option.label, ...extraTexts.filter(Boolean)];
         }
 
         const filteredOptions: ComputedRef<OptionItem[]> = computed(() => {
-            if (!searchInputRef.value) {
+            const searchInput = searchInputRef.value;
+            if (!searchInput) {
                 return computedOptions.value;
             }
             return computedOptions.value.filter((option) => {
-                return searchInputRef.value?.match(getOptionSearchText(option));
+                return getOptionSearchTexts(option).some((text) => searchInput.match(text));
             });
         });
 
