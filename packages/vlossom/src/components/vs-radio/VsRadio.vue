@@ -80,7 +80,7 @@ export default defineComponent({
     emits: ['update:modelValue', 'update:changed', 'update:valid', 'change', 'toggle', 'focus', 'blur', 'clear'],
     // expose: ['clear', 'reset', 'validate', 'focus', 'blur'],
     setup(props, { emit }) {
-        const { optionMessages } = useMessages();
+        const { getMessage } = useMessages();
         const {
             beforeChange,
             checked,
@@ -118,7 +118,7 @@ export default defineComponent({
             }
 
             const isEmpty = value === null || value === undefined || objectUtil.isEqual(value, emptyValue.value);
-            return isEmpty ? optionMessages.value.VS_VALIDATION_REQUIRED : '';
+            return isEmpty ? getMessage('VS_VALIDATION_REQUIRED') : '';
         }
 
         const {

@@ -14,17 +14,17 @@ export function useTablePaginationComposable(
         updatePageSize: (pageSize: number) => void;
     },
 ) {
-    const { optionMessages, formatMessage } = useMessages();
+    const { getMessage } = useMessages();
 
     const internalPage = ref(0);
     const internalPageSize: Ref<number | null> = ref(null);
 
     function toPageSizeOption(pageSize: number): VsTablePageSizeOption {
         if (pageSize === DEFAULT_PAGE_SIZE_ALL) {
-            return { label: formatMessage(optionMessages.value.VS_TABLE_PAGE_SIZE_ALL), value: DEFAULT_PAGE_SIZE_ALL };
+            return { label: getMessage('VS_TABLE_PAGE_SIZE_ALL'), value: DEFAULT_PAGE_SIZE_ALL };
         }
         return {
-            label: formatMessage(optionMessages.value.VS_TABLE_PAGE_SIZE_ITEMS, { size: pageSize }),
+            label: getMessage('VS_TABLE_PAGE_SIZE_ITEMS', { size: pageSize }),
             value: pageSize,
         };
     }

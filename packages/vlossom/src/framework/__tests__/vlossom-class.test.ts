@@ -243,6 +243,24 @@ describe('Vlossom class', () => {
         });
     });
 
+    describe('messages 옵션', () => {
+        it('기본값이 문자열인 키에 함수를, 함수인 키에 문자열을 넣어 오버라이드할 수 있다', () => {
+            // given
+            const messages: VlossomOptions['messages'] = {
+                VS_ALERT_OK: () => 'Okay',
+                VS_VALIDATION_MAX_LENGTH: 'too long',
+            };
+
+            // when
+            vlossom = new Vlossom({ ...createDefaultOptions(), messages });
+
+            // then
+            expect(vlossom.messages.VS_VALIDATION_MAX_LENGTH).toBe('too long');
+            expect((vlossom.messages.VS_ALERT_OK as () => string)()).toBe('Okay');
+            vlossom.resetMessages();
+        });
+    });
+
     describe('storage가 차단된 환경', () => {
         it('localStorage 접근이 예외를 던져도 생성과 테마 토글이 동작한다', () => {
             // given

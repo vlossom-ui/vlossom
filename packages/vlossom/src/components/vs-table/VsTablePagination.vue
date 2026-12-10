@@ -18,7 +18,7 @@
             />
             <span v-if="options.showTotal" class="vs-total-items">
                 {{
-                    formatMessage(optionMessages.VS_TABLE_ITEMS_SUMMARY, {
+                    getMessage('VS_TABLE_ITEMS_SUMMARY', {
                         start: pageStartIndex + 1,
                         end: pageEndIndex,
                         total: totalCount,
@@ -68,13 +68,13 @@ export default defineComponent({
     emits: ['update:page', 'update:pageSize'],
     setup(props) {
         const { options } = toRefs(props);
-        const { optionMessages, formatMessage } = useMessages();
+        const { getMessage } = useMessages();
 
         const pageSizeOptions: ComputedRef<VsTablePageSizeOptions> = computed(
             () => options.value.pageSizeOptions ?? [],
         );
 
-        return { pageSizeOptions, optionMessages, formatMessage };
+        return { pageSizeOptions, getMessage };
     },
 });
 </script>

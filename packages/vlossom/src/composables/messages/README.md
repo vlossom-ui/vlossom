@@ -9,20 +9,20 @@ Reads the global message table (the `messages` option of `createVlossom`) and tu
 ## Feature
 
 - Returns the reactive message table, so overridden messages are reflected immediately
-- `formatMessage` returns a string for both string messages and function messages that take `params`
+- `getMessage` looks up a message by key and returns a string for both string messages and function messages that take `params`
 
 ## Basic Usage
 
 ```html
 <template>
-    <button :aria-label="formatMessage(optionMessages.VS_ARIA_INPUT_CLEAR)">x</button>
-    <span>{{ formatMessage(optionMessages.VS_VALIDATION_MAX_LENGTH, { value: 10 }) }}</span>
+    <button :aria-label="getMessage('VS_ARIA_INPUT_CLEAR')">x</button>
+    <span>{{ getMessage('VS_VALIDATION_MAX_LENGTH', { value: 10 }) }}</span>
 </template>
 
 <script setup>
 import { useMessages } from '@/composables';
 
-const { optionMessages, formatMessage } = useMessages();
+const { getMessage } = useMessages();
 </script>
 ```
 
@@ -34,10 +34,10 @@ const { optionMessages, formatMessage } = useMessages();
 
 ## Return Methods
 
-| Method          | Parameters                                         | Description                                                             |
-| --------------- | -------------------------------------------------- | ----------------------------------------------------------------------- |
-| `formatMessage` | `template: VlossomMessage, params?: MessageParams` | Returns the string itself, or calls the function message with `params`. |
+| Method       | Parameters                                                   | Description                                                                                                                                                                     |
+| ------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getMessage` | `key: VlossomMessageKey, params?: VlossomMessageParams<key>` | Looks up the message for `key` and returns it as a string, calling it with `params` if it is a function. `params` is required only for keys whose default message takes params. |
 
 ## Cautions
 
-- Pass a message through `formatMessage` before rendering it, because a message can be overridden with a function.
+- A message can be overridden with a function, so read it through `getMessage` instead of rendering `optionMessages` values directly.

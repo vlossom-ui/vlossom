@@ -10,7 +10,7 @@
                 v-if="copy"
                 type="button"
                 class="vs-text-wrap-button vs-copy-button"
-                :aria-label="optionMessages.VS_ARIA_TEXT_WRAP_COPY"
+                :aria-label="getMessage('VS_ARIA_TEXT_WRAP_COPY')"
                 @click.stop="copyInnerText"
             >
                 <component
@@ -25,7 +25,7 @@
                 v-if="link"
                 type="button"
                 class="vs-text-wrap-button vs-link-button"
-                :aria-label="optionMessages.VS_ARIA_TEXT_WRAP_LINK"
+                :aria-label="getMessage('VS_ARIA_TEXT_WRAP_LINK')"
                 @click.stop="openLink"
             >
                 <LinkIcon class="vs-icon-container" :style="componentStyleSet.$linkIcon" />
@@ -56,7 +56,7 @@ export default defineComponent({
     },
     emits: ['copied'],
     setup(props, { emit }) {
-        const { optionMessages } = useMessages();
+        const { getMessage } = useMessages();
         const { styleSet, link, width } = toRefs(props);
 
         const baseStyleSet: ComputedRef<VsTextWrapStyleSet> = computed(() => ({}));
@@ -125,7 +125,7 @@ export default defineComponent({
         }
 
         return {
-            optionMessages,
+            getMessage,
             componentStyleSet,
             componentInlineStyle,
             contentText,
