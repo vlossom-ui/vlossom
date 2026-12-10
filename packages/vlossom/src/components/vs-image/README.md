@@ -27,7 +27,7 @@ A component for displaying images with support for lazy loading, fallback images
 
 ### Lazy Loading
 
-Defer image loading until the element enters the viewport.
+Defer image loading until the element comes within 200px of the viewport.
 
 ```html live
 <template>

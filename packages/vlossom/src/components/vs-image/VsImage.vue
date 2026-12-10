@@ -34,6 +34,7 @@ import VsSkeleton from '@/components/vs-skeleton/VsSkeleton.vue';
 import type { VsImageStyleSet } from './types';
 
 const componentName = VsComponent.VsImage;
+const LAZY_ROOT_MARGIN = '200px';
 export default defineComponent({
     name: componentName,
     components: { VsSkeleton, ImageOffIcon },
@@ -111,12 +112,16 @@ export default defineComponent({
 
         if (lazy.value) {
             // Use Intersection Observer for Lazy Load
-            const { pause } = useIntersectionObserver(vsImageRef, (entries) => {
-                if (entries.some((entry) => entry.isIntersecting)) {
-                    isLoaded.value = true;
-                    pause();
-                }
-            });
+            const { pause } = useIntersectionObserver(
+                vsImageRef,
+                (entries) => {
+                    if (entries.some((entry) => entry.isIntersecting)) {
+                        isLoaded.value = true;
+                        pause();
+                    }
+                },
+                { rootMargin: LAZY_ROOT_MARGIN },
+            );
 
             // window is only available after mount (SSR)
             onMounted(() => {
