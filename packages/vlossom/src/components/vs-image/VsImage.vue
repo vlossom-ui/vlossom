@@ -1,12 +1,12 @@
 <template>
-    <div class="vs-image" :style="{ ...styleSetVariables, ...componentInlineStyle }">
+    <div class="vs-image" ref="vsImageRef" :style="{ ...styleSetVariables, ...componentInlineStyle }">
         <vs-skeleton v-if="isLoading && !noSkeleton" :style-set="componentStyleSet.$skeleton">
             <slot name="skeleton" />
         </vs-skeleton>
         <img
+            v-if="computedSrc"
             :class="['vs-image-tag', { 'vs-hidden': isLoading || isNoImage }]"
             :src="computedSrc"
-            :loading="lazy ? 'lazy' : 'eager'"
             :alt
             :style="componentStyleSet.$image"
             @load.stop="onImageLoad"
@@ -21,7 +21,8 @@
 </template>
 
 <script lang="ts">
-import { type ComputedRef, computed, defineComponent, ref, toRefs, watch } from 'vue';
+import { type ComputedRef, computed, defineComponent, onMounted, ref, toRefs, watch } from 'vue';
+import { useIntersectionObserver } from '@vueuse/core';
 import { useStyleSet } from '@/composables';
 import { VsComponent } from '@/declaration';
 import { getStyleSetProps } from '@/props';
@@ -48,7 +49,7 @@ export default defineComponent({
     },
     emits: ['error'],
     setup(props, { emit }) {
-        const { styleSet, src, fallback, width, height } = toRefs(props);
+        const { styleSet, src, fallback, lazy, width, height } = toRefs(props);
 
         const baseStyleSet: ComputedRef<VsImageStyleSet> = computed(() => ({}));
         const additionalStyleSet: ComputedRef<Partial<VsImageStyleSet>> = computed(() => {
@@ -65,25 +66,30 @@ export default defineComponent({
             additionalStyleSet,
         );
 
-        const isLoading = ref(src.value !== '');
-        const isFallback = ref(false);
-        const isNoImage = ref(src.value === '');
+        const vsImageRef = ref(null);
+
+        // an empty src (including null/undefined) is treated as "no image", not as a load failure
+        const isFallback = ref(!src.value && !!fallback.value);
+        const isNoImage = ref(!src.value && !fallback.value);
+        const isLoading = ref(!isNoImage.value);
+        const isLoaded = ref(!lazy.value);
 
         const computedSrc: ComputedRef<string> = computed(() => {
+            if (!isLoaded.value) {
+                return '';
+            }
             if (isFallback.value) {
                 return fallback.value;
             }
 
-            return src.value;
+            return src.value || '';
         });
 
         watch([src, fallback], () => {
-            isFallback.value = false;
-            if (!src.value) {
+            isFallback.value = !src.value && !!fallback.value;
+            isNoImage.value = !src.value && !fallback.value;
+            if (isNoImage.value) {
                 isLoading.value = false;
-                isNoImage.value = true;
-            } else {
-                isNoImage.value = false;
             }
         });
 
@@ -103,11 +109,29 @@ export default defineComponent({
             isNoImage.value = true;
         }
 
+        if (lazy.value) {
+            // Use Intersection Observer for Lazy Load
+            const { pause } = useIntersectionObserver(vsImageRef, (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    isLoaded.value = true;
+                    pause();
+                }
+            });
+
+            // window is only available after mount (SSR)
+            onMounted(() => {
+                if (!('IntersectionObserver' in window)) {
+                    isLoaded.value = true;
+                }
+            });
+        }
+
         return {
             componentStyleSet,
             styleSetVariables,
             componentInlineStyle,
             computedSrc,
+            vsImageRef,
             isLoading,
             isNoImage,
             onImageLoad,
