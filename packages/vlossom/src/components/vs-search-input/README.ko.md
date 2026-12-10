@@ -89,12 +89,12 @@ const filteredItems = computed(() => items.filter(item => searchRef.value?.match
 
 ```typescript
 interface VsSearchInputStyleSet extends VsInputStyleSet {
-    $toggle?: VsToggleStyleSet;
+    $toggle?: VsSelectButtonStyleSet;
 }
 ```
 
 > [!NOTE]
-> [VsInputStyleSet](../vs-input/README.md#types)의 모든 속성(`$prepend`, `$append`, `$input`, `$wrapper`)과 `CSSProperties`를 상속합니다. `$toggle`은 [VsToggleStyleSet](../vs-toggle/README.md#types)을 사용합니다.
+> [VsInputStyleSet](../vs-input/README.md#types)의 모든 속성(`$prepend`, `$append`, `$input`, `$wrapper`)과 `CSSProperties`를 상속합니다. `$toggle`은 [VsSelectButtonStyleSet](../vs-select-button/README.md#types)을 사용합니다. `$toggle`은 대소문자 구분/정규식 옵션 그룹을 꾸밉니다.
 
 ### StyleSet 사용 예시
 

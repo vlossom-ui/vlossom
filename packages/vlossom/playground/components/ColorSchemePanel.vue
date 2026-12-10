@@ -24,8 +24,7 @@
 <script lang="ts">
 import { defineComponent, ref } from 'vue';
 import { useVlossom } from '@/framework';
-import { COLORS } from '@/declaration/constants';
-import type { ColorScheme } from '@/declaration';
+import { COLORS, type ColorScheme } from '@/declaration';
 
 export default defineComponent({
     name: 'ColorSchemePanel',

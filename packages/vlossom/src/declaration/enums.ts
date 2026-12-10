@@ -48,6 +48,7 @@ export const VsComponent = {
     VsResponsive: 'VsResponsive',
     VsSearchInput: 'VsSearchInput',
     VsSelect: 'VsSelect',
+    VsSelectButton: 'VsSelectButton',
     VsSkeleton: 'VsSkeleton',
     VsSteps: 'VsSteps',
     VsSwitch: 'VsSwitch',

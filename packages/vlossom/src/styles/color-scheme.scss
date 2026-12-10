@@ -45,7 +45,9 @@ $colors:
             --vs-cs-text-tinted: var(--vs-gray-100);
             --vs-cs-text-primary: var(--vs-black);
 
-            --vs-cs-surface-tinted: var(--vs-gray-800);
+            --vs-cs-surface: var(--vs-black);
+            --vs-cs-surface-tinted: var(--vs-gray-900);
+            --vs-cs-bg: var(--vs-black);
             --vs-cs-bg-tinted: var(--vs-gray-700);
             --vs-cs-bg-comp-tinted: var(--vs-gray-600);
             --vs-cs-primary: var(--vs-white);

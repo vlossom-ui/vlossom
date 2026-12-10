@@ -271,6 +271,35 @@
         </vs-grid>
         <vs-divider style-set="playground" />
 
+        <h3 class="mb-4 font-semibold">VsSelectButton</h3>
+        <vs-grid :grid-size="12" column-gap="1.5rem" row-gap="3rem">
+            <vs-responsive :grid="{ xs: 12, md: 6, lg: 3 }">
+                <h4 class="mb-2 text-sm text-gray-500 dark:text-gray-400">Single Selection</h4>
+                <vs-select-button v-model="selectButtonValue" label="View" :options="['Day', 'Week', 'Month']" />
+            </vs-responsive>
+            <vs-responsive :grid="{ xs: 12, md: 6, lg: 3 }">
+                <h4 class="mb-2 text-sm text-gray-500 dark:text-gray-400">Multiple Selection</h4>
+                <vs-select-button
+                    v-model="selectButtonMultipleValue"
+                    label="Text Style"
+                    :options="['Bold', 'Italic', 'Underline']"
+                    multiple
+                />
+            </vs-responsive>
+            <vs-responsive :grid="{ xs: 12, md: 6, lg: 3 }">
+                <h4 class="mb-2 text-sm text-gray-500 dark:text-gray-400">Primary</h4>
+                <vs-select-button v-model="selectButtonPrimaryValue" label="Size" :options="['S', 'M', 'L', 'XL']" primary />
+            </vs-responsive>
+            <vs-responsive :grid="{ xs: 12, md: 6, lg: 3 }">
+                <h4 class="mb-2 text-sm text-gray-500 dark:text-gray-400">States</h4>
+                <div class="flex flex-wrap gap-4">
+                    <vs-select-button label="Disabled" :options="['A', 'B']" disabled />
+                    <vs-select-button label="Loading" :options="['A', 'B']" loading />
+                </div>
+            </vs-responsive>
+        </vs-grid>
+        <vs-divider style-set="playground" />
+
         <h3 class="mb-4 font-semibold">VsSearchInput</h3>
         <div class="flex flex-col gap-4">
             <h4 class="text-sm text-gray-500 dark:text-gray-400">Default</h4>
@@ -376,6 +405,9 @@ export default defineComponent({
         const singleRadioValue = ref(false);
         const radioValue = ref(null);
         const noLabelRadioValue = ref(null);
+        const selectButtonValue = ref('Week');
+        const selectButtonMultipleValue: Ref<string[]> = ref(['Bold']);
+        const selectButtonPrimaryValue = ref('M');
         const switchValue = ref(false);
         const switchValue2 = ref(false);
         const noLabelSwitchValue = ref(false);
@@ -445,6 +477,9 @@ export default defineComponent({
             singleRadioValue,
             radioValue,
             noLabelRadioValue,
+            selectButtonValue,
+            selectButtonMultipleValue,
+            selectButtonPrimaryValue,
             switchValue,
             switchValue2,
             noLabelSwitchValue,

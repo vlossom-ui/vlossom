@@ -1,0 +1,133 @@
+@reference 'tailwindcss';
+
+.vs-select-button {
+    .vs-select-button-item-skeleton {
+        @apply pointer-events-none shrink-0;
+        border-radius: calc(var(--vs-radius-ratio) * var(--vs-size-radius, var(--vs-radius-md)));
+
+        width: 4rem;
+        height: var(--vs-size-height, var(--vs-comp-height-md));
+    }
+
+    .vs-select-button-group {
+        @apply flex items-stretch overflow-x-auto;
+
+        gap: calc(var(--vs-size-padding, var(--vs-padding-md)) / 3);
+
+        transition: background-color 0.2s ease;
+
+        border-radius: calc(
+            (var(--vs-radius-ratio) * var(--vs-size-radius, var(--vs-radius-md))) +
+                calc(var(--vs-size-padding, var(--vs-padding-md)) / 3)
+        );
+        background-color: var(--vs-cs-surface-tinted);
+        padding: calc(var(--vs-size-padding, var(--vs-padding-md)) / 3);
+        width: fit-content;
+        max-width: 100%;
+
+        &.vs-select-button-filled {
+            width: 100%;
+        }
+    }
+
+    &.vs-vertical .vs-select-button-group {
+        @apply flex-col items-stretch overflow-x-visible;
+
+        .vs-select-button-item-skeleton {
+            width: auto;
+        }
+    }
+
+    .vs-select-button-item {
+        @apply relative box-border inline-flex shrink-0 cursor-pointer items-center justify-center overflow-clip
+            font-normal select-none;
+
+        transition:
+            background-color 0.2s ease,
+            border-color 0.2s ease,
+            color 0.2s ease,
+            transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+            filter 0.2s ease;
+
+        border: 1px solid transparent;
+        border-radius: calc(var(--vs-radius-ratio) * var(--vs-size-radius, var(--vs-radius-md)));
+        background-color: transparent;
+        height: var(--vs-size-height, var(--vs-comp-height-md));
+        color: var(--vs-cs-text-tinted);
+        font-size: var(--vs-size-font, var(--vs-font-size-md));
+
+        .vs-select-button-item-input {
+            @apply absolute opacity-0;
+            pointer-events: none;
+        }
+
+        .vs-select-button-item-content {
+            @apply relative flex h-full w-full items-center justify-center whitespace-nowrap;
+            padding: 0 var(--vs-size-padding, var(--vs-padding-md));
+        }
+
+        &:hover:not(.vs-disabled):not(.vs-selected) {
+            background-color: var(--vs-cs-bg-tinted);
+            color: var(--vs-cs-text);
+        }
+
+        &:active:not(.vs-disabled) {
+            transform: scale(0.96);
+            transition-duration: 0.08s;
+        }
+
+        &.vs-selected {
+            animation: vs-select-button-pop 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+            border-color: var(--vs-cs-border);
+            background-color: var(--vs-cs-bg);
+            color: var(--vs-cs-text);
+        }
+
+        &.vs-primary {
+            @apply hover:brightness-104 active:brightness-108;
+
+            border-color: var(--vs-cs-primary);
+            background-color: var(--vs-cs-primary);
+            color: var(--vs-cs-text-primary);
+        }
+
+        &.vs-disabled {
+            @apply cursor-default opacity-50;
+        }
+
+        &:has(.vs-select-button-item-input:focus-visible) {
+            outline: 1px solid var(--vs-cs-border-strong) !important;
+            outline-offset: 2px !important;
+        }
+    }
+
+    .vs-select-button-group.vs-select-button-filled .vs-select-button-item,
+    .vs-select-button-group.vs-select-button-filled .vs-select-button-item-skeleton {
+        @apply grow basis-0;
+    }
+
+    &.vs-disabled {
+        @apply pointer-events-none opacity-60;
+
+        .vs-select-button-item.vs-disabled {
+            @apply opacity-100;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .vs-select-button-item {
+            animation: none !important;
+            transition: none !important;
+        }
+    }
+}
+
+:root.vs-dark .vs-select-button .vs-select-button-item.vs-primary {
+    @apply hover:brightness-96 active:brightness-92;
+}
+
+@keyframes vs-select-button-pop {
+    from {
+        transform: scale(0.92);
+    }
+}

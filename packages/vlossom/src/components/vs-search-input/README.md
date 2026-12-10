@@ -89,12 +89,12 @@ const filteredItems = computed(() => items.filter(item => searchRef.value?.match
 
 ```typescript
 interface VsSearchInputStyleSet extends VsInputStyleSet {
-    $toggle?: VsToggleStyleSet;
+    $toggle?: VsSelectButtonStyleSet;
 }
 ```
 
 > [!NOTE]
-> Inherits all properties from [VsInputStyleSet](../vs-input/README.md#types) (`$prepend`, `$append`, `$input`, `$wrapper`) and `CSSProperties`. `$toggle` uses [VsToggleStyleSet](../vs-toggle/README.md#types).
+> Inherits all properties from [VsInputStyleSet](../vs-input/README.md#types) (`$prepend`, `$append`, `$input`, `$wrapper`) and `CSSProperties`. `$toggle` uses [VsSelectButtonStyleSet](../vs-select-button/README.md#types) and styles the case-sensitive/regex option group.
 
 ### StyleSet Example
 

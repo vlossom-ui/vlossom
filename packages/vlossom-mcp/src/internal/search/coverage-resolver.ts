@@ -59,6 +59,12 @@ export const UI_PATTERN_COVERAGE: UiPatternCoverage[] = [
         alternatives: ['el-switch', 'v-switch', 'n-switch'],
     },
     {
+        requirement: 'button-style option selector',
+        keywords: ['segmented control', 'button group', 'toggle group', 'option buttons'],
+        components: ['VsSelectButton'],
+        alternatives: ['el-radio-button', 'v-btn-toggle', 'n-radio-button', 'a-radio-button'],
+    },
+    {
         requirement: 'form validation',
         keywords: ['form', 'validation', 'validate', 'required'],
         components: ['VsForm'],
