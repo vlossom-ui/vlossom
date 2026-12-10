@@ -5,7 +5,7 @@
         :color-scheme
         :style-set="componentStyleSet"
         :style="styleSetVariables"
-        :aria-label="isDarkTheme ? optionMessages.VS_ARIA_THEME_BUTTON_LIGHT : optionMessages.VS_ARIA_THEME_BUTTON_DARK"
+        :aria-label="isDarkTheme ? getMessage('VS_ARIA_THEME_BUTTON_LIGHT') : getMessage('VS_ARIA_THEME_BUTTON_DARK')"
         :disabled
         :ghost
         :loading
@@ -45,7 +45,7 @@ export default defineComponent({
     emits: ['change'],
     setup(props, { emit }) {
         const $vs = useVlossom();
-        const { optionMessages } = useMessages();
+        const { getMessage } = useMessages();
         const { colorScheme, styleSet } = toRefs(props);
 
         const { colorSchemeClass } = useColorScheme(componentName, colorScheme);
@@ -66,7 +66,7 @@ export default defineComponent({
         return {
             changeTheme,
             isDarkTheme,
-            optionMessages,
+            getMessage,
             colorSchemeClass,
             componentStyleSet,
             styleSetVariables,

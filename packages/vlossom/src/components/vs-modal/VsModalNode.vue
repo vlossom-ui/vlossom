@@ -11,7 +11,7 @@
                 ref="wrapRef"
                 class="vs-modal-wrap"
                 role="dialog"
-                :aria-label="optionMessages.VS_ARIA_MODAL_LABEL"
+                :aria-label="getMessage('VS_ARIA_MODAL_LABEL')"
                 :aria-modal="true"
                 :style="[componentInlineStyle, dragStyle]"
             >
@@ -91,7 +91,7 @@ export default defineComponent({
             scrollLock,
         } = toRefs(props);
 
-        const { optionMessages } = useMessages();
+        const { getMessage } = useMessages();
 
         const innerId = stringUtil.createID();
         const computedId = computed(() => id.value || innerId);
@@ -229,7 +229,7 @@ export default defineComponent({
         onUnmounted(() => scrollLockApi?.unlock());
 
         return {
-            optionMessages,
+            getMessage,
             colorSchemeClass,
             componentStyleSet,
             componentInlineStyle,

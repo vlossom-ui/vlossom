@@ -9,7 +9,7 @@ import { vnodeUtils } from './../utils/vnode-utils';
 
 export function createPromptPlugin(modalPlugin: ModalPlugin): PromptPlugin {
     const overlayCallback = useOverlayCallbackStore();
-    const { optionMessages } = useMessages();
+    const { getMessage } = useMessages();
 
     function handleButton(modalId: string, eventName: typeof PROMPT_OK | typeof PROMPT_CANCEL) {
         overlayCallback.run<VsInputValueType>(modalId, eventName);
@@ -20,8 +20,8 @@ export function createPromptPlugin(modalPlugin: ModalPlugin): PromptPlugin {
             let modalId = '';
             const {
                 componentProps,
-                okText = optionMessages.value.VS_PROMPT_OK,
-                cancelText = optionMessages.value.VS_PROMPT_CANCEL,
+                okText = getMessage('VS_PROMPT_OK'),
+                cancelText = getMessage('VS_PROMPT_CANCEL'),
                 swapButtons,
                 input: inputOptions,
                 ...modalOptions

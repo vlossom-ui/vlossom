@@ -97,7 +97,9 @@
                                 <vs-loading v-if="loading" :color-scheme="computedColorScheme" />
                                 <template v-else>
                                     <BanIcon class="vs-table-no-data-icon" />
-                                    <p class="vs-table-no-data-text">{{ optionMessages.VS_TABLE_NO_DATA }}</p>
+                                    <p class="vs-table-no-data-text">
+                                        {{ getMessage('VS_TABLE_NO_DATA') }}
+                                    </p>
                                 </template>
                             </div>
                         </td>
@@ -335,7 +337,7 @@ export default defineComponent({
             pageSize: rawPageSize,
         } = toRefs(props);
 
-        const { optionMessages } = useMessages();
+        const { getMessage } = useMessages();
         const { colorSchemeClass, computedColorScheme } = useColorScheme(componentName, colorScheme);
         const { componentStyleSet, componentInlineStyle } = useStyleSet<VsTableStyleSet>(
             componentName,
@@ -579,7 +581,7 @@ export default defineComponent({
 
         return {
             DEFAULT_SORTABLE_OPTIONS,
-            optionMessages,
+            getMessage,
             colorSchemeClass,
             computedColorScheme,
             componentStyleSet,

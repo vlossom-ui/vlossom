@@ -110,7 +110,7 @@ export default defineComponent({
     emits: ['update:modelValue', 'update:changed', 'update:valid', 'change', 'focus', 'blur', 'clear'],
     // expose: ['focus', 'blur', 'validate', 'clear', 'reset'],
     setup(props, { emit }) {
-        const { optionMessages } = useMessages();
+        const { getMessage } = useMessages();
         const {
             colorScheme,
             styleSet,
@@ -179,7 +179,7 @@ export default defineComponent({
                 return '';
             }
 
-            return isOptionValue(value) ? '' : optionMessages.value.VS_VALIDATION_REQUIRED;
+            return isOptionValue(value) ? '' : getMessage('VS_VALIDATION_REQUIRED');
         }
 
         const {

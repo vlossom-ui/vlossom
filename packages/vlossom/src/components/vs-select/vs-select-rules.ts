@@ -8,7 +8,7 @@ export function useSelectRules(
     max: Ref<number | string>,
     isOptionValue: (value: any) => boolean,
 ) {
-    const { optionMessages, formatMessage } = useMessages();
+    const { getMessage } = useMessages();
 
     // 선택이 없으면 inputValue가 배열이 아닌 emptyValue(null 등)일 수 있고,
     // options를 불러오는 중에는 정리되지 않은 값이 남아 있을 수 있어 options에 있는 값만 센다
@@ -21,7 +21,7 @@ export function useSelectRules(
             return '';
         }
         const isSelected = multiple.value ? countSelected(inputValue) > 0 : isOptionValue(inputValue);
-        return isSelected ? '' : optionMessages.value.VS_VALIDATION_REQUIRED;
+        return isSelected ? '' : getMessage('VS_VALIDATION_REQUIRED');
     }
 
     function maxCheck(inputValue: any): string {
@@ -29,9 +29,7 @@ export function useSelectRules(
             return '';
         }
         const limit = Number(max.value);
-        return countSelected(inputValue) > limit
-            ? formatMessage(optionMessages.value.VS_VALIDATION_MAX_ITEMS, { value: max.value })
-            : '';
+        return countSelected(inputValue) > limit ? getMessage('VS_VALIDATION_MAX_ITEMS', { value: max.value }) : '';
     }
 
     function minCheck(inputValue: any): string {
@@ -39,9 +37,7 @@ export function useSelectRules(
             return '';
         }
         const limit = Number(min.value);
-        return countSelected(inputValue) < limit
-            ? formatMessage(optionMessages.value.VS_VALIDATION_MIN_ITEMS, { value: min.value })
-            : '';
+        return countSelected(inputValue) < limit ? getMessage('VS_VALIDATION_MIN_ITEMS', { value: min.value }) : '';
     }
 
     return {

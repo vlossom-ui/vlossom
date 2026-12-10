@@ -330,6 +330,8 @@ app.use(
 );
 ```
 
+Each message can be a string or a function that receives `params` (e.g. `{ value }`) and returns a string, regardless of the type of its default.
+
 ### Line Tiers
 
 Borders and dividers are drawn with two line variables, so lines carry a visual hierarchy instead of all reading at the
