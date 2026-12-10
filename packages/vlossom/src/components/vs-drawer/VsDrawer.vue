@@ -52,6 +52,7 @@ import {
     defineComponent,
     inject,
     onBeforeMount,
+    onBeforeUnmount,
     toRefs,
     useId,
     useTemplateRef,
@@ -260,6 +261,18 @@ export default defineComponent({
                 pushContainer: pushContainer.value,
                 resizing: isResizing.value,
             });
+        });
+
+        watch(placement, (_, prevPlacement) => {
+            if (isLayoutChild.value) {
+                layoutStore.resetDrawer(prevPlacement);
+            }
+        });
+
+        onBeforeUnmount(() => {
+            if (isLayoutChild.value) {
+                layoutStore.resetDrawer(placement.value);
+            }
         });
 
         const layoutStyles = computed(() => {
