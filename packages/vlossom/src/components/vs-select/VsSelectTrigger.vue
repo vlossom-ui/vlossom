@@ -13,6 +13,15 @@
             <template v-if="isEmpty">
                 <span class="vs-select-placeholder">{{ placeholder }}</span>
             </template>
+            <template v-else-if="$slots.selection">
+                <slot
+                    name="selection"
+                    :selectedOptions="selectedOptions.map(getSlotProps)"
+                    :multiple
+                    :deselect="deselectOption"
+                    :clear="clearSelection"
+                />
+            </template>
             <template v-else-if="multiple">
                 <template v-if="collapseChips && selectedOptions.length > 1">
                     <vs-chip
@@ -98,7 +107,7 @@ export default defineComponent({
         state: { type: String as PropType<UIState>, default: 'idle' },
     },
     emits: ['click', 'deselect', 'clear', 'focus', 'blur'],
-    setup(props) {
+    setup(props, { emit }) {
         const { getMessage } = useMessages();
         const { isEmpty, state, noClear, disabled, readonly, loading, styleSet } = toRefs(props);
 
@@ -137,6 +146,17 @@ export default defineComponent({
             return { ...option, option: item, selected: true };
         }
 
+        function deselectOption(optionId: string) {
+            emit('deselect', optionId);
+        }
+
+        function clearSelection() {
+            if (disabled.value || readonly.value || loading.value) {
+                return;
+            }
+            emit('clear');
+        }
+
         function focus() {
             triggerRef.value?.focus();
         }
@@ -150,6 +170,8 @@ export default defineComponent({
             stateBoxClasses,
             renderClearButton,
             getSlotProps,
+            deselectOption,
+            clearSelection,
             triggerClassObj,
             componentStyleSet,
             chipStyleSet,

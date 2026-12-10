@@ -42,6 +42,9 @@
                 @focus="onFocus"
                 @blur="onBlur"
             >
+                <template #selection="selectionSlotProps" v-if="$slots.selection">
+                    <slot name="selection" v-bind="selectionSlotProps" />
+                </template>
                 <template #selected-option="selectedOptionSlotProps" v-if="$slots['selected-option'] || $slots.option">
                     <slot name="selected-option" v-bind="selectedOptionSlotProps">
                         <slot name="option" v-bind="selectedOptionSlotProps" />

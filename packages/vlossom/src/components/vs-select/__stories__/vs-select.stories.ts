@@ -416,6 +416,29 @@ export const CustomSelectedOption: Story = {
     }),
 };
 
+export const CustomSelection: Story = {
+    render: () => ({
+        components: { VsSelect },
+        setup() {
+            return { options: basicOptions };
+        },
+        template: `
+            <vs-select
+                label="Custom Selection"
+                :options="options"
+                placeholder="Select options"
+                :model-value="[options[0], options[1]]"
+                multiple
+            >
+                <template #selection="{ selectedOptions, clear }">
+                    <span>{{ selectedOptions.map((o) => o.label).join(' / ') }}</span>
+                    <button type="button" class="text-sm underline" @click.stop="clear()">Reset</button>
+                </template>
+            </vs-select>
+        `,
+    }),
+};
+
 export const WithHeaderFooter: Story = {
     render: () => ({
         components: { VsSelect },
