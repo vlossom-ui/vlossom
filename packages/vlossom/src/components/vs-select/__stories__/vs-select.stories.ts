@@ -381,6 +381,41 @@ export const CustomOption: Story = {
     }),
 };
 
+export const CustomSelectedOption: Story = {
+    render: () => ({
+        components: { VsSelect },
+        setup() {
+            const users = [
+                { id: 1, name: 'John Doe', email: 'john@example.com' },
+                { id: 2, name: 'Jane Smith', email: 'jane@example.com' },
+                { id: 3, name: 'Bob Johnson', email: 'bob@example.com' },
+            ];
+            return { users };
+        },
+        template: `
+            <vs-select
+                label="Select Users"
+                :options="users"
+                option-label="name"
+                option-value="id"
+                placeholder="Choose users"
+                :model-value="[1, 2]"
+                multiple
+            >
+                <template #option="{ label, option }">
+                    <div>
+                        <div>{{ label }}</div>
+                        <div class="text-sm text-gray-500">{{ option.email }}</div>
+                    </div>
+                </template>
+                <template #selected-option="{ label }">
+                    <strong>{{ label }}</strong>
+                </template>
+            </vs-select>
+        `,
+    }),
+};
+
 export const WithHeaderFooter: Story = {
     render: () => ({
         components: { VsSelect },

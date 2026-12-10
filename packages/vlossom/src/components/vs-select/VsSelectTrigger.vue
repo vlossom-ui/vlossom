@@ -18,11 +18,13 @@
                     <vs-chip
                         :color-scheme
                         :closable="closableChips && !loading && !disabled && !readonly"
-                        :style-set="chipStyleSet"
+                        :style-set="$slots['selected-option'] ? slotChipStyleSet : chipStyleSet"
                         size="xs"
                         @close="$emit('deselect', selectedOptions[0].id)"
                     >
-                        {{ selectedOptions[0].label }}
+                        <slot name="selected-option" v-bind="getSlotProps(selectedOptions[0])">
+                            {{ selectedOptions[0].label }}
+                        </slot>
                     </vs-chip>
                     <span class="vs-select-collapsed-count">+{{ selectedOptions.length - 1 }}</span>
                 </template>
@@ -32,16 +34,18 @@
                         :key="option.id"
                         :color-scheme
                         :closable="closableChips && !loading && !disabled && !readonly"
-                        :style-set="chipStyleSet"
+                        :style-set="$slots['selected-option'] ? slotChipStyleSet : chipStyleSet"
                         size="xs"
                         @close="$emit('deselect', option.id)"
                     >
-                        {{ option.label }}
+                        <slot name="selected-option" v-bind="getSlotProps(option)">{{ option.label }}</slot>
                     </vs-chip>
                 </template>
             </template>
-            <template v-else>
-                {{ displayLabel }}
+            <template v-else-if="selectedOptions[0]">
+                <slot name="selected-option" v-bind="getSlotProps(selectedOptions[0])">
+                    {{ selectedOptions[0].label }}
+                </slot>
             </template>
         </div>
         <button
@@ -96,7 +100,7 @@ export default defineComponent({
     emits: ['click', 'deselect', 'clear', 'focus', 'blur'],
     setup(props) {
         const { getMessage } = useMessages();
-        const { isEmpty, selectedOptions, state, noClear, disabled, readonly, loading, styleSet } = toRefs(props);
+        const { isEmpty, state, noClear, disabled, readonly, loading, styleSet } = toRefs(props);
 
         const triggerRef: TemplateRef<HTMLElement> = useTemplateRef('triggerRef');
 
@@ -112,6 +116,13 @@ export default defineComponent({
             ...componentStyleSet.value.$chip,
         }));
 
+        // slot 내용은 높이를 알 수 없어 칩이 내용만큼 늘어나야 한다. slot이 없을 때는 기존 고정 높이를 유지한다
+        const slotChipStyleSet = computed<VsChipStyleSet>(() => ({
+            height: 'auto',
+            lineHeight: 1.25,
+            ...chipStyleSet.value,
+        }));
+
         const renderClearButton = computed(
             () => !noClear.value && !readonly.value && !disabled.value && !loading.value && !isEmpty.value,
         );
@@ -122,13 +133,9 @@ export default defineComponent({
             'vs-loading-state': loading.value,
         }));
 
-        const displayLabel = computed(() => {
-            if (isEmpty.value) {
-                return '';
-            }
-
-            return selectedOptions.value[0]?.label ?? '';
-        });
+        function getSlotProps({ item, ...option }: OptionItem) {
+            return { ...option, option: item, selected: true };
+        }
 
         function focus() {
             triggerRef.value?.focus();
@@ -142,10 +149,11 @@ export default defineComponent({
             triggerRef,
             stateBoxClasses,
             renderClearButton,
-            displayLabel,
+            getSlotProps,
             triggerClassObj,
             componentStyleSet,
             chipStyleSet,
+            slotChipStyleSet,
             getMessage,
             componentInlineStyle,
             focus,

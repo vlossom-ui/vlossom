@@ -41,7 +41,13 @@
                 @clear="clear"
                 @focus="onFocus"
                 @blur="onBlur"
-            />
+            >
+                <template #selected-option="selectedOptionSlotProps" v-if="$slots['selected-option'] || $slots.option">
+                    <slot name="selected-option" v-bind="selectedOptionSlotProps">
+                        <slot name="option" v-bind="selectedOptionSlotProps" />
+                    </slot>
+                </template>
+            </vs-select-trigger>
             <vs-floating :target="`#${triggerId}`" v-model="isOpen" placement="bottom" align="start" follow-width>
                 <vs-grouped-list
                     ref="optionsListRef"

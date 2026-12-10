@@ -17,6 +17,7 @@
 - 드롭다운 목록 내 키보드 탐색
 - 옵션이 100개를 초과하면 자동으로 가상 스크롤 적용 (`noVirtual`로 비활성화)
 - 옵션, 선택된 옵션, 칩 스타일 커스터마이징 가능
+- 커스텀 옵션 콘텐츠를 트리거의 선택된 옵션에도 동일하게 적용
 
 ## 기본 사용법
 
@@ -111,6 +112,32 @@ const selected = ref(null);
 const options = [
     { id: 1, name: '앨리스' },
     { id: 2, name: '밥' },
+];
+</script>
+```
+
+### 커스텀 옵션과 선택된 옵션
+
+`option` 슬롯 콘텐츠는 트리거에 표시되는 선택된 옵션에도 그대로 적용됩니다. 트리거에 다른 콘텐츠를 보여주려면 `selected-option` 슬롯을 사용하세요. `option` 슬롯보다 우선합니다. 두 슬롯 중 하나라도 사용하면 다중 모드의 칩 높이가 슬롯 콘텐츠에 맞춰 늘어납니다.
+
+```html live
+<template>
+    <vs-select v-model="selected" :options="options" option-label="name" option-value="id" label="사람 선택">
+        <template #option="{ label, option }">
+            <span>{{ label }} ({{ option.email }})</span>
+        </template>
+        <template #selected-option="{ label }">
+            <strong>{{ label }}</strong>
+        </template>
+    </vs-select>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const selected = ref(1);
+const options = [
+    { id: 1, name: 'Alice', email: 'alice@example.com' },
+    { id: 2, name: 'Bob', email: 'bob@example.com' },
 ];
 </script>
 ```
@@ -235,15 +262,16 @@ interface SearchOptions {
 
 ## Slots
 
-| Slot             | 설명                                                                                                                |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `label`          | 커스텀 레이블 콘텐츠                                                                                                |
-| `options-header` | 옵션 목록 위의 커스텀 콘텐츠                                                                                        |
-| `options-footer` | 옵션 목록 아래의 커스텀 콘텐츠                                                                                      |
-| `group`          | 커스텀 그룹 헤더; 그룹 슬롯 props 수신                                                                              |
-| `option`         | 커스텀 옵션 콘텐츠; `{ id, option, label, value, index, disabled, group, groupIndex, groupedIndex, selected }` 수신 |
-| `empty`          | 표시할 옵션이 없을 때 보여줄 커스텀 콘텐츠                                                                          |
-| `messages`       | 커스텀 유효성 검사 메시지                                                                                           |
+| Slot              | 설명                                                                                                                                                                          |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`           | 커스텀 레이블 콘텐츠                                                                                                                                                          |
+| `options-header`  | 옵션 목록 위의 커스텀 콘텐츠                                                                                                                                                  |
+| `options-footer`  | 옵션 목록 아래의 커스텀 콘텐츠                                                                                                                                                |
+| `group`           | 커스텀 그룹 헤더; 그룹 슬롯 props 수신                                                                                                                                        |
+| `option`          | 커스텀 옵션 콘텐츠; `{ id, option, label, value, index, disabled, group, groupIndex, groupedIndex, selected }` 수신. `selected-option`이 없으면 트리거의 선택된 옵션에도 사용 |
+| `selected-option` | 트리거에 표시되는 선택된 옵션별 커스텀 콘텐츠(다중 모드에서는 각 칩 안); `{ id, option, label, value, index, disabled, selected }` 수신. `option`보다 우선                    |
+| `empty`           | 표시할 옵션이 없을 때 보여줄 커스텀 콘텐츠                                                                                                                                    |
+| `messages`        | 커스텀 유효성 검사 메시지                                                                                                                                                     |
 
 ## Methods
 
