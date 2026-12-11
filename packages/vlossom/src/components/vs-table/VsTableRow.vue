@@ -4,7 +4,12 @@
             <GripVerticalIcon />
         </td>
 
-        <td v-if="showSelect" class="vs-table-td vs-table-select-handle" :style="cellStyle" @click.stop="toggleSelect(!selected, $event)">
+        <td
+            v-if="showSelect"
+            class="vs-table-td vs-table-select-handle"
+            :style="cellStyle"
+            @click.stop="toggleSelect(!selected, $event)"
+        >
             <slot v-if="$slots['select']" name="select" :item :value="selected" :rowIdx="index" />
             <vs-checkbox
                 v-else-if="selectable"
@@ -44,9 +49,15 @@
                     :disabled="loading"
                     :style-set="expandButtonStyleSet"
                     :size
+                    :aria-label="getMessage('VS_ARIA_TABLE_EXPAND_ROW')"
+                    :aria-expanded="expanded"
                     @click.prevent.stop="$emit('expand-row', item, index, !expanded, $event)"
                 >
-                    <ChevronDownIcon class="vs-table-expand-icon" :class="{ 'rotate-180': expanded }" />
+                    <ChevronDownIcon
+                        aria-hidden="true"
+                        class="vs-table-expand-icon"
+                        :class="{ 'rotate-180': expanded }"
+                    />
                 </vs-button>
             </td>
             <td class="vs-table-td vs-table-expanded-row">
@@ -63,7 +74,7 @@
 <script lang="ts">
 import { computed, defineComponent, toRefs, type ComputedRef, type CSSProperties, type PropType } from 'vue';
 import { objectUtil } from '@/utils';
-import { useStateClass } from '@/composables';
+import { useMessages, useStateClass } from '@/composables';
 import type { ColorScheme, Size, UIState } from '@/declaration';
 import type { VsTableColumnDef, VsTableItem, VsTableStyleSet } from './types';
 import { ALIGN_ITEMS, JUSTIFY_CONTENTS, TABLE_DRAG_HANDLE_CLASS } from './constants';
@@ -99,6 +110,7 @@ export default defineComponent({
     emits: ['click-cell', 'click-row', 'select-row', 'expand-row'],
     setup(props, { emit, slots }) {
         const { item, index, styleSet, state, selected, loading } = toRefs(props);
+        const { getMessage } = useMessages();
 
         const { stateClasses } = useStateClass(state);
 
@@ -168,6 +180,7 @@ export default defineComponent({
         }
 
         return {
+            getMessage,
             TABLE_DRAG_HANDLE_CLASS,
             getCellValue,
             stateClasses,

@@ -24,11 +24,13 @@
             <label class="vs-checkbox-wrap" :for="computedId">
                 <input
                     ref="checkboxRef"
+                    v-bind="inputAriaAttrs"
                     type="checkbox"
                     :class="['vs-checkbox-input', stateBoxClasses]"
                     :style="componentStyleSet.$checkbox"
                     :id="computedId"
-                    :disabled="computedDisabled || computedReadonly"
+                    :disabled="computedDisabled"
+                    :aria-readonly="computedReadonly || undefined"
                     :value="convertToString(trueValue)"
                     :checked="isChecked"
                     :aria-required="required"
@@ -156,6 +158,7 @@ export default defineComponent({
         const defaultRules = computed(() => (required.value ? [requiredCheck] : []));
 
         const {
+            inputAriaAttrs,
             computedId,
             computedMessages,
             computedState,
@@ -269,7 +272,21 @@ export default defineComponent({
             { immediate: true },
         );
 
+        // indeterminate는 attribute가 없어 DOM 프로퍼티로만 설정할 수 있고, 그래야 보조기술이 "mixed"로 읽는다
+        watch(
+            indeterminate,
+            (value) => {
+                nextTick(() => {
+                    if (checkboxRef.value) {
+                        checkboxRef.value.indeterminate = value;
+                    }
+                });
+            },
+            { immediate: true },
+        );
+
         return {
+            inputAriaAttrs,
             checkboxRef,
             colorSchemeClass,
             componentStyleSet,

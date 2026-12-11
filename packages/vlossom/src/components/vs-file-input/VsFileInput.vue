@@ -20,6 +20,7 @@
 
         <div
             ref="containerRef"
+            v-bind="inputAriaAttrs"
             :class="['vs-file-input', colorSchemeClass, sizeClass, stateBoxClasses, classObj]"
             :style="componentInlineStyle"
             :tabindex="computedDisabled ? -1 : 0"
@@ -73,7 +74,6 @@
                 type="button"
                 class="vs-file-input-clear"
                 :aria-label="getMessage('VS_ARIA_FILE_INPUT_CLEAR')"
-                tabindex="-1"
                 @click.prevent.stop="clear"
             >
                 <XIcon class="vs-file-input-clear-icon" />
@@ -181,6 +181,7 @@ export default defineComponent({
         const { defaultRules } = useFileRules(accept, required, max, min);
 
         const {
+            inputAriaAttrs,
             computedId,
             computedMessages,
             computedState,
@@ -271,6 +272,7 @@ export default defineComponent({
         }
 
         return {
+            inputAriaAttrs,
             // Refs
             containerRef,
             nativeInputRef,
