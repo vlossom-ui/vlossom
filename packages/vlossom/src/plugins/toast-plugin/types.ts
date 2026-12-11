@@ -11,7 +11,7 @@ export interface ToastOptions {
     placement?: Exclude<Placement, 'left' | 'right'>;
     primary?: boolean;
     timeout?: number;
-    logger?: (message: string | Component) => string;
+    logger?: (message: string | Component) => void;
 }
 
 export interface ToastInfo extends ToastOptions {

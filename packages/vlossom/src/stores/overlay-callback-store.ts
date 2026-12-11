@@ -48,7 +48,8 @@ export class OverlayCallbackStore {
             return;
         }
         const [, callbacks] = this._overlays.value[index];
-        return await callbacks.value[eventName]?.(...args);
+        // 이벤트마다 반환 타입이 달라 저장 시점에는 unknown이고, 호출하는 쪽이 T로 기대 타입을 지정한다
+        return (await callbacks.value[eventName]?.(...args)) as T | void;
     }
 
     public push(id: string, callbacks: Ref<OverlayCallbacks>) {

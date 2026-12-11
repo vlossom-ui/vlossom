@@ -29,8 +29,8 @@ export interface ModalInfo extends ModalOptions {
 export interface ModalPlugin {
     open(content: string, options?: Omit<ModalOptions, 'componentProps'>): string;
     open(content: Component, options?: ModalOptions): string;
-    emit(eventName: string, ...args: any[]): void | Promise<void>;
-    emitWithId(id: string, eventName: string, ...args: any[]): void | Promise<void>;
+    emit<T = unknown>(eventName: string, ...args: any[]): Promise<T | void>;
+    emitWithId<T = unknown>(id: string, eventName: string, ...args: any[]): Promise<T | void>;
     close(container?: string): Promise<boolean>;
     closeWithId(id: string): Promise<boolean>;
     clear(container?: string): void;
