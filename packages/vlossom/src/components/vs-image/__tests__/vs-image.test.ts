@@ -181,6 +181,122 @@ describe('vs-image', () => {
         });
     });
 
+    describe('empty src', () => {
+        it.each([
+            ['빈 문자열', ''],
+            ['null', null],
+            ['undefined', undefined],
+        ])('src가 %s이면 error 없이 스켈레톤 대신 no-image UI를 즉시 보여줘야 한다', (_, src) => {
+            // given
+            const wrapper = mount(VsImage, {
+                props: { src: src as string },
+            });
+
+            // then
+            expect(wrapper.vm.isLoading).toBe(false);
+            expect(wrapper.vm.isNoImage).toBe(true);
+            expect(wrapper.find('.vs-image-fallback').exists()).toBe(true);
+            expect(wrapper.find('img').exists()).toBe(false);
+            expect(wrapper.emitted('error')).toBeUndefined();
+        });
+
+        it('src가 비어 있고 fallback이 있으면 error 없이 fallback 이미지를 보여줘야 한다', async () => {
+            // given
+            const fallbackPath = '/images/fallback.png';
+            const wrapper = mount(VsImage, {
+                props: { src: '', fallback: fallbackPath },
+            });
+
+            expect(wrapper.vm.isLoading).toBe(true);
+            expect(wrapper.find('img').attributes('src')).toBe(fallbackPath);
+
+            // when
+            await wrapper.find('img').trigger('load');
+
+            // then
+            expect(wrapper.vm.isLoading).toBe(false);
+            expect(wrapper.vm.isNoImage).toBe(false);
+            expect(wrapper.find('.vs-image-tag').classes()).not.toContain('vs-hidden');
+            expect(wrapper.emitted('error')).toBeUndefined();
+        });
+
+        it('src가 비어 있고 fallback 이미지 로드에 실패하면 no-image UI를 보여줘야 한다', async () => {
+            // given
+            const wrapper = mount(VsImage, {
+                props: { src: '', fallback: '/images/fallback.png' },
+            });
+
+            // when
+            await wrapper.find('img').trigger('error');
+
+            // then
+            expect(wrapper.vm.isNoImage).toBe(true);
+            expect(wrapper.find('.vs-image-fallback').exists()).toBe(true);
+            expect(wrapper.emitted('error')).toHaveLength(1);
+        });
+
+        it('src가 빈 문자열로 변경되고 fallback이 있으면 fallback 이미지를 보여줘야 한다', async () => {
+            // given
+            const fallbackPath = '/images/fallback.png';
+            const wrapper = mount(VsImage, {
+                props: { src: '/images/test.png', fallback: fallbackPath },
+            });
+            await wrapper.find('img').trigger('load');
+
+            // when
+            await wrapper.setProps({ src: '' });
+
+            // then
+            expect(wrapper.vm.isNoImage).toBe(false);
+            expect(wrapper.find('img').attributes('src')).toBe(fallbackPath);
+        });
+
+        it('lazy=true이고 src가 빈 문자열이면 뷰포트 진입 여부와 관계없이 no-image UI를 즉시 보여줘야 한다', () => {
+            // given
+            const mockIntersectionObserver = class IntersectionObserver {
+                constructor() {}
+                observe = () => null;
+                disconnect = () => null;
+                unobserve = () => null;
+            };
+            const originalIntersectionObserver = window.IntersectionObserver;
+            window.IntersectionObserver = mockIntersectionObserver as any;
+
+            const wrapper = mount(VsImage, {
+                props: { src: '', lazy: true },
+            });
+
+            // then
+            expect(wrapper.vm.isLoading).toBe(false);
+            expect(wrapper.vm.isNoImage).toBe(true);
+            expect(wrapper.find('.vs-image-fallback').exists()).toBe(true);
+
+            if (originalIntersectionObserver) {
+                window.IntersectionObserver = originalIntersectionObserver;
+            } else {
+                delete (window as any).IntersectionObserver;
+            }
+        });
+
+        it('src가 빈 문자열로 변경되면 스켈레톤 없이 no-image UI를 보여줘야 한다', async () => {
+            // given
+            const wrapper = mount(VsImage, {
+                props: { src: '/images/test.png' },
+            });
+            await wrapper.find('img').trigger('load');
+            expect(wrapper.vm.isNoImage).toBe(false);
+
+            // when
+            await wrapper.setProps({ src: '' });
+
+            // then
+            expect(wrapper.vm.isLoading).toBe(false);
+            expect(wrapper.vm.isNoImage).toBe(true);
+            expect(wrapper.find('.vs-image-fallback').exists()).toBe(true);
+            expect(wrapper.find('img').exists()).toBe(false);
+        });
+    });
+
     describe('lazy', () => {
         let observerCallback: IntersectionObserverCallback | null = null;
         const mockIntersectionObserver = class IntersectionObserver {
@@ -209,9 +325,9 @@ describe('vs-image', () => {
             expect(wrapper.html()).not.toContain(imagePath);
         });
 
-        it('IntersectionObserver를 사용할 수 없는 경우 image를 eager loading 해야 한다', () => {
+        it('IntersectionObserver를 사용할 수 없는 경우 image를 eager loading 해야 한다', async () => {
             // given
-            window.IntersectionObserver = undefined as any;
+            delete (window as any).IntersectionObserver;
 
             const imagePath = '/images/test.png';
             const wrapper = mount(VsImage, {
@@ -220,6 +336,7 @@ describe('vs-image', () => {
                     lazy: true,
                 },
             });
+            await nextTick();
 
             // then
             expect(wrapper.html()).toContain(imagePath);
@@ -252,7 +369,11 @@ describe('vs-image', () => {
         });
 
         afterEach(() => {
-            window.IntersectionObserver = originalIntersectionObserver;
+            if (originalIntersectionObserver) {
+                window.IntersectionObserver = originalIntersectionObserver;
+            } else {
+                delete (window as any).IntersectionObserver;
+            }
             observerCallback = null;
         });
     });

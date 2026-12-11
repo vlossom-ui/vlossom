@@ -15,6 +15,7 @@ A component for displaying images with support for lazy loading, fallback images
 - Supports custom fallback UI with the `fallback` prop or `fallback` slot. If both are provided, the prop takes priority.
 - Displays the no image icon when neither the `fallback` prop nor slot is provided.
 - Fires an `error` event when an image fails to load.
+- Treats an empty `src` (`''`, `null`, or `undefined`) as no image: shows the `fallback` image if provided, otherwise the no image UI, without firing the `error` event.
 
 ## Basic Usage
 
@@ -26,7 +27,7 @@ A component for displaying images with support for lazy loading, fallback images
 
 ### Lazy Loading
 
-Defer image loading until the element enters the viewport.
+Defer image loading until the element comes within 200px of the viewport.
 
 ```html live
 <template>

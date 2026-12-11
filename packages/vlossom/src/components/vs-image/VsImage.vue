@@ -4,6 +4,7 @@
             <slot name="skeleton" />
         </vs-skeleton>
         <img
+            v-if="computedSrc"
             :class="['vs-image-tag', { 'vs-hidden': isLoading || isNoImage }]"
             :src="computedSrc"
             :alt
@@ -20,7 +21,7 @@
 </template>
 
 <script lang="ts">
-import { type ComputedRef, computed, defineComponent, ref, toRefs, watch } from 'vue';
+import { type ComputedRef, computed, defineComponent, onMounted, ref, toRefs, watch } from 'vue';
 import { useIntersectionObserver } from '@vueuse/core';
 import { useStyleSet } from '@/composables';
 import { VsComponent } from '@/declaration';
@@ -33,6 +34,7 @@ import VsSkeleton from '@/components/vs-skeleton/VsSkeleton.vue';
 import type { VsImageStyleSet } from './types';
 
 const componentName = VsComponent.VsImage;
+const LAZY_ROOT_MARGIN = '200px';
 export default defineComponent({
     name: componentName,
     components: { VsSkeleton, ImageOffIcon },
@@ -67,12 +69,11 @@ export default defineComponent({
 
         const vsImageRef = ref(null);
 
-        const hasIntersectionObserver = window && window.IntersectionObserver !== undefined;
-
-        const isLoading = ref(true); // check if img tag src is loaded
-        const isLoaded = ref(hasIntersectionObserver && lazy.value ? false : true);
-        const isFallback = ref(false);
-        const isNoImage = ref(false);
+        // an empty src (including null/undefined) is treated as "no image", not as a load failure
+        const isFallback = ref(!src.value && !!fallback.value);
+        const isNoImage = ref(!src.value && !fallback.value);
+        const isLoading = ref(!isNoImage.value);
+        const isLoaded = ref(!lazy.value);
 
         const computedSrc: ComputedRef<string> = computed(() => {
             if (!isLoaded.value) {
@@ -82,12 +83,15 @@ export default defineComponent({
                 return fallback.value;
             }
 
-            return src.value;
+            return src.value || '';
         });
 
         watch([src, fallback], () => {
-            isFallback.value = false;
-            isNoImage.value = false;
+            isFallback.value = !src.value && !!fallback.value;
+            isNoImage.value = !src.value && !fallback.value;
+            if (isNoImage.value) {
+                isLoading.value = false;
+            }
         });
 
         function onImageLoad() {
@@ -95,10 +99,6 @@ export default defineComponent({
         }
 
         function onImageError() {
-            if (!isLoaded.value) {
-                return;
-            }
-
             emit('error');
             isLoading.value = false;
 
@@ -110,12 +110,23 @@ export default defineComponent({
             isNoImage.value = true;
         }
 
-        if (hasIntersectionObserver && lazy.value) {
+        if (lazy.value) {
             // Use Intersection Observer for Lazy Load
-            const { pause } = useIntersectionObserver(vsImageRef, (entries) => {
-                if (entries.some((entry) => entry.isIntersecting)) {
+            const { pause } = useIntersectionObserver(
+                vsImageRef,
+                (entries) => {
+                    if (entries.some((entry) => entry.isIntersecting)) {
+                        isLoaded.value = true;
+                        pause();
+                    }
+                },
+                { rootMargin: LAZY_ROOT_MARGIN },
+            );
+
+            // window is only available after mount (SSR)
+            onMounted(() => {
+                if (!('IntersectionObserver' in window)) {
                     isLoaded.value = true;
-                    pause();
                 }
             });
         }
