@@ -1,22 +1,16 @@
 import { h, ref, type Component, type Ref } from 'vue';
-import { ALERT_OK, DIALOG_MODAL_SIZE, OVERLAY_CLOSE, VsComponent } from '@/declaration';
-import { useOverlayCallbackStore } from '@/stores';
+import { ALERT_OK, VsComponent } from '@/declaration';
 import { useMessages, useStyleSet } from '@/composables';
 import { VsRender } from '@/components';
 import { vnodeUtils } from './../utils/vnode-utils';
+import { dialogUtils } from './../utils/dialog-utils';
 import type { ModalPlugin } from './../modal-plugin';
 import type { AlertModalOptions, AlertPlugin, VsAlertStyleSet } from './types';
 
 export function createAlertPlugin(modalPlugin: ModalPlugin): AlertPlugin {
-    const overlayCallback = useOverlayCallbackStore();
-
-    function handleOk(modalId: string) {
-        overlayCallback.run<void>(modalId, ALERT_OK);
-    }
-
     return {
         open(content: string | Component, options: AlertModalOptions = {}): Promise<void> {
-            let modalId = '';
+            const dialog = dialogUtils.createDialog<void>(modalPlugin);
             const { getMessage } = useMessages();
             const { componentProps, okText = getMessage('VS_ALERT_OK'), ...modalOptions } = options;
             const { colorScheme, styleSet, escClose = true } = modalOptions;
@@ -30,45 +24,25 @@ export function createAlertPlugin(modalPlugin: ModalPlugin): AlertPlugin {
                 baseStyleSet,
             );
 
-            const buttonsClass = ['flex', 'w-full', 'items-center', 'justify-center', 'gap-2'];
             const contentClass = ['flex', 'h-full', 'flex-col', 'items-center', 'justify-center', 'gap-12', 'pt-6'];
 
             const okButton = vnodeUtils.createVsButton({
                 props: { colorScheme, styleSet: componentStyleSet.value.$okButton, primary: true },
                 content: okText,
-                onClickEvent: () => handleOk(modalId),
+                onClickEvent: () => dialog.trigger(ALERT_OK),
                 autofocus: true,
             });
 
             const contents = h(VsRender, { content, componentProps });
-            const buttons = h('div', { class: buttonsClass, style: componentStyleSet.value.$buttons }, [okButton]);
+            const buttons = dialogUtils.createButtons([okButton], { style: componentStyleSet.value.$buttons });
             const alert = h('div', { class: contentClass }, [contents, buttons]);
 
-            return new Promise((resolve) => {
-                modalId = modalPlugin.open(alert, {
-                    ...modalOptions,
-                    escClose: false,
-                    callbacks: {
-                        ...modalOptions.callbacks,
-                        [ALERT_OK]: () => {
-                            resolve();
-                            modalPlugin.closeWithId(modalId);
-                        },
-                        ...(escClose && {
-                            'key-Escape': () => {
-                                resolve();
-                                modalPlugin.closeWithId(modalId);
-                            },
-                        }),
-                        [OVERLAY_CLOSE]: () => {
-                            resolve();
-                        },
-                    },
-                    size: modalOptions.size ?? DIALOG_MODAL_SIZE,
-                });
-                if (!modalId) {
-                    resolve();
-                }
+            return dialog.open(alert, modalOptions, {
+                actions: {
+                    [ALERT_OK]: () => undefined,
+                    ...(escClose && { 'key-Escape': () => undefined }),
+                },
+                dismissValue: undefined,
             });
         },
     };
