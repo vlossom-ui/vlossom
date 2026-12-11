@@ -5,6 +5,30 @@ import { useOverlayCallbackStore } from '@/stores';
 import VsModalNode from './../VsModalNode.vue';
 
 describe('VsModalNode', () => {
+    describe('hideScroll / attrs', () => {
+        it('hideScroll이면 콘텐츠 영역의 스크롤바를 숨긴다', () => {
+            // given, when
+            const wrapper = mount(VsModalNode, { props: { hideScroll: true } });
+
+            // then
+            expect(wrapper.find('.vs-modal-content').classes()).toContain('vs-hide-scroll');
+        });
+
+        it('attribute는 루트가 아니라 role="dialog" 요소에 전달되고 기본 aria-label보다 우선한다', () => {
+            // given, when
+            const wrapper = mount(VsModalNode, {
+                attrs: { 'aria-labelledby': 'modal-title', 'aria-label': 'Custom', class: 'my-modal' },
+            });
+
+            // then
+            const dialog = wrapper.find('[role="dialog"]');
+            expect(dialog.attributes('aria-labelledby')).toBe('modal-title');
+            expect(dialog.attributes('aria-label')).toBe('Custom');
+            expect(dialog.classes()).toContain('my-modal');
+            expect(wrapper.classes()).not.toContain('my-modal');
+        });
+    });
+
     describe('size props', () => {
         it('size가 lg일 때 width에만 lg 크기가 적용되고 height는 지정되지 않아야 한다', () => {
             // given, when

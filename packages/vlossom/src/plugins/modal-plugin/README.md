@@ -167,6 +167,7 @@ interface ModalOptions {
     id?: string;
     scrollLock?: boolean | string;
     componentProps?: Record<string, any>;
+    attrs?: Record<string, unknown>; // bound to the dialog element (e.g. aria-labelledby, class)
     size?: SizeProp | { width?: SizeProp; height?: SizeProp };
 }
 

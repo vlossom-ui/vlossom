@@ -25,6 +25,14 @@ describe('VsModal', () => {
         expect(wrapper.emitted('open')).toHaveLength(1);
     });
 
+    it('vs-modal에 준 attribute를 모달 항목의 attrs로 전달해야 한다', () => {
+        // given, when
+        mount(VsModal, { props: { modelValue: true }, attrs: { 'aria-labelledby': 'modal-title' } });
+
+        // then
+        expect(modalStore.get('body')[0].attrs).toEqual({ 'aria-labelledby': 'modal-title' });
+    });
+
     it('열린 뒤 props가 바뀌면 스토어의 모달 항목에도 반영되어야 한다', async () => {
         // given
         const wrapper = mount(VsModal, { props: { modelValue: true, size: 'sm', dimClose: false } });
