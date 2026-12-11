@@ -12,6 +12,7 @@ A skeleton loading placeholder component that displays an animated background wh
 - Supports default slot content centered over the skeleton
 - Customizable background, content area, and root element via `CSSProperties`
 - Color scheme support for consistent theming
+- Hidden from assistive technology via `aria-hidden` since it is a purely visual placeholder
 
 ## Basic Usage
 
