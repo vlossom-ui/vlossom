@@ -1,13 +1,13 @@
 import type { PropType } from 'vue';
-import type { SearchOptions } from '@/declaration';
+import type { SearchProps } from '@/declaration';
 import { objectUtil } from '@/utils';
 
-export function getSearchProps<T extends SearchOptions = SearchOptions>() {
+export function getSearchProps() {
     return {
         search: {
-            type: [Boolean, Object] as PropType<boolean | T>,
+            type: [Boolean, Object] as PropType<SearchProps>,
             default: false,
-            validator: (value: boolean | T) => {
+            validator: (value: SearchProps) => {
                 if (typeof value === 'boolean') {
                     return true;
                 }

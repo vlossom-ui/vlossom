@@ -189,34 +189,36 @@ export default defineComponent({
             debouncedEmitSearch(stringValue, isSyncedFromModel);
         }
 
-        function matchByText(text: string): boolean {
+        function matchByText(texts: string[]): boolean {
             const searchTextValue = isCaseSensitiveOn.value ? debouncedText.value : debouncedText.value.toLowerCase();
-            const targetText = isCaseSensitiveOn.value ? text : text.toLowerCase();
-            return targetText.includes(searchTextValue);
+            return texts.some((text) => {
+                const targetText = isCaseSensitiveOn.value ? text : text.toLowerCase();
+                return targetText.includes(searchTextValue);
+            });
         }
 
-        function matchByRegex(text: string): boolean {
+        function matchByRegex(texts: string[]): boolean {
+            let regexPattern: RegExp;
             try {
-                const pattern = debouncedText.value;
-                const flags = isCaseSensitiveOn.value ? 'g' : 'gi';
-
-                const regexPattern = new RegExp(pattern, flags);
-                return regexPattern.test(text);
+                // 여러 텍스트에 재사용하므로 lastIndex 상태가 남는 g 플래그는 쓰지 않는다
+                regexPattern = new RegExp(debouncedText.value, isCaseSensitiveOn.value ? '' : 'i');
             } catch {
                 // 정규식 오류 시 일반 텍스트 검색으로 fallback
-                return matchByText(text);
+                return matchByText(texts);
             }
+            return texts.some((text) => regexPattern.test(text));
         }
 
-        function match(text: string): boolean {
+        function match(text: string | string[]): boolean {
             if (!debouncedText.value) {
                 return true;
             }
 
+            const texts = Array.isArray(text) ? text : [text];
             if (isRegexOn.value) {
-                return matchByRegex(text);
+                return matchByRegex(texts);
             }
-            return matchByText(text);
+            return matchByText(texts);
         }
 
         function focus() {

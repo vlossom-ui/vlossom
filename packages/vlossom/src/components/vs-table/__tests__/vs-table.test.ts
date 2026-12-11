@@ -811,6 +811,42 @@ describe('VsTable', () => {
 
             expect(bodyTextsOf(wrapper)).toEqual(['24세']);
         });
+
+        it('class instance 아이템도 getter 컬럼, 중첩 값, extraKeys로 검색된다', async () => {
+            class User {
+                constructor(
+                    public name: string,
+                    public profile: { team: string },
+                    private domain: string,
+                ) {}
+
+                get email() {
+                    return `${this.name.toLowerCase()}@${this.domain}`;
+                }
+            }
+
+            const items = [
+                new User('Alice', { team: 'Design' }, 'vlossom.com'),
+                new User('Bob', { team: 'Platform' }, 'example.com'),
+            ];
+            const wrapper = mountTable({
+                props: {
+                    search: { extraKeys: ['profile.team'] },
+                    columns: [
+                        { key: 'name', label: '이름' },
+                        { key: 'email', label: '이메일' },
+                    ],
+                    items,
+                },
+            });
+
+            await nextTick();
+            await searchTable(wrapper, 'example.com');
+            expect(rowNamesOf(wrapper)).toEqual(['Bob']);
+
+            await searchTable(wrapper, 'Design');
+            expect(rowNamesOf(wrapper)).toEqual(['Alice']);
+        });
     });
 
     describe('pagination', () => {

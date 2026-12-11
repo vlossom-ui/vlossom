@@ -1,17 +1,18 @@
 import { computed, type ComputedRef, type Ref, type TemplateRef } from 'vue';
-import { objectUtil } from '@/utils';
+import type { SearchOptions } from '@/declaration';
+import { objectUtil, stringUtil } from '@/utils';
 import type { VsSearchInputRef } from '@/components/vs-search-input/types';
-import type { VsTableColumnDef, VsTableItem, VsTableSearchOptions } from './../types';
+import type { VsTableColumnDef, VsTableItem } from './../types';
 import { TABLE_SEARCH_OPTIONS } from './../constants';
 import { getCellValue } from './table-column-composable';
 
 export function useTableSearchComposable(
     searchInputRef: TemplateRef<VsSearchInputRef>,
-    rawSearch: Ref<boolean | VsTableSearchOptions>,
+    rawSearch: Ref<boolean | SearchOptions>,
     columns: ComputedRef<VsTableColumnDef[]>,
     items: Ref<VsTableItem[]>,
 ) {
-    const search: ComputedRef<VsTableSearchOptions> = computed(() => {
+    const search: ComputedRef<SearchOptions> = computed(() => {
         if (!rawSearch.value) {
             return {};
         }
@@ -32,12 +33,12 @@ export function useTableSearchComposable(
         );
     });
 
-    function getItemSearchText(item: VsTableItem): string {
+    function getItemSearchTexts(item: VsTableItem): string[] {
         const cellTexts = columns.value
             .filter((column) => !column.skipSearch)
-            .map((column) => toSearchText(getCellValue(item, column)));
-        const extraTexts = extraKeys.value.map((key) => toSearchText(objectUtil.get(item, key)));
-        return [...cellTexts, ...extraTexts].filter(Boolean).join(' ');
+            .map((column) => stringUtil.toSearchText(getCellValue(item, column)));
+        const extraTexts = extraKeys.value.map((key) => stringUtil.toSearchText(objectUtil.get(item, key)));
+        return [...cellTexts, ...extraTexts].filter(Boolean);
     }
 
     const searchedItems: ComputedRef<VsTableItem[]> = computed(() => {
@@ -45,34 +46,8 @@ export function useTableSearchComposable(
         if (!searchInput?.debouncedText) {
             return items.value;
         }
-        return items.value.filter((item) => searchInput.match(getItemSearchText(item)));
+        return items.value.filter((item) => searchInput.match(getItemSearchTexts(item)));
     });
 
-    // plain object뿐 아니라 클래스 인스턴스도 순회해야 하므로 isObject 대신 typeof로 판별
-    function toSearchText(value: unknown, seen = new WeakSet<object>()): string {
-        if (value === null || value === undefined || typeof value === 'function') {
-            return '';
-        }
-        if (typeof value !== 'object') {
-            return String(value);
-        }
-        if (value instanceof Date) {
-            return value.toISOString();
-        }
-        if (ArrayBuffer.isView(value)) {
-            return '';
-        }
-        if (seen.has(value)) {
-            return '';
-        }
-        seen.add(value);
-
-        const values =
-            value instanceof Map || value instanceof Set ? [...value.values()] : Object.values(value as object);
-        return values
-            .map((child) => toSearchText(child, seen))
-            .filter(Boolean)
-            .join(' ');
-    }
     return { searchOptions, searchedItems };
 }

@@ -48,6 +48,34 @@ const options = ['사과', '바나나', '체리'];
 </template>
 ```
 
+검색은 기본적으로 옵션 label을 대상으로 합니다. `search.extraKeys`를 지정하면 객체 옵션의 다른 필드도 함께 검색합니다. `option` 슬롯으로 label에 없는 값을 보여줄 때 유용합니다.
+
+```html live
+<template>
+    <vs-select
+        v-model="selected"
+        :options="options"
+        option-label="name"
+        option-value="id"
+        :search="{ extraKeys: ['email', 'profile.team'] }"
+        label="이름, 이메일, 팀으로 검색"
+    >
+        <template #option="{ option }">{{ option.name }} ({{ option.email }} / {{ option.profile.team }})</template>
+    </vs-select>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const selected = ref(null);
+const options = [
+    { id: 1, name: 'Alice', email: 'alice@vlossom.com', profile: { team: 'Design' } },
+    { id: 2, name: 'Bob', email: 'bob@vlossom.com', profile: { team: 'Platform' } },
+];
+</script>
+```
+
+키는 점 경로(`'profile.team'`)를 지원합니다. 키가 객체나 배열을 가리키면 내부의 모든 값이 검색 대상이 됩니다. label이나 지정한 키의 값 중 하나라도 일치하면 검색되므로, 정규식 `^`, `$`는 각 필드를 기준으로 동작합니다. 지정한 키만 검색하며, 원시값 옵션에서는 `extraKeys`를 무시합니다.
+
 ### Focus Placeholder
 
 셀렉트가 포커스되거나 열려 있을 때 다른 placeholder를 표시합니다. 그 외에는 `placeholder`로 폴백합니다.
@@ -131,7 +159,7 @@ const options = [
 | `groupOrder`       | `string[]`                                                             | `[]`                      | -        | 그룹 순서                                                                                      |
 | `min`              | `number \| string`                                                     | `0`                       | -        | 최소 선택 수 (다중 선택 모드)                                                                  |
 | `max`              | `number \| string`                                                     | `Number.MAX_SAFE_INTEGER` | -        | 최대 선택 수 (다중 선택 모드)                                                                  |
-| `search`           | `boolean \| SearchProps`                                               | `false`                   | -        | 내장 검색 기능 활성화                                                                          |
+| `search`           | `boolean \| SearchOptions`                                             | `false`                   | -        | 내장 검색 기능 활성화                                                                          |
 | `closableChips`    | `boolean`                                                              | `false`                   | -        | 선택된 칩에 닫기 버튼 표시 (disabled/readonly일 때는 숨김)                                     |
 | `collapseChips`    | `boolean`                                                              | `false`                   | -        | 선택된 칩을 개수 표시로 접기                                                                   |
 | `emptyValue`       | `any`                                                                  | -                         | -        | 선택이 없을 때 사용하는 값. 기본값은 `null` (다중 선택은 `[]`)                                 |
@@ -159,6 +187,13 @@ interface VsSelectStyleSet extends CSSProperties {
         $focused?: CSSProperties;
         $selected?: CSSProperties;
     };
+}
+
+interface SearchOptions {
+    useRegex?: boolean;
+    useCaseSensitive?: boolean;
+    placeholder?: string;
+    extraKeys?: string[];
 }
 ```
 

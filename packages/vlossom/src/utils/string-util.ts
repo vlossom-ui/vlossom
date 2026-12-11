@@ -53,4 +53,30 @@ export const stringUtil = {
     sanitizeHtml(html: string): string {
         return DOMPurify.sanitize(html);
     },
+    // plain object뿐 아니라 클래스 인스턴스도 순회해야 하므로 isObject 대신 typeof로 판별
+    toSearchText(value: unknown, seen = new WeakSet<object>()): string {
+        if (value === null || value === undefined || typeof value === 'function') {
+            return '';
+        }
+        if (typeof value !== 'object') {
+            return String(value);
+        }
+        if (value instanceof Date) {
+            return value.toISOString();
+        }
+        if (ArrayBuffer.isView(value)) {
+            return '';
+        }
+        if (seen.has(value)) {
+            return '';
+        }
+        seen.add(value);
+
+        const values =
+            value instanceof Map || value instanceof Set ? [...value.values()] : Object.values(value as object);
+        return values
+            .map((child) => stringUtil.toSearchText(child, seen))
+            .filter(Boolean)
+            .join(' ');
+    },
 };

@@ -186,7 +186,7 @@ import {
     useMessages,
     useOptionRules,
 } from '@/composables';
-import { logUtil, objectUtil } from '@/utils';
+import { logUtil, objectUtil, stringUtil } from '@/utils';
 import type { VsSelectStyleSet, VsSelectTriggerRef } from './types';
 import { useSelectValue, useSelectSearch, useSelectKeyboard } from './composables';
 import { SELECT_FOCUS_KEY } from './constants';
@@ -308,16 +308,25 @@ export default defineComponent({
 
         const { computedOptions } = useOptionList(options, optionLabel, optionValue, optionsDisabled);
 
+        const { isUsingSearch, searchProps, extraKeys } = useSelectSearch(search);
+
+        function getOptionSearchTexts(option: OptionItem): string[] {
+            if (!option.item || typeof option.item !== 'object') {
+                return [option.label];
+            }
+            const extraTexts = extraKeys.value.map((key) => stringUtil.toSearchText(objectUtil.get(option.item, key)));
+            return [option.label, ...extraTexts.filter(Boolean)];
+        }
+
         const filteredOptions: ComputedRef<OptionItem[]> = computed(() => {
-            if (!searchInputRef.value) {
+            const searchInput = searchInputRef.value;
+            if (!searchInput) {
                 return computedOptions.value;
             }
             return computedOptions.value.filter((option) => {
-                return searchInputRef.value?.match(option.label);
+                return searchInput.match(getOptionSearchTexts(option));
             });
         });
-
-        const { isUsingSearch, searchProps } = useSelectSearch(search);
 
         const optionsListElement = computed(() => optionsListRef.value?.$el as HTMLElement);
 
