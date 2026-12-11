@@ -21,7 +21,7 @@ export function createConfirmPlugin(modalPlugin: ModalPlugin): ConfirmPlugin {
                 swapButtons,
                 ...modalOptions
             } = options;
-            const { colorScheme, styleSet, escClose = true, backClose = true } = modalOptions;
+            const { colorScheme, styleSet, escClose = true, backClose = false } = modalOptions;
 
             const baseStyleSet: Ref<Partial<VsConfirmStyleSet>> = ref({
                 $okButton: { minWidth: '8rem', flex: '1' },
