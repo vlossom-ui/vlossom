@@ -113,15 +113,16 @@ const size = stringUtil.toStringSize(100); // '100px'
 
 ### stringUtil
 
-| Category   | Method             | Parameters                   | Description                                                                                                                            |
-| ---------- | ------------------ | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| stringUtil | `createID`         | `size?: number` (default 10) | Generates a random alphabetic string ID of the given length. IDs never start with a digit.                                             |
-| stringUtil | `convertToString`  | `value: any`                 | Converts any value to a string. Objects are serialized with `JSON.stringify`; other types use `String()`.                              |
-| stringUtil | `toStringSize`     | `value: number \| string`    | Converts a bare number to a pixel string (e.g. `100` → `'100px'`). Strings with existing units are returned as-is.                     |
-| stringUtil | `toFileSizeFormat` | `bytes: number`              | Formats a byte count into a human-readable string (e.g. `1024` → `'1 KB'`).                                                            |
-| stringUtil | `hash`             | `str: string`                | Computes a short deterministic hash string prefixed with `vs-` (base-36 encoded).                                                      |
-| stringUtil | `kebabCase`        | _(from change-case)_         | Converts a string to kebab-case (e.g. `'fooBar'` → `'foo-bar'`).                                                                       |
-| stringUtil | `sanitizeHtml`     | `html: string`               | Removes XSS vectors (scripts, event handler attributes, `javascript:` URLs) from an HTML string and returns the sanitized HTML string. |
+| Category   | Method             | Parameters                   | Description                                                                                                                                                                                                     |
+| ---------- | ------------------ | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| stringUtil | `createID`         | `size?: number` (default 10) | Generates a random alphabetic string ID of the given length. IDs never start with a digit.                                                                                                                      |
+| stringUtil | `convertToString`  | `value: any`                 | Converts any value to a string. Objects are serialized with `JSON.stringify`; other types use `String()`.                                                                                                       |
+| stringUtil | `toStringSize`     | `value: number \| string`    | Converts a bare number to a pixel string (e.g. `100` → `'100px'`). Strings with existing units are returned as-is.                                                                                              |
+| stringUtil | `toFileSizeFormat` | `bytes: number`              | Formats a byte count into a human-readable string (e.g. `1024` → `'1 KB'`).                                                                                                                                     |
+| stringUtil | `hash`             | `str: string`                | Computes a short deterministic hash string prefixed with `vs-` (base-36 encoded).                                                                                                                               |
+| stringUtil | `kebabCase`        | _(from change-case)_         | Converts a string to kebab-case (e.g. `'fooBar'` → `'foo-bar'`).                                                                                                                                                |
+| stringUtil | `sanitizeHtml`     | `html: string`               | Removes XSS vectors (scripts, event handler attributes, `javascript:` URLs) from an HTML string and returns the sanitized HTML string.                                                                          |
+| stringUtil | `toSearchText`     | `value: unknown`             | Converts a value to searchable text. Nested values of objects, arrays, `Map`, and `Set` are joined with spaces; a `Date` becomes its ISO string; `null`, `undefined`, functions, and binary values become `''`. |
 
 ## Caution
 

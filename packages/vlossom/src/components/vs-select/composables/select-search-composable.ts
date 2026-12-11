@@ -10,7 +10,8 @@ export function useSelectSearch(search: Ref<SearchProps>) {
         return (
             search.value.useRegex !== undefined ||
             search.value.useCaseSensitive !== undefined ||
-            search.value.placeholder !== undefined
+            search.value.placeholder !== undefined ||
+            search.value.extraKeys !== undefined
         );
     });
 
@@ -28,8 +29,16 @@ export function useSelectSearch(search: Ref<SearchProps>) {
         };
     });
 
+    const extraKeys = computed(() => {
+        if (typeof search.value === 'boolean') {
+            return [];
+        }
+        return search.value.extraKeys ?? [];
+    });
+
     return {
         isUsingSearch,
         searchProps,
+        extraKeys,
     };
 }

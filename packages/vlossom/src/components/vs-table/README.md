@@ -62,7 +62,7 @@ const items = [
 
 ### Search Scope
 
-Search matches against the values rendered in the table body, so a column's `transform` result is searched exactly as it is displayed. Two options adjust that scope:
+Search matches against the values rendered in the table body, so a column's `transform` result is searched exactly as it is displayed. A row matches when any one cell or extra key matches; values are not joined across cells, so regex anchors like `^` and `$` apply to each cell. Two options adjust that scope:
 
 - `skipSearch` on a column excludes a rendered column from the search.
 - `search.extraKeys` adds item fields that no column renders — useful when a slot pulls the value into another cell, or when you want to filter on hidden metadata.
@@ -221,7 +221,7 @@ Provide an `empty` slot to replace the default "No data" placeholder when there 
 | `pagination`    | `boolean \| VsTablePaginationOptions`          | `false`  | Enables pagination                                                                                                                        |
 | `primary`       | `boolean`                                      | `false`  | Applies primary color to the header                                                                                                       |
 | `responsive`    | `boolean`                                      | `false`  | Stacks each row vertically when the table is narrower than the `sm` [breakpoint](../vs-responsive/README.md#breakpoints)                  |
-| `search`        | `boolean \| VsTableSearchOptions`              | `false`  | Enables built-in search                                                                                                                   |
+| `search`        | `boolean \| SearchOptions`                     | `false`  | Enables built-in search                                                                                                                   |
 | `selectable`    | `boolean \| (item, index?, items?) => boolean` | `false`  | Enables row selection                                                                                                                     |
 | `selectedItems` | `VsTableItem[]`                                | `[]`     | Selected rows, v-model                                                                                                                    |
 | `serverMode`    | `boolean`                                      | `false`  | Switches to server-side pagination mode                                                                                                   |
@@ -250,11 +250,11 @@ interface VsTableStyleSet extends CSSProperties {
 
 type VsTableItemKey<I = VsTableItem> = VsTableColumnKey<I> | ((item: I) => string | number);
 
-interface VsTableSearchOptions<I = VsTableItem> {
+interface SearchOptions {
     useRegex?: boolean;
     useCaseSensitive?: boolean;
     placeholder?: string;
-    extraKeys?: VsTableColumnKey<I>[];
+    extraKeys?: string[];
 }
 
 interface VsTableColumnDef<I = VsTableItem> {

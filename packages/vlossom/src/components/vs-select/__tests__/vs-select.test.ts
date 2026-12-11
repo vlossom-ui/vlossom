@@ -303,6 +303,37 @@ describe('VsSelect', () => {
             expect(wrapper.vm.filteredOptions[0].value).toBe(1);
         });
 
+        it('class instance 옵션도 optionLabel, optionValue로 렌더링하고 선택할 수 있다', async () => {
+            // given
+            class Product {
+                constructor(
+                    public id: number,
+                    public name: string,
+                ) {}
+
+                get displayName() {
+                    return `${this.name} #${this.id}`;
+                }
+            }
+            const wrapper = mount(VsSelect, {
+                props: {
+                    options: [new Product(1, 'Apple'), new Product(2, 'Banana')],
+                    optionLabel: 'displayName',
+                    optionValue: 'id',
+                    multiple: true,
+                    modelValue: [],
+                },
+            });
+
+            // when
+            await wrapper.setProps({ modelValue: [2] });
+
+            // then
+            expect(wrapper.vm.filteredOptions.map((option: any) => option.label)).toEqual(['Apple #1', 'Banana #2']);
+            expect(new Set(wrapper.vm.filteredOptions.map((option: any) => option.id)).size).toBe(2);
+            expect(wrapper.vm.selectedOptions.map((option: any) => option.label)).toEqual(['Banana #2']);
+        });
+
         it('빈 배열 옵션을 전달하면 표시할 옵션이 없다', () => {
             // given
             const wrapper = mount(VsSelect, {
@@ -665,6 +696,156 @@ describe('VsSelect', () => {
 
             wrapper.unmount();
             vi.useRealTimers();
+        });
+
+        describe('extraKeys', () => {
+            const users = [
+                { id: 1, name: 'John', email: 'john@vlossom.com', profile: { team: 'Design', tags: ['ui', 'ux'] } },
+                { id: 2, name: 'Jane', email: 'jane@vlossom.com', profile: { team: 'Platform', tags: ['infra'] } },
+            ];
+
+            async function searchOptions(props: Record<string, any>, keyword: string, regex = false) {
+                const wrapper = mount(VsSelect, {
+                    attachTo: document.body,
+                    props: { modelValue: null, optionLabel: 'name', optionValue: 'id', ...props },
+                });
+                wrapper.vm.openOptions();
+                await nextTick();
+                vi.advanceTimersByTime(100);
+                await nextTick();
+
+                if (regex) {
+                    (wrapper.vm.searchInputRef as any).isRegexOn = true;
+                    await nextTick();
+                }
+                (wrapper.vm.searchInputRef as any).onInputChange(keyword);
+                vi.advanceTimersByTime(400);
+                await nextTick();
+                return wrapper;
+            }
+
+            beforeEach(() => {
+                vi.useFakeTimers();
+            });
+
+            afterEach(() => {
+                vi.useRealTimers();
+            });
+
+            it('extraKeys만 지정해도 검색 기능을 사용하고 search input에는 extraKeys를 전달하지 않는다', () => {
+                // given, when
+                const wrapper = mount(VsSelect, {
+                    props: { options: users, modelValue: null, search: { extraKeys: ['email'] } },
+                });
+
+                // then
+                expect(wrapper.vm.isUsingSearch).toBe(true);
+                expect(wrapper.vm.searchProps).not.toHaveProperty('extraKeys');
+            });
+
+            it('extraKeys가 없으면 label에 없는 값으로는 검색되지 않는다', async () => {
+                // given, when
+                const wrapper = await searchOptions({ options: users, search: true }, 'jane@');
+
+                // then
+                expect(wrapper.vm.filteredOptions).toHaveLength(0);
+
+                wrapper.unmount();
+            });
+
+            it('extraKeys에 지정한 필드의 값으로 검색할 수 있다', async () => {
+                // given, when
+                const wrapper = await searchOptions({ options: users, search: { extraKeys: ['email'] } }, 'jane@');
+
+                // then
+                expect(wrapper.vm.filteredOptions.map((option: any) => option.label)).toEqual(['Jane']);
+
+                wrapper.unmount();
+            });
+
+            it('extraKeys를 지정해도 label로 계속 검색할 수 있다', async () => {
+                // given, when
+                const wrapper = await searchOptions({ options: users, search: { extraKeys: ['email'] } }, 'John');
+
+                // then
+                expect(wrapper.vm.filteredOptions.map((option: any) => option.label)).toEqual(['John']);
+
+                wrapper.unmount();
+            });
+
+            it('점 경로와 중첩된 배열 값으로 검색할 수 있다', async () => {
+                // given, when
+                const wrapper = await searchOptions(
+                    { options: users, search: { extraKeys: ['profile.team', 'profile.tags'] } },
+                    'infra',
+                );
+
+                // then
+                expect(wrapper.vm.filteredOptions.map((option: any) => option.label)).toEqual(['Jane']);
+
+                wrapper.unmount();
+            });
+
+            it('정규식 모드에서 ^, $는 label과 extraKeys 값 각각을 기준으로 동작한다', async () => {
+                // given, when
+                const props = { options: users, search: { extraKeys: ['email'] } };
+                const startOfEmail = await searchOptions(props, '^jane@', true);
+                const wholeLabel = await searchOptions(props, '^John$', true);
+
+                // then
+                expect(startOfEmail.vm.filteredOptions.map((option: any) => option.label)).toEqual(['Jane']);
+                expect(wholeLabel.vm.filteredOptions.map((option: any) => option.label)).toEqual(['John']);
+
+                startOfEmail.unmount();
+                wholeLabel.unmount();
+            });
+
+            it('class instance 옵션도 getter와 중첩 값을 extraKeys로 검색할 수 있다', async () => {
+                // given
+                class User {
+                    constructor(
+                        public id: number,
+                        public name: string,
+                        public profile: { team: string },
+                    ) {}
+
+                    get email() {
+                        return `${this.name.toLowerCase()}@vlossom.com`;
+                    }
+                }
+                const props = {
+                    options: [new User(1, 'John', { team: 'Design' }), new User(2, 'Jane', { team: 'Platform' })],
+                    search: { extraKeys: ['email', 'profile.team'] },
+                };
+
+                // when
+                const byGetter = await searchOptions(props, 'jane@');
+                const byNested = await searchOptions(props, 'Platform');
+
+                // then
+                expect(byGetter.vm.filteredOptions.map((option: any) => option.label)).toEqual(['Jane']);
+                expect(byNested.vm.filteredOptions.map((option: any) => option.label)).toEqual(['Jane']);
+                byGetter.unmount();
+                byNested.unmount();
+            });
+
+            it('원시값 옵션에서는 extraKeys를 무시하고 label로만 검색한다', async () => {
+                // given, when
+                const wrapper = await searchOptions(
+                    {
+                        options: ['Apple', 'Banana'],
+                        optionLabel: '',
+                        optionValue: '',
+                        search: { extraKeys: ['length'] },
+                    },
+                    '5',
+                );
+
+                // then
+                expect(wrapper.vm.filteredOptions).toHaveLength(0);
+
+                wrapper.unmount();
+            });
         });
     });
 

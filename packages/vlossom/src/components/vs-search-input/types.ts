@@ -13,7 +13,7 @@ declare module 'vue' {
 export type { VsSearchInput };
 
 export interface VsSearchInputRef extends ComponentPublicInstance<typeof VsSearchInput>, FocusableRef {
-    match: (text: string) => boolean;
+    match: (text: string | string[]) => boolean;
     select: () => void;
 }
 

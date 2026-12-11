@@ -25,7 +25,8 @@ function createSearchInputRef(searchText = '') {
         get debouncedText() {
             return text.value;
         },
-        match: (target: string) => !text.value || target.toLowerCase().includes(text.value.toLowerCase()),
+        match: (target: string | string[]) =>
+            !text.value || [target].flat().some((value) => value.toLowerCase().includes(text.value.toLowerCase())),
     };
     return { searchInputRef: ref(searchInput) as unknown as Ref<VsSearchInputRef | null>, text };
 }

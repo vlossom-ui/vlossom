@@ -227,6 +227,45 @@ describe('useSelectSearch', () => {
         });
     });
 
+    describe('extraKeys', () => {
+        it('search가 객체이고 extraKeys가 정의되어 있으면 isUsingSearch는 true를 반환해야 한다', () => {
+            // given
+            const search = ref<SearchProps>({ extraKeys: ['email'] });
+
+            // when
+            const { isUsingSearch } = useSelectSearch(search);
+
+            // then
+            expect(isUsingSearch.value).toBe(true);
+        });
+
+        it('extraKeys는 searchProps에 포함하지 않고 별도로 반환해야 한다', () => {
+            // given
+            const search = ref<SearchProps>({ useRegex: false, extraKeys: ['email', 'profile.team'] });
+
+            // when
+            const { searchProps, extraKeys } = useSelectSearch(search);
+
+            // then
+            expect(searchProps.value).not.toHaveProperty('extraKeys');
+            expect(extraKeys.value).toEqual(['email', 'profile.team']);
+        });
+
+        it('search가 boolean이거나 extraKeys가 없으면 빈 배열을 반환해야 한다', () => {
+            // given
+            const search = ref<SearchProps>(true);
+            const { extraKeys } = useSelectSearch(search);
+
+            expect(extraKeys.value).toEqual([]);
+
+            // when
+            search.value = { placeholder: 'Search' };
+
+            // then
+            expect(extraKeys.value).toEqual([]);
+        });
+    });
+
     describe('반응성 테스트', () => {
         it('search 값이 boolean에서 객체로 변경되면 searchProps가 업데이트되어야 한다', () => {
             // given

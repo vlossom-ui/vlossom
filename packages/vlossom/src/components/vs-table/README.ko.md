@@ -62,7 +62,7 @@ const items = [
 
 ### 검색 범위
 
-검색은 테이블 바디에 렌더링된 값을 대상으로 동작하므로, 컬럼의 `transform` 결과도 화면에 보이는 그대로 검색됩니다. 범위는 두 가지 옵션으로 조정합니다.
+검색은 테이블 바디에 렌더링된 값을 대상으로 동작하므로, 컬럼의 `transform` 결과도 화면에 보이는 그대로 검색됩니다. 셀 또는 extra key 중 하나라도 일치하면 행이 검색되며, 셀 값을 이어 붙이지 않으므로 정규식 `^`, `$`는 각 셀을 기준으로 동작합니다. 범위는 두 가지 옵션으로 조정합니다.
 
 - 컬럼의 `skipSearch`: 렌더링되는 컬럼을 검색 대상에서 제외합니다.
 - `search.extraKeys`: 어떤 컬럼으로도 렌더링되지 않는 아이템 필드를 검색 대상에 추가합니다. 슬롯으로 값을 다른 셀에 끌어와 보여주거나, 숨겨진 메타데이터로 필터링할 때 사용합니다.
@@ -221,7 +221,7 @@ const selectedItems = ref([]);
 | `pagination`    | `boolean \| VsTablePaginationOptions`          | `false`  | 페이지네이션 활성화                                                                                                  |
 | `primary`       | `boolean`                                      | `false`  | 헤더에 primary 색상 적용                                                                                             |
 | `responsive`    | `boolean`                                      | `false`  | 테이블 너비가 `sm` [브레이크포인트](../vs-responsive/README.md#breakpoints) 미만이면 각 행을 세로로 쌓아 표시        |
-| `search`        | `boolean \| VsTableSearchOptions`              | `false`  | 내장 검색 활성화                                                                                                     |
+| `search`        | `boolean \| SearchOptions`                     | `false`  | 내장 검색 활성화                                                                                                     |
 | `selectable`    | `boolean \| (item, index?, items?) => boolean` | `false`  | 행 선택 활성화                                                                                                       |
 | `selectedItems` | `VsTableItem[]`                                | `[]`     | 선택된 행, v-model                                                                                                   |
 | `serverMode`    | `boolean`                                      | `false`  | 서버 사이드 페이지네이션 모드                                                                                        |
@@ -250,11 +250,11 @@ interface VsTableStyleSet extends CSSProperties {
 
 type VsTableItemKey<I = VsTableItem> = VsTableColumnKey<I> | ((item: I) => string | number);
 
-interface VsTableSearchOptions<I = VsTableItem> {
+interface SearchOptions {
     useRegex?: boolean;
     useCaseSensitive?: boolean;
     placeholder?: string;
-    extraKeys?: VsTableColumnKey<I>[];
+    extraKeys?: string[];
 }
 
 interface VsTableColumnDef<I = VsTableItem> {
