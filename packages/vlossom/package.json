@@ -41,16 +41,16 @@
     "sideEffects": [
         "**/*.css"
     ],
-    "main": "./dist/vlossom.umd.js",
+    "main": "./dist/vlossom.umd.cjs",
     "module": "./dist/vlossom.es.js",
-    "unpkg": "./dist/vlossom.umd.js",
-    "jsdelivr": "./dist/vlossom.umd.js",
+    "unpkg": "./dist/vlossom.umd.cjs",
+    "jsdelivr": "./dist/vlossom.umd.cjs",
     "types": "./dist/index.d.ts",
     "exports": {
         ".": {
             "types": "./dist/index.d.ts",
             "import": "./dist/vlossom.es.js",
-            "require": "./dist/vlossom.umd.js"
+            "require": "./dist/vlossom.umd.cjs"
         },
         "./styles": {
             "types": "./dist/vlossom-styles.d.ts",
