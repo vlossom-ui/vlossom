@@ -16,6 +16,13 @@ export function useInputOption(
         return options.value.some((option) => objectUtil.isEqual(getOptionValue(option), value));
     }
 
+    function partitionOptionValues(values: any[]) {
+        const kept: any[] = [];
+        const removed: any[] = [];
+        values.forEach((value) => (isOptionValue(value) ? kept : removed).push(value));
+        return { kept, removed };
+    }
+
     /**
      * 각 option의 렌더링 key 배열을 반환합니다.
      * 중복 기본 key는 `key#1`, `key#2`, ... 로 고유하게 만듭니다.
@@ -58,14 +65,7 @@ export function useInputOption(
         }
 
         if (multiple.value && Array.isArray(inputValue.value)) {
-            const removedValues: any[] = [];
-            const keptValues = inputValue.value.filter((value) => {
-                const found = isOptionValue(value);
-                if (!found) {
-                    removedValues.push(value);
-                }
-                return found;
-            });
+            const { kept: keptValues, removed: removedValues } = partitionOptionValues(inputValue.value);
             if (removedValues.length > 0) {
                 logUtil.warning(
                     'modelValue',
@@ -93,5 +93,6 @@ export function useInputOption(
         getOptionKey,
         computedOptionKeys,
         isOptionValue,
+        partitionOptionValues,
     };
 }

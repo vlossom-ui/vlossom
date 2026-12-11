@@ -184,10 +184,10 @@ import {
     useClickOutside,
     useSizeClass,
     useMessages,
+    useOptionRules,
 } from '@/composables';
 import { logUtil, objectUtil } from '@/utils';
 import type { VsSelectStyleSet, VsSelectTriggerRef } from './types';
-import { useSelectRules } from './vs-select-rules';
 import { useSelectValue, useSelectSearch, useSelectKeyboard } from './composables';
 import { SELECT_FOCUS_KEY } from './constants';
 
@@ -350,7 +350,7 @@ export default defineComponent({
             }
         }
 
-        const { isOptionValue } = useInputOption(
+        const { isOptionValue, partitionOptionValues } = useInputOption(
             inputValue,
             options,
             optionLabel,
@@ -359,23 +359,7 @@ export default defineComponent({
             computedEmptyValue,
         );
 
-        const { requiredCheck, maxCheck, minCheck } = useSelectRules(required, multiple, min, max, isOptionValue);
-
-        const defaultRules = computed(() => {
-            const arr = [];
-            if (required.value) {
-                arr.push(requiredCheck);
-            }
-            if (multiple.value) {
-                if (Number(min.value) > 0) {
-                    arr.push(minCheck);
-                }
-                if (Number(max.value) < Number.MAX_SAFE_INTEGER) {
-                    arr.push(maxCheck);
-                }
-            }
-            return arr;
-        });
+        const { defaultRules } = useOptionRules(required, isOptionValue, multiple, max, min);
 
         const {
             computedId,
@@ -450,7 +434,7 @@ export default defineComponent({
                 return multiple.value && !isArrayMultiple ? [value] : value;
             }
             const valueArray = isArrayMultiple ? value : [value];
-            const removed = valueArray.filter((v: any) => !isOptionValue(v));
+            const { removed } = partitionOptionValues(valueArray);
             if (removed.length > 0) {
                 const attempted = JSON.stringify(value);
                 if (isArrayMultiple) {

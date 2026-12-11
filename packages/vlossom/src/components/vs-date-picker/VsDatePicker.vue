@@ -187,21 +187,7 @@ export default defineComponent({
 
         const { componentStyleSet } = useStyleSet<VsDatePickerStyleSet>(componentName, styleSet);
 
-        const { requiredCheck, minCheck, maxCheck } = useVsDatePickerRules(required, min, max);
-
-        const defaultRules = computed(() => {
-            const arr = [];
-            if (required.value) {
-                arr.push(requiredCheck);
-            }
-            if (min.value) {
-                arr.push(minCheck);
-            }
-            if (max.value) {
-                arr.push(maxCheck);
-            }
-            return arr;
-        });
+        const { defaultRules } = useVsDatePickerRules(required, min, max);
 
         const {
             computedId,
