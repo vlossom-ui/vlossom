@@ -952,4 +952,24 @@ describe('VsInput', () => {
             expect(typeof wrapper.vm.inputValue).toBe('string');
         });
     });
+
+    describe('update:valid 초기값', () => {
+        it('rule이 없어도 마운트 후 현재 valid 값을 한 번 emit한다', async () => {
+            // given, when
+            const wrapper = mount(VsInput, { props: { modelValue: '' } });
+            await flushPromises();
+
+            // then
+            expect(wrapper.emitted('update:valid')).toEqual([[true]]);
+        });
+
+        it('초기값이 유효하지 않으면 false를 한 번만 emit한다', async () => {
+            // given, when
+            const wrapper = mount(VsInput, { props: { modelValue: '', required: true } });
+            await flushPromises();
+
+            // then
+            expect(wrapper.emitted('update:valid')).toEqual([[false]]);
+        });
+    });
 });

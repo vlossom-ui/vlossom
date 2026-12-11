@@ -181,7 +181,6 @@ export default defineComponent({
                 }
             }
             inputValue.value = radioValue.value;
-            emit('change', event);
             emit('toggle', (event.target as HTMLInputElement).checked);
         }
 
