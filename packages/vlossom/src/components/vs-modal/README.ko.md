@@ -182,7 +182,7 @@ const isOpen = ref(false);
 | `dimClose`    | `boolean`                                                                                             | `false`  | -        | 딤드 영역 클릭 시 모달을 닫습니다.                                                                                |
 | `dimmed`      | `boolean`                                                                                             | `false`  | -        | 모달 뒤에 딤드 오버레이를 표시합니다.                                                                             |
 | `focusLock`   | `boolean`                                                                                             | `false`  | -        | 모달이 열려 있는 동안 포커스를 내부에 고정합니다.                                                                 |
-| `hideScroll`  | `boolean`                                                                                             | `false`  | -        | 모달이 열려 있을 때 컨테이너의 스크롤을 숨깁니다.                                                                 |
+| `hideScroll`  | `boolean`                                                                                             | `false`  | -        | 모달 콘텐츠 영역의 스크롤바를 숨깁니다.                                                                           |
 | `scrollLock`  | `boolean \| string`                                                                                   | `false`  | -        | 모달이 열려 있는 동안 스크롤을 잠급니다. CSS 선택자를 전달하면 `container` 대신 해당 요소를 잠급니다.             |
 | `id`          | `string`                                                                                              | `''`     | -        | 모달 오버레이 인스턴스의 커스텀 ID.                                                                               |
 
@@ -250,3 +250,5 @@ padding은 루트 스타일 셋 대신 `$content`로 지정하세요. 기본 pad
 `draggable`을 지정하면 핸들이 콘텐츠 영역 위에 별도의 줄로 놓이고, 콘텐츠 영역의 상단 padding은 기본적으로 제거됩니다. 핸들은 마우스와 터치 전용이며 포커스를 받지 않습니다. 드래그로 옮긴 위치는 모달을 열 때마다 초기화됩니다.
 
 `size`가 지정된 모달은 query container이므로, 내부의 [브레이크포인트](../vs-responsive/README.md#breakpoints)는 모달 너비를 따릅니다. `size`가 없거나 너비가 `auto`, `fit-content`처럼 콘텐츠 기준인 모달은 콘텐츠에 맞춰 크기가 정해지므로 query container가 아닙니다.
+
+`<vs-modal>`에 준 attribute(`aria-labelledby`, `class` 등)는 모달 루트가 아니라 `role="dialog"` 요소에 바인딩됩니다.

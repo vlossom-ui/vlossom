@@ -14,6 +14,7 @@
                 :aria-label="getMessage('VS_ARIA_MODAL_LABEL')"
                 :aria-modal="true"
                 :style="[componentInlineStyle, dragStyle]"
+                v-bind="$attrs"
             >
                 <div
                     v-if="draggable"
@@ -26,7 +27,10 @@
                 >
                     <GripHorizontalIcon />
                 </div>
-                <div class="vs-modal-content" :style="componentStyleSet.$content">
+                <div
+                    :class="['vs-modal-content', { 'vs-hide-scroll': hideScroll }]"
+                    :style="componentStyleSet.$content"
+                >
                     <slot />
                 </div>
             </div>
@@ -58,6 +62,8 @@ const componentName = VsComponent.VsModalNode;
 export default defineComponent({
     name: componentName,
     components: { GripHorizontalIcon, VsDimmed, VsFocusTrap },
+    // aria-labelledby 같은 속성은 루트가 아니라 role="dialog" 요소에 있어야 보조기술이 읽는다
+    inheritAttrs: false,
     props: {
         ...getColorSchemeProps(),
         ...getStyleSetProps<VsModalNodeStyleSet>(),

@@ -43,7 +43,7 @@ export default defineComponent({
     },
     emits: ['update:modelValue', 'open', 'close'],
     inheritAttrs: false,
-    setup(props, { emit, slots }) {
+    setup(props, { attrs, emit, slots }) {
         const $vs = useVlossom();
         const modalStore = useModalContainerStore();
         const overlayCallbackStore = useOverlayCallbackStore();
@@ -55,6 +55,7 @@ export default defineComponent({
         const modalOptions = computed(() => {
             return {
                 ...props,
+                attrs: { ...attrs },
                 callbacks: {
                     ...callbacks.value,
                     [OVERLAY_CLOSE]: () => {

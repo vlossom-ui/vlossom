@@ -18,6 +18,7 @@
                 :id="modal.id"
                 :scroll-lock="modal.scrollLock"
                 :size="modal.size"
+                v-bind="modal.attrs"
                 @close="onClose(modal.id)"
             >
                 <vs-render :content="modal.content" :component-props="modal.componentProps" />

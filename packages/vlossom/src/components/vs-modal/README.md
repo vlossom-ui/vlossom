@@ -182,7 +182,7 @@ const isOpen = ref(false);
 | `dimClose`    | `boolean`                                                                                             | `false`  | -        | Closes the modal when clicking the dimmed area.                                                            |
 | `dimmed`      | `boolean`                                                                                             | `false`  | -        | Shows a dimmed overlay behind the modal.                                                                   |
 | `focusLock`   | `boolean`                                                                                             | `false`  | -        | Traps focus within the modal while it is open.                                                             |
-| `hideScroll`  | `boolean`                                                                                             | `false`  | -        | Hides the scroll on the container when the modal is open.                                                  |
+| `hideScroll`  | `boolean`                                                                                             | `false`  | -        | Hides the scrollbar inside the modal content.                                                              |
 | `scrollLock`  | `boolean \| string`                                                                                   | `false`  | -        | Locks scrolling while the modal is open. Pass a CSS selector to lock that element instead of `container`.  |
 | `id`          | `string`                                                                                              | `''`     | -        | Custom ID for the modal overlay instance.                                                                  |
 
@@ -250,3 +250,5 @@ Set padding through `$content` rather than the root style set. The default paddi
 With `draggable`, the handle takes its own row above the content area, and the content area's top padding is removed by default. The handle is for mouse and touch only and is not focusable. The dragged position resets each time the modal opens.
 
 A modal with a `size` is a query container, so [breakpoints](../vs-responsive/README.md#breakpoints) inside it follow the modal width. A modal without `size`, or with a content-based width such as `auto` or `fit-content`, is sized by its content and is not a query container.
+
+Attributes given to `<vs-modal>` (such as `aria-labelledby` or `class`) are bound to the `role="dialog"` element, not the modal root.

@@ -167,6 +167,7 @@ interface ModalOptions {
     id?: string;
     scrollLock?: boolean | string;
     componentProps?: Record<string, any>;
+    attrs?: Record<string, unknown>; // dialog 요소에 바인딩 (예: aria-labelledby, class)
     size?: SizeProp | { width?: SizeProp; height?: SizeProp };
 }
 
