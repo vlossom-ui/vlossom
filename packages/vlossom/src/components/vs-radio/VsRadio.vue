@@ -181,7 +181,7 @@ export default defineComponent({
             'vs-readonly': computedReadonly.value,
         }));
 
-        async function onToggle(event: MouseEvent) {
+        async function onToggle() {
             if (computedDisabled.value || computedReadonly.value || isChecked.value) {
                 return;
             }
@@ -195,7 +195,6 @@ export default defineComponent({
                 }
             }
             inputValue.value = radioValue.value;
-            emit('change', event);
             emit('toggle', isChecked.value);
         }
 
