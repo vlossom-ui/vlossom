@@ -67,3 +67,4 @@ No additional exported types.
 
 - This composable is intended to be used inside `useInput`. Using it standalone requires a compatible form store to be provided.
 - When `id` changes, the old id is removed from the form and the new id is registered automatically.
+- Inputs rendered inside another input component (such as the radios of `VsRadioSet`, the search box of `VsSelect`, or the input of `VsDatePicker`) are not registered separately; the outer input represents them. This also applies to inputs placed in another input's slots.

@@ -116,3 +116,7 @@ VsForm does not use a `styleSet` prop. Use `VsGrid` props (`gridSize`, `columnGa
 | `reset`    | -          | Restores all child inputs to the values captured at initialization (so `changed` becomes `false`)                                                 |
 | `valid`    | -          | `boolean` — `true` when all child inputs are valid                                                                                                |
 | `changed`  | -          | `boolean` — `true` when any child input has been changed                                                                                          |
+
+## Cautions
+
+- Inputs rendered inside another input component (such as the radios of `VsRadioSet`, the search box of `VsSelect`, or the input of `VsDatePicker`) are not registered separately; the outer input represents them. This also applies to inputs placed in another input's slots.

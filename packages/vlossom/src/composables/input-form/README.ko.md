@@ -67,3 +67,4 @@ const { formDisabled, formReadonly } = useInputForm(id, valid, changed, validate
 
 - 이 컴포저블은 `useInput` 내부에서 사용하도록 의도되었습니다. 독립적으로 사용하려면 호환 가능한 폼 스토어가 제공되어야 합니다.
 - `id`가 변경되면 이전 id는 폼에서 제거되고 새 id가 자동으로 등록됩니다.
+- 다른 입력 컴포넌트 안에 렌더링되는 입력(`VsRadioSet`의 라디오, `VsSelect`의 검색창, `VsDatePicker`의 입력 등)은 따로 등록되지 않고 바깥 입력이 대표합니다. 다른 입력의 slot에 넣은 입력도 마찬가지입니다.

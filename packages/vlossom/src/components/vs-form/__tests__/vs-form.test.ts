@@ -1,9 +1,14 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { h, nextTick, ref } from 'vue';
+import { defineComponent, h, nextTick, ref } from 'vue';
 import { mount, flushPromises } from '@vue/test-utils';
 import type { FormInputEntry } from '@/declaration';
 import VsForm from './../VsForm.vue';
 import VsInput from '@/components/vs-input/VsInput.vue';
+import VsCheckboxSet from '@/components/vs-checkbox/VsCheckboxSet.vue';
+import VsDatePicker from '@/components/vs-date-picker/VsDatePicker.vue';
+import VsRadioSet from '@/components/vs-radio/VsRadioSet.vue';
+import VsSearchInput from '@/components/vs-search-input/VsSearchInput.vue';
+import VsSelect from '@/components/vs-select/VsSelect.vue';
 import { FormStore } from '@/stores/form-store';
 
 function createEntry(entry: Partial<FormInputEntry> = {}): FormInputEntry {
@@ -379,6 +384,60 @@ describe('VsForm', () => {
 
             // then
             expect(wrapper.emitted('error')).toBeUndefined();
+        });
+    });
+
+    describe('복합 입력 컴포넌트의 내부 입력', () => {
+        it('복합 입력 컴포넌트 자신만 등록되고 내부 구현용 입력은 등록되지 않는다', async () => {
+            // given, when
+            mount(
+                defineComponent({
+                    components: { VsForm, VsCheckboxSet, VsRadioSet, VsDatePicker, VsSearchInput },
+                    template: `
+                        <vs-form>
+                            <vs-checkbox-set id="checkbox-set" :options="['a', 'b']" />
+                            <vs-radio-set id="radio-set" :options="['a', 'b']" required />
+                            <vs-date-picker id="date-picker" />
+                            <vs-search-input id="search-input" />
+                        </vs-form>
+                    `,
+                }),
+                { attachTo: document.body },
+            );
+            await nextTick();
+
+            // then
+            expect([...formStore.inputs.keys()].sort()).toEqual(
+                ['checkbox-set', 'date-picker', 'radio-set', 'search-input'].sort(),
+            );
+        });
+
+        it('VsSelect의 검색창과 Select All 체크박스는 목록이 열려도 등록되지 않는다', async () => {
+            // given
+            vi.useFakeTimers();
+            const wrapper = mount(
+                defineComponent({
+                    components: { VsForm, VsSelect },
+                    template: `
+                        <vs-form>
+                            <vs-select ref="selectRef" id="select" :options="['a', 'b']" search multiple select-all />
+                        </vs-form>
+                    `,
+                }),
+                { attachTo: document.body },
+            );
+
+            // when
+            (wrapper.vm.$refs.selectRef as any).openOptions();
+            await nextTick();
+            vi.advanceTimersByTime(0);
+            await nextTick();
+
+            // then
+            expect(document.querySelector('.vs-select-search input')).not.toBeNull();
+            expect([...formStore.inputs.keys()]).toEqual(['select']);
+            wrapper.unmount();
+            vi.useRealTimers();
         });
     });
 });
