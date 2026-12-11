@@ -62,12 +62,12 @@ No additional exported types.
 
 ## Return Methods
 
-| Method            | Parameters          | Description                                                                                                             |
-| ----------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `getInitialValue` | —                   | Returns the appropriate initial value: the current array (multiple) or `trueValue`/`falseValue` (single).               |
-| `addTrueValue`    | —                   | Pushes `trueValue` into the array when in multiple mode (no-op if already present or not an array).                     |
-| `getUpdatedValue` | `isTruthy: boolean` | Returns the new value after toggling: adds/removes `trueValue` (multiple) or returns `trueValue`/`falseValue` (single). |
-| `getClearedValue` | —                   | Returns the cleared value: empty array (multiple) or `falseValue` (single).                                             |
+| Method            | Parameters          | Description                                                                                                                                                    |
+| ----------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getInitialValue` | —                   | Returns the appropriate initial value: the current array (multiple) or `trueValue`/`falseValue` (single).                                                      |
+| `addTrueValue`    | —                   | In multiple mode, replaces the array with a new array that includes `trueValue` (no-op if already present or not an array). The original array is not mutated. |
+| `getUpdatedValue` | `isTruthy: boolean` | Returns the new value after toggling: adds/removes `trueValue` (multiple) or returns `trueValue`/`falseValue` (single).                                        |
+| `getClearedValue` | —                   | Returns the cleared value: empty array (multiple) or `falseValue` (single).                                                                                    |
 
 ## Cautions
 

@@ -326,6 +326,21 @@ describe('VsSwitch', () => {
             // then
             expect(wrapper.vm.inputValue).toEqual([true]);
         });
+
+        it('multiple일 때 checked를 설정하면 부모 배열을 바꾸지 않고 새 배열을 emit한다', async () => {
+            // given
+            const parentArray: string[] = [];
+
+            // when
+            const wrapper = mount(VsSwitch, {
+                props: { modelValue: parentArray, multiple: true, trueValue: 'a', checked: true },
+            });
+            await nextTick();
+
+            // then
+            expect(parentArray).toEqual([]);
+            expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([['a']]);
+        });
     });
 
     describe('clear', () => {

@@ -225,3 +225,4 @@ interface VsCheckboxSetStyleSet extends CSSProperties {
 - While `options` is empty, values are not checked against it, so values set before asynchronously loaded options arrive are kept. Once `options` is provided, missing values are cleaned up as described above. Use `loading` (or `disabled`) while options are loading if users should not interact with it. `loading` only affects display and interaction; it does not change when values are cleaned up.
     - An empty `options` cannot be told apart from options that are still loading. If `options` stays empty, the value is kept as is.
     - In the meantime, validation treats no option as selected, so `required` and `min` fail.
+- With `multiple`, `checked` emits a new array with `trueValue` added instead of changing the bound array. When several inputs share one `v-model`, set the initial values in the bound array instead of using `checked`; only the last `checked` input is kept.

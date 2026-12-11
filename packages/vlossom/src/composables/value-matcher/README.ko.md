@@ -62,12 +62,12 @@ function toggle(e) {
 
 ## Return Methods
 
-| 메서드            | 파라미터            | 설명                                                                                              |
-| ----------------- | ------------------- | ------------------------------------------------------------------------------------------------- |
-| `getInitialValue` | —                   | 적절한 초기값을 반환합니다: 현재 배열(다중) 또는 `trueValue`/`falseValue`(단일).                  |
-| `addTrueValue`    | —                   | 다중 모드일 때 배열에 `trueValue`를 추가합니다(이미 있거나 배열이 아니면 아무 동작도 하지 않음).  |
-| `getUpdatedValue` | `isTruthy: boolean` | 토글 후 새 값을 반환합니다: `trueValue` 추가/제거(다중) 또는 `trueValue`/`falseValue` 반환(단일). |
-| `getClearedValue` | —                   | 초기화된 값을 반환합니다: 빈 배열(다중) 또는 `falseValue`(단일).                                  |
+| 메서드            | 파라미터            | 설명                                                                                                                                    |
+| ----------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `getInitialValue` | —                   | 적절한 초기값을 반환합니다: 현재 배열(다중) 또는 `trueValue`/`falseValue`(단일).                                                        |
+| `addTrueValue`    | —                   | 다중 모드일 때 `trueValue`를 포함한 새 배열로 바꿉니다(이미 있거나 배열이 아니면 아무 동작도 하지 않음). 원래 배열은 변경하지 않습니다. |
+| `getUpdatedValue` | `isTruthy: boolean` | 토글 후 새 값을 반환합니다: `trueValue` 추가/제거(다중) 또는 `trueValue`/`falseValue` 반환(단일).                                       |
+| `getClearedValue` | —                   | 초기화된 값을 반환합니다: 빈 배열(다중) 또는 `falseValue`(단일).                                                                        |
 
 ## Cautions
 
