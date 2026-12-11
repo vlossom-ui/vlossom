@@ -1,74 +1,132 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { h } from 'vue';
-import { OVERLAY_CLOSE } from '@/declaration';
-import type { ModalPlugin } from '@/plugins/modal-plugin';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { createApp, defineComponent, h, nextTick, type App } from 'vue';
+import { createVlossom, useVlossom } from '@/framework';
+import * as components from '@/components';
+import { useModalContainerStore } from '@/stores';
 import { DIALOG_KEEP_OPEN, dialogUtils } from './../dialog-utils';
 
 describe('dialogUtils.createDialog', () => {
-    let callbacks: Record<string, (...args: any[]) => unknown>;
-    let modalPlugin: ModalPlugin;
+    let app: App;
+    const content = () => h('div', 'dialog');
 
-    beforeEach(() => {
-        callbacks = {};
-        modalPlugin = {
-            open: vi.fn((_content: any, options) => {
-                callbacks = options?.callbacks ?? {};
-                return 'modal-id';
-            }),
-            closeWithId: vi.fn(async () => true),
-            close: vi.fn(),
-            emit: vi.fn(),
-            emitWithId: vi.fn(),
-            clear: vi.fn(),
-        };
+    async function flush() {
+        for (let i = 0; i < 5; i++) {
+            await nextTick();
+            await new Promise((r) => setTimeout(r, 0));
+        }
+    }
+
+    function openModalCount() {
+        return useModalContainerStore().get('body').length;
+    }
+
+    function track<T>(promise: Promise<T>) {
+        const state = { settled: false };
+        promise.then(() => {
+            state.settled = true;
+        });
+        return state;
+    }
+
+    function pressEscape() {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+    }
+
+    beforeEach(async () => {
+        const root = document.createElement('div');
+        document.body.appendChild(root);
+        app = createApp(defineComponent({ render: () => h('div') }));
+        app.use(createVlossom({ components: components as any }));
+        app.mount(root);
+        await flush();
+    });
+
+    afterEach(() => {
+        useVlossom().modal.clear();
+        app.unmount();
     });
 
     it('action이 DIALOG_KEEP_OPEN을 돌려주면 resolve하지도 닫지도 않는다', async () => {
         // given
         let allow = false;
-        const dialog = dialogUtils.createDialog<string>(modalPlugin);
+        const dialog = dialogUtils.createDialog<string>(useVlossom().modal);
         const promise = dialog.open(
-            h('div'),
+            content,
             {},
             {
                 actions: { ok: () => (allow ? 'done' : DIALOG_KEEP_OPEN) },
-                escapeAction: () => 'escaped',
                 dismissValue: 'dismissed',
-                escClose: true,
             },
         );
+        const state = track(promise);
+        await flush();
 
         // when
-        await callbacks.ok();
-        const closedBeforeAllow = vi.mocked(modalPlugin.closeWithId).mock.calls.length;
-        allow = true;
-        await callbacks.ok();
+        dialog.trigger('ok');
+        await flush();
 
         // then
-        expect(closedBeforeAllow).toBe(0);
+        expect(state.settled).toBe(false);
+        expect(openModalCount()).toBe(1);
+
+        // when
+        allow = true;
+        dialog.trigger('ok');
+
+        // then
         await expect(promise).resolves.toBe('done');
-        expect(modalPlugin.closeWithId).toHaveBeenCalledWith('modal-id');
+        await flush();
+        expect(openModalCount()).toBe(0);
     });
 
-    it('모달이 바깥에서 닫히면 dismissValue로 resolve하고, escClose가 아니면 Escape 콜백을 등록하지 않는다', async () => {
+    it('모달이 바깥에서 닫히면 dismissValue로 resolve한다', async () => {
         // given
-        const dialog = dialogUtils.createDialog<string>(modalPlugin);
-        const promise = dialog.open(
-            h('div'),
-            {},
-            {
-                actions: {},
-                escapeAction: () => 'escaped',
-                dismissValue: 'dismissed',
-                escClose: false,
-            },
-        );
+        const dialog = dialogUtils.createDialog<string>(useVlossom().modal);
+        const promise = dialog.open(content, {}, { actions: {}, dismissValue: 'dismissed' });
+        await flush();
 
         // when
-        callbacks[OVERLAY_CLOSE]();
+        await useVlossom().modal.close();
 
         // then
-        expect(callbacks['key-Escape']).toBeUndefined();
         await expect(promise).resolves.toBe('dismissed');
+    });
+
+    it('key-Escape action이 있으면 Escape 키로 그 결과를 resolve하고 모달을 닫는다', async () => {
+        // given
+        const dialog = dialogUtils.createDialog<string>(useVlossom().modal);
+        const promise = dialog.open(
+            content,
+            {},
+            {
+                actions: { 'key-Escape': () => 'escaped' },
+                dismissValue: 'dismissed',
+            },
+        );
+        await flush();
+
+        // when
+        pressEscape();
+
+        // then
+        await expect(promise).resolves.toBe('escaped');
+        await flush();
+        expect(openModalCount()).toBe(0);
+    });
+
+    it('key-Escape action이 없으면 모달 자체의 escClose와 무관하게 Escape 키로 닫히지 않는다', async () => {
+        // given
+        const dialog = dialogUtils.createDialog<string>(useVlossom().modal);
+        const promise = dialog.open(content, { escClose: true }, { actions: {}, dismissValue: 'dismissed' });
+        const state = track(promise);
+        await flush();
+
+        // when
+        pressEscape();
+        await flush();
+
+        // then
+        expect(state.settled).toBe(false);
+        expect(openModalCount()).toBe(1);
     });
 });

@@ -38,10 +38,11 @@ export function createAlertPlugin(modalPlugin: ModalPlugin): AlertPlugin {
             const alert = h('div', { class: contentClass }, [contents, buttons]);
 
             return dialog.open(alert, modalOptions, {
-                actions: { [ALERT_OK]: () => undefined },
-                escapeAction: () => undefined,
+                actions: {
+                    [ALERT_OK]: () => undefined,
+                    ...(escClose && { 'key-Escape': () => undefined }),
+                },
                 dismissValue: undefined,
-                escClose,
             });
         },
     };

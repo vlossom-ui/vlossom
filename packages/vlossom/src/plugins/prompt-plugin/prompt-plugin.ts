@@ -84,6 +84,11 @@ export function createPromptPlugin(modalPlugin: ModalPlugin): PromptPlugin {
                 return h('div', { class: wrapperClass }, [contents, interactions]);
             };
 
+            async function submit() {
+                const valid = await inputRef.value?.validate();
+                return valid ? inputValue.value : DIALOG_KEEP_OPEN;
+            }
+
             function cancel() {
                 inputRef.value?.clear();
                 return null;
@@ -91,12 +96,11 @@ export function createPromptPlugin(modalPlugin: ModalPlugin): PromptPlugin {
 
             return dialog.open(prompt, modalOptions, {
                 actions: {
-                    [PROMPT_OK]: async () => ((await inputRef.value?.validate()) ? inputValue.value : DIALOG_KEEP_OPEN),
+                    [PROMPT_OK]: submit,
                     [PROMPT_CANCEL]: cancel,
+                    ...(escClose && { 'key-Escape': cancel }),
                 },
-                escapeAction: cancel,
                 dismissValue: null,
-                escClose,
             });
         },
     };

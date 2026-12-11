@@ -56,10 +56,12 @@ export function createConfirmPlugin(modalPlugin: ModalPlugin): ConfirmPlugin {
             const confirm = h('div', { class: contentClass }, [contents, buttons]);
 
             return dialog.open(confirm, modalOptions, {
-                actions: { [CONFIRM_OK]: () => true, [CONFIRM_CANCEL]: () => false },
-                escapeAction: () => false,
+                actions: {
+                    [CONFIRM_OK]: () => true,
+                    [CONFIRM_CANCEL]: () => false,
+                    ...(escClose && { 'key-Escape': () => false }),
+                },
                 dismissValue: false,
-                escClose,
             });
         },
     };

@@ -1,4 +1,4 @@
-import { h, type Component, type VNode } from 'vue';
+import { h, type Component, type StyleValue, type VNode } from 'vue';
 import { DIALOG_MODAL_SIZE, OVERLAY_CLOSE, type OverlayCallbacks } from '@/declaration';
 import { useOverlayCallbackStore } from '@/stores';
 import type { ModalOptions, ModalPlugin } from './../modal-plugin';
@@ -10,15 +10,13 @@ type DialogAction<T> = () => DialogResult<T> | Promise<DialogResult<T>>;
 
 interface DialogOpenOptions<T> {
     actions: Record<string, DialogAction<T>>;
-    escapeAction: DialogAction<T>;
     dismissValue: T;
-    escClose: boolean;
 }
 
 const BUTTONS_CLASS = ['flex', 'w-full', 'items-center', 'justify-center', 'gap-2'];
 
 export const dialogUtils = {
-    createButtons(buttons: VNode[], options: { swap?: boolean; style?: unknown } = {}): VNode {
+    createButtons(buttons: VNode[], options: { swap?: boolean; style?: StyleValue } = {}): VNode {
         return h(
             'div',
             { class: [...BUTTONS_CLASS, options.swap && 'flex-row-reverse'], style: options.style },
@@ -37,7 +35,7 @@ export const dialogUtils = {
         function open(
             content: Component,
             modalOptions: ModalOptions,
-            { actions, escapeAction, dismissValue, escClose }: DialogOpenOptions<T>,
+            { actions, dismissValue }: DialogOpenOptions<T>,
         ): Promise<T> {
             return new Promise((resolve) => {
                 async function finish(action: DialogAction<T>) {
@@ -53,9 +51,6 @@ export const dialogUtils = {
                 Object.entries(actions).forEach(([eventName, action]) => {
                     callbacks[eventName] = () => finish(action);
                 });
-                if (escClose) {
-                    callbacks['key-Escape'] = () => finish(escapeAction);
-                }
                 callbacks[OVERLAY_CLOSE] = () => resolve(dismissValue);
 
                 modalId = modalPlugin.open(content, {
