@@ -105,7 +105,8 @@ export default defineComponent({
         ...getResponsiveProps(),
         ...getColorSchemeProps(),
         ...getStyleSetProps<VsInputStyleSet>(),
-        ...getMinMaxProps(componentName),
+        // number 타입에서 min=0이나 음수 min도 '지정됨'으로 구분하려고 max처럼 안전 정수 끝값을 기본값으로 쓴다
+        ...getMinMaxProps(componentName, { minDefault: Number.MIN_SAFE_INTEGER }),
         autocomplete: { type: Boolean, default: false },
         emptyValue: { type: [String, Number] as PropType<VsInputValueType> },
         noClear: { type: Boolean, default: false },

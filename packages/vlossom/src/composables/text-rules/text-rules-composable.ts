@@ -10,27 +10,19 @@ export function useTextRules<T>(
 ) {
     const { getMessage } = useMessages();
 
-    // emptyValue에 상관없이 빈 값은 길이 0인 문자열로 센다
-    function getText(v: T): unknown {
-        return isEmpty(v) ? '' : v;
-    }
-
     function requiredCheck(v: T): string {
         return required.value && isEmpty(v) ? getMessage('VS_VALIDATION_REQUIRED') : '';
     }
 
+    // 빈 값 판정은 required rule에만 맡겨, required가 아닌 입력은 비워 둘 수 있게 한다
     function maxCheck(v: T): string {
-        const text = getText(v);
-        const limit = Number(max.value);
-        return typeof text === 'string' && text.length > limit
+        return !isEmpty(v) && typeof v === 'string' && v.length > Number(max.value)
             ? getMessage('VS_VALIDATION_MAX_LENGTH', { value: max.value })
             : '';
     }
 
     function minCheck(v: T): string {
-        const text = getText(v);
-        const limit = Number(min.value);
-        return typeof text === 'string' && text.length < limit
+        return !isEmpty(v) && typeof v === 'string' && v.length < Number(min.value)
             ? getMessage('VS_VALIDATION_MIN_LENGTH', { value: min.value })
             : '';
     }

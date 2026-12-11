@@ -10,7 +10,7 @@
 
 - `requiredCheck` — required가 true이고 값이 비어 있을 때 실패
 - `maxCheck` / `minCheck` — 글자 수가 `max`를 초과하거나 `min` 미만일 때 실패
-- 인풋의 빈 값이 무엇이든 `isEmpty`로 판단한 빈 값은 길이 0인 문자열로 셈
+- `isEmpty`로 판단한 빈 값은 `maxCheck` / `minCheck`가 검사하지 않음 (빈 값은 `requiredCheck`만 판단)
 - `defaultRules` — 위 규칙 중 실제로 설정된 것만 required, max, min 순서로 담음
 
 ## Basic Usage

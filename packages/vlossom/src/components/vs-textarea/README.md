@@ -91,9 +91,9 @@ const text = ref('');
 | `hidden`           | `boolean`                              | `false`  |          | Hides the component                                                                            |
 | `id`               | `string`                               | `''`     |          | HTML `id` attribute                                                                            |
 | `label`            | `string`                               | `''`     |          | Label text                                                                                     |
-| `max`              | `number \| string`                     |          |          | Maximum character length                                                                       |
+| `max`              | `number \| string`                     |          |          | Maximum character length. Not checked when empty                                               |
 | `messages`         | `Message[]`                            | `[]`     |          | Validation messages                                                                            |
-| `min`              | `number \| string`                     |          |          | Minimum character length                                                                       |
+| `min`              | `number \| string`                     |          |          | Minimum character length. Not checked when empty                                               |
 | `modelValue`       | `string \| null`                       | `''`     |          | v-model value                                                                                  |
 | `modelModifiers`   | `StringModifiers`                      | `{}`     |          | String modifier flags                                                                          |
 | `name`             | `string`                               | `''`     |          | HTML `name` attribute                                                                          |
