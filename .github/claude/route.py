@@ -14,6 +14,30 @@ def api(path):
     return json.loads(output)
 
 
+def write_outputs(mode, **outputs):
+    with open(env["GITHUB_OUTPUT"], "a") as out:
+        print(f"mode={mode}", file=out)
+        for key, value in outputs.items():
+            print(f"{key}={value}", file=out)
+
+
+def route_review(thread, pr, comment):
+    # A human-authored PR asked to review/respond via @claude, with no issue or milestone to tie to.
+    target = pr["base"]["ref"]
+    branch = pr["head"]["ref"]
+    start = pr["head"]["sha"]
+    base = api(f"git/ref/heads/{target}")["object"]["sha"]
+    comments = api(f"issues/{thread}/comments?per_page=100")
+    request = {
+        "mode": "review", "issue": None, "title": pr["title"], "description": pr.get("body") or "",
+        "discussion": [x["body"] for x in comments],
+        "feedback": {k: comment[k] for k in ("body", "path", "line", "diff_hunk") if k in comment},
+    }
+    Path(env["RUNNER_TEMP"], "request.json").write_text(json.dumps(request, ensure_ascii=False))
+    write_outputs("review", issue="", thread=thread, base=base, target=target,
+                  milestone="", start=start, existing=start, branch=branch)
+
+
 def route():
     actor = event["sender"]["login"]
     permission = api(f"collaborators/{actor}/permission")["permission"]
@@ -27,11 +51,14 @@ def route():
     if event.get("issue", {}).get("pull_request"):
         pr = api(f"pulls/{thread}")
     if pr:
+        if pr["head"]["repo"]["full_name"] != repo or pr["state"] != "open":
+            return
         branch = pr["head"]["ref"]
         match = re.fullmatch(r"ai/issue-([1-9]\d*)", branch)
-        if (not match or pr["head"]["repo"]["full_name"] != repo
-                or pr["state"] != "open"):
-            return
+        if not match:
+            if event["action"] == "labeled":
+                return
+            return route_review(thread, pr, comment)
         number = int(match[1])
     else:
         number = thread
@@ -57,14 +84,13 @@ def route():
     base = api(f"git/ref/heads/{target}")["object"]["sha"]
     comments = api(f"issues/{number}/comments?per_page=100")
     request = {
-        "issue": number, "title": issue["title"], "description": issue["body"],
+        "mode": "issue", "issue": number, "title": issue["title"], "description": issue["body"],
         "discussion": [x["body"] for x in comments],
         "feedback": {k: comment[k] for k in ("body", "path", "line", "diff_hunk") if k in comment},
     }
     Path(env["RUNNER_TEMP"], "request.json").write_text(json.dumps(request, ensure_ascii=False))
-    with open(env["GITHUB_OUTPUT"], "a") as out:
-        for key, value in dict(issue=number, thread=thread, base=base, target=target, milestone=milestone["number"], start=previous or base, existing=previous).items():
-            print(f"{key}={value}", file=out)
+    write_outputs("issue", issue=number, thread=thread, base=base, target=target,
+                  milestone=milestone["number"], start=previous or base, existing=previous, branch=branch)
 
 
 route()

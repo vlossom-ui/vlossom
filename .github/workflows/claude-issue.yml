@@ -20,7 +20,9 @@ jobs:
       issues: read
       pull-requests: read
     outputs:
+      mode: ${{ steps.route.outputs.mode }}
       issue: ${{ steps.route.outputs.issue }}
+      branch: ${{ steps.route.outputs.branch }}
       base: ${{ steps.route.outputs.base }}
       control: ${{ steps.control.outputs.sha }}
       target: ${{ steps.route.outputs.target }}
@@ -39,7 +41,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/claude/route.py
-      - if: steps.route.outputs.issue
+      - if: steps.route.outputs.mode
         uses: actions/upload-artifact@v4
         with:
           name: claude-request
@@ -49,7 +51,7 @@ jobs:
 
   work:
     needs: route
-    if: needs.route.outputs.issue != ''
+    if: needs.route.outputs.mode != ''
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -90,7 +92,7 @@ jobs:
 
   publish:
     needs: [route, work]
-    if: always() && needs.route.outputs.issue != ''
+    if: always() && needs.route.outputs.mode != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -99,7 +101,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      MODE: ${{ needs.route.outputs.mode }}
       ISSUE: ${{ needs.route.outputs.issue }}
+      BRANCH: ${{ needs.route.outputs.branch }}
       THREAD: ${{ needs.route.outputs.thread }}
       TARGET: ${{ needs.route.outputs.target }}
       MILESTONE: ${{ needs.route.outputs.milestone }}
