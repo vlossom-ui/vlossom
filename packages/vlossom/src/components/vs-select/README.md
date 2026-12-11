@@ -17,6 +17,7 @@ A dropdown select component supporting single and multiple selection with search
 - Keyboard navigation within the dropdown list
 - Automatic virtual scrolling when there are more than 100 options (disable with `noVirtual`)
 - Customizable option, selected option, and chip styles
+- Custom option content that is also applied to the selected option in the trigger
 
 ## Basic Usage
 
@@ -112,6 +113,53 @@ const options = [
     { id: 1, name: 'Alice' },
     { id: 2, name: 'Bob' },
 ];
+</script>
+```
+
+### Custom Option and Selected Option
+
+The `option` slot content is also shown for the selected option in the trigger. Use the `selected-option` slot to show different content in the trigger; it takes precedence over the `option` slot. When either slot is used, chips in multiple mode grow to fit the slot content.
+
+```html live
+<template>
+    <vs-select v-model="selected" :options="options" option-label="name" option-value="id" label="Choose a person">
+        <template #option="{ label, option }">
+            <span>{{ label }} ({{ option.email }})</span>
+        </template>
+        <template #selected-option="{ label }">
+            <strong>{{ label }}</strong>
+        </template>
+    </vs-select>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const selected = ref(1);
+const options = [
+    { id: 1, name: 'Alice', email: 'alice@example.com' },
+    { id: 2, name: 'Bob', email: 'bob@example.com' },
+];
+</script>
+```
+
+### Custom Selection
+
+Use the `selection` slot to render the whole selected value area of the trigger yourself, without chips. It takes precedence over the `selected-option` and `option` slots in the trigger. While nothing is selected, the placeholder is shown instead.
+
+```html live
+<template>
+    <vs-select v-model="selected" :options="options" multiple label="Choose fruits">
+        <template #selection="{ selectedOptions, clear }">
+            <span>{{ selectedOptions.length }} selected</span>
+            <button type="button" @click.stop="clear()">Reset</button>
+        </template>
+    </vs-select>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const selected = ref(['Apple', 'Banana']);
+const options = ['Apple', 'Banana', 'Cherry'];
 </script>
 ```
 
@@ -235,15 +283,17 @@ interface SearchOptions {
 
 ## Slots
 
-| Slot             | Description                                                                                                                |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `label`          | Custom label content                                                                                                       |
-| `options-header` | Custom content above the options list                                                                                      |
-| `options-footer` | Custom content below the options list                                                                                      |
-| `group`          | Custom group header; receives group slot props                                                                             |
-| `option`         | Custom option content; receives `{ id, option, label, value, index, disabled, group, groupIndex, groupedIndex, selected }` |
-| `empty`          | Custom content shown when there is no option to display                                                                    |
-| `messages`       | Custom validation messages                                                                                                 |
+| Slot              | Description                                                                                                                                                                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `label`           | Custom label content                                                                                                                                                                                                                                   |
+| `options-header`  | Custom content above the options list                                                                                                                                                                                                                  |
+| `options-footer`  | Custom content below the options list                                                                                                                                                                                                                  |
+| `group`           | Custom group header; receives group slot props                                                                                                                                                                                                         |
+| `option`          | Custom option content; receives `{ id, option, label, value, index, disabled, group, groupIndex, groupedIndex, selected }`. Also used for the selected option in the trigger unless `selected-option` is provided                                      |
+| `selected-option` | Custom content for each selected option in the trigger (inside each chip in multiple mode); receives `{ id, option, label, value, index, disabled, selected }`. Takes precedence over `option`                                                         |
+| `selection`       | Custom content for the whole selected value area of the trigger, without chips; receives `{ selectedOptions, multiple, deselect, clear }`. Shown only while something is selected. Takes precedence over `selected-option` and `option` in the trigger |
+| `empty`           | Custom content shown when there is no option to display                                                                                                                                                                                                |
+| `messages`        | Custom validation messages                                                                                                                                                                                                                             |
 
 ## Methods
 
@@ -265,3 +315,5 @@ interface SearchOptions {
     - An empty `options` cannot be told apart from options that are still loading. If `options` stays empty, the value is kept as is.
     - In the meantime, validation treats no option as selected, so `required` and `min` fail.
 - If an option has the same value as `emptyValue`, that value selects the option. `required` passes whenever an option is selected, including options such as `''` or `0`.
+- Clicking anywhere in the trigger toggles the options, including clicks inside the `selection` and `selected-option` slots. Use `@click.stop` on interactive elements in those slots.
+- In the `selection` slot, `selectedOptions` items have the same shape as the `selected-option` slot props. `deselect(id)` and `clear()` do nothing while the select is disabled, readonly, or loading. `clear()` still works with `noClear`, which only hides the clear button.

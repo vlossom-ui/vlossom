@@ -381,6 +381,64 @@ export const CustomOption: Story = {
     }),
 };
 
+export const CustomSelectedOption: Story = {
+    render: () => ({
+        components: { VsSelect },
+        setup() {
+            const users = [
+                { id: 1, name: 'John Doe', email: 'john@example.com' },
+                { id: 2, name: 'Jane Smith', email: 'jane@example.com' },
+                { id: 3, name: 'Bob Johnson', email: 'bob@example.com' },
+            ];
+            return { users };
+        },
+        template: `
+            <vs-select
+                label="Select Users"
+                :options="users"
+                option-label="name"
+                option-value="id"
+                placeholder="Choose users"
+                :model-value="[1, 2]"
+                multiple
+            >
+                <template #option="{ label, option }">
+                    <div>
+                        <div>{{ label }}</div>
+                        <div class="text-sm text-gray-500">{{ option.email }}</div>
+                    </div>
+                </template>
+                <template #selected-option="{ label }">
+                    <strong>{{ label }}</strong>
+                </template>
+            </vs-select>
+        `,
+    }),
+};
+
+export const CustomSelection: Story = {
+    render: () => ({
+        components: { VsSelect },
+        setup() {
+            return { options: basicOptions };
+        },
+        template: `
+            <vs-select
+                label="Custom Selection"
+                :options="options"
+                placeholder="Select options"
+                :model-value="[options[0], options[1]]"
+                multiple
+            >
+                <template #selection="{ selectedOptions, clear }">
+                    <span>{{ selectedOptions.map((o) => o.label).join(' / ') }}</span>
+                    <button type="button" class="text-sm underline" @click.stop="clear()">Reset</button>
+                </template>
+            </vs-select>
+        `,
+    }),
+};
+
 export const WithHeaderFooter: Story = {
     render: () => ({
         components: { VsSelect },

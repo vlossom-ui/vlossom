@@ -22,6 +22,8 @@
         .vs-select-value {
             @apply flex min-w-0 flex-1 flex-wrap items-center gap-1;
             min-height: 1lh;
+            overflow-x: auto;
+            overflow-y: hidden;
             overflow-wrap: anywhere;
         }
 
@@ -102,10 +104,10 @@
 
     .vs-select-option {
         @apply cursor-pointer;
-
-        overflow-wrap: anywhere;
         padding: calc(var(--vs-size-padding, var(--vs-padding-md)) * 0.25)
             calc(var(--vs-size-padding, var(--vs-padding-md)) * 1.5);
+
+        overflow-wrap: anywhere;
 
         &.selected {
             background-color: var(--vs-cs-bg-tinted);
