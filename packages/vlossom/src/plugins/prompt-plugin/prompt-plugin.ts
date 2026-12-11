@@ -26,7 +26,7 @@ export function createPromptPlugin(modalPlugin: ModalPlugin): PromptPlugin {
                 input: inputOptions,
                 ...modalOptions
             } = options;
-            const { colorScheme, styleSet, escClose = true, backClose = true } = modalOptions;
+            const { colorScheme, styleSet, escClose = true, backClose = false } = modalOptions;
 
             const inputRef = ref<VsInputRef | null>(null);
             const inputValue = ref<VsInputValueType>(inputOptions?.initialValue ?? null);

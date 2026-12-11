@@ -19,7 +19,7 @@ export function createAlertPlugin(modalPlugin: ModalPlugin): AlertPlugin {
             let modalId = '';
             const optionsStore = useOptionsStore();
             const { componentProps, okText = optionsStore.messages.value.VS_ALERT_OK, ...modalOptions } = options;
-            const { colorScheme, styleSet, escClose = true, backClose = true } = modalOptions;
+            const { colorScheme, styleSet, escClose = true, backClose = false } = modalOptions;
 
             const baseStyleSet: Ref<Partial<VsAlertStyleSet>> = ref({
                 $okButton: { minWidth: '8rem' },
