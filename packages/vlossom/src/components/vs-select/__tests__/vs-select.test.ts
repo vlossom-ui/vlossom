@@ -505,6 +505,44 @@ describe('VsSelect', () => {
             // then
             expect(wrapper.findComponent(VsChip).props('styleSet')).toEqual({ $height: '2rem', color: 'red' });
         });
+
+        it.each([['option'], ['selected-option']])(
+            '%s slot이 있으면 다중 선택 칩은 내용만큼 늘어나는 높이를 받는다',
+            (slotName) => {
+                // given, when
+                const wrapper = mount(VsSelect, {
+                    props: { options: basicOptions, multiple: true, modelValue: ['Apple'] },
+                    slots: { [slotName]: '<span />' },
+                });
+
+                // then
+                expect(wrapper.findComponent(VsChip).props('styleSet')).toEqual({
+                    $height: 'var(--vs-select-chip-height)',
+                    height: 'auto',
+                    lineHeight: 1.25,
+                });
+            },
+        );
+
+        it('slot이 있어도 styleSet.$chip으로 지정한 값이 칩 높이 기본값보다 우선한다', () => {
+            // given, when
+            const wrapper = mount(VsSelect, {
+                props: {
+                    options: basicOptions,
+                    multiple: true,
+                    modelValue: ['Apple'],
+                    styleSet: { $chip: { height: '2rem', lineHeight: 2 } },
+                },
+                slots: { option: '<span />' },
+            });
+
+            // then
+            expect(wrapper.findComponent(VsChip).props('styleSet')).toEqual({
+                $height: 'var(--vs-select-chip-height)',
+                height: '2rem',
+                lineHeight: 2,
+            });
+        });
     });
 
     describe('isEmpty', () => {
@@ -1418,6 +1456,161 @@ describe('VsSelect', () => {
             expect(document.querySelector('.vs-select-search')).toBeNull();
             vi.useRealTimers();
         });
+    });
+
+    describe('selected-option slot', () => {
+        it('option slot만 지정하면 트리거에도 같은 slot 내용으로 선택된 옵션을 표시한다', async () => {
+            // given, when
+            const wrapper = mount(VsSelect, {
+                props: { options: objectOptions, optionLabel: 'name', optionValue: 'id', modelValue: 2 },
+                slots: {
+                    option: `<template #option="{ label, value, option, selected }">
+                        <span class="custom-option">{{ label }}-{{ value }}-{{ option.id }}-{{ selected }}</span>
+                    </template>`,
+                },
+            });
+            await nextTick();
+
+            // then
+            expect(wrapper.find('.vs-select-value .custom-option').text()).toBe('Banana-2-2-true');
+        });
+
+        it('selected-option slot과 option slot을 모두 지정하면 트리거에는 selected-option slot을 표시한다', async () => {
+            // given, when
+            const wrapper = mount(VsSelect, {
+                props: { options: basicOptions, modelValue: 'Apple' },
+                slots: {
+                    option: '<span class="custom-option" />',
+                    'selected-option': `<template #selected-option="{ label }">
+                        <span class="custom-selected">{{ label }}</span>
+                    </template>`,
+                },
+            });
+            await nextTick();
+
+            // then
+            expect(wrapper.find('.vs-select-value .custom-selected').text()).toBe('Apple');
+            expect(wrapper.find('.vs-select-value .custom-option').exists()).toBe(false);
+        });
+
+        it('다중 선택 모드에서는 각 칩 안에 slot 내용을 표시한다', async () => {
+            // given, when
+            const wrapper = mount(VsSelect, {
+                props: { options: basicOptions, modelValue: ['Apple', 'Banana'], multiple: true },
+                slots: {
+                    'selected-option': `<template #selected-option="{ label }">
+                        <span class="custom-selected">{{ label }}</span>
+                    </template>`,
+                },
+            });
+            await nextTick();
+
+            // then
+            const chips = wrapper.findAllComponents(VsChip);
+            expect(chips.map((chip) => chip.find('.custom-selected').text())).toEqual(['Apple', 'Banana']);
+        });
+
+        it('slot이 없으면 트리거에 옵션 label을 표시한다', async () => {
+            // given, when
+            const wrapper = mount(VsSelect, { props: { options: basicOptions, modelValue: 'Banana' } });
+            await nextTick();
+
+            // then
+            expect(wrapper.find('.vs-select-value').text()).toBe('Banana');
+        });
+    });
+
+    describe('selection slot', () => {
+        const selectionSlot = `<template #selection="{ selectedOptions, multiple, deselect, clear }">
+            <span class="custom-selection">{{ multiple }}:{{ selectedOptions.map((o) => o.label + '-' + o.selected).join(',') }}</span>
+            <button class="custom-deselect" @click.stop="deselect(selectedOptions[0].id)" />
+            <button class="custom-clear" @click.stop="clear()" />
+        </template>`;
+
+        it('selection slot을 지정하면 칩 없이 트리거 값 영역 전체를 slot 내용으로 대체한다', async () => {
+            // given, when
+            const wrapper = mount(VsSelect, {
+                props: { options: basicOptions, modelValue: ['Apple', 'Banana'], multiple: true },
+                slots: { selection: selectionSlot, option: '<span class="custom-option" />' },
+            });
+            await nextTick();
+
+            // then
+            expect(wrapper.find('.vs-select-value .custom-selection').text()).toBe('true:Apple-true,Banana-true');
+            expect(wrapper.findComponent(VsChip).exists()).toBe(false);
+            expect(wrapper.find('.vs-select-value .custom-option').exists()).toBe(false);
+        });
+
+        it('단일 선택 모드에서도 selection slot으로 대체한다', async () => {
+            // given, when
+            const wrapper = mount(VsSelect, {
+                props: { options: basicOptions, modelValue: 'Banana' },
+                slots: { selection: selectionSlot },
+            });
+            await nextTick();
+
+            // then
+            expect(wrapper.find('.vs-select-value .custom-selection').text()).toBe('false:Banana-true');
+        });
+
+        it('선택된 값이 없으면 selection slot 대신 placeholder를 표시한다', async () => {
+            // given, when
+            const wrapper = mount(VsSelect, {
+                props: { options: basicOptions, modelValue: null, placeholder: 'Pick one' },
+                slots: { selection: selectionSlot },
+            });
+            await nextTick();
+
+            // then
+            expect(wrapper.find('.custom-selection').exists()).toBe(false);
+            expect(wrapper.find('.vs-select-placeholder').text()).toBe('Pick one');
+        });
+
+        it('slot props의 deselect와 clear로 선택을 해제할 수 있다', async () => {
+            // given
+            const wrapper = mount(VsSelect, {
+                props: {
+                    options: basicOptions,
+                    modelValue: ['Apple', 'Banana'],
+                    multiple: true,
+                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
+                },
+                slots: { selection: selectionSlot },
+            });
+            await nextTick();
+
+            // when
+            await wrapper.find('.custom-deselect').trigger('click');
+
+            // then
+            expect(wrapper.props('modelValue')).toEqual(['Banana']);
+
+            // when
+            await wrapper.find('.custom-clear').trigger('click');
+
+            // then
+            expect(wrapper.props('modelValue')).toEqual([]);
+        });
+
+        it.each([['disabled'], ['readonly'], ['loading']])(
+            '%s 상태에서는 slot props의 deselect와 clear가 선택을 해제하지 않는다',
+            async (prop) => {
+                // given
+                const wrapper = mount(VsSelect, {
+                    props: { options: basicOptions, modelValue: ['Apple', 'Banana'], multiple: true, [prop]: true },
+                    slots: { selection: selectionSlot },
+                });
+                await nextTick();
+
+                // when
+                await wrapper.find('.custom-deselect').trigger('click');
+                await wrapper.find('.custom-clear').trigger('click');
+
+                // then
+                expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+                expect(wrapper.emitted('clear')).toBeUndefined();
+            },
+        );
     });
 
     describe('deselectOption', () => {
