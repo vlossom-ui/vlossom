@@ -84,11 +84,10 @@ import {
     getStyleSetProps,
     getMinMaxProps,
 } from '@/props';
-import { useColorScheme, useInput, useSizeClass, useStyleSet, useInputOption } from '@/composables';
+import { useColorScheme, useInput, useSizeClass, useStyleSet, useInputOption, useOptionRules } from '@/composables';
 import { logUtil, objectUtil } from '@/utils';
 
 import type { VsCheckboxSetStyleSet } from './types';
-import { useVsCheckboxSetRules } from './vs-checkbox-set-rules';
 
 import VsInputWrapper from '@/components/vs-input-wrapper/VsInputWrapper.vue';
 import VsCheckbox from '@/components/vs-checkbox/VsCheckbox.vue';
@@ -153,29 +152,10 @@ export default defineComponent({
 
         const inputValue = ref<any[]>(modelValue.value || []);
 
-        const { getOptionLabel, getOptionValue, computedOptionKeys, isOptionValue } = useInputOption(
-            inputValue,
-            options,
-            optionLabel,
-            optionValue,
-            ref(true),
-        );
+        const { getOptionLabel, getOptionValue, computedOptionKeys, isOptionValue, partitionOptionValues } =
+            useInputOption(inputValue, options, optionLabel, optionValue, ref(true));
 
-        const { requiredCheck, maxCheck, minCheck } = useVsCheckboxSetRules(required, max, min, isOptionValue);
-
-        const defaultRules = computed(() => {
-            const arr = [];
-            if (required.value) {
-                arr.push(requiredCheck);
-            }
-            if (Number(min.value) > 0) {
-                arr.push(minCheck);
-            }
-            if (Number(max.value) < Number.MAX_SAFE_INTEGER) {
-                arr.push(maxCheck);
-            }
-            return arr;
-        });
+        const { defaultRules } = useOptionRules(required, isOptionValue, ref(true), max, min);
 
         function sanitizeValue(value: any) {
             if (!Array.isArray(value)) {
@@ -185,14 +165,7 @@ export default defineComponent({
             if (options.value.length === 0) {
                 return value;
             }
-            const removed: any[] = [];
-            const kept = value.filter((v: any) => {
-                const found = isOptionValue(v);
-                if (!found) {
-                    removed.push(v);
-                }
-                return found;
-            });
+            const { kept, removed } = partitionOptionValues(value);
             if (removed.length > 0) {
                 const attempted = JSON.stringify(value);
                 const missing = JSON.stringify(removed);

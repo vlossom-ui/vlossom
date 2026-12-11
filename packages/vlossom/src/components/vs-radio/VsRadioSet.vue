@@ -76,7 +76,7 @@
 
 <script lang="ts">
 import { computed, defineComponent, ref, toRefs, type TemplateRef, useTemplateRef, type PropType } from 'vue';
-import { useColorScheme, useInput, useInputOption, useSizeClass, useStyleSet, useMessages } from '@/composables';
+import { useColorScheme, useInput, useInputOption, useOptionRules, useSizeClass, useStyleSet } from '@/composables';
 import { getColorSchemeProps, getOptionsProps, getInputProps, getResponsiveProps, getStyleSetProps } from '@/props';
 import { VsComponent, type Size } from '@/declaration';
 import { logUtil, objectUtil } from '@/utils';
@@ -110,7 +110,6 @@ export default defineComponent({
     emits: ['update:modelValue', 'update:changed', 'update:valid', 'change', 'focus', 'blur', 'clear'],
     // expose: ['focus', 'blur', 'validate', 'clear', 'reset'],
     setup(props, { emit }) {
-        const { getMessage } = useMessages();
         const {
             colorScheme,
             styleSet,
@@ -174,13 +173,7 @@ export default defineComponent({
             return emptyValue.value;
         }
 
-        function requiredCheck(value: any) {
-            if (!required.value) {
-                return '';
-            }
-
-            return isOptionValue(value) ? '' : getMessage('VS_VALIDATION_REQUIRED');
-        }
+        const { defaultRules } = useOptionRules(required, isOptionValue);
 
         const {
             computedId,
@@ -202,7 +195,7 @@ export default defineComponent({
                 readonly,
                 messages,
                 rules,
-                defaultRules: ref([requiredCheck]),
+                defaultRules,
                 noDefaultRules,
                 state,
                 callbacks: {
