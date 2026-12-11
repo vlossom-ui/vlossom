@@ -156,3 +156,7 @@ interface VsSwitchStyleSet extends CSSProperties {
 | `validate` |            | Triggers validation and returns `Promise<boolean>`, resolving after pending async rules finish |
 | `clear`    |            | Clears the value                                                                               |
 | `reset`    |            | Resets the value to its initial value                                                          |
+
+## Cautions
+
+- With `multiple`, `checked` emits a new array with `trueValue` added instead of changing the bound array. When several inputs share one `v-model`, set the initial values in the bound array instead of using `checked`; only the last `checked` input is kept.

@@ -182,7 +182,6 @@ export default defineComponent({
                     onMounted: () => {
                         if (checked.value) {
                             if (multiple.value) {
-                                // 초기 input value를 공유할 수 없기 때문에 getUpdatedValue를 사용하지 않음
                                 addTrueValue();
                             } else {
                                 inputValue.value = getUpdatedValue(true);

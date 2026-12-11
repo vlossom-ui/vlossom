@@ -156,3 +156,7 @@ interface VsSwitchStyleSet extends CSSProperties {
 | `validate` |          | 유효성 검사를 실행하고, 대기 중인 비동기 규칙이 끝난 뒤 결과를 `Promise<boolean>`으로 반환합니다 |
 | `clear`    |          | 값 비우기                                                                                        |
 | `reset`    |          | 값을 초기값으로 되돌리기                                                                         |
+
+## Cautions
+
+- `multiple`일 때 `checked`는 바인딩된 배열을 직접 바꾸지 않고 `trueValue`를 추가한 새 배열을 emit합니다. 여러 입력이 같은 `v-model`을 공유하면 `checked` 대신 바인딩된 배열에 초기값을 넣으세요. `checked`를 쓰면 마지막 입력의 값만 남습니다.

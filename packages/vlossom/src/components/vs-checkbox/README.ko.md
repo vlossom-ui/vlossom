@@ -225,3 +225,4 @@ interface VsCheckboxSetStyleSet extends CSSProperties {
 - `options`가 비어 있는 동안에는 값을 정리하지 않으므로, 비동기로 불러오는 options보다 먼저 설정된 값이 유지됩니다. `options`가 들어오면 위 규칙대로 없는 값이 정리됩니다. 불러오는 동안 사용자가 조작하지 못하게 하려면 `loading`(또는 `disabled`)을 사용하세요. `loading`은 표시와 조작에만 영향을 주며, 값을 정리하는 시점은 바꾸지 않습니다.
     - 비어 있는 `options`와 아직 불러오는 중인 `options`는 구분되지 않습니다. `options`가 계속 비어 있으면 값도 그대로 유지됩니다.
     - 그동안 검증은 선택된 옵션이 없는 것으로 판단하므로 `required`와 `min`은 실패합니다.
+- `multiple`일 때 `checked`는 바인딩된 배열을 직접 바꾸지 않고 `trueValue`를 추가한 새 배열을 emit합니다. 여러 입력이 같은 `v-model`을 공유하면 `checked` 대신 바인딩된 배열에 초기값을 넣으세요. `checked`를 쓰면 마지막 입력의 값만 남습니다.

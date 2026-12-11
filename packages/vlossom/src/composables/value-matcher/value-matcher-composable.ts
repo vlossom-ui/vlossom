@@ -53,7 +53,7 @@ export function useValueMatcher(
         if (isValueExistAtArray(inputValue.value)) {
             return;
         }
-        inputValue.value.push(trueValue.value);
+        inputValue.value = [...inputValue.value, trueValue.value];
     }
 
     function getUpdatedValue(isTruthy: boolean) {
