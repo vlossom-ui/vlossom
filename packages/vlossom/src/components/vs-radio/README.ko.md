@@ -188,7 +188,7 @@ interface VsRadioSetStyleSet extends CSSProperties {
 | `update:modelValue` | `any`        | 선택 값이 변경될 때 발생                    |
 | `update:changed`    | `boolean`    | changed 상태가 업데이트될 때 발생           |
 | `update:valid`      | `boolean`    | 유효성 검사 상태가 업데이트될 때 발생       |
-| `change`            | `Event`      | 라디오 선택이 변경될 때 발생                |
+| `change`            | `any`        | 라디오 선택이 변경될 때 발생                |
 | `toggle`            | `boolean`    | 라디오가 토글될 때 발생                     |
 | `focus`             | `FocusEvent` | 라디오가 포커스를 받을 때 발생              |
 | `blur`              | `FocusEvent` | 라디오가 포커스를 잃을 때 발생              |
