@@ -136,4 +136,16 @@ describe('scroll-lock-store', () => {
         // then
         expect(element.style.paddingRight).toBe('24px');
     });
+
+    it('clear하면 잠긴 모든 element의 원래 스타일을 복원해야 한다', () => {
+        // given
+        element.style.overflow = 'auto';
+        store.lock('owner-1', element);
+
+        // when
+        store.clear();
+
+        // then
+        expect(element.style.overflow).toBe('auto');
+    });
 });
