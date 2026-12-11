@@ -109,8 +109,8 @@ const text = ref('');
 | `rules`            | `Rule[]`                                                                    | `[]`     | -        | 변경 시 적용되는 유효성 검사 규칙.                                                         |
 | `noDefaultRules`   | `boolean`                                                                   | `false`  | -        | 내장 required/min/max 규칙을 비활성화합니다.                                               |
 | `state`            | `UIState`                                                                   | `'idle'` | -        | 외부 유효성 상태 (`idle`, `info`, `success`, `warning`, `error`).                          |
-| `min`              | `string \| number`                                                          | -        | -        | 최솟값 (number 타입) 또는 최소 길이 (text 타입).                                           |
-| `max`              | `string \| number`                                                          | -        | -        | 최댓값 (number 타입) 또는 최대 길이 (text 타입).                                           |
+| `min`              | `string \| number`                                                          | -        | -        | 최솟값 (number 타입) 또는 최소 길이 (text 타입). 값이 비어 있으면 검사하지 않음.           |
+| `max`              | `string \| number`                                                          | -        | -        | 최댓값 (number 타입) 또는 최대 길이 (text 타입). 값이 비어 있으면 검사하지 않음.           |
 | `width`            | `string \| number \| Breakpoints`                                           | -        | -        | 컴포넌트 너비.                                                                             |
 | `grid`             | `string \| number \| Breakpoints`                                           | -        | -        | 레이아웃의 그리드 열 span.                                                                 |
 | `changed`          | `boolean`                                                                   | `false`  | -        | 읽기 전용 `v-model:changed` 바인딩 (출력 전용). 외부에서 설정한 값은 무시됩니다.           |
