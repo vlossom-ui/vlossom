@@ -8,6 +8,7 @@ temp = Path(os.environ["RUNNER_TEMP"])
 result = temp / "result"
 result.mkdir(exist_ok=True)
 request = (temp / "request.json").read_text()
+mode = json.loads(request)["mode"]
 base = subprocess.check_output(["git", "merge-base", os.environ["BASE"], "HEAD"], text=True).strip()
 control = Path("../control").resolve()
 key = os.environ.pop("ANTHROPIC_API_KEY")
@@ -141,7 +142,8 @@ for attempt in range(2):
         + request + "\nDiff:\n" + diff + "\nCheck log:\n" + log, ["pass", "changes"])
     notes.append(f"검증 {'통과' if passed else '실패'} · 리뷰 {attempt + 1}\n" + review["summary"])
     if passed and review["status"] == "pass":
-        write_pr(review)
+        if mode == "issue":
+            write_pr(review)
         status = "ready"
         break
     if attempt == 0:
