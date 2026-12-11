@@ -305,7 +305,7 @@ app.use(
 );
 ```
 
-- `theme` sets the initial global theme. Use `<vs-theme-button />` to toggle it at runtime.
+- `theme` sets the initial global theme. Use `<vs-theme-button />`, `$vs.theme`, or `$vs.toggleTheme()` to change it at runtime; the chosen theme is saved and takes precedence over `theme` on the next load. Without a saved theme or `theme`, the OS color scheme is used and followed until a theme is chosen.
 - `radiusRatio` controls the global border radius ratio from `0` to `1`.
 - `styleSet` defines reusable named style overrides for components.
 - `messages` overrides the built-in texts Vlossom renders. See [Messages](#messages).

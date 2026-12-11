@@ -30,7 +30,7 @@ export class Vlossom {
     private _prompt: PromptPlugin = createPromptPlugin(this._modal);
 
     constructor(options: VlossomOptions) {
-        const { colorScheme = {}, styleSet = {}, theme = 'light', radiusRatio = 1, messages = {} } = options;
+        const { colorScheme = {}, styleSet = {}, theme, radiusRatio = 1, messages = {} } = options;
 
         this._optionsStore.setColorScheme(colorScheme);
         this._optionsStore.setStyleSet(styleSet);
@@ -78,10 +78,8 @@ export class Vlossom {
     }
 
     set theme(theme: Theme) {
-        this._optionsStore.setTheme(theme);
-        if (domUtil.isBrowser()) {
-            document.documentElement.classList.toggle('vs-dark', theme === 'dark');
-        }
+        this.applyTheme(theme);
+        localStorageUtil.setItem(THEME_KEY, theme);
     }
 
     get theme(): Theme {
@@ -113,14 +111,33 @@ export class Vlossom {
 
     public toggleTheme() {
         this.theme = this._optionsStore.theme.value === 'light' ? 'dark' : 'light';
-        localStorageUtil.setItem(THEME_KEY, this.theme);
     }
 
-    private setDefaultTheme(optionTheme: Theme) {
-        const savedTheme = localStorageUtil.getItem(THEME_KEY);
-        const prefersDark = domUtil.isBrowser() && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
-        if (savedTheme === 'dark' || (!savedTheme && (prefersDark || optionTheme === 'dark'))) {
-            this.theme = 'dark';
+    private applyTheme(theme: Theme) {
+        this._optionsStore.setTheme(theme);
+        if (domUtil.isBrowser()) {
+            document.documentElement.classList.toggle('vs-dark', theme === 'dark');
         }
+    }
+
+    private setDefaultTheme(optionTheme?: Theme) {
+        const savedTheme = localStorageUtil.getItem(THEME_KEY);
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+            this.applyTheme(savedTheme);
+            return;
+        }
+        if (optionTheme) {
+            this.applyTheme(optionTheme);
+            return;
+        }
+
+        const media = domUtil.isBrowser() ? window.matchMedia?.('(prefers-color-scheme: dark)') : undefined;
+        this.applyTheme(media?.matches ? 'dark' : 'light');
+        // 사용자가 테마를 고르면 저장되므로, 그 뒤로는 OS 변경을 따라가지 않는다
+        media?.addEventListener?.('change', (event) => {
+            if (!localStorageUtil.getItem(THEME_KEY)) {
+                this.applyTheme(event.matches ? 'dark' : 'light');
+            }
+        });
     }
 }
