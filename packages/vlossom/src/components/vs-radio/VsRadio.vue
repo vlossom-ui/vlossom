@@ -29,7 +29,7 @@
                     :checked="isChecked"
                     :aria-required="required"
                     :name
-                    @change.stop="onToggle"
+                    @click.prevent.stop="onToggle"
                     @focus.stop="onFocus"
                     @blur.stop="onBlur"
                 />
@@ -47,7 +47,16 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, ref, toRefs, type TemplateRef, useTemplateRef, type PropType } from 'vue';
+import {
+    computed,
+    defineComponent,
+    ref,
+    toRefs,
+    watch,
+    type TemplateRef,
+    useTemplateRef,
+    type PropType,
+} from 'vue';
 import { useColorScheme, useSizeClass, useStyleSet, useInput, useStateClass, useMessages } from '@/composables';
 import { getColorSchemeProps, getInputProps, getResponsiveProps, getStyleSetProps } from '@/props';
 import { VsComponent, type Size } from '@/declaration';
@@ -167,8 +176,8 @@ export default defineComponent({
             'vs-readonly': computedReadonly.value,
         }));
 
-        async function onToggle(event: Event) {
-            if (computedDisabled.value || computedReadonly.value) {
+        async function onToggle(event: MouseEvent) {
+            if (computedDisabled.value || computedReadonly.value || isChecked.value) {
                 return;
             }
 
@@ -182,8 +191,22 @@ export default defineComponent({
             }
             inputValue.value = radioValue.value;
             emit('change', event);
-            emit('toggle', (event.target as HTMLInputElement).checked);
+            emit('toggle', isChecked.value);
         }
+
+        // click을 preventDefault해 beforeChange 거부 시 네이티브 checked가 먼저 바뀌지 않게 하고, 실제 상태는 값 기준으로 맞춘다
+        // 브라우저는 click dispatch가 끝난 뒤 checked를 되돌리므로, 마이크로태스크(nextTick)가 아닌 다음 태스크에서 맞춰야 한다
+        watch(
+            isChecked,
+            (value) => {
+                setTimeout(() => {
+                    if (radioRef.value) {
+                        radioRef.value.checked = value;
+                    }
+                });
+            },
+            { immediate: true },
+        );
 
         function onFocus(e: FocusEvent) {
             emit('focus', e);

@@ -34,7 +34,7 @@
                     :aria-required="required"
                     @focus.stop="onFocus"
                     @blur.stop="onBlur"
-                    @change.stop="onChange"
+                    @click.prevent.stop="onChange"
                 />
 
                 <div :class="['vs-switch-button', stateBoxClasses]" :style="getSwitchButtonStyle()">
@@ -61,6 +61,7 @@ import {
     ref,
     toRefs,
     useTemplateRef,
+    watch,
     type CSSProperties,
     type PropType,
     type TemplateRef,
@@ -228,6 +229,20 @@ export default defineComponent({
 
             inputValue.value = toValue;
         }
+
+        // click을 preventDefault해 beforeChange 거부 시 네이티브 checked가 먼저 바뀌지 않게 하고, 실제 상태는 값 기준으로 맞춘다
+        // 브라우저는 click dispatch가 끝난 뒤 checked를 되돌리므로, 마이크로태스크(nextTick)가 아닌 다음 태스크에서 맞춰야 한다
+        watch(
+            isChecked,
+            (value) => {
+                setTimeout(() => {
+                    if (switchRef.value) {
+                        switchRef.value.checked = value;
+                    }
+                });
+            },
+            { immediate: true },
+        );
 
         function onFocus(e: FocusEvent) {
             emit('focus', e);

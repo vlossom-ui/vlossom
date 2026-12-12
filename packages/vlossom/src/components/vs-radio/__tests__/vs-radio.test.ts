@@ -237,7 +237,7 @@ describe('vs-radio', () => {
             (input.element as HTMLInputElement).checked = true;
 
             // when
-            await input.trigger('change');
+            await input.trigger('click');
 
             // then
             expect(beforeChange).toHaveBeenCalledWith('B', 'A', 'A');
@@ -259,7 +259,7 @@ describe('vs-radio', () => {
             (input.element as HTMLInputElement).checked = true;
 
             // when
-            await input.trigger('change');
+            await input.trigger('click');
             await nextTick();
 
             // then
@@ -285,7 +285,7 @@ describe('vs-radio', () => {
             (input.element as HTMLInputElement).checked = true;
 
             // when
-            await input.trigger('change');
+            await input.trigger('click');
             await nextTick();
 
             // then
