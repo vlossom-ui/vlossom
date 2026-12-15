@@ -1,9 +1,11 @@
-import { describe, it, expect } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { afterEach, describe, it, expect } from 'vitest';
+import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import VsIndexView from './../VsIndexView.vue';
 
 describe('VsIndexView', () => {
+    enableAutoUnmount(afterEach);
+
     describe('modelValue prop', () => {
         it('modelValue가 1이면 두 번째 슬롯 콘텐츠가 표시되어야 한다 (keepAlive: true)', () => {
             // given, when
@@ -12,6 +14,7 @@ describe('VsIndexView', () => {
                     modelValue: 1,
                     keepAlive: true,
                 },
+                attachTo: document.body,
                 slots: {
                     default: ['<div class="item-0">첫 번째</div>', '<div class="item-1">두 번째</div>'],
                 },
@@ -202,7 +205,7 @@ describe('VsIndexView', () => {
             };
 
             // when
-            const wrapper = mount(TestComponent);
+            const wrapper = mount(TestComponent, { attachTo: document.body });
 
             // then - keepAlive가 true일 때는 모든 요소가 DOM에 존재
             const items = wrapper.findAll('.item');
@@ -395,7 +398,7 @@ describe('VsIndexView', () => {
             };
 
             // when
-            const wrapper = mount(TestComponent);
+            const wrapper = mount(TestComponent, { attachTo: document.body });
 
             // then - keepAlive가 true이므로 모든 실제 요소(v-if="true")가 DOM에 존재
             const allItems = wrapper.findAll('div[class*="item"]');

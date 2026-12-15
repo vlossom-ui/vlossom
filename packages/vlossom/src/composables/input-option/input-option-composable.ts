@@ -49,7 +49,8 @@ export function useInputOption(
                 if (count > 1) {
                     logUtil.warning(
                         'option',
-                        `Duplicate option value detected (key: "${key}", count: ${count}). This may cause unexpected v-model behavior.`,
+                        `Duplicate option value detected (key: "${key}", count: ${count}). ` +
+                            'This may cause unexpected v-model behavior.',
                     );
                 }
             }
