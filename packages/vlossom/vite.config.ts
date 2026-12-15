@@ -58,7 +58,7 @@ export default defineConfig(({ mode }) => {
                 entry: fileURLToPath(new URL('./src/main.ts', import.meta.url)),
                 name: 'Vlossom',
                 formats: isUmd ? ['umd'] : ['es'],
-                fileName: (format) => `vlossom.${format}.js`,
+                fileName: (format) => (format === 'umd' ? 'vlossom.umd.cjs' : `vlossom.${format}.js`),
             },
             rolldownOptions: isUmd ? umdRolldownOptions : esRolldownOptions,
         },
