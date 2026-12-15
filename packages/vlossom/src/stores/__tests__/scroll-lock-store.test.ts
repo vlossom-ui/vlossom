@@ -116,6 +116,19 @@ describe('scroll-lock-store', () => {
         other.remove();
     });
 
+    it('clear 시 잠긴 모든 element를 원래 상태로 복원해야 한다', () => {
+        // given
+        element.style.overflow = 'auto';
+        store.lock('owner-1', element);
+        store.lock('owner-2', element);
+
+        // when
+        store.clear();
+
+        // then
+        expect(element.style.overflow).toBe('auto');
+    });
+
     it('기존 padding을 유지한 채 실제 스크롤바 폭만큼 더하고, unlock 시 원래 padding으로 복원해야 한다', () => {
         // given
         vi.spyOn(deviceUtil, 'isTouchDevice').mockReturnValue(false);
