@@ -129,9 +129,10 @@ export default defineComponent({
             appendOverlayDom(document.body, overlayId.value, { zIndex: 10000 });
         });
 
+        // 언마운트 후에는 지연 타이머가 남지 않도록 위치 추적 리스너를 즉시 정리한다
         onBeforeUnmount(() => {
             cleanUpTimer();
-            hideFloating();
+            disappear();
         });
 
         return {
