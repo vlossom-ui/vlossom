@@ -23,12 +23,15 @@ function createScrollableElement(): HTMLElement {
     Object.defineProperty(el, 'scrollHeight', { value: 500, configurable: true });
     Object.defineProperty(el, 'clientHeight', { value: 200, configurable: true });
     el.style.overflowY = 'scroll';
+    // getComputedStyle returns empty values for detached elements
+    document.body.appendChild(el);
     return el;
 }
 
 describe('v-scroll-shadow', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        document.body.innerHTML = '';
     });
 
     describe('mounted', () => {

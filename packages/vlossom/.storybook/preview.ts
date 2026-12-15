@@ -35,20 +35,13 @@ const preview: Preview = {
             },
         },
         backgrounds: {
-            default: 'light',
-            values: [
-                {
-                    name: 'light',
-                    value: '#f8f8f8',
-                },
-                {
-                    name: 'dark',
-                    value: '#24252a',
-                },
-            ],
+            options: {
+                light: { name: 'light', value: '#f8f8f8' },
+                dark: { name: 'dark', value: '#24252a' },
+            },
         },
         viewport: {
-            viewports: {
+            options: {
                 mobile: { name: 'Mobile', styles: { width: '390px', height: '800px' } },
                 tablet: { name: 'Tablet', styles: { width: '834px', height: '1000px' } },
                 desktop: { name: 'Desktop', styles: { width: '1440px', height: '1000px' } },
@@ -66,6 +59,9 @@ const preview: Preview = {
         },
     },
 
+    initialGlobals: {
+        backgrounds: { value: 'light' },
+    },
     decorators,
     tags: ['autodocs'],
 };

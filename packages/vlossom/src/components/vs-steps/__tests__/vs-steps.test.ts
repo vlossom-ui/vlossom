@@ -622,7 +622,7 @@ describe('VsSteps', () => {
 
             // then
             const progress = wrapper.find('.vs-step-progress');
-            expect(progress.attributes('style')).toMatch(/height:\s*66\.66+%/);
+            expect(progress.attributes('style')).toMatch(/height:\s*66\.66\d*%/);
         });
     });
 });

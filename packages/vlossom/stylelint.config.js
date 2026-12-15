@@ -86,7 +86,6 @@ export default {
         ],
 
         // Disable style-related rules (focus on CSS variable validation only)
-        'declaration-block-single-line-max-declarations': null,
         'declaration-block-no-redundant-longhand-properties': null,
         'declaration-empty-line-before': null,
         'at-rule-empty-line-before': null,
