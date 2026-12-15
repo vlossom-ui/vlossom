@@ -36,7 +36,8 @@
                 :disabled="computedDisabled"
                 :readonly="computedReadonly"
                 :loading
-                v-bind="inputAriaAttrs"
+                :aria-invalid
+                :aria-describedby
                 role="combobox"
                 aria-haspopup="listbox"
                 :aria-expanded="isOpen"
@@ -396,7 +397,8 @@ export default defineComponent({
         const { defaultRules } = useOptionRules(required, isOptionValue, multiple, max, min);
 
         const {
-            inputAriaAttrs,
+            ariaInvalid,
+            ariaDescribedby,
             computedId,
             computedMessages,
             computedState,
@@ -736,7 +738,8 @@ export default defineComponent({
         });
 
         return {
-            inputAriaAttrs,
+            ariaInvalid,
+            ariaDescribedby,
             getOptionDomId,
             activeDescendantId,
             triggerRef,

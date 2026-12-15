@@ -24,7 +24,8 @@
             <label class="vs-switch-wrap" :for="computedId">
                 <input
                     ref="switchRef"
-                    v-bind="inputAriaAttrs"
+                    :aria-invalid
+                    :aria-describedby
                     type="checkbox"
                     role="switch"
                     class="vs-switch-input"
@@ -166,7 +167,8 @@ export default defineComponent({
         }
 
         const {
-            inputAriaAttrs,
+            ariaInvalid,
+            ariaDescribedby,
             computedId,
             computedMessages,
             computedState,
@@ -270,7 +272,8 @@ export default defineComponent({
         }
 
         return {
-            inputAriaAttrs,
+            ariaInvalid,
+            ariaDescribedby,
             switchRef,
             colorSchemeClass,
             styleSetVariables,

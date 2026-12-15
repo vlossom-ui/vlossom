@@ -28,7 +28,8 @@
         >
             <input
                 ref="fileDropRef"
-                v-bind="inputAriaAttrs"
+                :aria-invalid
+                :aria-describedby
                 type="file"
                 class="vs-file-drop-ref"
                 :id="computedId"
@@ -197,7 +198,8 @@ export default defineComponent({
         const { defaultRules } = useFileRules(accept, required, max, min);
 
         const {
-            inputAriaAttrs,
+            ariaInvalid,
+            ariaDescribedby,
             computedId,
             computedMessages,
             computedState,
@@ -355,7 +357,8 @@ export default defineComponent({
         }
 
         return {
-            inputAriaAttrs,
+            ariaInvalid,
+            ariaDescribedby,
             // Refs
             fileDropRef,
 

@@ -21,7 +21,8 @@
             <label class="vs-radio-wrap" :for="computedId">
                 <input
                     ref="radioRef"
-                    v-bind="inputAriaAttrs"
+                    :aria-invalid
+                    :aria-describedby
                     type="radio"
                     class="vs-radio-input"
                     :id="computedId"
@@ -133,7 +134,8 @@ export default defineComponent({
         }
 
         const {
-            inputAriaAttrs,
+            ariaInvalid,
+            ariaDescribedby,
             computedId,
             computedMessages,
             computedState,
@@ -228,7 +230,8 @@ export default defineComponent({
         }
 
         return {
-            inputAriaAttrs,
+            ariaInvalid,
+            ariaDescribedby,
             computedId,
             radioRef,
             isChecked,

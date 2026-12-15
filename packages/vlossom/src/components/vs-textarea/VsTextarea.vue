@@ -25,7 +25,8 @@
 
             <textarea
                 ref="textareaRef"
-                v-bind="inputAriaAttrs"
+                :aria-invalid
+                :aria-describedby
                 :style="componentStyleSet.$textarea"
                 :id="computedId"
                 :disabled="computedDisabled"
@@ -141,7 +142,8 @@ export default defineComponent({
         }
 
         const {
-            inputAriaAttrs,
+            ariaInvalid,
+            ariaDescribedby,
             computedId,
             computedMessages,
             computedState,
@@ -226,7 +228,8 @@ export default defineComponent({
         }
 
         return {
-            inputAriaAttrs,
+            ariaInvalid,
+            ariaDescribedby,
             // Refs
             textareaRef,
 

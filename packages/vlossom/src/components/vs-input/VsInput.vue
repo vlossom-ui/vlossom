@@ -25,7 +25,8 @@
 
             <input
                 ref="inputRef"
-                v-bind="inputAriaAttrs"
+                :aria-invalid
+                :aria-describedby
                 :style="componentStyleSet.$input"
                 :id="computedId"
                 :type
@@ -194,7 +195,8 @@ export default defineComponent({
         }
 
         const {
-            inputAriaAttrs,
+            ariaInvalid,
+            ariaDescribedby,
             computedId,
             computedMessages,
             computedState,
@@ -293,7 +295,8 @@ export default defineComponent({
         }
 
         return {
-            inputAriaAttrs,
+            ariaInvalid,
+            ariaDescribedby,
             // Refs
             inputRef,
 

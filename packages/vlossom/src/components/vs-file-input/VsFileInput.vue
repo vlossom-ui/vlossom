@@ -20,7 +20,8 @@
 
         <div
             ref="containerRef"
-            v-bind="inputAriaAttrs"
+            :aria-invalid
+            :aria-describedby
             :class="['vs-file-input', colorSchemeClass, sizeClass, stateBoxClasses, classObj]"
             :style="componentInlineStyle"
             :tabindex="computedDisabled ? -1 : 0"
@@ -181,7 +182,8 @@ export default defineComponent({
         const { defaultRules } = useFileRules(accept, required, max, min);
 
         const {
-            inputAriaAttrs,
+            ariaInvalid,
+            ariaDescribedby,
             computedId,
             computedMessages,
             computedState,
@@ -272,7 +274,8 @@ export default defineComponent({
         }
 
         return {
-            inputAriaAttrs,
+            ariaInvalid,
+            ariaDescribedby,
             // Refs
             containerRef,
             nativeInputRef,
