@@ -48,6 +48,18 @@ describe('VsToast', () => {
             expect(wrapper.emitted('close')).toHaveLength(1);
         });
 
+        it('timeout 전에 언마운트되면 auto close 타이머가 정리되어야 한다', () => {
+            // given
+            const wrapper = mount(VsToast, { props: { autoClose: true, timeout: 1000 } });
+            expect(vi.getTimerCount()).toBe(1);
+
+            // when
+            wrapper.unmount();
+
+            // then
+            expect(vi.getTimerCount()).toBe(0);
+        });
+
         it('autoClose가 false이면 timeout이 설정되어도 close 이벤트가 emit되지 않아야 한다', async () => {
             // given
             const wrapper = mount(VsToast, {
