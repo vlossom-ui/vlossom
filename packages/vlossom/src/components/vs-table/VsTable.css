@@ -10,7 +10,7 @@
 
     /* ── Containers ── */
     > .vs-table-toolbar {
-        @apply mb-2 items-end;
+        @apply mb-3 items-end;
 
         > .vs-table-toolbar-start {
             min-width: 0;
