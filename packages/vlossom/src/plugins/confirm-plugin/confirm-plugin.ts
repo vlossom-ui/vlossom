@@ -1,24 +1,19 @@
 import { h, ref, type Component, type Ref } from 'vue';
 import { VsRender } from '@/components';
 import { useStyleSet, useMessages } from '@/composables';
-import { useOverlayCallbackStore } from '@/stores';
-import { CONFIRM_CANCEL, CONFIRM_OK, DIALOG_MODAL_SIZE, OVERLAY_CLOSE, VsComponent } from '@/declaration';
+import { CONFIRM_CANCEL, CONFIRM_OK, VsComponent } from '@/declaration';
 import type { ModalPlugin } from '@/plugins';
 
 import { vnodeUtils } from './../utils/vnode-utils';
+import { dialogUtils } from './../utils/dialog-utils';
 import type { ConfirmModalOptions, ConfirmPlugin, VsConfirmStyleSet } from './types';
 
 export function createConfirmPlugin(modalPlugin: ModalPlugin): ConfirmPlugin {
-    const overlayCallback = useOverlayCallbackStore();
     const { getMessage } = useMessages();
-
-    function handleButton(modalId: string, eventName: typeof CONFIRM_OK | typeof CONFIRM_CANCEL) {
-        overlayCallback.run<boolean>(modalId, eventName);
-    }
 
     return {
         open(content: string | Component, options: ConfirmModalOptions = {}): Promise<boolean> {
-            let modalId = '';
+            const dialog = dialogUtils.createDialog<boolean>(modalPlugin);
             const {
                 componentProps,
                 okText = getMessage('VS_CONFIRM_OK'),
@@ -41,59 +36,32 @@ export function createConfirmPlugin(modalPlugin: ModalPlugin): ConfirmPlugin {
             const okButton = vnodeUtils.createVsButton({
                 props: { colorScheme, styleSet: componentStyleSet.value.$okButton, primary: true },
                 content: okText,
-                onClickEvent: () => handleButton(modalId, CONFIRM_OK),
+                onClickEvent: () => dialog.trigger(CONFIRM_OK),
                 autofocus: true,
             });
 
             const cancelButton = vnodeUtils.createVsButton({
                 props: { colorScheme, styleSet: componentStyleSet.value.$cancelButton },
                 content: cancelText,
-                onClickEvent: () => handleButton(modalId, CONFIRM_CANCEL),
+                onClickEvent: () => dialog.trigger(CONFIRM_CANCEL),
             });
 
-            const buttonsClass = ['flex', 'w-full', 'items-center', 'justify-center', 'gap-2'];
             const contentClass = ['flex', 'h-full', 'flex-col', 'items-center', 'justify-center', 'gap-12', 'pt-6'];
 
             const contents = h(VsRender, { content, componentProps });
-            const buttons = h(
-                'div',
-                {
-                    class: [...buttonsClass, swapButtons && 'flex-row-reverse'],
-                    style: componentStyleSet.value.$buttons,
-                },
-                [okButton, cancelButton],
-            );
+            const buttons = dialogUtils.createButtons([okButton, cancelButton], {
+                swap: swapButtons,
+                style: componentStyleSet.value.$buttons,
+            });
             const confirm = h('div', { class: contentClass }, [contents, buttons]);
 
-            return new Promise((resolve) => {
-                modalId = modalPlugin.open(confirm, {
-                    ...modalOptions,
-                    escClose: false,
-                    callbacks: {
-                        ...modalOptions.callbacks,
-                        [CONFIRM_OK]: () => {
-                            resolve(true);
-                            modalPlugin.closeWithId(modalId);
-                        },
-                        [CONFIRM_CANCEL]: () => {
-                            resolve(false);
-                            modalPlugin.closeWithId(modalId);
-                        },
-                        ...(escClose && {
-                            'key-Escape': () => {
-                                resolve(false);
-                                modalPlugin.closeWithId(modalId);
-                            },
-                        }),
-                        [OVERLAY_CLOSE]: () => {
-                            resolve(false);
-                        },
-                    },
-                    size: modalOptions.size ?? DIALOG_MODAL_SIZE,
-                });
-                if (!modalId) {
-                    resolve(false);
-                }
+            return dialog.open(confirm, modalOptions, {
+                actions: {
+                    [CONFIRM_OK]: () => true,
+                    [CONFIRM_CANCEL]: () => false,
+                    ...(escClose && { 'key-Escape': () => false }),
+                },
+                dismissValue: false,
             });
         },
     };
