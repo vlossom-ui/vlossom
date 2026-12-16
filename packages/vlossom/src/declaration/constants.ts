@@ -14,7 +14,7 @@ export const CONFIRM_CANCEL = 'vlossom:confirm-cancel';
 export const PROMPT_OK = 'vlossom:prompt-ok';
 export const PROMPT_CANCEL = 'vlossom:prompt-cancel';
 
-export const DIALOG_MODAL_SIZE = '27rem';
+export const DIALOG_MODAL_SIZE = '30rem';
 
 export const ANIMATION_DURATION = 300;
 

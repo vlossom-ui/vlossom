@@ -16,7 +16,7 @@ export function createAlertPlugin(modalPlugin: ModalPlugin): AlertPlugin {
             const { colorScheme, styleSet, escClose = true } = modalOptions;
 
             const baseStyleSet: Ref<Partial<VsAlertStyleSet>> = ref({
-                $okButton: { minWidth: '8rem' },
+                $okButton: { minWidth: '8rem', flex: '1' },
             });
             const { componentStyleSet } = useStyleSet<VsAlertStyleSet>(
                 VsComponent.VsAlert,
@@ -24,10 +24,19 @@ export function createAlertPlugin(modalPlugin: ModalPlugin): AlertPlugin {
                 baseStyleSet,
             );
 
-            const contentClass = ['flex', 'h-full', 'flex-col', 'items-center', 'justify-center', 'gap-12', 'pt-6'];
+            const contentClass = [
+                'flex',
+                'h-full',
+                'flex-col',
+                'items-center',
+                'justify-center',
+                'gap-10',
+                'pt-8',
+                'break-keep',
+            ];
 
             const okButton = vnodeUtils.createVsButton({
-                props: { colorScheme, styleSet: componentStyleSet.value.$okButton, primary: true },
+                props: { colorScheme, styleSet: componentStyleSet.value.$okButton, primary: true, size: 'lg' },
                 content: okText,
                 onClickEvent: () => dialog.trigger(ALERT_OK),
                 autofocus: true,
