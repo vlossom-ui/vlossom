@@ -2428,4 +2428,46 @@ describe('VsSelect', () => {
             wrapper.unmount();
         });
     });
+
+    describe('a11y', () => {
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        it('트리거는 combobox로 열림 상태와 목록을 노출하고, 옵션은 선택 상태를 노출한다', async () => {
+            // given
+            vi.useFakeTimers();
+            Element.prototype.scrollIntoView = vi.fn();
+            const wrapper = mount(VsSelect, {
+                attachTo: document.body,
+                props: { id: 'fruit', label: 'Fruit', options: basicOptions, modelValue: 'Banana' },
+            });
+            const trigger = wrapper.find('.vs-select-trigger');
+            expect(trigger.attributes('role')).toBe('combobox');
+            expect(trigger.attributes('aria-expanded')).toBe('false');
+            expect(trigger.attributes('aria-labelledby')).toBe('fruit-label');
+
+            // when
+            await openAndRenderOptions(wrapper);
+
+            // then
+            expect(trigger.attributes('aria-expanded')).toBe('true');
+            expect(trigger.attributes('aria-controls')).toBe('fruit-options');
+            const options = Array.from(document.querySelectorAll('[role="option"]'));
+            expect(options.map((option) => option.getAttribute('aria-selected'))).toEqual(['false', 'true', 'false']);
+            document.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown' }));
+            await nextTick();
+            const activeId = trigger.attributes('aria-activedescendant');
+            expect(activeId && document.getElementById(activeId)?.getAttribute('role')).toBe('option');
+            wrapper.unmount();
+        });
+
+        it('disabled이면 트리거가 탭 순서에서 빠진다', () => {
+            // given, when
+            const wrapper = mount(VsSelect, { props: { options: basicOptions, disabled: true } });
+
+            // then
+            expect(wrapper.find('.vs-select-trigger').attributes('tabindex')).toBe('-1');
+        });
+    });
 });

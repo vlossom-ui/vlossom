@@ -718,7 +718,7 @@ describe('VsTable', () => {
             await nextTick();
             expect(rowNamesOf(wrapper)).toEqual(['Bob', 'Alice']);
 
-            const sortIcon = wrapper.findAll('.vs-table-sort-icon')[0];
+            const sortIcon = wrapper.findAll('.vs-table-sort-button')[0];
 
             await sortIcon.trigger('click');
             expect(rowNamesOf(wrapper)).toEqual(['Alice', 'Bob']);
@@ -734,7 +734,7 @@ describe('VsTable', () => {
             const wrapper = mountTable({ props: { columns: sortableColumns, items: unsortedItems } });
 
             await nextTick();
-            await wrapper.findAll('.vs-table-sort-icon')[1].trigger('click');
+            await wrapper.findAll('.vs-table-sort-button')[1].trigger('click');
 
             expect(rowNamesOf(wrapper)).toEqual(['Alice', 'Bob']);
         });
@@ -744,7 +744,7 @@ describe('VsTable', () => {
 
             await nextTick();
 
-            expect(wrapper.findAll('.vs-table-sort-icon')).toHaveLength(0);
+            expect(wrapper.findAll('.vs-table-sort-button')).toHaveLength(0);
         });
     });
 
@@ -1155,7 +1155,7 @@ describe('VsTable', () => {
             });
 
             await nextTick();
-            await wrapper.findAll('.vs-table-sort-icon')[0].trigger('click');
+            await wrapper.findAll('.vs-table-sort-button')[0].trigger('click');
 
             expect(lastEmit(wrapper, 'update:totalItems')).toEqual([[tableItems[0], tableItems[1]]]);
         });
@@ -1302,7 +1302,7 @@ describe('VsTable', () => {
             });
 
             await nextTick();
-            await wrapper.findAll('.vs-table-sort-icon')[0].trigger('click');
+            await wrapper.findAll('.vs-table-sort-button')[0].trigger('click');
             expect(rowNamesOf(wrapper)).toEqual(['Alice', 'Bob']);
 
             findDraggable(wrapper).vm.$emit('update:modelValue', [tableItems[1], tableItems[0]]);
@@ -1375,7 +1375,7 @@ describe('VsTable', () => {
             await nextTick();
             const bobRowElement = wrapper.findAll('tbody tr')[0].element;
 
-            await wrapper.findAll('.vs-table-sort-icon')[0].trigger('click');
+            await wrapper.findAll('.vs-table-sort-button')[0].trigger('click');
 
             expect(rowNamesOf(wrapper)).toEqual(['Alice', 'Bob']);
             expect(wrapper.findAll('tbody tr')[1].element).toBe(bobRowElement);
@@ -1608,7 +1608,7 @@ describe('VsTable', () => {
             const wrapper = mountTable({ props: { columns: sortableColumns, items: unsortedItems, loading: true } });
 
             await nextTick();
-            await wrapper.findAll('.vs-table-sort-icon')[0].trigger('click');
+            await wrapper.findAll('.vs-table-sort-button')[0].trigger('click');
             await wrapper.setProps({ loading: false });
 
             expect(rowNamesOf(wrapper)).toEqual(['Bob', 'Alice']);
@@ -1630,6 +1630,27 @@ describe('VsTable', () => {
             await nextTick();
 
             expect(wrapper.find('.vs-table').classes()).toContain('vs-md');
+        });
+    });
+
+    describe('a11y', () => {
+        it('정렬 가능한 열은 이름이 있는 정렬 버튼과 aria-sort를 가진다', async () => {
+            // given
+            const wrapper = mount(VsTable, {
+                props: {
+                    columns: [{ key: 'name', label: 'Name', sortable: true }],
+                    items: [{ name: 'b' }, { name: 'a' }],
+                },
+            });
+            const th = wrapper.find('th[aria-sort]');
+            expect(th.attributes('aria-sort')).toBe('none');
+
+            // when
+            await wrapper.find('.vs-table-sort-button').trigger('click');
+
+            // then
+            expect(wrapper.find('.vs-table-sort-button').attributes('aria-label')).toBe('Sort by Name');
+            expect(wrapper.find('th[aria-sort]').attributes('aria-sort')).toBe('ascending');
         });
     });
 });

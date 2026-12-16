@@ -9,7 +9,6 @@
             <div class="vs-step-progress" :style="progressStyleSet" />
         </div>
         <ul
-            role="tablist"
             :class="['vs-steps-list', { 'vs-steps-no-label': noLabel }]"
             :style="componentStyleSet.$steps"
         >
@@ -25,7 +24,8 @@
                         'vs-selected': isSelected(index),
                     },
                 ]"
-                role="tab"
+                :aria-current="isSelected(index) ? 'step' : undefined"
+                :aria-disabled="isDisabled(index) || undefined"
                 :tabindex="isSelected(index) ? 0 : -1"
                 @click.stop="selectStep(index)"
                 @keydown="(e) => handleKeydown(e, vertical)"

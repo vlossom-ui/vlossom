@@ -2,8 +2,10 @@
     <vs-responsive class="vs-input-wrapper" v-shake="shake" :width :grid :style="componentInlineStyle">
         <component :is="groupLabel ? 'fieldset' : 'div'">
             <component
-                :is="groupLabel ? 'legend' : 'div'"
+                :is="groupLabel ? 'legend' : 'label'"
                 v-if="!noLabel && (!!label || !!$slots.label)"
+                :id="id ? `${id}-label` : undefined"
+                :for="!groupLabel && id ? id : undefined"
                 class="vs-label"
                 :class="{ 'vs-disabled': disabled }"
                 :style="componentStyleSet.$label"
@@ -19,6 +21,8 @@
 
         <div
             v-if="!noMessages && messages.length > 0"
+            :id="id ? `${id}-messages` : undefined"
+            aria-live="polite"
             :class="['vs-messages', { 'vs-disabled': disabled }]"
             :style="componentStyleSet.$messages"
         >
