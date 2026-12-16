@@ -22,7 +22,6 @@
         <div
             v-if="!noMessages && messages.length > 0"
             :id="id ? `${id}-messages` : undefined"
-            aria-live="polite"
             :class="['vs-messages', { 'vs-disabled': disabled }]"
             :style="componentStyleSet.$messages"
         >

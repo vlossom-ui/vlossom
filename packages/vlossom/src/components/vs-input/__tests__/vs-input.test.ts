@@ -1045,7 +1045,7 @@ describe('VsInput', () => {
             // then
             expect(input.attributes('aria-invalid')).toBe('true');
             expect(input.attributes('aria-describedby')).toBe('email-messages');
-            expect(wrapper.find('#email-messages').attributes('aria-live')).toBe('polite');
+            expect(wrapper.find('#email-messages .vs-message').attributes('role')).toBe('alert');
         });
     });
 });
