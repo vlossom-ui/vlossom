@@ -8,6 +8,12 @@
     stroke: var(--vs-cs-primary);
     color: var(--vs-cs-primary);
 
+    &.vs-stated {
+        fill: var(--vs-sc);
+        stroke: var(--vs-sc);
+        color: var(--vs-sc);
+    }
+
     .vs-message-icon {
         @apply shrink-0;
 
