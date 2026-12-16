@@ -241,6 +241,15 @@ interface VsModalNodeStyleSet extends CSSProperties {
 | --------- | --------------------------------------- |
 | `default` | 모달 다이얼로그 내부에 렌더링할 콘텐츠. |
 
+## Accessibility
+
+- 모달 다이얼로그 요소에 `role="dialog"`와 `aria-modal="true"`를 설정합니다.
+- `VS_ARIA_MODAL_LABEL` 메시지로 다이얼로그에 `aria-label`을 설정합니다.
+- 딤드 배경은 `aria-hidden`으로 보조 기술에서 숨깁니다.
+- 드래그 핸들은 `aria-hidden`으로 보조 기술에서 숨깁니다.
+- `focusLock`이 `true`이면 Tab과 Shift+Tab에서 포커스가 첫 번째와 마지막 포커스 가능 요소 사이를 순환하도록 하여 키보드 포커스를 모달 안에 가둡니다.
+- `escClose`가 `true`이면 사용자가 Escape 키를 누를 때 모달을 닫습니다.
+
 ## Caution
 
 `VsModal`은 Vue 애플리케이션에 Vlossom 플러그인이 설치되어 있어야 합니다. 모달 콘텐츠는 `$vs.modal.open()`을 통해 마운트되고 `container` 요소로 텔레포트됩니다.

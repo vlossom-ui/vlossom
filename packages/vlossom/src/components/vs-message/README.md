@@ -12,7 +12,6 @@ A small message display component that shows an icon and text for different UI s
 - Each state renders a corresponding icon and applies a matching color.
 - Icon and text size are controlled via the `variables.size` CSS custom property.
 - Directly accepts a `text` prop for the message content.
-- Exposes `role="alert"` for `error`/`warning` states and `role="status"` for the others, so assistive technology announces the message when it appears.
 
 ## Basic Usage
 
@@ -65,3 +64,8 @@ interface VsMessageStyleSet extends CSSProperties {
     />
 </template>
 ```
+
+## Accessibility
+
+- Sets `role="alert"` for `error` and `warning` states, and `role="status"` for the others, so assistive technology announces the message when it appears.
+- Hides the state icon from assistive technology with `aria-hidden`.

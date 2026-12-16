@@ -94,6 +94,10 @@ interface VsDimmedStyleSet extends CSSProperties {}
 | `show` | —          | 딤드 오버레이를 표시합니다 |
 | `hide` | —          | 딤드 오버레이를 숨깁니다   |
 
+## Accessibility
+
+- 오버레이는 장식 요소이므로 `aria-hidden="true"`로 보조 기술에서 숨깁니다.
+
 ## Caution
 
 - `VsDimmed`는 `position: absolute`를 사용하므로, 오버레이가 올바르게 덮이려면 부모 요소에 `position: relative`(또는 다른 non-static position)가 설정되어 있어야 합니다.

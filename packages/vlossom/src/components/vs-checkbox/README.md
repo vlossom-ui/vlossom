@@ -218,6 +218,14 @@ interface VsCheckboxSetStyleSet extends CSSProperties {
 | `blur`     | —          | Blurs the checkbox input element                                                               |
 | `toggle`   | —          | Toggles the checked state and returns whether the value changed                                |
 
+## Accessibility
+
+- Sets `aria-invalid` on the checkbox input to report its validation state.
+- Sets `aria-describedby` on the checkbox input to link it to its validation messages.
+- Sets `aria-readonly` on the checkbox input when it is read-only.
+- Sets `aria-required` on the checkbox input when it is required.
+- Sets `aria-busy` on the `VsCheckboxSet` group wrapper while `loading` is true.
+
 ## Cautions
 
 - If `modelValue` of `VsCheckboxSet` is set to values not present in `options` — either on mount or programmatically — the invalid values are removed and a console warning is printed.

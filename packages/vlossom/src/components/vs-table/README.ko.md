@@ -359,6 +359,15 @@ interface VsTablePaginationOptions {
 | `expand`   | `index: number` | 현재 표시된 행 중 해당 index의 행을 펼칩니다. 행이 없거나 확장 불가면 아무 동작도 하지 않습니다 |
 | `collapse` | `index: number` | 현재 표시된 행 중 해당 index의 행을 접습니다. 행이 없거나 확장 불가면 아무 동작도 하지 않습니다 |
 
+## Accessibility
+
+- 정렬 가능한 컬럼 헤더는 현재 정렬 상태에 따라 `aria-sort`를 `ascending`, `descending`, `none` 중 하나로 설정합니다.
+- 정렬 가능한 컬럼 헤더의 정렬 버튼은 컬럼명을 담은 `aria-label`을 가집니다.
+- 정렬 아이콘은 `aria-hidden="true"`로 보조 기술에서 숨겨집니다.
+- 행 확장 버튼은 `aria-label`을 가집니다.
+- 행 확장 버튼은 행이 펼쳐졌는지에 따라 `aria-expanded`를 설정합니다.
+- 행 확장 아이콘은 `aria-hidden="true"`로 보조 기술에서 숨겨집니다.
+
 ## Caution
 
 - 행 이벤트는 셀 객체가 아니라 아이템을 전달합니다. 값이 필요하면 `item`에서 읽거나, 렌더링된 셀 값이 필요할 때 `click-cell`을 사용하세요.

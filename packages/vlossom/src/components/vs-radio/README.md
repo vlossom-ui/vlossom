@@ -246,6 +246,14 @@ interface VsRadioSetStyleSet extends CSSProperties {
 | `clear`    | -          | Clears the selected value                                                                      |
 | `reset`    | -          | Resets the selected value to its initial value                                                 |
 
+## Accessibility
+
+- The radio input sets `aria-invalid` based on the validation state.
+- The radio input sets `aria-describedby` to link it to its validation messages.
+- The radio input sets `aria-readonly` when `readonly` is true.
+- The radio input sets `aria-required` to match the `required` prop.
+- `VsRadioSet` sets `aria-busy` on its radio group while `loading` is true.
+
 ## Cautions
 
 - If `modelValue` of `VsRadioSet` is set to a value not present in `options` — either on mount or programmatically — the value is reset to `emptyValue` and a console warning is printed.

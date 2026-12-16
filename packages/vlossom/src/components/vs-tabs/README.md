@@ -11,7 +11,6 @@ A tab navigation component with animated indicator, prev/next control buttons, a
 - Tab background fills on hover and selection, with a bottom indicator on the selected tab
 - Automatic or manual control buttons for navigating overflow tab lists
 - Vertical tab layout support
-- Keyboard navigation between tabs
 - Configurable size (`xs`, `sm`, `md`, `lg`, `xl`) and primary visual variants
 - Responsive width and grid layout support
 
@@ -132,6 +131,17 @@ interface VsTabsStyleSet extends CSSProperties {
 | -------- | ---------- | ----------------------------- |
 | `goPrev` |            | Navigates to the previous tab |
 | `goNext` |            | Navigates to the next tab     |
+
+## Accessibility
+
+- The tab list gets `role="tablist"`.
+- Each tab gets `role="tab"`.
+- Each tab sets `aria-selected` to reflect whether it is the active tab.
+- A disabled tab sets `aria-disabled`.
+- The tabs use a roving `tabindex`, so only the selected tab is a Tab stop.
+- The prev/next control buttons get an `aria-label`.
+- Arrow Left and Arrow Right move the selection between tabs (Arrow Up and Arrow Down when `vertical`).
+- Home and End move the selection to the first and last enabled tab.
 
 ## Caution
 

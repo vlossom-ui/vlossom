@@ -12,7 +12,7 @@
 - 폴더 선택 모드 (`webkitdirectory`)
 - 선택된 파일을 닫기 버튼이 있는 칩으로 표시
 - `collapseChips`로 파일이 많을 때 칩 접기
-- 클릭 및 키보드(Enter/Space) 파일 다이얼로그 열기
+- 클릭으로 파일 다이얼로그 열기
 - 내장 유효성 검사 지원 (필수값, 파일 타입, 최소/최대 파일 수)
 - `prepend` 슬롯으로 아이콘 커스터마이징 가능
 
@@ -160,6 +160,14 @@ interface VsFileInputStyleSet extends CSSProperties {
 | `validate` | -          | 유효성 검사를 실행하고, 대기 중인 비동기 규칙이 끝난 뒤 결과를 `Promise<boolean>`으로 반환합니다 |
 | `clear`    | -          | 선택 파일 전체 클리어                                                                            |
 | `reset`    | -          | 선택 파일을 초기값으로 되돌리기                                                                  |
+
+## Accessibility
+
+- 컴포넌트 컨테이너에 현재 유효성 검사 상태를 반영하는 `aria-invalid`와 `aria-describedby`를 설정합니다.
+- 필드가 필수일 때 네이티브 파일 input에 `aria-required`를 설정합니다.
+- 컨테이너에 `tabindex="0"`을 설정해 포커스를 받을 수 있게 하며, 컴포넌트가 비활성화되면 `tabindex="-1"`로 설정합니다.
+- 컨테이너에 포커스가 있을 때 사용자가 Enter 또는 Space 키를 누르면 파일 다이얼로그를 엽니다.
+- 클리어 버튼에 동작을 설명하는 `aria-label`을 지정합니다.
 
 ## 주의사항
 

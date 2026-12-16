@@ -94,6 +94,10 @@ interface VsDimmedStyleSet extends CSSProperties {}
 | `show` | —          | Shows the dimmed overlay |
 | `hide` | —          | Hides the dimmed overlay |
 
+## Accessibility
+
+- Hides the overlay from assistive technology with `aria-hidden="true"`, because it is decorative.
+
 ## Caution
 
 - The parent element must have `position: relative` (or another non-static position) for the overlay to cover it correctly, since `VsDimmed` uses `position: absolute`.

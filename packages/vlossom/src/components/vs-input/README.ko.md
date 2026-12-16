@@ -186,3 +186,10 @@ interface VsInputStyleSet extends CSSProperties {
 | `clear`    | -        | 입력 값을 비웁니다.                                                                              |
 | `reset`    | -        | 입력 값을 초기값으로 되돌립니다.                                                                 |
 | `select`   | -        | 입력 요소의 모든 텍스트를 선택합니다.                                                            |
+
+## Accessibility
+
+- input에 현재 유효성 검사 상태를 반영하는 `aria-invalid`와 `aria-describedby`를 설정합니다.
+- 필드가 필수일 때 input에 `aria-required`를 설정합니다.
+- 클리어 버튼에 동작을 설명하는 `aria-label`을 지정합니다.
+- 입력값이 있을 때까지 클리어 버튼을 탭 순서에서 제외합니다.

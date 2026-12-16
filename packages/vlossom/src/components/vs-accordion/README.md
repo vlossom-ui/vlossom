@@ -133,6 +133,17 @@ interface VsAccordionStyleSet extends CSSProperties {
 | -------- | ---------- | --------------------------------------- |
 | `toggle` | —          | Toggles the accordion open/closed state |
 
+## Accessibility
+
+- Marks the title bar with `role="button"`.
+- Sets `tabindex="0"` on the title bar, or `tabindex="-1"` when disabled, so keyboard users can reach it.
+- Sets `aria-expanded` on the title bar to report the open state.
+- Sets `aria-controls` on the title bar to point to the content panel.
+- Sets `aria-disabled` on the title bar when disabled.
+- Lets users toggle the accordion with the Enter key or the Space key.
+- Sets `role="region"` on the content panel.
+- Sets `aria-labelledby` on the content panel to link it to the title bar.
+
 ## Caution
 
 - Using both `open` and `v-model` simultaneously is not recommended. `v-model` takes precedence during reactivity updates.

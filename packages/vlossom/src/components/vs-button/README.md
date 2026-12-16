@@ -12,7 +12,6 @@ A versatile button component supporting multiple visual variants and a built-in 
 - Built-in loading state with an inline `VsLoading` spinner
 - Five size options: `xs`, `sm`, `md` (default), `lg`, `xl`
 - Responsive mode that stretches the button to fill its container
-- Accessible focus management — removes focus automatically when `loading` is activated
 
 ## Basic Usage
 
@@ -129,3 +128,9 @@ interface VsButtonStyleSet extends CSSProperties {
 | Slot      | Description          |
 | --------- | -------------------- |
 | `default` | Button label content |
+
+## Accessibility
+
+- Sets `tabindex="-1"` on the button while it is disabled or loading, so it leaves the tab order.
+- The native `disabled` attribute already removes a disabled button from the tab order; this `tabindex` also removes a loading button that is not disabled.
+- Moves focus away from the button automatically when `loading` becomes true.

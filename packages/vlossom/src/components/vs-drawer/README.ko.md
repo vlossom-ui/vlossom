@@ -206,3 +206,15 @@ interface VsDrawerStyleSet extends CSSProperties {
 | ------------- | -------- | ------------------------------- |
 | `openDrawer`  | -        | 프로그래밍 방식으로 드로어 열기 |
 | `closeDrawer` | -        | 프로그래밍 방식으로 드로어 닫기 |
+
+## Accessibility
+
+- 드로어가 배경을 막거나 포커스를 가둘 때(`dimmed` 또는 `focusLock` 설정 시) 드로어 콘텐츠에 `role="dialog"`를 적용합니다.
+- `role="dialog"`와 함께 드로어 콘텐츠에 `aria-modal`을 적용합니다.
+- `focusLock`이 설정되면 드로어가 열려 있는 동안 포커스를 가둡니다.
+- `escClose`가 설정되면 Escape 키를 누를 때 드로어를 닫습니다.
+- 크기 조절 핸들에 `role="separator"`를 적용합니다.
+- 크기 조절 핸들에 조절 방향에 맞는 `aria-orientation`을 적용합니다.
+- 크기 조절 핸들에 `aria-label`을 적용해 보조 기술에 동작 이름을 알립니다.
+- 크기 조절 핸들에 `aria-valuenow`를 적용해 현재 크기를 알립니다.
+- 크기 조절 핸들에서 화살표 키로 드로어 크기를 조절할 수 있습니다.

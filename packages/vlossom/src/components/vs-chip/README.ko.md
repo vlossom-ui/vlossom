@@ -127,3 +127,7 @@ interface VsChipStyleSet extends CSSProperties {
 | --------- | ------------------------------ |
 | `default` | Chip 라벨 콘텐츠               |
 | `icon`    | 라벨 앞에 표시되는 선행 아이콘 |
+
+## Accessibility
+
+- 닫기 버튼에 `aria-label`을 적용해 보조 기술에 닫기 동작의 이름을 알립니다.

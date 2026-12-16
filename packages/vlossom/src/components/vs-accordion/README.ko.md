@@ -133,6 +133,17 @@ interface VsAccordionStyleSet extends CSSProperties {
 | -------- | ---------- | -------------------------------------- |
 | `toggle` | —          | 아코디언의 열림/닫힘 상태를 전환합니다 |
 
+## Accessibility
+
+- 타이틀 바에 `role="button"`을 적용합니다.
+- 타이틀 바에 `tabindex="0"`을 적용하고, 비활성화 시 `tabindex="-1"`을 적용해 키보드로 접근할 수 있게 합니다.
+- 타이틀 바에 `aria-expanded`를 적용해 열림 상태를 알립니다.
+- 타이틀 바에 `aria-controls`를 적용해 콘텐츠 패널을 가리킵니다.
+- 비활성화 시 타이틀 바에 `aria-disabled`를 적용합니다.
+- Enter 키 또는 Space 키로 아코디언을 토글할 수 있습니다.
+- 콘텐츠 패널에 `role="region"`을 적용합니다.
+- 콘텐츠 패널에 `aria-labelledby`를 적용해 타이틀 바와 연결합니다.
+
 ## Caution
 
 - `open`과 `v-model`을 동시에 사용하는 것은 권장하지 않습니다. 반응성 업데이트 시 `v-model`이 우선합니다.

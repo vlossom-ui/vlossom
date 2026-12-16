@@ -8,7 +8,7 @@
 
 ## 기능
 
-- 문자열 배열로 시맨틱한 `nav > ol > li` breadcrumb를 렌더링하고, 마지막 항목을 현재 페이지(`aria-current="page"`)로 표시
+- 문자열 배열로 시맨틱한 `nav > ol > li` breadcrumb를 렌더링하고, 마지막 항목을 현재 페이지로 표시
 - 직접 이동하지 않음: 조상 항목을 클릭하면 클릭한 단계까지의 경로와 클릭한 경로로 `click-path`를 보내므로, 동작(라우터, 새 탭, 앱 내부 동작)은 사용하는 쪽이 정함
 - boolean 또는 항목별 함수로 조상 항목 비활성화
 - 긴 라벨은 말줄임으로 자르고, `$item.minWidth` / `$item.maxWidth`로 항목 폭 제한
@@ -158,6 +158,12 @@ interface VsBreadcrumbStyleSet extends CSSProperties {
 
 | Method | Parameters | 설명 |
 | ------ | ---------- | ---- |
+
+## Accessibility
+
+- `<ol>` 요소에 `role="list"`를 적용합니다.
+- 현재 항목에 `aria-current="page"`를 적용해 보조 기술에 표시합니다.
+- 구분자 아이콘은 `aria-hidden="true"`로 보조 기술에서 숨깁니다.
 
 ## Caution
 

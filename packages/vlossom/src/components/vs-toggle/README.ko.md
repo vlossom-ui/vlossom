@@ -111,3 +111,7 @@ interface VsToggleStyleSet extends VsButtonStyleSet {}
 | 메서드   | 매개변수 | 설명                            |
 | -------- | -------- | ------------------------------- |
 | `toggle` |          | 상태를 프로그래밍 방식으로 토글 |
+
+## Accessibility
+
+- 내부 버튼에 토글 상태를 반영하는 `aria-pressed`를 설정합니다.

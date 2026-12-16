@@ -105,6 +105,10 @@ interface VsTextWrapStyleSet extends CSSProperties {
 | `default` | 표시할 메인 텍스트 콘텐츠                   |
 | `actions` | 복사/링크 버튼 앞에 표시되는 추가 액션 버튼 |
 
+## Accessibility
+
+- 복사 버튼과 링크 버튼은 각각 보조 기술에 동작을 설명하는 `aria-label`(`Copy`, `Link`)을 가집니다.
+
 ## 주의사항
 
 `link` prop은 `http:` 또는 `https:` URL만 허용합니다. 유효하지 않거나 안전하지 않은 URL은 콘솔 경고와 함께 무시됩니다.

@@ -14,7 +14,6 @@
 - 다중 선택 모드의 전체 선택 체크박스
 - 다중 선택 모드에서 선택 값을 닫기 버튼이 있는 칩으로 표시
 - 내장 유효성 검사 지원 (필수값, 최소/최대 선택 수)
-- 드롭다운 목록 내 키보드 탐색
 - 옵션이 100개를 초과하면 자동으로 가상 스크롤 적용 (`noVirtual`로 비활성화)
 - 옵션, 선택된 옵션, 칩 스타일 커스터마이징 가능
 - 커스텀 옵션 콘텐츠를 트리거의 선택된 옵션에도 동일하게 적용
@@ -306,6 +305,29 @@ interface SearchOptions {
 | `validate`     | -          | 유효성 검사를 실행하고, 대기 중인 비동기 규칙이 끝난 뒤 결과를 `Promise<boolean>`으로 반환합니다 |
 | `clear`        | -          | 선택 값 비우기                                                                                   |
 | `reset`        | -          | 선택 값을 초기값으로 되돌리기                                                                    |
+
+## Accessibility
+
+- 트리거는 `role="combobox"`를 가집니다.
+- 트리거는 `aria-haspopup="listbox"`를 가집니다.
+- 트리거는 드롭다운이 열려 있는지에 따라 `aria-expanded`를 설정합니다.
+- 트리거는 옵션 목록을 가리키는 `aria-controls`를 설정합니다.
+- 트리거는 키보드로 포커스된 옵션을 가리키는 `aria-activedescendant`를 설정합니다.
+- 레이블이 표시되어 있으면 트리거는 그 레이블을 가리키는 `aria-labelledby`를 설정합니다.
+- 셀렉트가 비활성화되어 있으면 트리거는 `aria-disabled`를 설정합니다.
+- 트리거는 유효성 검사 상태에 따라 `aria-invalid`와 `aria-describedby`를 설정합니다.
+- `loading`이 true인 동안 트리거는 `aria-busy`를 설정합니다.
+- 초기화 버튼은 `aria-label`을 가집니다.
+- 옵션 팝업은 `role="listbox"`를 가집니다.
+- `multiple`이 true이면 옵션 팝업은 `aria-multiselectable`을 설정합니다.
+- 각 옵션은 `role="option"`을 가집니다.
+- 각 옵션은 선택 여부에 따라 `aria-selected`를 설정합니다.
+- 비활성화된 옵션은 `aria-disabled`를 설정합니다.
+- 화살표 위/아래 키는 옵션 사이의 키보드 포커스를 옮기며, 드롭다운이 닫혀 있으면 엽니다.
+- Home과 End 키는 키보드 포커스를 첫 번째와 마지막 옵션으로 옮깁니다.
+- Enter와 Space 키는 키보드로 포커스된 옵션을 선택하거나, 드롭다운이 닫혀 있으면 엽니다.
+- Tab 키는 열려 있는 드롭다운을 닫습니다.
+- Escape 키는 열려 있는 드롭다운을 닫습니다.
 
 ## Cautions
 

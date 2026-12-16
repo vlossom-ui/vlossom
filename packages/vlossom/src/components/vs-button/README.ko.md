@@ -12,7 +12,6 @@
 - 인라인 `VsLoading` 스피너를 사용한 내장 로딩 상태
 - 5가지 크기 옵션: `xs`, `sm`, `md` (기본값), `lg`, `xl`
 - 컨테이너 너비에 맞게 늘어나는 반응형 모드
-- 접근성 포커스 관리 — `loading`이 활성화될 때 자동으로 포커스 제거
 
 ## Basic Usage
 
@@ -129,3 +128,9 @@ interface VsButtonStyleSet extends CSSProperties {
 | Slot      | Description      |
 | --------- | ---------------- |
 | `default` | 버튼 라벨 콘텐츠 |
+
+## Accessibility
+
+- 버튼이 비활성화되었거나 로딩 중일 때 `tabindex="-1"`을 적용해 탭 순서에서 제외합니다.
+- 네이티브 `disabled` 속성이 이미 비활성화된 버튼을 탭 순서에서 제외하므로, 이 `tabindex`는 비활성화되지 않은 로딩 상태의 버튼을 제외하는 역할을 합니다.
+- `loading`이 true가 되면 버튼에서 자동으로 포커스를 제거합니다.
