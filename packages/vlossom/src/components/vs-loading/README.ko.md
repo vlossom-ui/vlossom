@@ -69,3 +69,8 @@ interface VsLoadingStyleSet extends CSSProperties {
     />
 </template>
 ```
+
+## Accessibility
+
+- 로딩 인디케이터에 `role="status"`를 설정해 보조 기술이 알리도록 합니다.
+- `VS_ARIA_LOADING` 메시지로 인디케이터에 `aria-label`을 설정합니다.

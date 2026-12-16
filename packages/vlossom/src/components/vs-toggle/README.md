@@ -111,3 +111,7 @@ interface VsToggleStyleSet extends VsButtonStyleSet {}
 | Method   | Parameters | Description                        |
 | -------- | ---------- | ---------------------------------- |
 | `toggle` |            | Programmatically toggles the state |
+
+## Accessibility
+
+- Sets `aria-pressed` on the underlying button to reflect the toggled state.

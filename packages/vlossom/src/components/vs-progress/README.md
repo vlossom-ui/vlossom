@@ -8,7 +8,7 @@ A progress bar component that displays the completion status of a task.
 
 ## Feature
 
-- Uses the native HTML `<progress>` element for accessibility
+- Uses the native HTML `<progress>` element
 - Supports numeric `value` and `max` props for flexible progress representation
 - Optional `label` text displayed over the progress bar
 - Color scheme support for consistent theming
@@ -80,3 +80,8 @@ interface VsProgressStyleSet extends CSSProperties {
     />
 </template>
 ```
+
+## Accessibility
+
+- Uses the native HTML `<progress>` element, which exposes its value to assistive technology automatically.
+- Exposes the `label` text to assistive technology via `aria-valuetext`.

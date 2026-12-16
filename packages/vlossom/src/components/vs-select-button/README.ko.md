@@ -13,8 +13,6 @@
 - 선택한 옵션을 다시 눌러 단일 선택을 해제하는 `allowEmpty`
 - `optionsDisabled`로 옵션별 비활성화
 - `required`, `min`, `max`, 커스텀 규칙을 쓰는 내장 유효성 검사와 `VsForm` 지원
-- 각 옵션은 네이티브 `<input type="radio">` 또는 `<input type="checkbox">`라서 브라우저가 포커스와 폼 전송을 직접 처리
-- 그룹 전체는 Tab 정지점 하나를 쓴다(roving tabindex). 화살표 키는 옵션 사이의 포커스를 옮기고, Space 키는 포커스를 가진 옵션을 선택한다
 
 ## Basic Usage
 
@@ -315,6 +313,17 @@ const theme = ref('시스템');
 | `validate` | —          | 유효성 검사를 실행하고, 대기 중인 비동기 규칙이 끝난 뒤 결과를 `Promise<boolean>`으로 반환합니다 |
 | `focus`    | —          | 선택한 옵션에 포커스를 줍니다. 선택한 옵션이 없으면 첫 번째 활성 옵션에 포커스를 줍니다          |
 | `blur`     | —          | 포커스를 가진 옵션의 포커스를 제거합니다                                                         |
+
+## Accessibility
+
+- 각 옵션은 네이티브 `<input type="radio">`(단일 선택) 또는 `<input type="checkbox">`(`multiple`)로 렌더링되어, 브라우저가 네이티브 role과 checked 상태를 그대로 노출합니다.
+- `option` 슬롯을 사용하면 각 옵션은 옵션 레이블을 값으로 하는 `aria-label`을 받습니다.
+- 그룹은 단일 선택에서 `role="radiogroup"`, 다중 선택에서 `role="group"`을 가지며, `loading` 동안에는 role을 생략합니다.
+- `loading`인 동안 래퍼는 `aria-busy`를 설정합니다.
+- 그룹은 roving `tabindex`를 사용하여 하나의 옵션(선택된 옵션, 또는 없으면 첫 번째 활성 옵션)만 Tab 정지점이 됩니다.
+- 화살표 왼쪽/오른쪽 키(세로 배치이면 위/아래 키)는 옵션 사이의 포커스를 옮기며, 순환하고 비활성화된 옵션은 건너뜁니다.
+- Home과 End 키는 포커스를 첫 번째와 마지막 활성 옵션으로 옮깁니다.
+- Space 키는 포커스를 가진 옵션을 선택합니다.
 
 ## Caution
 

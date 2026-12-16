@@ -12,7 +12,6 @@ A toggle switch component that supports single and multiple value binding with l
 - Customizable ON/OFF labels through props or named slots
 - Integrated with `VsInputWrapper` for label, message, and validation support
 - Provides `beforeChange` hook to intercept toggle transitions asynchronously
-- Fully accessible with keyboard focus and ARIA attributes
 
 ## Basic Usage
 
@@ -156,3 +155,10 @@ interface VsSwitchStyleSet extends CSSProperties {
 | `validate` |            | Triggers validation and returns `Promise<boolean>`, resolving after pending async rules finish |
 | `clear`    |            | Clears the value                                                                               |
 | `reset`    |            | Resets the value to its initial value                                                          |
+
+## Accessibility
+
+- The switch input gets `role="switch"`.
+- The switch input sets `aria-invalid` and `aria-describedby` based on the validation state.
+- The switch input sets `aria-readonly` when `readonly` is true.
+- The switch input sets `aria-required` to match the `required` prop.

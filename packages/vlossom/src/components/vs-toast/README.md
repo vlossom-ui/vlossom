@@ -142,3 +142,10 @@ const visible = ref(true);
 | Slot      | Description           |
 | --------- | --------------------- |
 | `default` | Toast message content |
+
+## Accessibility
+
+- Sets `role="status"` on the toast element so assistive technology treats it as a status message.
+- Sets `aria-live="polite"` on the toast element so assistive technology announces it without interrupting the current task.
+- Sets `aria-atomic="true"` on the toast element so assistive technology announces the whole message as one unit.
+- The close button has an `aria-label` (`Close`) that describes its action to assistive technology.

@@ -11,7 +11,6 @@
 - 이름이 있는 단계 시퀀스를 수평 또는 수직으로 표시
 - 단계 사이에 애니메이션 진행 바로 진행 상황 추적
 - 불리언 또는 단계별 함수를 통한 비활성화 단계 지원
-- 단계 간 키보드 탐색 (화살표 키)
 - 단계, 활성 단계, 레이블, 진행 바 스타일 커스터마이징 가능
 - `width` 및 `grid` prop을 통한 반응형 레이아웃 지원
 
@@ -132,6 +131,14 @@ interface VsStepsStyleSet extends CSSProperties {
 | ------- | ------------------------------------------------------------------------------------------ |
 | `step`  | 각 단계 원의 커스텀 콘텐츠; `{ step, index, isSelected, isPrevious, isDisabled }` 수신     |
 | `label` | 각 단계 레이블의 커스텀 콘텐츠; `{ step, index, isSelected, isPrevious, isDisabled }` 수신 |
+
+## Accessibility
+
+- 선택된 스텝은 `aria-current="step"`을 가집니다.
+- 비활성화된 스텝은 `aria-disabled`를 가집니다.
+- 스텝은 roving `tabindex`를 사용하여 선택된 스텝만 Tab 정지점이 됩니다.
+- 화살표 왼쪽/오른쪽 키(세로 배치이면 위/아래 키)는 스텝 간 선택을 이동합니다.
+- Home과 End 키는 선택을 첫 번째와 마지막 활성 스텝으로 이동합니다.
 
 ## Caution
 

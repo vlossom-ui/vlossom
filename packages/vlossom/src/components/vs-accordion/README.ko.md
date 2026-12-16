@@ -10,7 +10,6 @@
 
 - 타이틀 영역 클릭 또는 Enter/Space 키 입력으로 열기/닫기 전환
 - `v-model` 바인딩을 통해 외부에서 열림 상태 제어 및 감지 가능
-- 키보드 접근성 완전 지원 — Enter, Space 키로 조작 가능
 - `width`, `grid` prop을 통한 반응형 너비 제어
 - CSS 변수(`arrowColor`, `arrowSize`, `arrowSpacing`)를 통해 화살표 인디케이터 커스터마이징 가능
 
@@ -132,6 +131,17 @@ interface VsAccordionStyleSet extends CSSProperties {
 | Method   | Parameters | Description                            |
 | -------- | ---------- | -------------------------------------- |
 | `toggle` | —          | 아코디언의 열림/닫힘 상태를 전환합니다 |
+
+## Accessibility
+
+- 타이틀 바에 `role="button"`을 적용합니다.
+- 타이틀 바에 `tabindex="0"`을 적용하고, 비활성화 시 `tabindex="-1"`을 적용해 키보드로 접근할 수 있게 합니다.
+- 타이틀 바에 `aria-expanded`를 적용해 열림 상태를 알립니다.
+- 타이틀 바에 `aria-controls`를 적용해 콘텐츠 패널을 가리킵니다.
+- 비활성화 시 타이틀 바에 `aria-disabled`를 적용합니다.
+- Enter 키 또는 Space 키로 아코디언을 토글할 수 있습니다.
+- 콘텐츠 패널에 `role="region"`을 적용합니다.
+- 콘텐츠 패널에 `aria-labelledby`를 적용해 타이틀 바와 연결합니다.
 
 ## Caution
 

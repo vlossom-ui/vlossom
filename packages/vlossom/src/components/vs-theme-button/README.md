@@ -91,3 +91,7 @@ interface VsThemeButtonStyleSet extends VsToggleStyleSet {
 | Event    | Payload   | Description                                                     |
 | -------- | --------- | --------------------------------------------------------------- |
 | `change` | `boolean` | Emitted when the theme changes. Payload is `true` for dark mode |
+
+## Accessibility
+
+- Sets an `aria-label` on the toggle button that states the action it performs: `Switch to light mode` when the current theme is dark, and `Switch to dark mode` when the current theme is light.

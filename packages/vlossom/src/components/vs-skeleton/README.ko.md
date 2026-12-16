@@ -80,3 +80,7 @@ interface VsSkeletonStyleSet extends CSSProperties {
 | Slot      | 설명                                             |
 | --------- | ------------------------------------------------ |
 | `default` | 스켈레톤 배경 위에 중앙 정렬되어 표시되는 콘텐츠 |
+
+## Accessibility
+
+- 순수 시각적 플레이스홀더이므로 `aria-hidden`으로 보조 기술에서 숨깁니다.

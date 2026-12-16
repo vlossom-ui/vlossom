@@ -246,6 +246,14 @@ interface VsRadioSetStyleSet extends CSSProperties {
 | `clear`    | -          | 선택 값 비우기                                                                                   |
 | `reset`    | -          | 선택 값을 초기값으로 되돌리기                                                                    |
 
+## Accessibility
+
+- 라디오 입력은 유효성 검사 상태에 따라 `aria-invalid`를 설정합니다.
+- 라디오 입력은 유효성 검사 메시지와 연결하는 `aria-describedby`를 설정합니다.
+- `readonly`가 true이면 라디오 입력은 `aria-readonly`를 설정합니다.
+- 라디오 입력은 `required` prop 값에 맞춰 `aria-required`를 설정합니다.
+- `VsRadioSet`은 `loading`이 true인 동안 라디오 그룹에 `aria-busy`를 설정합니다.
+
 ## Cautions
 
 - `VsRadioSet`의 `modelValue`에 `options`에 없는 값을 설정하면 (마운트 시 또는 프로그래매틱하게) 해당 값은 `emptyValue`로 초기화되고 콘솔 경고가 출력됩니다.

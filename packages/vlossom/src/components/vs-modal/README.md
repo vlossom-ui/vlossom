@@ -241,6 +241,15 @@ interface VsModalNodeStyleSet extends CSSProperties {
 | --------- | --------------------------------------------- |
 | `default` | The content rendered inside the modal dialog. |
 
+## Accessibility
+
+- Sets `role="dialog"` and `aria-modal="true"` on the modal dialog element.
+- Sets `aria-label` on the dialog from the `VS_ARIA_MODAL_LABEL` message.
+- Hides the dimmed backdrop from assistive technology with `aria-hidden`.
+- Hides the drag handle from assistive technology with `aria-hidden`.
+- When `focusLock` is `true`, keeps keyboard focus inside the modal, cycling between the first and last focusable element on Tab and Shift+Tab.
+- When `escClose` is `true`, closes the modal when the user presses Escape.
+
 ## Caution
 
 `VsModal` requires the Vlossom plugin to be installed in your Vue application. The modal content is mounted via `$vs.modal.open()` and teleported to the `container` element.

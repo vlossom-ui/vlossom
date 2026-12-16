@@ -129,6 +129,11 @@ interface VsPaginationStyleSet extends CSSProperties {
 | `goNext`  | -              | 다음 페이지로 이동          |
 | `setPage` | `page: number` | 지정한 페이지 인덱스로 이동 |
 
+## Accessibility
+
+- 각 탐색 버튼(첫 페이지, 이전, 다음, 마지막)에 동작을 설명하는 `aria-label`을 지정합니다.
+- 각 페이지 버튼에 이동할 페이지 번호를 포함한 `aria-label`을 지정합니다.
+
 ## Caution
 
 - `length`가 줄어 현재 페이지가 범위를 벗어나면 VsPagination은 가장 가까운 페이지(마지막 페이지)로 이동하고 그 페이지를 emit합니다.

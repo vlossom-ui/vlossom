@@ -10,7 +10,6 @@
 
 - `left`, `right`, `top`, `bottom` 네 가지 방향 지원
 - 클릭 시 닫기 기능을 포함한 선택적 딤드 배경
-- 접근성 있는 키보드 탐색을 위한 포커스 트래핑
 - `layout` prop을 통한 `VsLayout` 통합 opt-in — 설정 시 헤더/푸터 높이를 자동 오프셋하고, 컨테이너 패딩 계산에도 반영
 - 부드러운 슬라이드 인/아웃 트랜지션 애니메이션
 - `resizable`로 안쪽 변을 마우스로 드래그해 크기 조절 가능하며, `minSize` / `maxSize`로 범위 제한
@@ -206,3 +205,15 @@ interface VsDrawerStyleSet extends CSSProperties {
 | ------------- | -------- | ------------------------------- |
 | `openDrawer`  | -        | 프로그래밍 방식으로 드로어 열기 |
 | `closeDrawer` | -        | 프로그래밍 방식으로 드로어 닫기 |
+
+## Accessibility
+
+- 드로어가 배경을 막거나 포커스를 가둘 때(`dimmed` 또는 `focusLock` 설정 시) 드로어 콘텐츠에 `role="dialog"`를 적용합니다.
+- `role="dialog"`와 함께 드로어 콘텐츠에 `aria-modal`을 적용합니다.
+- `focusLock`이 설정되면 드로어가 열려 있는 동안 포커스를 가둡니다.
+- `escClose`가 설정되면 Escape 키를 누를 때 드로어를 닫습니다.
+- 크기 조절 핸들에 `role="separator"`를 적용합니다.
+- 크기 조절 핸들에 조절 방향에 맞는 `aria-orientation`을 적용합니다.
+- 크기 조절 핸들에 `aria-label`을 적용해 보조 기술에 동작 이름을 알립니다.
+- 크기 조절 핸들에 `aria-valuenow`를 적용해 현재 크기를 알립니다.
+- 크기 조절 핸들에서 화살표 키로 드로어 크기를 조절할 수 있습니다.

@@ -48,4 +48,8 @@ interface [ComponentName]StyleSet {
 | Method | Parameters | Description |
 | ------ | ---------- | ----------- |
 
+## Accessibility
+
+<!-- Roles, ARIA attributes, and keyboard/focus behavior actually implemented in the source -->
+
 ## Caution

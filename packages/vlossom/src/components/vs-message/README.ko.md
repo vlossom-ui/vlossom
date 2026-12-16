@@ -64,3 +64,8 @@ interface VsMessageStyleSet extends CSSProperties {
     />
 </template>
 ```
+
+## Accessibility
+
+- `error`, `warning` 상태에는 `role="alert"`을, 나머지 상태에는 `role="status"`를 적용해 메시지가 나타날 때 보조 기술이 알립니다.
+- 상태 아이콘은 `aria-hidden`으로 보조 기술에서 숨깁니다.

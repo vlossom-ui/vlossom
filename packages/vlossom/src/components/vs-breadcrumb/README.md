@@ -8,7 +8,7 @@ A breadcrumb component that shows the path to the current page and reports ances
 
 ## Feature
 
-- Renders a semantic `nav > ol > li` breadcrumb from a string array; the last item is the current page (`aria-current="page"`)
+- Renders a semantic `nav > ol > li` breadcrumb from a string array; the last item is the current page
 - Does not navigate by itself: clicking an ancestor emits `click-path` with the paths up to the clicked item and the clicked path, so you decide what happens (router, new tab, in-app action)
 - Disables ancestors with a boolean or a per-item function
 - Truncates long labels with an ellipsis; limit item width with `$item.minWidth` / `$item.maxWidth`
@@ -158,6 +158,12 @@ interface VsBreadcrumbStyleSet extends CSSProperties {
 
 | Method | Parameters | Description |
 | ------ | ---------- | ----------- |
+
+## Accessibility
+
+- Sets `role="list"` on the `<ol>` element.
+- Sets `aria-current="page"` on the current item to mark it for assistive technology.
+- Hides the separator icon from assistive technology with `aria-hidden="true"`.
 
 ## Caution
 

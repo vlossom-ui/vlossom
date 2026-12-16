@@ -14,7 +14,6 @@ A dropdown select component supporting single and multiple selection with search
 - Select-all checkbox for multiple mode
 - Closable chip display for selected values in multiple mode
 - Built-in validation support (required, min, max)
-- Keyboard navigation within the dropdown list
 - Automatic virtual scrolling when there are more than 100 options (disable with `noVirtual`)
 - Customizable option, selected option, and chip styles
 - Custom option content that is also applied to the selected option in the trigger
@@ -306,6 +305,29 @@ interface SearchOptions {
 | `validate`     | -          | Triggers validation and returns `Promise<boolean>`, resolving after pending async rules finish |
 | `clear`        | -          | Clears the selected value                                                                      |
 | `reset`        | -          | Resets the selected value to its initial value                                                 |
+
+## Accessibility
+
+- The trigger gets `role="combobox"`.
+- The trigger gets `aria-haspopup="listbox"`.
+- The trigger sets `aria-expanded` to reflect whether the dropdown is open.
+- The trigger sets `aria-controls` to point to the options list.
+- The trigger sets `aria-activedescendant` to point to the keyboard-focused option.
+- The trigger sets `aria-labelledby` to point to the field label when a label is shown.
+- The trigger sets `aria-disabled` when the select is disabled.
+- The trigger sets `aria-invalid` and `aria-describedby` based on the validation state.
+- The trigger sets `aria-busy` while `loading` is true.
+- The clear button gets an `aria-label`.
+- The options popup gets `role="listbox"`.
+- The options popup sets `aria-multiselectable` when `multiple` is true.
+- Each option gets `role="option"`.
+- Each option sets `aria-selected` to reflect whether it is selected.
+- Each option sets `aria-disabled` when the option is disabled.
+- Arrow Up and Arrow Down move the keyboard focus between options, and open the dropdown when it is closed.
+- Home and End move the keyboard focus to the first and last option.
+- Enter and Space select the keyboard-focused option, or open the dropdown when it is closed.
+- Tab closes the open dropdown.
+- Escape closes the open dropdown.
 
 ## Cautions
 

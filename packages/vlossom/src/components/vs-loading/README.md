@@ -69,3 +69,8 @@ interface VsLoadingStyleSet extends CSSProperties {
     />
 </template>
 ```
+
+## Accessibility
+
+- Sets `role="status"` on the loading indicator so assistive technology announces it.
+- Sets `aria-label` on the indicator from the `VS_ARIA_LOADING` message.

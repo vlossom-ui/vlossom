@@ -91,3 +91,7 @@ interface VsThemeButtonStyleSet extends VsToggleStyleSet {
 | 이벤트   | 페이로드  | 설명                                       |
 | -------- | --------- | ------------------------------------------ |
 | `change` | `boolean` | 테마 변경 시 발생. 다크 모드인 경우 `true` |
+
+## Accessibility
+
+- 토글 버튼에 수행할 동작을 알려주는 `aria-label`을 설정합니다. 현재 테마가 다크면 `Switch to light mode`를, 라이트면 `Switch to dark mode`를 표시합니다.

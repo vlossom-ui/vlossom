@@ -10,7 +10,6 @@ A collapsible content panel that shows or hides its content through a toggle int
 
 - Toggle open/closed state by clicking the title area or pressing Enter/Space
 - Supports `v-model` binding to control and observe the open state externally
-- Keyboard accessible — fully navigable via Enter and Space keys
 - Responsive width control via `width` and `grid` props
 - Customizable arrow indicator via CSS variables (`arrowColor`, `arrowSize`, `arrowSpacing`)
 
@@ -132,6 +131,17 @@ interface VsAccordionStyleSet extends CSSProperties {
 | Method   | Parameters | Description                             |
 | -------- | ---------- | --------------------------------------- |
 | `toggle` | —          | Toggles the accordion open/closed state |
+
+## Accessibility
+
+- Marks the title bar with `role="button"`.
+- Sets `tabindex="0"` on the title bar, or `tabindex="-1"` when disabled, so keyboard users can reach it.
+- Sets `aria-expanded` on the title bar to report the open state.
+- Sets `aria-controls` on the title bar to point to the content panel.
+- Sets `aria-disabled` on the title bar when disabled.
+- Lets users toggle the accordion with the Enter key or the Space key.
+- Sets `role="region"` on the content panel.
+- Sets `aria-labelledby` on the content panel to link it to the title bar.
 
 ## Caution
 

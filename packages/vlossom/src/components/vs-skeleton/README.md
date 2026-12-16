@@ -80,3 +80,7 @@ interface VsSkeletonStyleSet extends CSSProperties {
 | Slot      | Description                                             |
 | --------- | ------------------------------------------------------- |
 | `default` | Content displayed centered over the skeleton background |
+
+## Accessibility
+
+- Hides itself from assistive technology with `aria-hidden`, since it is a purely visual placeholder.

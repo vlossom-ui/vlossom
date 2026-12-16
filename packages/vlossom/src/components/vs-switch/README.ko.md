@@ -12,7 +12,6 @@
 - props 또는 네임드 슬롯을 통한 ON/OFF 레이블 커스터마이징
 - 레이블, 메시지, 유효성 검사를 위해 `VsInputWrapper`와 통합
 - 비동기 토글 전환 가로채기를 위한 `beforeChange` 훅 제공
-- 키보드 포커스 및 ARIA 속성을 통한 완전한 접근성 지원
 
 ## 기본 사용법
 
@@ -156,3 +155,10 @@ interface VsSwitchStyleSet extends CSSProperties {
 | `validate` |          | 유효성 검사를 실행하고, 대기 중인 비동기 규칙이 끝난 뒤 결과를 `Promise<boolean>`으로 반환합니다 |
 | `clear`    |          | 값 비우기                                                                                        |
 | `reset`    |          | 값을 초기값으로 되돌리기                                                                         |
+
+## Accessibility
+
+- 스위치 입력은 `role="switch"`를 가집니다.
+- 스위치 입력은 유효성 검사 상태에 따라 `aria-invalid`와 `aria-describedby`를 설정합니다.
+- `readonly`가 true이면 스위치 입력은 `aria-readonly`를 설정합니다.
+- 스위치 입력은 `required` prop 값에 맞춰 `aria-required`를 설정합니다.
