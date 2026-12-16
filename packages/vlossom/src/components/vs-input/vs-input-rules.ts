@@ -39,7 +39,7 @@ export function useVsInputRules(
         if (Number(max.value) < Number.MAX_SAFE_INTEGER) {
             arr.push(maxCheck);
         }
-        if (Number(min.value) > 0) {
+        if (Number(min.value) > Number.MIN_SAFE_INTEGER) {
             arr.push(minCheck);
         }
         return arr;

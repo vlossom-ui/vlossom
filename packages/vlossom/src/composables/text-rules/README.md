@@ -10,7 +10,7 @@ Returns validation rules for text inputs — required, and max/min text length.
 
 - `requiredCheck` — fails when required is true and the value is empty
 - `maxCheck` / `minCheck` — fail when the text length is above `max` or below `min`
-- Treats empty values (decided by `isEmpty`) as a zero-length string, whatever the input's empty value is
+- `maxCheck` / `minCheck` skip empty values (decided by `isEmpty`); only `requiredCheck` judges emptiness
 - `defaultRules` — the rules above that are actually configured, in required, max, min order
 
 ## Basic Usage
