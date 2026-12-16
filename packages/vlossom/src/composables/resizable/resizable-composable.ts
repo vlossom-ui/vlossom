@@ -32,6 +32,30 @@ export function useResizable(targetRef: Readonly<Ref<HTMLElement | null>>, optio
         return measured;
     }
 
+    function captureStart(target: HTMLElement, pointer: number) {
+        const property = sizeProperty.value;
+        resizeStart = {
+            pointer,
+            size: target.getBoundingClientRect()[property],
+            min: minSize?.value ? measureSize(target, minSize.value) : 0,
+            max: maxSize?.value
+                ? measureSize(target, maxSize.value)
+                : (boundaryRef?.value?.getBoundingClientRect()[property] ?? Infinity),
+        };
+    }
+
+    function applySize(pointerDelta: number) {
+        const direction = edge.value === 'right' || edge.value === 'bottom' ? 1 : -1;
+        const nextSize = resizeStart.size + pointerDelta * direction;
+        const clampedSize = Math.round(Math.min(Math.max(nextSize, resizeStart.min), resizeStart.max));
+
+        if (clampedSize === resizedSize.value) {
+            return;
+        }
+        resizedSize.value = clampedSize;
+        onResize?.(clampedSize);
+    }
+
     function onResizeStart(event: PointerEvent) {
         const target = targetRef.value;
         if (event.button !== 0 || !target) {
@@ -41,15 +65,7 @@ export function useResizable(targetRef: Readonly<Ref<HTMLElement | null>>, optio
         event.preventDefault();
         (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
 
-        const property = sizeProperty.value;
-        resizeStart = {
-            pointer: getPointer(event),
-            size: target.getBoundingClientRect()[property],
-            min: minSize?.value ? measureSize(target, minSize.value) : 0,
-            max: maxSize?.value
-                ? measureSize(target, maxSize.value)
-                : (boundaryRef?.value?.getBoundingClientRect()[property] ?? Infinity),
-        };
+        captureStart(target, getPointer(event));
         isResizing.value = true;
     }
 
@@ -57,16 +73,24 @@ export function useResizable(targetRef: Readonly<Ref<HTMLElement | null>>, optio
         if (!isResizing.value) {
             return;
         }
+        applySize(getPointer(event) - resizeStart.pointer);
+    }
 
-        const direction = edge.value === 'right' || edge.value === 'bottom' ? 1 : -1;
-        const nextSize = resizeStart.size + (getPointer(event) - resizeStart.pointer) * direction;
-        const clampedSize = Math.round(Math.min(Math.max(nextSize, resizeStart.min), resizeStart.max));
-
-        if (clampedSize === resizedSize.value) {
+    // 포인터를 쓸 수 없는 사용자도 크기를 바꿀 수 있도록, 화살표 키를 포인터 이동과 같은 방향으로 해석한다
+    function onResizeKeydown(event: KeyboardEvent, step = 16) {
+        const target = targetRef.value;
+        const isWidth = sizeProperty.value === 'width';
+        const deltas: Record<string, number> = isWidth
+            ? { ArrowLeft: -step, ArrowRight: step }
+            : { ArrowUp: -step, ArrowDown: step };
+        const delta = deltas[event.key];
+        if (!target || delta === undefined) {
             return;
         }
-        resizedSize.value = clampedSize;
-        onResize?.(clampedSize);
+
+        event.preventDefault();
+        captureStart(target, 0);
+        applySize(delta);
     }
 
     function onResizeEnd() {
@@ -77,5 +101,5 @@ export function useResizable(targetRef: Readonly<Ref<HTMLElement | null>>, optio
         resizedSize.value = null;
     }
 
-    return { resizedSize, isResizing, onResizeStart, onResizeMove, onResizeEnd, resetSize };
+    return { resizedSize, isResizing, onResizeStart, onResizeMove, onResizeEnd, onResizeKeydown, resetSize };
 }

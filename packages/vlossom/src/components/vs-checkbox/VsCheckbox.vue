@@ -24,13 +24,17 @@
             <label class="vs-checkbox-wrap" :for="computedId">
                 <input
                     ref="checkboxRef"
+                    :aria-invalid
+                    :aria-describedby
                     type="checkbox"
                     :class="['vs-checkbox-input', stateBoxClasses]"
                     :style="componentStyleSet.$checkbox"
                     :id="computedId"
-                    :disabled="computedDisabled || computedReadonly"
+                    :disabled="computedDisabled"
+                    :aria-readonly="computedReadonly || undefined"
                     :value="convertToString(trueValue)"
                     :checked="isChecked"
+                    :indeterminate
                     :aria-required="required"
                     :name
                     @click.prevent.stop="onToggle"
@@ -156,6 +160,8 @@ export default defineComponent({
         const defaultRules = computed(() => (required.value ? [requiredCheck] : []));
 
         const {
+            ariaInvalid,
+            ariaDescribedby,
             computedId,
             computedMessages,
             computedState,
@@ -270,6 +276,8 @@ export default defineComponent({
         );
 
         return {
+            ariaInvalid,
+            ariaDescribedby,
             checkboxRef,
             colorSchemeClass,
             componentStyleSet,

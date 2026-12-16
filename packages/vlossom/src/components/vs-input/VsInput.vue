@@ -25,6 +25,8 @@
 
             <input
                 ref="inputRef"
+                :aria-invalid
+                :aria-describedby
                 :style="componentStyleSet.$input"
                 :id="computedId"
                 :type
@@ -193,6 +195,8 @@ export default defineComponent({
         }
 
         const {
+            ariaInvalid,
+            ariaDescribedby,
             computedId,
             computedMessages,
             computedState,
@@ -291,6 +295,8 @@ export default defineComponent({
         }
 
         return {
+            ariaInvalid,
+            ariaDescribedby,
             // Refs
             inputRef,
 

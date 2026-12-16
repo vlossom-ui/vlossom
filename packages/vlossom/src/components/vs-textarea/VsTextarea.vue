@@ -25,6 +25,8 @@
 
             <textarea
                 ref="textareaRef"
+                :aria-invalid
+                :aria-describedby
                 :style="componentStyleSet.$textarea"
                 :id="computedId"
                 :disabled="computedDisabled"
@@ -140,6 +142,8 @@ export default defineComponent({
         }
 
         const {
+            ariaInvalid,
+            ariaDescribedby,
             computedId,
             computedMessages,
             computedState,
@@ -224,6 +228,8 @@ export default defineComponent({
         }
 
         return {
+            ariaInvalid,
+            ariaDescribedby,
             // Refs
             textareaRef,
 

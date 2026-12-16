@@ -355,6 +355,26 @@ describe('vs-checkbox', () => {
         });
     });
 
+    describe('indeterminate', () => {
+        it('indeterminate를 input의 DOM 프로퍼티에 반영해 보조기술이 mixed 상태로 읽게 한다', async () => {
+            // given
+            const wrapper = mount(VsCheckbox, {
+                props: {
+                    indeterminate: true,
+                },
+            });
+
+            // then
+            expect(wrapper.find('input').element.indeterminate).toBe(true);
+
+            // when
+            await wrapper.setProps({ indeterminate: false });
+
+            // then
+            expect(wrapper.find('input').element.indeterminate).toBe(false);
+        });
+    });
+
     describe('toggle', () => {
         afterEach(() => {
             vi.restoreAllMocks();

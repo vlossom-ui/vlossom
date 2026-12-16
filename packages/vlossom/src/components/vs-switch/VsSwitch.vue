@@ -24,10 +24,14 @@
             <label class="vs-switch-wrap" :for="computedId">
                 <input
                     ref="switchRef"
+                    :aria-invalid
+                    :aria-describedby
                     type="checkbox"
+                    role="switch"
                     class="vs-switch-input"
                     :id="computedId"
-                    :disabled="computedDisabled || computedReadonly"
+                    :disabled="computedDisabled"
+                    :aria-readonly="computedReadonly || undefined"
                     :name
                     :value="String(trueValue)"
                     :checked="isChecked"
@@ -163,6 +167,8 @@ export default defineComponent({
         }
 
         const {
+            ariaInvalid,
+            ariaDescribedby,
             computedId,
             computedMessages,
             computedState,
@@ -266,6 +272,8 @@ export default defineComponent({
         }
 
         return {
+            ariaInvalid,
+            ariaDescribedby,
             switchRef,
             colorSchemeClass,
             styleSetVariables,

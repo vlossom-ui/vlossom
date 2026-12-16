@@ -36,6 +36,15 @@
                 :disabled="computedDisabled"
                 :readonly="computedReadonly"
                 :loading
+                :aria-invalid
+                :aria-describedby
+                role="combobox"
+                aria-haspopup="listbox"
+                :aria-expanded="isOpen"
+                :aria-controls="optionsId"
+                :aria-activedescendant="activeDescendantId"
+                :aria-labelledby="!noLabel && (label || $slots.label) ? `${computedId}-label` : undefined"
+                :aria-disabled="computedDisabled || undefined"
                 @click="toggleOpen"
                 @deselect="deselectOption"
                 @clear="clear"
@@ -55,6 +64,8 @@
                 <vs-grouped-list
                     ref="optionsListRef"
                     :id="optionsId"
+                    role="listbox"
+                    :aria-multiselectable="multiple || undefined"
                     :class="['vs-select-options', sizeClass]"
                     :color-scheme="computedColorScheme"
                     :style="styleSetVariables"
@@ -72,6 +83,7 @@
                                 'vs-select-search',
                                 { 'vs-focusable-active': isFocusedKey(SELECT_FOCUS_KEY.search) },
                             ]"
+                            :id="getOptionDomId(SELECT_FOCUS_KEY.search)"
                             :data-focusable="SELECT_FOCUS_KEY.search"
                         >
                             <vs-search-input
@@ -87,6 +99,7 @@
                                 'vs-select-all',
                                 { 'vs-focusable-active': isFocusedKey(SELECT_FOCUS_KEY.selectAll) },
                             ]"
+                            :id="getOptionDomId(SELECT_FOCUS_KEY.selectAll)"
                             :data-focusable="SELECT_FOCUS_KEY.selectAll"
                             @click.prevent.stop="toggleSelectAll"
                         >
@@ -95,7 +108,7 @@
                                 :color-scheme="computedColorScheme"
                                 :style-set="componentStyleSet.$selectAllCheckbox"
                                 :size
-                                check-label="Select All"
+                                :check-label="getMessage('VS_SELECT_ALL')"
                                 readonly
                                 no-label
                                 no-messages
@@ -118,6 +131,10 @@
                                 },
                             ]"
                             :style="getOptionStyleSet(itemSlotProps.id)"
+                            :id="getOptionDomId(itemSlotProps.id)"
+                            role="option"
+                            :aria-selected="isSelected(itemSlotProps.id)"
+                            :aria-disabled="itemSlotProps.disabled || undefined"
                             :data-id="itemSlotProps.id"
                             :data-focusable="itemSlotProps.disabled ? undefined : itemSlotProps.id"
                         >
@@ -380,6 +397,8 @@ export default defineComponent({
         const { defaultRules } = useOptionRules(required, isOptionValue, multiple, max, min);
 
         const {
+            ariaInvalid,
+            ariaDescribedby,
             computedId,
             computedMessages,
             computedState,
@@ -495,6 +514,11 @@ export default defineComponent({
 
         const triggerId = computed(() => `${computedId.value}-trigger`);
         const optionsId = computed(() => `${computedId.value}-options`);
+        // 옵션 id는 값 기반 hash라 select끼리 겹칠 수 있어 목록 id를 접두어로 붙인다
+        const getOptionDomId = (key: string) => `${optionsId.value}-${key}`;
+        const activeDescendantId = computed(() =>
+            isOpen.value && focusedKey.value ? getOptionDomId(focusedKey.value) : undefined,
+        );
         const { addClickOutsideListener, removeClickOutsideListener } = useClickOutside(
             [`#${triggerId.value}`, `#${optionsId.value}`],
             closeOptions,
@@ -714,6 +738,10 @@ export default defineComponent({
         });
 
         return {
+            ariaInvalid,
+            ariaDescribedby,
+            getOptionDomId,
+            activeDescendantId,
             triggerRef,
             searchInputRef,
             optionsListRef,

@@ -28,6 +28,8 @@
         >
             <input
                 ref="fileDropRef"
+                :aria-invalid
+                :aria-describedby
                 type="file"
                 class="vs-file-drop-ref"
                 :id="computedId"
@@ -58,7 +60,6 @@
                             v-for="(file, index) in inputValue as File[]"
                             :key="`${file.name}-${index}`"
                             class="vs-file-drop-file"
-                            :id="`${file.name}-${index}`"
                             :color-scheme
                             :closable="!computedReadonly && !computedDisabled"
                             :style-set="componentStyleSet.$chip"
@@ -73,7 +74,7 @@
                         </vs-chip>
                     </div>
                     <span v-if="inputValue.length > 1" class="vs-file-drop-file-count">
-                        {{ inputValue.length }} files selected
+                        {{ getMessage('VS_FILE_DROP_FILES_SELECTED', { count: inputValue.length }) }}
                     </span>
                 </slot>
             </div>
@@ -83,7 +84,6 @@
                 class="vs-file-drop-close-button"
                 :style="componentStyleSet.$closeButton"
                 :aria-label="getMessage('VS_ARIA_FILE_DROP_CLEAR')"
-                tabindex="-1"
                 @click.prevent.stop="clear"
             >
                 <XIcon class="vs-file-drop-close-icon" />
@@ -198,6 +198,8 @@ export default defineComponent({
         const { defaultRules } = useFileRules(accept, required, max, min);
 
         const {
+            ariaInvalid,
+            ariaDescribedby,
             computedId,
             computedMessages,
             computedState,
@@ -355,6 +357,8 @@ export default defineComponent({
         }
 
         return {
+            ariaInvalid,
+            ariaDescribedby,
             // Refs
             fileDropRef,
 
