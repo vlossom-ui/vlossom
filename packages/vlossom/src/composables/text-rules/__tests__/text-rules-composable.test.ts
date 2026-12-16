@@ -49,14 +49,16 @@ describe('useTextRules', () => {
             expect(minCheck('a')).toBe(DEFAULT_MESSAGES.VS_VALIDATION_MIN_LENGTH({ value: 2 }));
         });
 
-        it('빈 값은 길이 0인 문자열로 센다', () => {
+        it('isEmpty로 판단한 빈 값은 min/max 검사를 하지 않는다', () => {
             // given
             const isEmptyOrDash = (v: string | null) => isEmpty(v) || v === '-';
-            const { minCheck } = useTextRules(ref(false), NO_MAX, ref(1), isEmptyOrDash);
+            const { maxCheck, minCheck } = useTextRules(ref(false), ref(0), ref(3), isEmptyOrDash);
 
             // when, then
-            expect(minCheck(null)).toBe(DEFAULT_MESSAGES.VS_VALIDATION_MIN_LENGTH({ value: 1 }));
-            expect(minCheck('-')).toBe(DEFAULT_MESSAGES.VS_VALIDATION_MIN_LENGTH({ value: 1 }));
+            expect(minCheck(null)).toBe('');
+            expect(minCheck('')).toBe('');
+            expect(minCheck('-')).toBe('');
+            expect(maxCheck('-')).toBe('');
         });
     });
 
