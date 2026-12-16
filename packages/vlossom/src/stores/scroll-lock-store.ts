@@ -45,6 +45,7 @@ export class ScrollLockStore {
     }
 
     public clear(): void {
+        this._locks.forEach((entry, element) => this._restore(element, entry.original));
         this._locks.clear();
     }
 
