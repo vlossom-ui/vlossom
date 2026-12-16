@@ -17,7 +17,6 @@ export interface ModalOptions {
     id?: string;
     scrollLock?: boolean | string;
     componentProps?: Record<string, any>;
-    attrs?: Record<string, unknown>;
     size?: SizeProp | { width?: SizeProp; height?: SizeProp };
 }
 

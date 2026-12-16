@@ -250,5 +250,3 @@ Set padding through `$content` rather than the root style set. The default paddi
 With `draggable`, the handle takes its own row above the content area, and the content area's top padding is removed by default. The handle is for mouse and touch only and is not focusable. The dragged position resets each time the modal opens.
 
 A modal with a `size` is a query container, so [breakpoints](../vs-responsive/README.md#breakpoints) inside it follow the modal width. A modal without `size`, or with a content-based width such as `auto` or `fit-content`, is sized by its content and is not a query container.
-
-Attributes given to `<vs-modal>` (such as `aria-labelledby` or `class`) are bound to the `role="dialog"` element, not the modal root.
