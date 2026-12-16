@@ -3,74 +3,26 @@ import { mount } from '@vue/test-utils';
 import VsMessage from './../VsMessage.vue';
 
 describe('VsMessage', () => {
-    describe('colorClass', () => {
-        it('state가 설정되지 않으면 기본 idle 색상 클래스가 적용되어야 한다', () => {
+    describe('state color', () => {
+        it('state가 idle이면 기본 color scheme을 사용하고 state 클래스가 없어야 한다', () => {
             // given, when
-            const wrapper = mount(VsMessage);
+            const wrapper = mount(VsMessage, { props: { state: 'idle' } });
 
             // then
-            expect(wrapper.vm.colorClass).toBe('vs-cs-default');
+            expect(wrapper.classes()).toContain('vs-cs-default');
+            expect(wrapper.classes()).not.toContain('vs-stated');
         });
 
-        it('idle state일 때 기본 색상 클래스가 적용되어야 한다', () => {
-            // given, when
-            const wrapper = mount(VsMessage, {
-                props: {
-                    state: 'idle',
-                },
-            });
+        it.each(['info', 'success', 'warning', 'error'] as const)(
+            '%s state일 때 state color 클래스가 적용되어야 한다',
+            (state) => {
+                // given, when
+                const wrapper = mount(VsMessage, { props: { state } });
 
-            // then
-            expect(wrapper.vm.colorClass).toBe('vs-cs-default');
-        });
-
-        it('info state일 때 파란색 클래스가 적용되어야 한다', () => {
-            // given, when
-            const wrapper = mount(VsMessage, {
-                props: {
-                    state: 'info',
-                },
-            });
-
-            // then
-            expect(wrapper.vm.colorClass).toBe('vs-cs-blue');
-        });
-
-        it('success state일 때 초록색 클래스가 적용되어야 한다', () => {
-            // given, when
-            const wrapper = mount(VsMessage, {
-                props: {
-                    state: 'success',
-                },
-            });
-
-            // then
-            expect(wrapper.vm.colorClass).toBe('vs-cs-green');
-        });
-
-        it('warning state일 때 노란색 클래스가 적용되어야 한다', () => {
-            // given, when
-            const wrapper = mount(VsMessage, {
-                props: {
-                    state: 'warning',
-                },
-            });
-
-            // then
-            expect(wrapper.vm.colorClass).toBe('vs-cs-amber');
-        });
-
-        it('error state일 때 빨간색 클래스가 적용되어야 한다', () => {
-            // given, when
-            const wrapper = mount(VsMessage, {
-                props: {
-                    state: 'error',
-                },
-            });
-
-            // then
-            expect(wrapper.vm.colorClass).toBe('vs-cs-red');
-        });
+                // then
+                expect(wrapper.classes()).toEqual(expect.arrayContaining(['vs-stated', `vs-state-${state}`]));
+            },
+        );
     });
 
     describe('icon', () => {
