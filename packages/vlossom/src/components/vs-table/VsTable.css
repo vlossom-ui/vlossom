@@ -7,6 +7,7 @@
     --vs-table-cell-padding-x: calc(var(--vs-size-padding, var(--vs-padding-md)) * 0.9);
 
     @apply relative w-full;
+    font-size: var(--vs-size-font, var(--vs-font-size-md));
 
     /* ── Containers ── */
     > .vs-table-toolbar {
@@ -73,7 +74,6 @@
         background-color: var(--vs-cs-bg-tinted);
         color: var(--vs-cs-text-tinted);
         font-weight: 500;
-        font-size: var(--vs-size-font, var(--vs-font-size-md));
     }
 
     /* 글꼴과 색은 행에서 상속해야 styleSet.$header가 적용된다. */
@@ -125,7 +125,6 @@
         /* 좌우 border는 subgrid 트랙을 잠식하므로 두지 않는다. 아래 색 지정이 덮이지 않게 shorthand는 쓰지 않는다. */
         border-top: 1px solid var(--vs-cs-border);
         border-bottom: 1px solid transparent;
-        font-size: var(--vs-size-font, var(--vs-font-size-md));
 
         &:not(:first-child) {
             margin-top: -1px;
@@ -186,14 +185,14 @@
         color: var(--vs-cs-text-tinted);
 
         .vs-table-no-data-icon {
-            width: calc(var(--vs-size-font, var(--vs-font-size-md)) * 2.5);
-            height: calc(var(--vs-size-font, var(--vs-font-size-md)) * 2.5);
+            width: 2.5em;
+            height: 2.5em;
         }
     }
 
     .vs-table-no-data-text {
         font-weight: 500;
-        font-size: calc(var(--vs-size-font, var(--vs-font-size-md)) * 1.25);
+        font-size: 1.25em;
     }
 
     /* ── Handle cells ── */
@@ -227,8 +226,8 @@
 
         .vs-table-expand-icon {
             @apply shrink-0 transition-transform;
-            width: var(--vs-size-font, var(--vs-font-size-md));
-            height: var(--vs-size-font, var(--vs-font-size-md));
+            width: 1em;
+            height: 1em;
         }
     }
 
@@ -239,8 +238,8 @@
 
     .vs-table-sort-icon {
         @apply inline-block shrink-0 align-middle;
-        width: calc(var(--vs-size-font, var(--vs-font-size-md)) * 0.75);
-        height: calc(var(--vs-size-font, var(--vs-font-size-md)) * 0.75);
+        width: 0.75em;
+        height: 0.75em;
     }
 
     /* ── Pagination ── */

@@ -19,7 +19,7 @@
     .vs-date-picker-icon {
         @apply inline-flex items-center justify-center;
 
-        width: calc(var(--vs-size-font, var(--vs-font-size-md)) * 1.25);
-        height: calc(var(--vs-size-font, var(--vs-font-size-md)) * 1.25);
+        width: 1.25em;
+        height: 1.25em;
     }
 }

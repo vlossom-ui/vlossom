@@ -7,6 +7,7 @@
     @apply relative flex items-center justify-start;
     min-height: var(--vs-size-height, var(--vs-comp-height-md));
     color: var(--vs-cs-text);
+    font-size: var(--vs-size-font, var(--vs-font-size-md));
 
     .vs-checkbox-wrap {
         @apply relative flex flex-nowrap items-center justify-start select-none;
@@ -44,7 +45,6 @@
             @apply cursor-pointer select-none;
             padding-left: 0.4rem;
             color: var(--vs-cs-text-tinted);
-            font-size: var(--vs-size-font, var(--vs-font-size-md));
         }
     }
 
