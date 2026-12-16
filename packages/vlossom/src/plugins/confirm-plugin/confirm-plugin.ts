@@ -24,8 +24,8 @@ export function createConfirmPlugin(modalPlugin: ModalPlugin): ConfirmPlugin {
             const { colorScheme, styleSet, escClose = true } = modalOptions;
 
             const baseStyleSet: Ref<Partial<VsConfirmStyleSet>> = ref({
-                $okButton: { minWidth: '8rem' },
-                $cancelButton: { minWidth: '8rem' },
+                $okButton: { minWidth: '8rem', flex: '1' },
+                $cancelButton: { minWidth: '8rem', flex: '1' },
             });
             const { componentStyleSet } = useStyleSet<VsConfirmStyleSet>(
                 VsComponent.VsConfirm,
@@ -34,19 +34,28 @@ export function createConfirmPlugin(modalPlugin: ModalPlugin): ConfirmPlugin {
             );
 
             const okButton = vnodeUtils.createVsButton({
-                props: { colorScheme, styleSet: componentStyleSet.value.$okButton, primary: true },
+                props: { colorScheme, styleSet: componentStyleSet.value.$okButton, primary: true, size: 'lg' },
                 content: okText,
                 onClickEvent: () => dialog.trigger(CONFIRM_OK),
                 autofocus: true,
             });
 
             const cancelButton = vnodeUtils.createVsButton({
-                props: { colorScheme, styleSet: componentStyleSet.value.$cancelButton },
+                props: { colorScheme, styleSet: componentStyleSet.value.$cancelButton, size: 'lg' },
                 content: cancelText,
                 onClickEvent: () => dialog.trigger(CONFIRM_CANCEL),
             });
 
-            const contentClass = ['flex', 'h-full', 'flex-col', 'items-center', 'justify-center', 'gap-12', 'pt-6'];
+            const contentClass = [
+                'flex',
+                'h-full',
+                'flex-col',
+                'items-center',
+                'justify-center',
+                'gap-10',
+                'pt-8',
+                'break-keep',
+            ];
 
             const contents = h(VsRender, { content, componentProps });
             const buttons = dialogUtils.createButtons([okButton, cancelButton], {

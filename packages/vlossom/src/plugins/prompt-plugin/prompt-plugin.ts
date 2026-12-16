@@ -27,8 +27,8 @@ export function createPromptPlugin(modalPlugin: ModalPlugin): PromptPlugin {
             const inputValue = ref<VsInputValueType>(inputOptions?.initialValue ?? null);
 
             const baseStyleSet: Ref<Partial<VsPromptStyleSet>> = ref({
-                $okButton: { minWidth: '8rem' },
-                $cancelButton: { minWidth: '8rem' },
+                $okButton: { minWidth: '8rem', flex: '1' },
+                $cancelButton: { minWidth: '8rem', flex: '1' },
             });
             const { componentStyleSet } = useStyleSet<VsPromptStyleSet>(
                 VsComponent.VsPrompt,
@@ -36,16 +36,25 @@ export function createPromptPlugin(modalPlugin: ModalPlugin): PromptPlugin {
                 baseStyleSet,
             );
 
-            const interactsClass = ['flex', 'h-full', 'flex-col', 'items-center', 'justify-center', 'gap-8'];
-            const wrapperClass = ['flex', 'h-full', 'flex-col', 'items-center', 'justify-center', 'gap-4', 'pt-8'];
+            const interactsClass = ['flex', 'h-full', 'w-full', 'flex-col', 'items-center', 'justify-center', 'gap-8'];
+            const wrapperClass = [
+                'flex',
+                'h-full',
+                'flex-col',
+                'items-center',
+                'justify-center',
+                'gap-4',
+                'pt-8',
+                'break-keep',
+            ];
 
             const okButton = vnodeUtils.createVsButton({
-                props: { colorScheme, styleSet: componentStyleSet.value.$okButton, primary: true },
+                props: { colorScheme, styleSet: componentStyleSet.value.$okButton, primary: true, size: 'lg' },
                 content: okText,
                 onClickEvent: () => dialog.trigger(PROMPT_OK),
             });
             const cancelButton = vnodeUtils.createVsButton({
-                props: { colorScheme, styleSet: componentStyleSet.value.$cancelButton },
+                props: { colorScheme, styleSet: componentStyleSet.value.$cancelButton, size: 'lg' },
                 content: cancelText,
                 onClickEvent: () => dialog.trigger(PROMPT_CANCEL),
             });
