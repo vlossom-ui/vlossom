@@ -10,7 +10,6 @@ A slide-in panel component that overlays content from any edge of the screen wit
 
 - Supports four placement directions: `left`, `right`, `top`, `bottom`
 - Optional dimmed backdrop with click-to-close support
-- Focus trapping for accessible keyboard navigation
 - Opt-in `VsLayout` integration via the `layout` prop — when set, offsets header/footer heights automatically and registers itself for container padding
 - Smooth slide-in/out transition animation
 - Optional mouse-drag resizing from the inner edge with `resizable`, bounded by `minSize` / `maxSize`

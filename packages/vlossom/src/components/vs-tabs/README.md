@@ -139,7 +139,7 @@ interface VsTabsStyleSet extends CSSProperties {
 - Each tab sets `aria-selected` to reflect whether it is the active tab.
 - A disabled tab sets `aria-disabled`.
 - The tabs use a roving `tabindex`, so only the selected tab is a Tab stop.
-- The prev/next control buttons get an `aria-label`.
+- The prev/next control buttons get an `aria-label`, and set `tabindex="-1"` so they are not a Tab stop.
 - Arrow Left and Arrow Right move the selection between tabs (Arrow Up and Arrow Down when `vertical`).
 - Home and End move the selection to the first and last enabled tab.
 

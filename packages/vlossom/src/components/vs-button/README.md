@@ -132,5 +132,6 @@ interface VsButtonStyleSet extends CSSProperties {
 ## Accessibility
 
 - Sets `tabindex="-1"` on the button while it is disabled or loading, so it leaves the tab order.
-- The native `disabled` attribute already removes a disabled button from the tab order; this `tabindex` also removes a loading button that is not disabled.
+- The native `disabled` attribute already removes a disabled button from the tab order.
+- This `tabindex` also removes a loading button, because the native `disabled` attribute does not apply to it.
 - Moves focus away from the button automatically when `loading` becomes true.

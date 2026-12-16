@@ -10,7 +10,6 @@
 
 - 타이틀 영역 클릭 또는 Enter/Space 키 입력으로 열기/닫기 전환
 - `v-model` 바인딩을 통해 외부에서 열림 상태 제어 및 감지 가능
-- 키보드 접근성 완전 지원 — Enter, Space 키로 조작 가능
 - `width`, `grid` prop을 통한 반응형 너비 제어
 - CSS 변수(`arrowColor`, `arrowSize`, `arrowSpacing`)를 통해 화살표 인디케이터 커스터마이징 가능
 

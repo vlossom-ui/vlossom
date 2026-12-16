@@ -10,7 +10,6 @@ A collapsible content panel that shows or hides its content through a toggle int
 
 - Toggle open/closed state by clicking the title area or pressing Enter/Space
 - Supports `v-model` binding to control and observe the open state externally
-- Keyboard accessible — fully navigable via Enter and Space keys
 - Responsive width control via `width` and `grid` props
 - Customizable arrow indicator via CSS variables (`arrowColor`, `arrowSize`, `arrowSpacing`)
 

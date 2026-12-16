@@ -166,6 +166,7 @@ interface VsFileInputStyleSet extends CSSProperties {
 - Sets `aria-invalid` and `aria-describedby` on the component container to reflect the current validation state.
 - Sets `aria-required` on the native file input when the field is required.
 - Makes the container focusable with `tabindex="0"`, and sets `tabindex="-1"` when the component is disabled.
+- Sets `tabindex="-1"` on the native file input itself, so only the container is a Tab stop.
 - Opens the file dialog when the user presses Enter or Space while the container has focus.
 - Gives the clear button an `aria-label` that describes its action.
 

@@ -166,6 +166,7 @@ interface VsFileInputStyleSet extends CSSProperties {
 - 컴포넌트 컨테이너에 현재 유효성 검사 상태를 반영하는 `aria-invalid`와 `aria-describedby`를 설정합니다.
 - 필드가 필수일 때 네이티브 파일 input에 `aria-required`를 설정합니다.
 - 컨테이너에 `tabindex="0"`을 설정해 포커스를 받을 수 있게 하며, 컴포넌트가 비활성화되면 `tabindex="-1"`로 설정합니다.
+- 네이티브 파일 input 자체에는 `tabindex="-1"`을 설정해, 컨테이너만 탭 순서에 포함되게 합니다.
 - 컨테이너에 포커스가 있을 때 사용자가 Enter 또는 Space 키를 누르면 파일 다이얼로그를 엽니다.
 - 클리어 버튼에 동작을 설명하는 `aria-label`을 지정합니다.
 

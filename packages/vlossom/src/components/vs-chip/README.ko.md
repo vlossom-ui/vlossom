@@ -131,3 +131,4 @@ interface VsChipStyleSet extends CSSProperties {
 ## Accessibility
 
 - 닫기 버튼에 `aria-label`을 적용해 보조 기술에 닫기 동작의 이름을 알립니다.
+- 닫기 버튼에 `tabindex="-1"`을 적용해 탭 순서에서 제외합니다.
