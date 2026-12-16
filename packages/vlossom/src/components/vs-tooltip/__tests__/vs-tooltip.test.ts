@@ -378,4 +378,61 @@ describe('vs-tooltip', () => {
             cleanupOverlay();
         });
     });
+
+    describe('target 추적', () => {
+        function createButton(id: string) {
+            const button = document.createElement('button');
+            button.id = id;
+            return button;
+        }
+
+        async function hover(element: Element | null) {
+            element?.dispatchEvent(new Event('mouseenter'));
+            await vi.advanceTimersByTimeAsync(0);
+        }
+
+        it('target prop이 바뀌면 이전 요소의 리스너를 떼고 새 요소에 붙인다', async () => {
+            // given
+            const first = createButton('first-target');
+            const second = createButton('second-target');
+            document.body.append(first, second);
+            const wrapper = mount(VsTooltip, {
+                props: { target: '#first-target' },
+                slots: { tooltip: 'Tooltip' },
+                attachTo: document.body,
+            });
+
+            // when
+            await wrapper.setProps({ target: '#second-target' });
+            await hover(first);
+            const shownByOld = wrapper.vm.computedShow;
+            await hover(second);
+
+            // then
+            expect(shownByOld).toBe(false);
+            expect(wrapper.vm.computedShow).toBe(true);
+            wrapper.unmount();
+            cleanupOverlay();
+        });
+
+        it('target이 툴팁보다 늦게 렌더되어도 렌더된 뒤에 리스너를 붙인다', async () => {
+            // given
+            const wrapper = mount(VsTooltip, {
+                props: { target: '#late-target' },
+                slots: { tooltip: 'Tooltip' },
+                attachTo: document.body,
+            });
+            const late = createButton('late-target');
+
+            // when
+            document.body.appendChild(late);
+            await vi.advanceTimersByTimeAsync(0);
+            await hover(late);
+
+            // then
+            expect(wrapper.vm.computedShow).toBe(true);
+            wrapper.unmount();
+            cleanupOverlay();
+        });
+    });
 });
