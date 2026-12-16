@@ -10,7 +10,6 @@ A slide-in panel component that overlays content from any edge of the screen wit
 
 - Supports four placement directions: `left`, `right`, `top`, `bottom`
 - Optional dimmed backdrop with click-to-close support
-- Focus trapping for accessible keyboard navigation
 - Opt-in `VsLayout` integration via the `layout` prop — when set, offsets header/footer heights automatically and registers itself for container padding
 - Smooth slide-in/out transition animation
 - Optional mouse-drag resizing from the inner edge with `resizable`, bounded by `minSize` / `maxSize`
@@ -206,3 +205,15 @@ interface VsDrawerStyleSet extends CSSProperties {
 | ------------- | ---------- | ---------------------------------- |
 | `openDrawer`  | -          | Programmatically opens the drawer  |
 | `closeDrawer` | -          | Programmatically closes the drawer |
+
+## Accessibility
+
+- Sets `role="dialog"` on the drawer content when the drawer blocks the background or traps focus (`dimmed` or `focusLock` is set).
+- Sets `aria-modal` on the drawer content together with `role="dialog"`.
+- Traps focus inside the drawer while it is open, when `focusLock` is set.
+- Closes the drawer when the user presses the Escape key, when `escClose` is set.
+- Sets `role="separator"` on the resize handle.
+- Sets `aria-orientation` on the resize handle to match the resize direction.
+- Sets `aria-label` on the resize handle to name its action for assistive technology.
+- Sets `aria-valuenow` on the resize handle to report the current size.
+- Lets users resize the drawer from the resize handle with the arrow keys.

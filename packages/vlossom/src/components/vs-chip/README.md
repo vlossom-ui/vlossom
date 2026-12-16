@@ -127,3 +127,8 @@ interface VsChipStyleSet extends CSSProperties {
 | --------- | --------------------------------------- |
 | `default` | Chip label content                      |
 | `icon`    | Leading icon displayed before the label |
+
+## Accessibility
+
+- Sets `aria-label` on the close button to name the close action for assistive technology.
+- Sets `tabindex="-1"` on the close button, so it is not a Tab stop.

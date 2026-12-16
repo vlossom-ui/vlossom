@@ -178,3 +178,9 @@ interface VsTextareaStyleSet extends CSSProperties {
 | `clear`    |          | 값 비우기                                                                                        |
 | `reset`    |          | 값을 초기값으로 되돌리기                                                                         |
 | `select`   |          | textarea의 모든 텍스트 선택                                                                      |
+
+## Accessibility
+
+- textarea 요소에 `aria-invalid`를 설정해 현재 유효성 검사 상태를 알립니다.
+- textarea 요소에 `aria-describedby`를 설정해 유효성 검사 메시지와 연결합니다.
+- `required` prop이 `true`일 때 textarea 요소에 `aria-required`를 설정합니다.

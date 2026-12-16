@@ -359,6 +359,15 @@ The `select` slot replaces the selection column cell in the header and in every 
 | `expand`   | `index: number` | Expands the expandable row at the given index in the currently displayed rows. No-op if the row does not exist or is not expandable   |
 | `collapse` | `index: number` | Collapses the expandable row at the given index in the currently displayed rows. No-op if the row does not exist or is not expandable |
 
+## Accessibility
+
+- A sortable column header sets `aria-sort` to `ascending`, `descending`, or `none` based on the current sort state.
+- The sort button in a sortable column header gets an `aria-label` that names the column.
+- The sort icon is hidden from assistive technology with `aria-hidden="true"`.
+- The expand-row button gets an `aria-label`.
+- The expand-row button sets `aria-expanded` to reflect whether the row is expanded.
+- The expand-row icon is hidden from assistive technology with `aria-hidden="true"`.
+
 ## Caution
 
 - Row events carry the item, not cell objects. Read values from `item`, or use `click-cell` when you need the rendered cell value.

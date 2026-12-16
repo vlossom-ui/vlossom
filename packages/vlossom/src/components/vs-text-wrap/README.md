@@ -105,6 +105,10 @@ interface VsTextWrapStyleSet extends CSSProperties {
 | `default` | Main text content to display                                     |
 | `actions` | Additional action buttons displayed before the copy/link buttons |
 
+## Accessibility
+
+- The copy button and the link button each have an `aria-label` (`Copy` and `Link`) that describes the button's action to assistive technology.
+
 ## Caution
 
 The `link` prop only accepts `http:` or `https:` URLs. Invalid or unsafe URLs are ignored with a console warning.

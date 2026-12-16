@@ -140,3 +140,9 @@ interface VsInputWrapperStyleSet extends CSSProperties {
 | `default`  | The form input or content to wrap.                      |
 | `label`    | Custom label content replacing the default label text.  |
 | `messages` | Custom messages content replacing the default messages. |
+
+## Accessibility
+
+- Renders a `<label for>` linked to the wrapped input's `id`, or a `<legend>` inside a `<fieldset>` when `groupLabel` is set.
+- Generates an `${id}-messages` id on the messages container, so an input component can point its `aria-describedby` at the validation messages.
+- Relies on each `vs-message` in the messages area to set its own `role="alert"` or `role="status"`, so it does not add a separate `aria-live` region on the container.

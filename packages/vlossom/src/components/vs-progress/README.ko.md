@@ -8,7 +8,7 @@
 
 ## 기능
 
-- 접근성을 위해 네이티브 HTML `<progress>` 요소 사용
+- 네이티브 HTML `<progress>` 요소 사용
 - 유연한 진행률 표현을 위한 `value` 및 `max` prop 지원
 - 프로그레스 바 위에 표시되는 선택적 `label` 텍스트 지원
 - 일관된 테마를 위한 색상 스킴 지원
@@ -80,3 +80,8 @@ interface VsProgressStyleSet extends CSSProperties {
     />
 </template>
 ```
+
+## Accessibility
+
+- 네이티브 HTML `<progress>` 요소를 사용해 값을 보조 기술에 자동으로 전달합니다.
+- `label` 텍스트를 `aria-valuetext`로 보조 기술에 전달합니다.

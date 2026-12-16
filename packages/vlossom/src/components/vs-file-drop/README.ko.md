@@ -176,6 +176,13 @@ interface VsFileDropStyleSet extends CSSProperties {
 | `clear`    | -        | 선택된 파일 비우기                                                                               |
 | `reset`    | -        | 선택된 파일을 초기값으로 되돌리기                                                                |
 
+## Accessibility
+
+- 파일 input에 현재 유효성 검사 상태를 반영하는 `aria-invalid`와 `aria-describedby`를 설정합니다.
+- 필드가 필수일 때 파일 input에 `aria-required`를 설정합니다.
+- 파일 input에 포커스가 있을 때 사용자가 Enter 또는 Space 키를 누르면 파일 다이얼로그를 엽니다.
+- 클리어 버튼에 동작을 설명하는 `aria-label`을 지정합니다.
+
 ## 주의사항
 
 `v-model`에 비어있지 않은 `File[]`을 쓰면 Vlossom UI와 validation에는 반영되지만, 브라우저가 네이티브 `<input type="file">`에 `File` 객체 주입을 허용하지 않아 네이티브 폼 submit에는 포함되지 않습니다. `[]`로 비우는 것은 네이티브까지 반영됩니다.

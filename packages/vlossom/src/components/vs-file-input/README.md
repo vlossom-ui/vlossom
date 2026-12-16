@@ -12,7 +12,7 @@ An input-style file selector component that opens a file dialog on click or keyb
 - Folder selection mode (`webkitdirectory`)
 - Displays selected files as chips with a close button
 - `collapseChips` to collapse chips when many files are selected
-- File dialog triggered by click or keyboard (Enter/Space)
+- File dialog triggered by click
 - Built-in validation support (required, file type, min/max file count)
 - Customizable prepend icon via `prepend` slot
 
@@ -160,6 +160,15 @@ interface VsFileInputStyleSet extends CSSProperties {
 | `validate` | -          | Triggers validation and returns `Promise<boolean>`, resolving after pending async rules finish |
 | `clear`    | -          | Clears all selected files                                                                      |
 | `reset`    | -          | Resets selected files to the initial value                                                     |
+
+## Accessibility
+
+- Sets `aria-invalid` and `aria-describedby` on the component container to reflect the current validation state.
+- Sets `aria-required` on the native file input when the field is required.
+- Makes the container focusable with `tabindex="0"`, and sets `tabindex="-1"` when the component is disabled.
+- Sets `tabindex="-1"` on the native file input itself, so only the container is a Tab stop.
+- Opens the file dialog when the user presses Enter or Space while the container has focus.
+- Gives the clear button an `aria-label` that describes its action.
 
 ## Caution
 

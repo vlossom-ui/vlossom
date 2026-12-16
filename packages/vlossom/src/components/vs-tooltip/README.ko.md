@@ -149,3 +149,9 @@ interface VsTooltipStyleSet {
 | --------- | --------------------------------------------------------------------- |
 | `default` | Trigger 내용 (target이 없을 때만 렌더링되며, `tag` 엘리먼트로 감싸짐) |
 | `tooltip` | 플로팅 패널에 표시되는 툴팁 내용                                      |
+
+## Accessibility
+
+- 툴팁 요소에 `role="tooltip"`을 설정합니다.
+- 툴팁이 보이는 동안 대상 요소에 툴팁의 `id`를 가리키는 `aria-describedby`를 설정하고, 툴팁이 사라지면 제거합니다.
+- `escClose`가 `true`(기본값)일 때 Escape 키를 누르면 툴팁이 닫힙니다.

@@ -195,3 +195,7 @@ interface VsDatePickerStyleSet extends CSSProperties {
 | `clear`    | -          | 값을 비웁니다 (modelValue → `''`).                                                               |
 | `reset`    | -          | 값을 초기값으로 되돌립니다.                                                                      |
 | `open`     | -          | `showPicker()`로 네이티브 picker를 엽니다. 사용자 제스처 핸들러 안에서 호출하세요.               |
+
+## Accessibility
+
+- 날짜 입력란에 포커스가 있는 상태에서 Enter 또는 Space 키를 누르면 네이티브 날짜 선택 팝업이 열립니다.

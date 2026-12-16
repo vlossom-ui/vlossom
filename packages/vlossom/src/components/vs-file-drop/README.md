@@ -176,6 +176,13 @@ interface VsFileDropStyleSet extends CSSProperties {
 | `clear`    | -          | Clear the selected files                                                                       |
 | `reset`    | -          | Reset the selected files to their initial value                                                |
 
+## Accessibility
+
+- Sets `aria-invalid` and `aria-describedby` on the file input to reflect the current validation state.
+- Sets `aria-required` on the file input when the field is required.
+- Opens the file dialog when the user presses Enter or Space while the file input has focus.
+- Gives the clear button an `aria-label` that describes its action.
+
 ## Caution
 
 Writing a non-empty `File[]` to `v-model` updates the Vlossom UI and validation, but the browser does not allow injecting `File` objects into the native `<input type="file">` — those files are not included in a native form submit. Writing `[]` (clear) does propagate.

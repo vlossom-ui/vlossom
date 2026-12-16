@@ -11,7 +11,6 @@ A step indicator component that displays a sequence of steps with progress track
 - Displays a horizontal or vertical sequence of named steps
 - Tracks progress with an animated progress bar between steps
 - Supports disabled steps via a boolean or per-step function
-- Keyboard navigation (arrow keys) between steps
 - Customizable step, active step, label, progress, and active progress styles
 - Responsive layout via `width` and `grid` props
 
@@ -132,6 +131,14 @@ interface VsStepsStyleSet extends CSSProperties {
 | ------- | --------------------------------------------------------------------------------------------------- |
 | `step`  | Custom content for each step circle; receives `{ step, index, isSelected, isPrevious, isDisabled }` |
 | `label` | Custom content for each step label; receives `{ step, index, isSelected, isPrevious, isDisabled }`  |
+
+## Accessibility
+
+- The selected step gets `aria-current="step"`.
+- A disabled step gets `aria-disabled`.
+- The steps use a roving `tabindex`, so only the selected step is a Tab stop.
+- Arrow Left and Arrow Right move the selection between steps (Arrow Up and Arrow Down when `vertical`).
+- Home and End move the selection to the first and last enabled step.
 
 ## Caution
 

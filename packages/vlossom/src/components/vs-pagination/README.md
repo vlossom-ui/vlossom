@@ -129,6 +129,11 @@ interface VsPaginationStyleSet extends CSSProperties {
 | `goNext`  | -              | Navigates to the next page            |
 | `setPage` | `page: number` | Navigates to the specified page index |
 
+## Accessibility
+
+- Gives each navigation button (first, previous, next, last) an `aria-label` that describes its action.
+- Gives each page button an `aria-label` that includes its target page number.
+
 ## Caution
 
 - When `length` decreases and the current page is out of range, VsPagination moves to the nearest page (the last page) and emits it.

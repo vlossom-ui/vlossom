@@ -64,3 +64,8 @@ interface VsMessageStyleSet extends CSSProperties {
     />
 </template>
 ```
+
+## Accessibility
+
+- Sets `role="alert"` for `error` and `warning` states, and `role="status"` for the others, so assistive technology announces the message when it appears.
+- Hides the state icon from assistive technology with `aria-hidden`.

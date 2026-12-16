@@ -11,7 +11,6 @@
 - hover 및 선택 시 차오르는 탭 배경과 선택된 탭의 하단 인디케이터
 - 탭 목록 오버플로우 시 자동 또는 수동 컨트롤 버튼
 - 세로 탭 레이아웃 지원
-- 탭 간 키보드 내비게이션
 - size (`xs`, `sm`, `md`, `lg`, `xl`) 설정 및 Primary 시각적 변형
 - 반응형 너비 및 그리드 레이아웃 지원
 
@@ -132,6 +131,17 @@ interface VsTabsStyleSet extends CSSProperties {
 | -------- | -------- | ---------------- |
 | `goPrev` |          | 이전 탭으로 이동 |
 | `goNext` |          | 다음 탭으로 이동 |
+
+## Accessibility
+
+- 탭 목록은 `role="tablist"`를 가집니다.
+- 각 탭은 `role="tab"`을 가집니다.
+- 각 탭은 활성 탭인지에 따라 `aria-selected`를 설정합니다.
+- 비활성화된 탭은 `aria-disabled`를 설정합니다.
+- 탭은 roving `tabindex`를 사용하여 선택된 탭만 Tab 정지점이 됩니다.
+- 이전/다음 컨트롤 버튼은 `aria-label`을 가지며, `tabindex="-1"`로 탭 정지점에서 제외됩니다.
+- 화살표 왼쪽/오른쪽 키(세로 배치이면 위/아래 키)는 탭 간 선택을 이동합니다.
+- Home과 End 키는 선택을 첫 번째와 마지막 활성 탭으로 이동합니다.
 
 ## Caution
 

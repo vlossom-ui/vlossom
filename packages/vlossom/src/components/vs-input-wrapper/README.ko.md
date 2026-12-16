@@ -140,3 +140,9 @@ interface VsInputWrapperStyleSet extends CSSProperties {
 | `default`  | 감쌀 폼 입력 또는 콘텐츠.                       |
 | `label`    | 기본 라벨 텍스트를 대체하는 커스텀 라벨 콘텐츠. |
 | `messages` | 기본 메시지를 대체하는 커스텀 메시지 콘텐츠.    |
+
+## Accessibility
+
+- 감싼 입력의 `id`와 연결된 `<label for>`를 렌더링하거나, `groupLabel`이 설정되면 `<fieldset>` 안에 `<legend>`를 렌더링합니다.
+- 메시지 컨테이너에 `${id}-messages` id를 생성해, 입력 컴포넌트가 `aria-describedby`로 유효성 메시지를 가리킬 수 있게 합니다.
+- 메시지 영역의 각 `vs-message`가 자신의 `role="alert"` 또는 `role="status"`를 설정하므로, 컨테이너에 별도의 `aria-live` 영역을 추가하지 않습니다.

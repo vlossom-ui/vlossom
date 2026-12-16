@@ -195,3 +195,7 @@ interface VsDatePickerStyleSet extends CSSProperties {
 | `clear`    | -          | Clears the value (modelValue → `''`).                                                          |
 | `reset`    | -          | Resets the value to its initial value.                                                         |
 | `open`     | -          | Opens the native picker via `showPicker()`. Call from within a user-gesture handler.           |
+
+## Accessibility
+
+- Pressing Enter or Space while the date input is focused opens the native date picker popup.

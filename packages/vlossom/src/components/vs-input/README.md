@@ -186,3 +186,10 @@ interface VsInputStyleSet extends CSSProperties {
 | `clear`    | -          | Clears the input value.                                                                        |
 | `reset`    | -          | Resets the input value to its initial value.                                                   |
 | `select`   | -          | Selects all text in the input element.                                                         |
+
+## Accessibility
+
+- Sets `aria-invalid` and `aria-describedby` on the input to reflect the current validation state.
+- Sets `aria-required` on the input when the field is required.
+- Gives the clear button an `aria-label` that describes its action.
+- Removes the clear button from the tab order until the input has content.

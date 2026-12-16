@@ -178,3 +178,9 @@ interface VsTextareaStyleSet extends CSSProperties {
 | `clear`    |            | Clears the value                                                                               |
 | `reset`    |            | Resets the value to its initial value                                                          |
 | `select`   |            | Selects all text in the textarea                                                               |
+
+## Accessibility
+
+- Sets `aria-invalid` on the textarea element to report the current validation state.
+- Sets `aria-describedby` on the textarea element to link it to its validation messages.
+- Sets `aria-required` on the textarea element when the `required` prop is `true`.

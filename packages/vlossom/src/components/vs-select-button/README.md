@@ -13,8 +13,6 @@ A form input component that shows options as a connected button group. The selec
 - `allowEmpty` to clear the single selection when you click the selected option again
 - Per-option disabled state with `optionsDisabled`
 - Built-in validation with `required`, `min`, `max`, and custom rules, and support for `VsForm`
-- Each option is a native `<input type="radio">` or `<input type="checkbox">`, so the browser handles focus and form submission
-- A single Tab stop for the whole group (roving tabindex). Arrow keys move focus between options; Space selects the focused option
 
 ## Basic Usage
 
@@ -315,6 +313,17 @@ const theme = ref('System');
 | `validate` | —          | Triggers validation and returns `Promise<boolean>`, resolving after pending async rules finish |
 | `focus`    | —          | Focuses the selected option. If no option is selected, it focuses the first enabled option     |
 | `blur`     | —          | Removes focus from the focused option                                                          |
+
+## Accessibility
+
+- Each option renders as a native `<input type="radio">` (single selection) or `<input type="checkbox">` (`multiple`), so the browser exposes the native role and checked state.
+- When the `option` slot is used, each option gets an `aria-label` set to the option label.
+- The group gets `role="radiogroup"` in single selection and `role="group"` in multiple selection; the role is omitted while `loading`.
+- The wrapper sets `aria-busy` while `loading` is true.
+- The group uses a roving `tabindex`, so only one option (the selected option, or the first enabled option) is a Tab stop.
+- Arrow Left and Arrow Right move the focus between options (Arrow Up and Arrow Down when `vertical`), wrapping around and skipping disabled options.
+- Home and End move the focus to the first and last enabled option.
+- Space selects the focused option.
 
 ## Caution
 

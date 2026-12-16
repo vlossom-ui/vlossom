@@ -8,9 +8,6 @@ A utility component that traps keyboard focus within its single child element, e
 
 ## Feature
 
-- Traps `Tab` and `Shift+Tab` key navigation within the child element
-- Automatically focuses the trap on mount and restores the previously focused element on unmount
-- Focuses the `autofocus` element on mount instead of the trap anchor, like a native `<dialog>`
 - Can be disabled at runtime via the `disabled` prop
 - Exposes `focus` and `blur` methods for programmatic control
 - Requires exactly one root child element
@@ -89,6 +86,14 @@ VsFocusTrap does not use a `styleSet` prop.
 | ------- | ---------- | -------------------------------------------------------------------------- |
 | `focus` | -          | Move focus to the `autofocus` element or the focus trap anchor             |
 | `blur`  | -          | Return focus to the element that was focused before the trap was activated |
+
+## Accessibility
+
+- Traps `Tab` and `Shift+Tab` key navigation within the child element.
+- Moves focus to the first focusable element when the user presses Tab on the last element, and to the last element when the user presses Shift+Tab on the first element.
+- Moves focus into the trap when it mounts.
+- Restores focus to the previously focused element when the trap unmounts.
+- Focuses the `autofocus` element on mount instead of the trap anchor, like a native `<dialog>` element.
 
 ## Caution
 

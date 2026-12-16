@@ -149,3 +149,9 @@ interface VsTooltipStyleSet {
 | --------- | ------------------------------------------------------------------------------------------- |
 | `default` | Trigger content (rendered only when `target` is not provided; wrapped by the `tag` element) |
 | `tooltip` | Tooltip content shown in the floating panel                                                 |
+
+## Accessibility
+
+- Sets `role="tooltip"` on the tooltip element.
+- Sets `aria-describedby` on the target element, pointing to the tooltip's `id`, while the tooltip is visible, and removes it when the tooltip hides.
+- Closes the tooltip when the user presses the Escape key, when `escClose` is `true` (the default).
