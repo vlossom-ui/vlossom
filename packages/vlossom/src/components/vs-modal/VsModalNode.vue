@@ -26,7 +26,10 @@
                 >
                     <GripHorizontalIcon />
                 </div>
-                <div class="vs-modal-content" :style="componentStyleSet.$content">
+                <div
+                    :class="['vs-modal-content', { 'vs-hide-scroll': hideScroll }]"
+                    :style="componentStyleSet.$content"
+                >
                     <slot />
                 </div>
             </div>
