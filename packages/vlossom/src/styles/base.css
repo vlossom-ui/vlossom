@@ -6,21 +6,7 @@ html,
 body {
     @apply relative min-h-screen min-w-full leading-normal font-normal;
     background-color: var(--vs-app-bg);
-    font-family:
-        'Pretendard Variable',
-        Pretendard,
-        -apple-system,
-        BlinkMacSystemFont,
-        system-ui,
-        'Helvetica Neue',
-        'Segoe UI',
-        'Apple SD Gothic Neo',
-        'Noto Sans KR',
-        'Malgun Gothic',
-        'Apple Color Emoji',
-        'Segoe UI Emoji',
-        'Segoe UI Symbol',
-        sans-serif;
+    font-family: var(--vs-font-family);
 }
 
 body {
