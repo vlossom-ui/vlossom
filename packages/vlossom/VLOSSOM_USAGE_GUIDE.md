@@ -81,6 +81,8 @@ app.mount('#app');
 > To keep these features with the smallest bundle, use Optimized Usage instead: `createVlossom({ components: {} })` installs the features without registering any component globally, and you can still import components locally.
 
 > **Styles**: The ES build does not import CSS. Always add `import 'vlossom/styles'` once in your entry file.
+>
+> **Fonts**: Vlossom does not load web fonts. Load Pretendard yourself, or override `--vs-font-family` to use another font.
 
 ## Comparison
 

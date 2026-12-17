@@ -58,6 +58,26 @@ app.use(
 app.mount('#app');
 ```
 
+### Fonts
+
+Vlossom does not bundle or load any web font. The default `font-family` prefers Pretendard and falls back to system fonts.
+To use Pretendard, load it in your app:
+
+```html
+<link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css"
+/>
+```
+
+To use a different font, override `--vs-font-family`:
+
+```css
+:root {
+    --vs-font-family: 'Inter', sans-serif;
+}
+```
+
 ## Usage
 
 ```vue
