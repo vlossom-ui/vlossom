@@ -114,6 +114,10 @@ export function useInput<T = unknown>(ctx: any, inputParams: InputComponentParam
 
         checkMessages();
         checkRules();
+        // valid는 true로 시작하므로 첫 검사도 통과하면 watch가 emit하지 않는다
+        if (valid.value) {
+            emit('update:valid', true);
+        }
 
         nextTick(() => {
             initialValue.value = objectUtil.clone(inputValue.value);
