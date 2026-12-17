@@ -85,7 +85,7 @@ export const Sizes: Story = {
     parameters: {
         docs: {
             description: {
-                story: '다양한 크기의 메시지들입니다. styleSet의 size를 사용하여 크기를 조정할 수 있습니다.',
+                story: '다양한 크기의 메시지들입니다. styleSet의 fontSize로 크기를 조정할 수 있습니다.',
             },
         },
     },
@@ -96,11 +96,11 @@ export const Sizes: Story = {
         },
         template: `
             <div style="display: flex; flex-direction: column; gap: 1rem;">
-                <vs-message v-bind="args" :style-set="{ $size: '0.75rem' }" text="XS 메시지" />
-                <vs-message v-bind="args" :style-set="{ $size: '0.875rem' }" text="SM 메시지" />
+                <vs-message v-bind="args" :style-set="{ fontSize: '0.75rem' }" text="XS 메시지" />
+                <vs-message v-bind="args" :style-set="{ fontSize: '0.875rem' }" text="SM 메시지" />
                 <vs-message v-bind="args" text="기본 메시지" />
-                <vs-message v-bind="args" :style-set="{ $size: '1.25rem' }" text="LG 메시지" />
-                <vs-message v-bind="args" :style-set="{ $size: '1.5rem' }" text="XL 메시지" />
+                <vs-message v-bind="args" :style-set="{ fontSize: '1.25rem' }" text="LG 메시지" />
+                <vs-message v-bind="args" :style-set="{ fontSize: '1.5rem' }" text="XL 메시지" />
             </div>
         `,
     }),

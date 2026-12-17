@@ -73,7 +73,7 @@ export default defineComponent({
             componentName,
             styleSet,
             computed(() => ({
-                $message: { $size: '0.8rem' },
+                $message: { fontSize: '0.8rem' },
             })),
         );
 

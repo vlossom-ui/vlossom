@@ -1,12 +1,11 @@
 @reference 'tailwindcss';
 
 .vs-message {
-    --vs-message-size: initial;
-
     @apply flex items-start;
     fill: var(--vs-cs-primary);
     stroke: var(--vs-cs-primary);
     color: var(--vs-cs-primary);
+    font-size: 1rem;
 
     &.vs-stated {
         fill: var(--vs-sc);
@@ -17,13 +16,12 @@
     .vs-message-icon {
         @apply shrink-0;
 
-        width: var(--vs-message-size, 1rem);
-        height: var(--vs-message-size, 1rem);
+        width: 1em;
+        height: 1em;
     }
 
     .vs-message-text {
         @apply ml-1 wrap-break-word;
-        font-size: var(--vs-message-size, 1rem);
-        line-height: var(--vs-message-size, 1rem);
+        line-height: 1em;
     }
 }

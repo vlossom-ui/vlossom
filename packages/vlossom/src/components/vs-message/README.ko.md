@@ -45,10 +45,10 @@ idle, info, success, warning, error 등 다양한 UI 상태에 맞는 아이콘�
 ## Types
 
 ```typescript
-interface VsMessageStyleSet extends CSSProperties {
-    $size?: string;
-}
+interface VsMessageStyleSet extends CSSProperties {}
 ```
+
+`fontSize`로 아이콘과 텍스트 크기를 함께 조절합니다.
 
 ### StyleSet 사용 예시
 
@@ -58,7 +58,7 @@ interface VsMessageStyleSet extends CSSProperties {
         text="커스텀 크기 메시지"
         state="info"
         :style-set="{
-            $size: '1.5rem',
+            fontSize: '1.5rem',
             padding: '0.25rem 0',
         }"
     />
