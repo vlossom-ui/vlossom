@@ -11,6 +11,4 @@ export type { VsMessage };
 
 export interface VsMessageRef extends ComponentPublicInstance<typeof VsMessage> {}
 
-export interface VsMessageStyleSet extends CSSProperties {
-    $size?: string;
-}
+export interface VsMessageStyleSet extends CSSProperties {}

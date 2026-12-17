@@ -1,9 +1,5 @@
 <template>
-    <div
-        :class="['vs-message', 'vs-cs-default', stateClasses]"
-        :style="{ ...styleSetVariables, ...componentInlineStyle }"
-        :role="ariaRole"
-    >
+    <div :class="['vs-message', 'vs-cs-default', stateClasses]" :style="componentInlineStyle" :role="ariaRole">
         <component :is="icon" class="vs-message-icon" aria-hidden="true" />
         <span class="vs-message-text">{{ text }}</span>
     </div>
@@ -34,7 +30,7 @@ export default defineComponent({
 
         const { stateClasses } = useStateClass(state);
 
-        const { styleSetVariables, componentInlineStyle } = useStyleSet(componentName, styleSet);
+        const { componentInlineStyle } = useStyleSet<VsMessageStyleSet>(componentName, styleSet);
 
         const icon = computed<Component>(() => {
             const iconMap: Record<UIState, Component> = {
@@ -50,7 +46,7 @@ export default defineComponent({
 
         const ariaRole = computed(() => (state.value === 'error' || state.value === 'warning' ? 'alert' : 'status'));
 
-        return { stateClasses, icon, ariaRole, styleSetVariables, componentInlineStyle };
+        return { stateClasses, icon, ariaRole, componentInlineStyle };
     },
 });
 </script>

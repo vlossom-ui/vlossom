@@ -45,10 +45,10 @@ When no state is specified, the `idle` state is used (default color).
 ## Types
 
 ```typescript
-interface VsMessageStyleSet extends CSSProperties {
-    $size?: string;
-}
+interface VsMessageStyleSet extends CSSProperties {}
 ```
+
+`fontSize` scales the icon and the text together.
 
 ### StyleSet Example
 
@@ -58,7 +58,7 @@ interface VsMessageStyleSet extends CSSProperties {
         text="Custom sized message"
         state="info"
         :style-set="{
-            $size: '1.5rem',
+            fontSize: '1.5rem',
             padding: '0.25rem 0',
         }"
     />
