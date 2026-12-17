@@ -3,10 +3,12 @@
 .vs-checkbox {
     --vs-checkbox-checkboxColor: initial;
     --vs-checkbox-checkboxSize: initial;
+    --vs-checkbox-computed-size: var(--vs-checkbox-checkboxSize, 1.4em);
 
     @apply relative flex items-center justify-start;
     min-height: var(--vs-size-height, var(--vs-comp-height-md));
     color: var(--vs-cs-text);
+    font-size: var(--vs-size-font, var(--vs-font-size-md));
 
     .vs-checkbox-wrap {
         @apply relative flex flex-nowrap items-center justify-start select-none;
@@ -15,8 +17,8 @@
             @apply m-0 flex cursor-pointer appearance-none items-center justify-center bg-transparent;
             border: 1px solid var(--vs-checkbox-checkboxColor, var(--vs-cs-border));
             border-radius: calc(var(--vs-radius-ratio) * var(--vs-radius-sm));
-            width: var(--vs-checkbox-checkboxSize, calc(var(--vs-size-font, var(--vs-font-size-md)) * 1.4));
-            height: var(--vs-checkbox-checkboxSize, calc(var(--vs-size-font, var(--vs-font-size-md)) * 1.4));
+            width: var(--vs-checkbox-computed-size);
+            height: var(--vs-checkbox-computed-size);
 
             &:focus-within {
                 @apply outline-1 outline-offset-2;
@@ -30,12 +32,8 @@
                 transition:
                     120ms clip-path linear,
                     120ms transform linear;
-                width: calc(
-                    var(--vs-checkbox-checkboxSize, calc(var(--vs-size-font, var(--vs-font-size-md)) * 1.4)) * 0.6
-                );
-                height: calc(
-                    var(--vs-checkbox-checkboxSize, calc(var(--vs-size-font, var(--vs-font-size-md)) * 1.4)) * 0.6
-                );
+                width: calc(var(--vs-checkbox-computed-size) * 0.6);
+                height: calc(var(--vs-checkbox-computed-size) * 0.6);
                 content: '';
             }
         }
@@ -78,11 +76,6 @@
 
             .vs-checkbox-label {
                 color: var(--vs-checkbox-checkboxCheckedColor, var(--vs-cs-primary));
-
-                &:before {
-                    box-shadow: inset 0 0 0 calc(var(--vs-checkbox-checkboxSize, 1.4rem) / 3)
-                        var(--vs-checkbox-checkboxCheckedColor, var(--vs-cs-primary));
-                }
             }
         }
     }

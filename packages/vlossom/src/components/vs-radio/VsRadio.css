@@ -4,6 +4,7 @@
     --vs-radio-radioBorderRadius: initial;
     --vs-radio-radioColor: initial;
     --vs-radio-radioSize: initial;
+    --vs-radio-computed-size: var(--vs-radio-radioSize, 1.4em);
 
     @apply relative flex items-center;
     min-height: var(--vs-size-height, var(--vs-comp-height-md));
@@ -20,8 +21,7 @@
                 color: var(--vs-radio-radioColor, var(--vs-cs-primary));
 
                 &:before {
-                    box-shadow: inset 0 0 0
-                        calc(var(--vs-radio-radioSize, calc(var(--vs-size-font, var(--vs-font-size-md)) * 1.4)) / 3)
+                    box-shadow: inset 0 0 0 calc(var(--vs-radio-computed-size) / 3)
                         var(--vs-radio-radioColor, var(--vs-cs-primary));
                 }
             }
@@ -39,8 +39,8 @@
                 margin-right: 0.5rem;
                 box-shadow: inset 0 0 0 0.05rem var(--vs-radio-radioColor, var(--vs-cs-border));
                 border-radius: var(--vs-radio-radioBorderRadius, 50%);
-                width: var(--vs-radio-radioSize, calc(var(--vs-size-font, var(--vs-font-size-md)) * 1.4));
-                height: var(--vs-radio-radioSize, calc(var(--vs-size-font, var(--vs-font-size-md)) * 1.4));
+                width: var(--vs-radio-computed-size);
+                height: var(--vs-radio-computed-size);
                 content: '';
             }
         }
