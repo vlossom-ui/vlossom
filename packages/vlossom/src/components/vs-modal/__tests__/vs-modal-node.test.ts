@@ -5,6 +5,16 @@ import { useOverlayCallbackStore } from '@/stores';
 import VsModalNode from './../VsModalNode.vue';
 
 describe('VsModalNode', () => {
+    describe('hideScroll', () => {
+        it('hideScroll이면 콘텐츠 영역의 스크롤바를 숨긴다', () => {
+            // given, when
+            const wrapper = mount(VsModalNode, { props: { hideScroll: true } });
+
+            // then
+            expect(wrapper.find('.vs-modal-content').classes()).toContain('vs-hide-scroll');
+        });
+    });
+
     describe('size props', () => {
         it('size가 lg일 때 width에만 lg 크기가 적용되고 height는 지정되지 않아야 한다', () => {
             // given, when
