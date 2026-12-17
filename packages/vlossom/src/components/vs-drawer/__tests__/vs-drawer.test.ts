@@ -677,14 +677,16 @@ describe('VsDrawer', () => {
             const overlayIds = () => useOverlayCallbackStore().overlays.value.map(([id]) => id);
             const wrapper = mount(VsDrawer, { props: { id: 'drawer-a', modelValue: false } });
             await wrapper.setProps({ modelValue: true });
-            expect(overlayIds()).toEqual(['drawer-a']);
+            expect(overlayIds()).toContain('drawer-a');
 
             // when
             await wrapper.setProps({ id: 'drawer-b' });
             await wrapper.setProps({ modelValue: false });
 
-            // then
-            expect(overlayIds()).toEqual([]);
+            // then (다른 테스트가 남긴 항목과 무관하게 이 drawer의 항목만 확인한다)
+            expect(overlayIds()).not.toContain('drawer-a');
+            expect(overlayIds()).not.toContain('drawer-b');
+            wrapper.unmount();
         });
     });
 
