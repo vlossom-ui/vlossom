@@ -5,6 +5,11 @@
     --vs-accordion-arrowSize: initial;
     --vs-accordion-arrowSpacing: initial;
     --vs-accordion-accordionBorder: initial;
+    --vs-accordion-computed-arrow-size: var(--vs-accordion-arrowSize, 0.45em);
+    --vs-accordion-computed-arrow-spacing: var(
+        --vs-accordion-arrowSpacing,
+        calc(var(--vs-size-padding, var(--vs-padding-md)) * 1.25)
+    );
 
     @apply relative w-full overflow-hidden;
 
@@ -16,11 +21,10 @@
             active:brightness-92;
 
         background-color: var(--vs-cs-bg);
-        padding-left: calc(var(--vs-size-padding, var(--vs-padding-md)) * 1.25);
         padding-right: calc(
-            var(--vs-accordion-arrowSpacing, calc(var(--vs-size-padding, var(--vs-padding-md)) * 1.25)) +
-                var(--vs-size-font, var(--vs-font-size-md)) + var(--vs-size-padding, var(--vs-padding-md))
+            var(--vs-accordion-computed-arrow-spacing) + 1em + var(--vs-size-padding, var(--vs-padding-md))
         );
+        padding-left: calc(var(--vs-size-padding, var(--vs-padding-md)) * 1.25);
         min-height: calc(var(--vs-size-height, var(--vs-comp-height-md)) * 1.2);
         color: var(--vs-cs-text-tinted);
         font-size: var(--vs-size-font, var(--vs-font-size-md));
@@ -29,19 +33,13 @@
         &::after {
             position: absolute;
             top: 50%;
-            right: var(--vs-accordion-arrowSpacing, calc(var(--vs-size-padding, var(--vs-padding-md)) * 1.25));
+            right: var(--vs-accordion-computed-arrow-spacing);
             transform: translateY(-50%);
             transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            border-top: var(--vs-accordion-arrowSize, calc(var(--vs-size-font, var(--vs-font-size-md)) * 0.45)) solid
+            border-top: var(--vs-accordion-computed-arrow-size) solid
                 var(--vs-accordion-arrowColor, var(--vs-cs-primary));
-            border-right: calc(
-                    var(--vs-accordion-arrowSize, calc(var(--vs-size-font, var(--vs-font-size-md)) * 0.45)) * 0.8
-                )
-                solid transparent;
-            border-left: calc(
-                    var(--vs-accordion-arrowSize, calc(var(--vs-size-font, var(--vs-font-size-md)) * 0.45)) * 0.8
-                )
-                solid transparent;
+            border-right: calc(var(--vs-accordion-computed-arrow-size) * 0.8) solid transparent;
+            border-left: calc(var(--vs-accordion-computed-arrow-size) * 0.8) solid transparent;
             width: 0;
             height: 0;
             content: '';
