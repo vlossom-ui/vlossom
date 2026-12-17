@@ -225,6 +225,56 @@ describe('useOverlayCallback', () => {
         });
     });
 
+    describe('id 변경', () => {
+        it('활성화된 상태에서 id가 바뀐 뒤 비활성화해도 push했던 id로 remove되어 스택이 비어야 한다', async () => {
+            // given
+            const id = ref('old-id');
+            const { activate, deactivate } = useOverlayCallback(id);
+            activate();
+            await nextTick();
+            expect(overlayCallbackStore.overlays.value.map(([stackId]) => stackId)).toEqual(['old-id']);
+
+            // when
+            id.value = 'new-id';
+            deactivate();
+            await nextTick();
+
+            // then
+            expect(overlayCallbackStore.overlays.value).toHaveLength(0);
+        });
+
+        it('활성화된 상태에서 id가 바뀐 뒤 scope가 정리되어도 스택이 비어야 한다', async () => {
+            // given
+            const scope = effectScope();
+            const id = ref('old-id');
+            const { activate } = scope.run(() => useOverlayCallback(id))!;
+            activate();
+            await nextTick();
+
+            // when
+            id.value = 'new-id';
+            scope.stop();
+
+            // then
+            expect(overlayCallbackStore.overlays.value).toHaveLength(0);
+        });
+
+        it('활성화한 적 없이 비활성화해도 remove를 호출하지 않아야 한다', async () => {
+            // given
+            const id = ref('test-id');
+            const { isActivated, deactivate } = useOverlayCallback(id);
+            const removeSpy = vi.spyOn(overlayCallbackStore, 'remove');
+
+            // when
+            deactivate();
+            await nextTick();
+
+            // then
+            expect(isActivated.value).toBe(false);
+            expect(removeSpy).not.toHaveBeenCalled();
+        });
+    });
+
     describe('scope dispose', () => {
         it('활성 상태로 scope가 정리되면 store에서 콜백이 제거되어야 한다', async () => {
             // given
