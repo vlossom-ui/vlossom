@@ -15,6 +15,7 @@
     flex-direction: var(--vs-label-value-direction);
     border: var(--vs-label-value-line);
     border-radius: calc(var(--vs-radius-ratio) * var(--vs-radius-sm));
+    font-size: var(--vs-size-font, var(--vs-font-size-md));
 
     > .vs-cell {
         @apply relative flex;
@@ -24,7 +25,6 @@
         padding: calc(var(--vs-size-padding, var(--vs-padding-md)) * 0.5) var(--vs-size-padding, var(--vs-padding-md));
         min-height: var(--vs-size-height, var(--vs-comp-height-md));
         color: var(--vs-cs-text-tinted);
-        font-size: var(--vs-size-font, var(--vs-font-size-md));
 
         &.vs-label {
             @apply wrap-break-word whitespace-nowrap;

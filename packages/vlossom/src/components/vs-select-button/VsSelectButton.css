@@ -24,6 +24,7 @@
         padding: calc(var(--vs-size-padding, var(--vs-padding-md)) / 3);
         width: fit-content;
         max-width: 100%;
+        font-size: var(--vs-size-font, var(--vs-font-size-md));
 
         &.vs-select-button-filled {
             width: 100%;
@@ -54,7 +55,6 @@
         background-color: transparent;
         height: var(--vs-size-height, var(--vs-comp-height-md));
         color: var(--vs-cs-text-tinted);
-        font-size: var(--vs-size-font, var(--vs-font-size-md));
 
         .vs-select-button-item-input {
             @apply absolute opacity-0;

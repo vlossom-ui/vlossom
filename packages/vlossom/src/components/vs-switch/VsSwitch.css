@@ -10,6 +10,7 @@
     @apply relative flex items-center;
     min-height: var(--vs-switch-button-height);
     color: var(--vs-cs-text);
+    font-size: var(--vs-size-font, var(--vs-font-size-md));
 
     .vs-switch-wrap {
         @apply flex items-center;
@@ -25,7 +26,6 @@
         min-width: calc(var(--vs-switch-button-height) * 1.75);
         height: var(--vs-switch-button-height);
         color: var(--vs-cs-text);
-        font-size: var(--vs-size-font, var(--vs-font-size-md));
 
         .vs-status-label {
             @apply block w-full pr-0 text-center break-all whitespace-nowrap select-none;
