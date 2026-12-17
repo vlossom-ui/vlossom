@@ -15,6 +15,7 @@
 
     border: var(--vs-accordion-accordionBorder, 1px solid var(--vs-cs-border));
     border-radius: calc(var(--vs-radius-ratio) * var(--vs-radius-md));
+    font-size: var(--vs-size-font, var(--vs-font-size-md));
 
     .vs-accordion-title {
         @apply relative flex w-full cursor-pointer items-center font-medium outline-none hover:brightness-96
@@ -27,7 +28,6 @@
         padding-left: calc(var(--vs-size-padding, var(--vs-padding-md)) * 1.25);
         min-height: calc(var(--vs-size-height, var(--vs-comp-height-md)) * 1.2);
         color: var(--vs-cs-text-tinted);
-        font-size: var(--vs-size-font, var(--vs-font-size-md));
 
         /* 화살표 아이콘 추가 */
         &::after {

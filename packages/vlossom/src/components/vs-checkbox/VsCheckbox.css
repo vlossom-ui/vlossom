@@ -42,7 +42,6 @@
             @apply cursor-pointer select-none;
             padding-left: 0.4rem;
             color: var(--vs-cs-text-tinted);
-            font-size: var(--vs-size-font, var(--vs-font-size-md));
         }
     }
 
