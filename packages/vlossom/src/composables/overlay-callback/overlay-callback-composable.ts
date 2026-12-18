@@ -11,6 +11,18 @@ export function useOverlayCallback(id: Ref<string>, callbacks: Ref<OverlayCallba
     const isActivated = ref(false);
     const isUnmounting = ref(false);
 
+    // push 시점의 id를 보관한다. 열린 동안 id가 바뀌어도 push했던 id로 remove해야 스택에 고아 항목이 남지 않는다
+    let pushedId = '';
+
+    function removeFromStore() {
+        if (!pushedId) {
+            return;
+        }
+        const targetId = pushedId;
+        pushedId = '';
+        overlayCallbackStore.remove(targetId);
+    }
+
     function activate() {
         isActivated.value = true;
     }
@@ -21,10 +33,11 @@ export function useOverlayCallback(id: Ref<string>, callbacks: Ref<OverlayCallba
 
     watch(isActivated, (o) => {
         if (o) {
-            overlayCallbackStore.push(overlayId.value, callbacks);
+            pushedId = overlayId.value;
+            overlayCallbackStore.push(pushedId, callbacks);
         } else {
             isUnmounting.value = true;
-            overlayCallbackStore.remove(overlayId.value);
+            removeFromStore();
 
             setTimeout(() => {
                 isUnmounting.value = false;
@@ -35,7 +48,7 @@ export function useOverlayCallback(id: Ref<string>, callbacks: Ref<OverlayCallba
     // 활성 상태로 언마운트되면 watch가 함께 정리되어 deactivate 경로가 실행되지 않으므로 스토어에서 직접 제거한다
     onScopeDispose(() => {
         if (isActivated.value) {
-            overlayCallbackStore.remove(overlayId.value);
+            removeFromStore();
         }
     }, true);
 

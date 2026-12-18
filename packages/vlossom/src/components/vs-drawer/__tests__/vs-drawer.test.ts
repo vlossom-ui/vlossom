@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { mount, type DOMWrapper } from '@vue/test-utils';
 import { provide, defineComponent, h, nextTick } from 'vue';
-import { LayoutStore } from '@/stores';
+import { LayoutStore, useOverlayCallbackStore } from '@/stores';
 import { LAYOUT_PROVIDED_KEY, LAYOUT_STORE_KEY, VsComponent } from '@/declaration';
 import VsDrawer from './../VsDrawer.vue';
 
@@ -668,6 +668,25 @@ describe('VsDrawer', () => {
             // then
             const drawerVm = wrapper.findComponent(VsDrawer).vm as any;
             expect(drawerVm.layoutStyles.paddingTop).toBeUndefined();
+        });
+    });
+
+    describe('overlay stack', () => {
+        it('열린 상태에서 id가 바뀐 뒤 닫아도 overlay 스택에 이전 id 항목이 남지 않아야 한다', async () => {
+            // given
+            const overlayIds = () => useOverlayCallbackStore().overlays.value.map(([id]) => id);
+            const wrapper = mount(VsDrawer, { props: { id: 'drawer-a', modelValue: false } });
+            await wrapper.setProps({ modelValue: true });
+            expect(overlayIds()).toContain('drawer-a');
+
+            // when
+            await wrapper.setProps({ id: 'drawer-b' });
+            await wrapper.setProps({ modelValue: false });
+
+            // then (다른 테스트가 남긴 항목과 무관하게 이 drawer의 항목만 확인한다)
+            expect(overlayIds()).not.toContain('drawer-a');
+            expect(overlayIds()).not.toContain('drawer-b');
+            wrapper.unmount();
         });
     });
 
