@@ -322,6 +322,24 @@ describe('useInputFormat', () => {
         });
     });
 
+    describe('객체 format', () => {
+        it('옵션에 undefined를 넘기면 기본값을 사용해야 한다', () => {
+            // given
+            const { el, value, type } = setup('', PHONE, { slotChar: undefined, autoClear: undefined, raw: undefined });
+
+            // when
+            el.focus();
+            type('010');
+
+            // then
+            expect(el.value).toBe('010-____-____');
+            expect(value.value).toBe('010');
+
+            el.blur();
+            expect(value.value).toBe('');
+        });
+    });
+
     describe('선택 입력', () => {
         const EXTENSION = '(999) 999-9999? x99999';
 
@@ -411,6 +429,33 @@ describe('useInputFormat', () => {
             expect(displayValue.value).toBe('');
         });
 
+        it('format을 빈 문자열로 바꾸면 모델 값을 그대로 유지해야 한다', async () => {
+            // given
+            const { value, formatRef, displayValue } = setup('010-1234-5678');
+
+            // when
+            formatRef.value = '';
+            await nextTick();
+
+            // then
+            expect(value.value).toBe('010-1234-5678');
+            expect(displayValue.value).toBe('010-1234-5678');
+        });
+
+        it('빈 format에서 형식이 생기면 현재 모델 값을 새 형식으로 맞춰야 한다', async () => {
+            // given
+            const { value, formatRef } = setup('010-1234-5678', '');
+            value.value = '+82 10-1234-5678';
+            await nextTick();
+
+            // when
+            formatRef.value = '+82 99-9999-9999';
+            await nextTick();
+
+            // then
+            expect(value.value).toBe('+82 10-1234-5678');
+        });
+
         it('format이 바뀌면 현재 입력된 문자를 새 형식으로 다시 맞춰야 한다', async () => {
             // given
             const { value, formatRef } = setup('010-1234-5678');
@@ -439,6 +484,63 @@ describe('useInputFormat', () => {
     describe('숫자/영문 구분 문자', () => {
         const INTL = '+82 99-9999-9999';
 
+        it('구분 문자를 붙여 쓴 값(+821012345678)도 구분 문자를 입력으로 읽지 않아야 한다', () => {
+            // given
+            const { value, paste } = setup('', INTL);
+
+            // when
+            paste('+821012345678');
+
+            // then
+            expect(value.value).toBe('+82 10-1234-5678');
+        });
+
+        it('입력 중간에 포맷된 값을 붙여넣으면 슬롯 문자만 끼워 넣어야 한다', () => {
+            // given
+            const { value, type, paste } = setup('', INTL);
+            type('10');
+
+            // when
+            paste('+82 10-3333-4444');
+
+            // then
+            expect(value.value).toBe('+82 10-1033-3344');
+        });
+
+        it('구분 문자에 포함된 숫자도 한 글자씩 입력하면 입력으로 받아야 한다', () => {
+            // given
+            const { value, type } = setup('', '010-9999-9999');
+
+            // when
+            type('0123');
+
+            // then
+            expect(value.value).toBe('010-0123');
+        });
+
+        it('구분 문자까지 포함한 값을 넣으면 구분 문자 부분은 건너뛰어야 한다', async () => {
+            // given
+            const { value } = setup('', '010-9999-9999');
+
+            // when
+            value.value = '01012345678';
+            await nextTick();
+
+            // then
+            expect(value.value).toBe('010-1234-5678');
+        });
+
+        it('줄바꿈이 CRLF인 값을 붙여넣어도 자리를 맞춰 읽어야 한다', () => {
+            // given
+            const { value, paste } = setup('', 'ID: aaa-999\nPIN: 9999', {}, 'textarea');
+
+            // when
+            paste('ID: xyz-987\r\nPIN: 6543');
+
+            // then
+            expect(value.value).toBe('ID: xyz-987\nPIN: 6543');
+        });
+
         it('외부에서 넣은 포맷된 값의 구분 문자를 입력으로 읽지 않아야 한다', async () => {
             // given
             const { value, rawValue } = setup('', INTL);
@@ -450,6 +552,18 @@ describe('useInputFormat', () => {
             // then
             expect(value.value).toBe('+82 10-1234-5678');
             expect(rawValue.value).toBe('1012345678');
+        });
+
+        it('포맷된 값 뒤에 형식을 넘는 문자가 붙어 있어도 구분 문자를 입력으로 읽지 않아야 한다', async () => {
+            // given
+            const { value } = setup('', INTL);
+
+            // when
+            value.value = '+82 10-1234-5678xyz';
+            await nextTick();
+
+            // then
+            expect(value.value).toBe('+82 10-1234-5678');
         });
 
         it('구분 문자가 없는 값은 슬롯에 순서대로 채워야 한다', () => {

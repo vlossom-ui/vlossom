@@ -84,10 +84,10 @@ const { displayValue, rawValue, isComplete, formatListeners } = useInputFormat(b
 
 - `Backspace` and `Delete` remove only editable characters and pull the following characters forward. Selecting only separators removes nothing.
 - Typing in the middle pushes the following characters back. Characters that no longer fit their new slot are dropped.
-- Pasting fills in only the valid characters in order (e.g. `'010 1234 5678'` → `'010-1234-5678'`).
+- Pasting fills in only the valid characters in order (e.g. `'010 1234 5678'` → `'010-1234-5678'`). Pasted text is read from the start of the format, and characters that match a separator are taken as that separator, so digits or letters inside separators are not taken as input (e.g. with `'+82 99-9999-9999'`, `'+821012345678'` → `'+82 10-1234-5678'`). A single typed character is always taken as input.
 - The optional part after `?` is shown only as far as the user has typed.
 - When the input loses focus before the format is complete, the value is cleared if `autoClear` is `true`, and kept up to the typed part if `false`.
-- When the model is changed from outside, it is displayed in the format and the model is normalized to the form that matches `raw`. For example, with `raw: false`, setting `'01012345678'` changes it to `'010-1234-5678'`. A value already in the format is read position by position, so digits or letters inside separators (such as `+82`) are not taken as input.
+- When the model is changed from outside, it is displayed in the format and the model is normalized to the form that matches `raw`. For example, with `raw: false`, setting `'01012345678'` changes it to `'010-1234-5678'`. It is read the same way as pasted text.
 - When `format` changes, the currently typed characters are re-fitted to the new format.
 
 ## Args

@@ -42,12 +42,16 @@ export function useInputFormat(value: Ref<string | null | undefined>, format: Re
     const focused = ref(false);
     let warned = false;
 
-    const options = computed(() => ({
-        slotChar: '_',
-        autoClear: true,
-        raw: false,
-        ...(typeof format.value === 'string' ? { pattern: format.value } : format.value),
-    }));
+    // spread로 합치면 { slotChar: undefined }처럼 명시된 undefined가 기본값을 덮어쓴다
+    const options = computed(() => {
+        const {
+            pattern,
+            slotChar = '_',
+            autoClear = true,
+            raw = false,
+        } = typeof format.value === 'string' ? { pattern: format.value } : format.value;
+        return { pattern, slotChar, autoClear, raw };
+    });
 
     // optionalStart: 이 위치부터는 선택 입력 영역
     const parsed = computed(() => {
@@ -86,34 +90,28 @@ export function useInputFormat(value: Ref<string | null | undefined>, format: Re
         return (slotChar.length === options.value.pattern.length ? slotChar[token.index] : slotChar[0]) || '_';
     }
 
-    // 형식이 적용된 값은 자리별로 맞춰 읽어야 구분 문자 속 숫자/영문(예: '+82')을 입력으로 오인하지 않는다
-    function unformat(text: string) {
-        const list = [...text];
-        if (list.length > tokens.value.length) {
-            return null;
-        }
+    // 붙여넣기, 외부 값처럼 한 번에 들어온 문자열은 형식 처음부터 자리를 맞춰 읽는다.
+    // 구분 문자와 같은 문자는 구분 문자로 소비해야 '+82'의 숫자나 '+821012345678'의 '82'를 입력으로 오인하지 않는다
+    function parse(text: string) {
+        const list = tokens.value;
+        let position = 0;
         let result = '';
-        let filling = true;
-        for (const [position, char] of list.entries()) {
-            const token = tokens.value[position];
+        for (const char of text) {
+            while (position < list.length && !list[position].test && list[position].char !== char) {
+                position++;
+            }
+            const token = list[position];
+            if (!token) {
+                break;
+            }
             if (!token.test) {
-                if (char !== token.char) {
-                    return null;
-                }
-            } else if (filling && token.test.test(char)) {
+                position++;
+            } else if (token.test.test(char)) {
                 result += char;
-            } else if (char === slotCharOf(token)) {
-                filling = false;
-            } else {
-                return null;
+                position++;
             }
         }
         return result;
-    }
-
-    // 외부에서 들어온 값: 형식이 적용된 값이면 자리별로 읽고, 아니면 맞는 문자만 모은다
-    function parse(text: string) {
-        return unformat(text) ?? fit(text);
     }
 
     function render(end: number, empty: (token: FormatToken) => string) {
@@ -211,9 +209,9 @@ export function useInputFormat(value: Ref<string | null | undefined>, format: Re
     }
 
     function commitRange(el: HTMLInputElement | HTMLTextAreaElement, from: number, to: number, inserted: string) {
-        // 전체를 덮어쓰는 붙여넣기는 형식이 적용된 값일 수 있다
-        const replacesAll = from === 0 && to === chars.value.length;
-        const head = replacesAll ? parse(inserted) : fit(chars.value.slice(0, from) + inserted);
+        // 한 글자 입력은 구분 문자와 같아도 입력으로 받아야 한다(예: '010-9999' 형식에서 첫 자리에 '0' 입력)
+        const insertedChars = [...inserted].length > 1 ? parse(inserted) : inserted;
+        const head = fit(chars.value.slice(0, from) + insertedChars);
         commit(fit(head + chars.value.slice(to)));
         paint(el, head.length);
     }
@@ -272,6 +270,10 @@ export function useInputFormat(value: Ref<string | null | undefined>, format: Re
     );
     // 객체 format은 렌더링마다 새로 만들어질 수 있어, 입력 문자에 영향을 주는 값만 지켜본다
     watch([() => options.value.pattern, () => options.value.raw], (_, [oldPattern]) => {
+        // 형식을 없애면 모델 값을 그대로 두고 입력을 그대로 반영하는 모드로 넘어간다
+        if (!hasFormat.value) {
+            return;
+        }
         commit(oldPattern ? fit(chars.value) : parse(value.value ?? ''));
     });
 
