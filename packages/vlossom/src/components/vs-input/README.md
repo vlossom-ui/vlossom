@@ -10,7 +10,8 @@ A feature-rich text input component with validation, clear button, prepend/appen
 
 - Supports multiple input types: `text`, `email`, `number`, `password`, `search`, `tel`, `url`.
 - Built-in clear button that appears on hover/focus.
-- Form validation with custom rules and built-in `required`, `min`, `max` checks.
+- Form validation with custom rules and built-in `required`, `min`, `max`, `format` checks.
+- Input format (`format`) that accepts only matching characters and inserts separators automatically.
 - Prepend and append slot areas for icons or additional content.
 - Responsive layout via `width` and `grid` props.
 
@@ -130,7 +131,7 @@ const birthday = ref('');
 | `name`             | `string`                                                                    | `''`     | -        | The `name` attribute for the input element.                                                                                                                                              |
 | `messages`         | `Message[]`                                                                 | `[]`     | -        | External messages (state + text) to display below the input.                                                                                                                             |
 | `rules`            | `Rule[]`                                                                    | `[]`     | -        | Validation rules applied on change.                                                                                                                                                      |
-| `noDefaultRules`   | `boolean`                                                                   | `false`  | -        | Disables the built-in required/min/max rules.                                                                                                                                            |
+| `noDefaultRules`   | `boolean`                                                                   | `false`  | -        | Disables the built-in required/min/max/format rules.                                                                                                                                     |
 | `state`            | `UIState`                                                                   | `'idle'` | -        | External validation state (`idle`, `info`, `success`, `warning`, `error`).                                                                                                               |
 | `min`              | `string \| number`                                                          | -        | -        | Minimum value (number type) or minimum length (text type). Not checked when empty.                                                                                                       |
 | `max`              | `string \| number`                                                          | -        | -        | Maximum value (number type) or maximum length (text type). Not checked when empty.                                                                                                       |

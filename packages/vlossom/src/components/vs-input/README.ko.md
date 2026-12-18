@@ -10,7 +10,8 @@
 
 - `text`, `email`, `number`, `password`, `search`, `tel`, `url` 등 다양한 입력 타입을 지원합니다.
 - 호버/포커스 시 나타나는 내장 지우기 버튼을 제공합니다.
-- 커스텀 규칙 및 내장 `required`, `min`, `max` 검사를 포함한 폼 유효성 검사를 지원합니다.
+- 커스텀 규칙 및 내장 `required`, `min`, `max`, `format` 검사를 포함한 폼 유효성 검사를 지원합니다.
+- 형식에 맞는 문자만 입력받고 구분 문자를 자동으로 삽입하는 입력 형식(`format`)을 지원합니다.
 - 아이콘 또는 추가 콘텐츠를 위한 prepend 및 append 슬롯 영역을 제공합니다.
 - `width` 및 `grid` props를 통한 반응형 레이아웃을 지원합니다.
 
@@ -130,7 +131,7 @@ const birthday = ref('');
 | `name`             | `string`                                                                    | `''`     | -        | 입력 요소의 `name` 속성.                                                                                                                                                                |
 | `messages`         | `Message[]`                                                                 | `[]`     | -        | 입력 아래에 표시할 외부 메시지 (상태 + 텍스트).                                                                                                                                         |
 | `rules`            | `Rule[]`                                                                    | `[]`     | -        | 변경 시 적용되는 유효성 검사 규칙.                                                                                                                                                      |
-| `noDefaultRules`   | `boolean`                                                                   | `false`  | -        | 내장 required/min/max 규칙을 비활성화합니다.                                                                                                                                            |
+| `noDefaultRules`   | `boolean`                                                                   | `false`  | -        | 내장 required/min/max/format 규칙을 비활성화합니다.                                                                                                                                     |
 | `state`            | `UIState`                                                                   | `'idle'` | -        | 외부 유효성 상태 (`idle`, `info`, `success`, `warning`, `error`).                                                                                                                       |
 | `min`              | `string \| number`                                                          | -        | -        | 최솟값 (number 타입) 또는 최소 길이 (text 타입). 값이 비어 있으면 검사하지 않음.                                                                                                        |
 | `max`              | `string \| number`                                                          | -        | -        | 최댓값 (number 타입) 또는 최대 길이 (text 타입). 값이 비어 있으면 검사하지 않음.                                                                                                        |
