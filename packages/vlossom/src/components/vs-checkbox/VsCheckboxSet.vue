@@ -41,7 +41,7 @@
                     :before-change
                     :style-set="checkboxStyleSet"
                     :check-label="getOptionLabel(option)"
-                    :disabled="computedDisabled || !!optionDisabled?.(option, index, options)"
+                    :disabled="computedDisabled || isOptionDisabled(option, index)"
                     :readonly="computedReadonly"
                     :id="`${computedId}-${index}`"
                     :state="computedState"
@@ -129,6 +129,7 @@ export default defineComponent({
             modelValue,
             messages,
             options,
+            optionDisabled,
             optionLabel,
             optionValue,
             readonly,
@@ -224,6 +225,10 @@ export default defineComponent({
             return componentStyleSet.value?.$checkbox || {};
         });
 
+        function isOptionDisabled(option: any, index: number): boolean {
+            return !!optionDisabled.value?.(option, index, options.value);
+        }
+
         function onCheckboxUpdate(value: any[]) {
             if (objectUtil.isEqual(inputValue.value, value)) {
                 return;
@@ -264,6 +269,7 @@ export default defineComponent({
             inputValue,
             getOptionLabel,
             getOptionValue,
+            isOptionDisabled,
             optionKeys: computedOptionKeys,
             onCheckboxUpdate,
             onFocus,
