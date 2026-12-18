@@ -245,11 +245,12 @@ export default defineComponent({
         }
 
         function focus(): void {
-            checkboxRefs.value?.[0]?.focus();
+            const index = options.value.findIndex((option, i) => !isOptionDisabled(option, i));
+            checkboxRefs.value?.[index]?.focus();
         }
 
         function blur(): void {
-            checkboxRefs.value?.[0]?.blur();
+            checkboxRefs.value?.forEach((checkbox) => checkbox.blur());
         }
 
         return {

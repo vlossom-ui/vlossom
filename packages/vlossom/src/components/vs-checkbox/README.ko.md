@@ -230,6 +230,8 @@ interface VsCheckboxSetStyleSet extends CSSProperties {
 
 ## Methods
 
+### VsCheckbox
+
 | Method     | Parameters | Description                                                                                      |
 | ---------- | ---------- | ------------------------------------------------------------------------------------------------ |
 | `clear`    | —          | 체크박스 값을 비웁니다                                                                           |
@@ -238,6 +240,16 @@ interface VsCheckboxSetStyleSet extends CSSProperties {
 | `focus`    | —          | 체크박스 입력 요소에 포커스를 줍니다                                                             |
 | `blur`     | —          | 체크박스 입력 요소의 포커스를 제거합니다                                                         |
 | `toggle`   | —          | 체크 상태를 전환하고 값이 변경됐는지 반환합니다                                                  |
+
+### VsCheckboxSet
+
+| Method     | Parameters | Description                                                                                      |
+| ---------- | ---------- | ------------------------------------------------------------------------------------------------ |
+| `clear`    | —          | 선택된 값을 비웁니다                                                                             |
+| `reset`    | —          | 선택된 값을 초기값으로 되돌립니다                                                                |
+| `validate` | —          | 유효성 검사를 실행하고, 대기 중인 비동기 규칙이 끝난 뒤 결과를 `Promise<boolean>`으로 반환합니다 |
+| `focus`    | —          | `optionDisabled`로 비활성화되지 않은 첫 번째 체크박스 입력 요소에 포커스를 줍니다                |
+| `blur`     | —          | 포커스된 체크박스 입력 요소의 포커스를 제거합니다                                                |
 
 ## Accessibility
 

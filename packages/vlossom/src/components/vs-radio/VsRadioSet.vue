@@ -239,11 +239,12 @@ export default defineComponent({
         }
 
         function focus() {
-            radioRefs.value?.[0]?.focus?.();
+            const index = options.value.findIndex((option, i) => !isOptionDisabled(option, i));
+            radioRefs.value?.[index]?.focus?.();
         }
 
         function blur() {
-            radioRefs.value?.[0]?.blur?.();
+            radioRefs.value?.forEach((radio) => radio.blur?.());
         }
 
         return {
