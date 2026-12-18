@@ -162,3 +162,7 @@ interface VsSwitchStyleSet extends CSSProperties {
 - 스위치 입력은 유효성 검사 상태에 따라 `aria-invalid`와 `aria-describedby`를 설정합니다.
 - `readonly`가 true이면 스위치 입력은 `aria-readonly`를 설정합니다.
 - 스위치 입력은 `required` prop 값에 맞춰 `aria-required`를 설정합니다.
+
+## Cautions
+
+- `multiple`일 때 `checked`는 바인딩된 배열을 직접 바꾸지 않고 `trueValue`를 추가한 새 배열을 emit합니다. 여러 입력이 같은 `v-model`을 공유하면 `checked` 대신 바인딩된 배열에 초기값을 넣으세요. `checked`를 쓰면 마지막 입력의 값만 남습니다.
