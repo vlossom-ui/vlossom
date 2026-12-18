@@ -1,5 +1,5 @@
-import { type Ref, inject, onMounted, onBeforeUnmount, watch } from 'vue';
-import { FORM_STORE_KEY, type FormInputEntry } from '@/declaration';
+import { type Ref, inject, onMounted, onBeforeUnmount, provide, watch } from 'vue';
+import { FORM_INNER_INPUT_KEY, FORM_STORE_KEY, type FormInputEntry } from '@/declaration';
 import { FormStore } from '@/stores';
 
 export function useInputForm(
@@ -14,6 +14,18 @@ export function useInputForm(
         FORM_STORE_KEY,
         FormStore.getDefaultFormStore(), // for no provide error
     );
+
+    const formState = {
+        formDisabled: formStore.disabled,
+        formReadonly: formStore.readonly,
+    };
+
+    // 복합 입력(VsSelect, VsRadioSet 등)이 내부에 렌더링하는 입력은 바깥 입력이 대표하므로 따로 등록하지 않는다
+    const isInnerInput = inject(FORM_INNER_INPUT_KEY, false);
+    provide(FORM_INNER_INPUT_KEY, true);
+    if (isInnerInput) {
+        return formState;
+    }
 
     const entry: FormInputEntry = { valid, changed, validate, clear, reset };
 
@@ -30,8 +42,5 @@ export function useInputForm(
         formStore.unregister(id.value);
     });
 
-    return {
-        formDisabled: formStore.disabled,
-        formReadonly: formStore.readonly,
-    };
+    return formState;
 }

@@ -116,3 +116,7 @@ VsForm은 `styleSet` prop을 사용하지 않습니다. 레이아웃 제어에�
 | `reset`    | -        | 모든 자식 입력을 초기화 시점의 값으로 되돌림 (`changed`가 `false`가 됨)                                                                         |
 | `valid`    | -        | `boolean` — 모든 자식 입력이 유효할 때 `true`                                                                                                   |
 | `changed`  | -        | `boolean` — 자식 입력 중 하나라도 변경되었을 때 `true`                                                                                          |
+
+## Cautions
+
+- 다른 입력 컴포넌트 안에 렌더링되는 입력(`VsRadioSet`의 라디오, `VsSelect`의 검색창, `VsDatePicker`의 입력 등)은 따로 등록되지 않고 바깥 입력이 대표합니다. 다른 입력의 slot에 넣은 입력도 마찬가지입니다.
