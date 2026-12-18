@@ -90,7 +90,7 @@ import {
     useSizeClass,
     useMessages,
     useInputFormat,
-    type VsInputFormatOptions,
+    type VsInputFormat,
 } from '@/composables';
 import { getInputProps, getResponsiveProps, getColorSchemeProps, getStyleSetProps, getMinMaxProps } from '@/props';
 
@@ -115,8 +115,11 @@ export default defineComponent({
         ...getMinMaxProps(componentName, { minDefault: Number.MIN_SAFE_INTEGER }),
         autocomplete: { type: Boolean, default: false },
         emptyValue: { type: [String, Number] as PropType<VsInputValueType> },
-        format: { type: String, default: '' },
-        formatOptions: { type: Object as PropType<VsInputFormatOptions>, default: () => ({}) },
+        format: {
+            type: [String, Object] as PropType<VsInputFormat>,
+            default: '',
+            validator: (value: VsInputFormat) => typeof value === 'string' || typeof value?.pattern === 'string',
+        },
         noClear: { type: Boolean, default: false },
         size: { type: String as PropType<Size>, default: 'md' },
         type: { type: String as PropType<VsInputType>, default: 'text' },
@@ -156,7 +159,6 @@ export default defineComponent({
             placeholder,
             focusPlaceholder,
             format,
-            formatOptions,
         } = toRefs(props);
 
         const inputValue: Ref<VsInputValueType> = ref(modelValue.value);
@@ -190,15 +192,20 @@ export default defineComponent({
         const hasContent = computed(() => !isEmpty.value || hasBadInput.value);
 
         // number, email은 커서 위치 API가 없어 format을 적용할 수 없다
-        const activeFormat = computed(() => (FORMATTABLE_TYPES.includes(type.value) ? format.value : ''));
-        const isFormatted = computed(() => !!activeFormat.value);
+        const activeFormat = computed<VsInputFormat>(() =>
+            FORMATTABLE_TYPES.includes(type.value) ? format.value : '',
+        );
+        const isFormatted = computed(() => {
+            const { value } = activeFormat;
+            return !!(typeof value === 'string' ? value : value.pattern);
+        });
         const formatModel = computed<string>({
             get: () => (inputValue.value === null || inputValue.value === undefined ? '' : String(inputValue.value)),
             set: (v) => {
                 inputValue.value = convertValue(v);
             },
         });
-        const { displayValue, isComplete, formatListeners } = useInputFormat(formatModel, activeFormat, formatOptions);
+        const { displayValue, isComplete, formatListeners } = useInputFormat(formatModel, activeFormat);
 
         const isFormatIncomplete = computed(() => isFormatted.value && !isComplete.value);
         const { defaultRules } = useVsInputRules(required, max, min, type, isEmptyValue, isFormatIncomplete);

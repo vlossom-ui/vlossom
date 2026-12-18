@@ -63,10 +63,9 @@ import { ref } from 'vue';
 import { useInputFormat } from '@/composables';
 
 const birthday = ref(''); // '19900131'
-const format = ref('9999/99/99');
-const formatOptions = ref({ slotChar: 'yyyy/mm/dd', autoClear: false, raw: true });
+const format = ref({ pattern: '9999/99/99', slotChar: 'yyyy/mm/dd', autoClear: false, raw: true });
 
-const { displayValue, rawValue, isComplete, formatListeners } = useInputFormat(birthday, format, formatOptions);
+const { displayValue, rawValue, isComplete, formatListeners } = useInputFormat(birthday, format);
 </script>
 ```
 
@@ -89,28 +88,31 @@ const { displayValue, rawValue, isComplete, formatListeners } = useInputFormat(b
 - The optional part after `?` is shown only as far as the user has typed.
 - When the input loses focus before the format is complete, the value is cleared if `autoClear` is `true`, and kept up to the typed part if `false`.
 - When the model is changed from outside, it is displayed in the format and the model is normalized to the form that matches `raw`. For example, with `raw: false`, setting `'01012345678'` changes it to `'010-1234-5678'`. A value already in the format is read position by position, so digits or letters inside separators (such as `+82`) are not taken as input.
-- When `format` or `formatOptions` changes, the currently typed characters are re-fitted to the new format.
+- When `format` changes, the currently typed characters are re-fitted to the new format.
 
 ## Args
 
-| Arg             | Type                               | Default | Required | Description                                                                                                    |
-| --------------- | ---------------------------------- | ------- | -------- | -------------------------------------------------------------------------------------------------------------- |
-| `value`         | `Ref<string \| null \| undefined>` | —       | Yes      | Model value. The composable writes to this ref as the user types. `null` and `undefined` are treated as empty. |
-| `format`        | `Ref<string>`                      | —       | Yes      | Format string. When empty, no format is applied and the input is reflected to the model as is.                 |
-| `formatOptions` | `Ref<VsInputFormatOptions>`        | —       | No       | Advanced options. Omitted items use their defaults.                                                            |
+| Arg      | Type                               | Default | Required | Description                                                                                                                                            |
+| -------- | ---------------------------------- | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `value`  | `Ref<string \| null \| undefined>` | —       | Yes      | Model value. The composable writes to this ref as the user types. `null` and `undefined` are treated as empty.                                         |
+| `format` | `Ref<VsInputFormat>`               | —       | Yes      | Format string, or an object with `pattern` and options. When the pattern is empty, no format is applied and the input is reflected to the model as is. |
 
 ### VsInputFormatOptions
 
-| Option      | Type      | Default | Description                                                                                                                      |
-| ----------- | --------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `slotChar`  | `string`  | `'_'`   | Character shown in unfilled slots. A single character is repeated for every slot; a string as long as `format` is used per slot. |
-| `autoClear` | `boolean` | `true`  | If `true`, clears the value when the input loses focus while incomplete. If `false`, keeps what was typed.                       |
-| `raw`       | `boolean` | `false` | If `true`, the model stores only the characters the user typed, without separators.                                              |
+| Option      | Type      | Default | Description                                                                                                                       |
+| ----------- | --------- | ------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `pattern`   | `string`  | —       | Format string. Required in the object form.                                                                                       |
+| `slotChar`  | `string`  | `'_'`   | Character shown in unfilled slots. A single character is repeated for every slot; a string as long as `pattern` is used per slot. |
+| `autoClear` | `boolean` | `true`  | If `true`, clears the value when the input loses focus while incomplete. If `false`, keeps what was typed.                        |
+| `raw`       | `boolean` | `false` | If `true`, the model stores only the characters the user typed, without separators.                                               |
 
 ## Types
 
 ```typescript
+type VsInputFormat = string | VsInputFormatOptions;
+
 interface VsInputFormatOptions {
+    pattern: string;
     slotChar?: string;
     autoClear?: boolean;
     raw?: boolean;

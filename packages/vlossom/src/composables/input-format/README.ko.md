@@ -63,10 +63,9 @@ import { ref } from 'vue';
 import { useInputFormat } from '@/composables';
 
 const birthday = ref(''); // '19900131'
-const format = ref('9999/99/99');
-const formatOptions = ref({ slotChar: 'yyyy/mm/dd', autoClear: false, raw: true });
+const format = ref({ pattern: '9999/99/99', slotChar: 'yyyy/mm/dd', autoClear: false, raw: true });
 
-const { displayValue, rawValue, isComplete, formatListeners } = useInputFormat(birthday, format, formatOptions);
+const { displayValue, rawValue, isComplete, formatListeners } = useInputFormat(birthday, format);
 </script>
 ```
 
@@ -89,28 +88,31 @@ const { displayValue, rawValue, isComplete, formatListeners } = useInputFormat(b
 - `?` 뒤의 선택 입력 영역은 입력한 만큼만 화면에 표시됩니다.
 - 형식을 다 채우지 못한 상태에서 포커스를 잃으면, `autoClear`가 `true`일 때 값을 비우고 `false`일 때 입력한 부분까지 남깁니다.
 - 외부에서 모델 값을 바꾸면 형식에 맞게 표시하고, 모델 값도 `raw` 설정에 맞는 형태로 정규화합니다. 예를 들어 `raw: false`일 때 `'01012345678'`을 넣으면 `'010-1234-5678'`로 바뀝니다. 이미 형식이 적용된 값은 자리별로 읽으므로 구분 문자 안의 숫자나 영문자(예: `+82`)를 입력으로 읽지 않습니다.
-- `format`이나 `formatOptions`가 바뀌면 현재 입력된 문자를 새 형식으로 다시 맞춥니다.
+- `format`이 바뀌면 현재 입력된 문자를 새 형식으로 다시 맞춥니다.
 
 ## Args
 
-| 인자            | 타입                               | 기본값 | 필수 | 설명                                                                                                |
-| --------------- | ---------------------------------- | ------ | ---- | --------------------------------------------------------------------------------------------------- |
-| `value`         | `Ref<string \| null \| undefined>` | —      | Yes  | 모델 값. composable이 입력에 따라 이 ref에 값을 씁니다. `null`, `undefined`는 빈 값으로 취급합니다. |
-| `format`        | `Ref<string>`                      | —      | Yes  | 형식 문자열. 빈 문자열이면 형식을 적용하지 않고 입력을 그대로 모델에 반영합니다.                    |
-| `formatOptions` | `Ref<VsInputFormatOptions>`        | —      | No   | 심화 설정. 생략한 항목은 기본값을 사용합니다.                                                       |
+| 인자     | 타입                               | 기본값 | 필수 | 설명                                                                                                                            |
+| -------- | ---------------------------------- | ------ | ---- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `value`  | `Ref<string \| null \| undefined>` | —      | Yes  | 모델 값. composable이 입력에 따라 이 ref에 값을 씁니다. `null`, `undefined`는 빈 값으로 취급합니다.                             |
+| `format` | `Ref<VsInputFormat>`               | —      | Yes  | 형식 문자열, 또는 `pattern`과 옵션을 담은 객체. `pattern`이 빈 문자열이면 형식을 적용하지 않고 입력을 그대로 모델에 반영합니다. |
 
 ### VsInputFormatOptions
 
-| 옵션        | 타입      | 기본값  | 설명                                                                                                        |
-| ----------- | --------- | ------- | ----------------------------------------------------------------------------------------------------------- |
-| `slotChar`  | `string`  | `'_'`   | 채워지지 않은 자리에 표시할 문자. 한 글자면 모든 자리에 반복하고, 형식과 길이가 같으면 자리별로 사용합니다. |
-| `autoClear` | `boolean` | `true`  | `true`이면 미완성 상태로 포커스를 잃을 때 값을 비웁니다. `false`이면 입력한 부분까지 남깁니다.              |
-| `raw`       | `boolean` | `false` | `true`이면 모델에 구분 문자를 제외하고 사용자가 입력한 문자만 저장합니다.                                   |
+| 옵션        | 타입      | 기본값  | 설명                                                                                                             |
+| ----------- | --------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
+| `pattern`   | `string`  | —       | 형식 문자열. 객체로 넘길 때 필수입니다.                                                                          |
+| `slotChar`  | `string`  | `'_'`   | 채워지지 않은 자리에 표시할 문자. 한 글자면 모든 자리에 반복하고, `pattern`과 길이가 같으면 자리별로 사용합니다. |
+| `autoClear` | `boolean` | `true`  | `true`이면 미완성 상태로 포커스를 잃을 때 값을 비웁니다. `false`이면 입력한 부분까지 남깁니다.                   |
+| `raw`       | `boolean` | `false` | `true`이면 모델에 구분 문자를 제외하고 사용자가 입력한 문자만 저장합니다.                                        |
 
 ## Types
 
 ```typescript
+type VsInputFormat = string | VsInputFormatOptions;
+
 interface VsInputFormatOptions {
+    pattern: string;
     slotChar?: string;
     autoClear?: boolean;
     raw?: boolean;

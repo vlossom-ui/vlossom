@@ -2,10 +2,13 @@ import { computed, ref, watch, type ComputedRef, type Ref } from 'vue';
 import { logUtil } from '@/utils';
 
 export interface VsInputFormatOptions {
+    pattern: string;
     slotChar?: string;
     autoClear?: boolean;
     raw?: boolean;
 }
+
+export type VsInputFormat = string | VsInputFormatOptions;
 
 export interface VsInputFormatListeners {
     beforeinput: (event: InputEvent) => void;
@@ -14,7 +17,7 @@ export interface VsInputFormatListeners {
     blur: (event: FocusEvent) => void;
 }
 
-// 슬롯 토큰이면 test가 있고, 구분 문자 토큰이면 char만 있다. index는 format 문자열에서의 위치
+// 슬롯 토큰이면 test가 있고, 구분 문자 토큰이면 char만 있다. index는 pattern 문자열에서의 위치
 interface FormatToken {
     char: string;
     index: number;
@@ -33,23 +36,24 @@ function isFormattable(el: HTMLInputElement | HTMLTextAreaElement) {
     return el instanceof HTMLTextAreaElement || SUPPORTED_INPUT_TYPES.includes(el.type);
 }
 
-export function useInputFormat(
-    value: Ref<string | null | undefined>,
-    format: Ref<string>,
-    formatOptions?: Ref<VsInputFormatOptions>,
-) {
+export function useInputFormat(value: Ref<string | null | undefined>, format: Ref<VsInputFormat>) {
     // 사용자가 입력한 문자만 순서대로 담는다. 화면 값과 모델 값은 모두 이 값에서 만든다
     const chars = ref('');
     const focused = ref(false);
     let warned = false;
 
-    const options = computed(() => ({ slotChar: '_', autoClear: true, raw: false, ...formatOptions?.value }));
+    const options = computed(() => ({
+        slotChar: '_',
+        autoClear: true,
+        raw: false,
+        ...(typeof format.value === 'string' ? { pattern: format.value } : format.value),
+    }));
 
     // optionalStart: 이 위치부터는 선택 입력 영역
     const parsed = computed(() => {
         const tokens: FormatToken[] = [];
         let optionalStart = -1;
-        [...format.value].forEach((char, index) => {
+        [...options.value.pattern].forEach((char, index) => {
             if (char === OPTIONAL_MARK) {
                 optionalStart = optionalStart < 0 ? tokens.length : optionalStart;
             } else {
@@ -79,7 +83,7 @@ export function useInputFormat(
 
     function slotCharOf(token: FormatToken) {
         const { slotChar } = options.value;
-        return (slotChar.length === format.value.length ? slotChar[token.index] : slotChar[0]) || '_';
+        return (slotChar.length === options.value.pattern.length ? slotChar[token.index] : slotChar[0]) || '_';
     }
 
     // 형식이 적용된 값은 자리별로 맞춰 읽어야 구분 문자 속 숫자/영문(예: '+82')을 입력으로 오인하지 않는다
@@ -266,13 +270,10 @@ export function useInputFormat(
         },
         { immediate: true },
     );
-    watch(
-        [format, formatOptions ?? ref({})],
-        (_, [oldFormat]) => {
-            commit(oldFormat ? fit(chars.value) : parse(value.value ?? ''));
-        },
-        { deep: true },
-    );
+    // 객체 format은 렌더링마다 새로 만들어질 수 있어, 입력 문자에 영향을 주는 값만 지켜본다
+    watch([() => options.value.pattern, () => options.value.raw], (_, [oldPattern]) => {
+        commit(oldPattern ? fit(chars.value) : parse(value.value ?? ''));
+    });
 
     const formatListeners: VsInputFormatListeners = {
         beforeinput: onBeforeInput,

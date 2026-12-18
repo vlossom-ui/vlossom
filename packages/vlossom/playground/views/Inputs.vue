@@ -131,22 +131,19 @@
             <vs-input
                 v-model="inputDate"
                 label="Format (slotChar)"
-                format="9999-99-99"
-                :format-options="{ slotChar: 'yyyy-mm-dd' }"
+                :format="{ pattern: '9999-99-99', slotChar: 'yyyy-mm-dd' }"
                 :grid="{ xs: 12, md: 6, lg: 3 }"
             />
             <vs-input
                 v-model="inputBusinessNumber"
                 label="Format (raw)"
-                format="999-99-99999"
-                :format-options="{ raw: true }"
+                :format="{ pattern: '999-99-99999', raw: true }"
                 :grid="{ xs: 12, md: 6, lg: 3 }"
             />
             <vs-input
                 v-model="inputExtension"
                 label="Format (optional part)"
-                format="(999) 999-9999? x99999"
-                :format-options="{ autoClear: false }"
+                :format="{ pattern: '(999) 999-9999? x99999', autoClear: false }"
                 :grid="{ xs: 12, md: 6, lg: 3 }"
             />
         </vs-form>
@@ -316,7 +313,12 @@
             </vs-responsive>
             <vs-responsive :grid="{ xs: 12, md: 6, lg: 3 }">
                 <h4 class="mb-2 text-sm text-gray-500 dark:text-gray-400">Primary</h4>
-                <vs-select-button v-model="selectButtonPrimaryValue" label="Size" :options="['S', 'M', 'L', 'XL']" primary />
+                <vs-select-button
+                    v-model="selectButtonPrimaryValue"
+                    label="Size"
+                    :options="['S', 'M', 'L', 'XL']"
+                    primary
+                />
             </vs-responsive>
             <vs-responsive :grid="{ xs: 12, md: 6, lg: 3 }">
                 <h4 class="mb-2 text-sm text-gray-500 dark:text-gray-400">States</h4>

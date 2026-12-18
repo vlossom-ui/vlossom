@@ -1,14 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick, ref } from 'vue';
-import { useInputFormat, type VsInputFormatOptions } from './../input-format-composable';
+import { useInputFormat, type VsInputFormat, type VsInputFormatOptions } from './../input-format-composable';
 
 const PHONE = '999-9999-9999';
 
-function setup(initial: string | null = '', format = PHONE, options: VsInputFormatOptions = {}, tag = 'input') {
+function setup(
+    initial: string | null = '',
+    pattern = PHONE,
+    options: Omit<VsInputFormatOptions, 'pattern'> = {},
+    tag = 'input',
+) {
     const value = ref<string | null>(initial);
-    const formatRef = ref(format);
-    const optionsRef = ref(options);
-    const result = useInputFormat(value, formatRef, optionsRef);
+    const formatRef = ref<VsInputFormat>(Object.keys(options).length ? { pattern, ...options } : pattern);
+    const result = useInputFormat(value, formatRef);
 
     const el = document.createElement(tag) as HTMLInputElement | HTMLTextAreaElement;
     document.body.appendChild(el);
@@ -28,7 +32,6 @@ function setup(initial: string | null = '', format = PHONE, options: VsInputForm
         value,
         beforeInput,
         formatRef,
-        optionsRef,
         ...result,
         type(text: string) {
             [...text].forEach((char) => beforeInput('insertText', char));
@@ -422,10 +425,10 @@ describe('useInputFormat', () => {
 
         it('raw 옵션이 바뀌면 모델 값을 새 형태로 바꿔야 한다', async () => {
             // given
-            const { value, optionsRef } = setup('010-1234-5678');
+            const { value, formatRef } = setup('010-1234-5678');
 
             // when
-            optionsRef.value = { raw: true };
+            formatRef.value = { pattern: PHONE, raw: true };
             await nextTick();
 
             // then

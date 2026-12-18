@@ -1096,10 +1096,10 @@ describe('VsInput', () => {
             wrapper.unmount();
         });
 
-        it('formatOptions.raw가 true이면 구분 문자를 제외한 값이 emit되어야 한다', async () => {
+        it('format 객체의 raw가 true이면 구분 문자를 제외한 값이 emit되어야 한다', async () => {
             // given
             const wrapper = mount(VsInput, {
-                props: { modelValue: '', format: '999-9999-9999', formatOptions: { raw: true } },
+                props: { modelValue: '', format: { pattern: '999-9999-9999', raw: true } },
                 attachTo: document.body,
             });
             const input = wrapper.find('input').element;
@@ -1141,7 +1141,7 @@ describe('VsInput', () => {
         it('형식을 다 채우지 못한 값은 검증에 실패해야 한다', async () => {
             // given
             const wrapper = mount(VsInput, {
-                props: { modelValue: '', format: '999-9999-9999', formatOptions: { autoClear: false } },
+                props: { modelValue: '', format: { pattern: '999-9999-9999', autoClear: false } },
             });
 
             // when
