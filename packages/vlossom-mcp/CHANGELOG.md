@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.16.0](https://github.com/vlossom-ui/vlossom/compare/vlossom-mcp-v0.15.0...vlossom-mcp-v0.16.0) (2026-12-18)
+
+
+### Features
+
+* **VsCheckboxSet, VsRadioSet:** add optionDisabled and rename optionsDisabled ([#971](https://github.com/vlossom-ui/vlossom/issues/971)) ([55431d4](https://github.com/vlossom-ui/vlossom/commit/55431d43d81e8cefcd3a716a3ef8607f49c239d8))
+* **VsSelectButton:** add vs-select-button component ([#935](https://github.com/vlossom-ui/vlossom/issues/935)) ([388dc1b](https://github.com/vlossom-ui/vlossom/commit/388dc1b7de34e0184af9abcde6e958e63c8e10a2))
+
 ## [0.15.0](https://github.com/vlossom-ui/vlossom/compare/vlossom-mcp-v0.14.0...vlossom-mcp-v0.15.0) (2026-12-02)
 
 
