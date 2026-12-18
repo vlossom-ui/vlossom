@@ -11,7 +11,7 @@ Transforms a raw options array into a normalized, computed list with stable ids,
 - Computes a normalized option list reactively from the raw `options` array
 - Generates a stable `id` for each option using a hash of its label and index
 - Extracts `label` and `value` via `useOptionLabelValue`
-- Evaluates per-item or global `disabled` state into each option object
+- Evaluates per-item `disabled` state into each option object
 - The returned `computedOptions` array is ready to use in list rendering
 
 ## Basic Usage
@@ -39,20 +39,20 @@ const options = ref([
 ]);
 const optionLabel = ref('label');
 const optionValue = ref('value');
-const disabled = ref(false);
+const optionDisabled = ref((option) => option.value === 'banana');
 
-const { computedOptions } = useOptionList(options, optionLabel, optionValue, disabled);
+const { computedOptions } = useOptionList(options, optionLabel, optionValue, optionDisabled);
 </script>
 ```
 
 ## Args
 
-| Arg           | Type                                                                        | Default | Required | Description                                                                     |
-| ------------- | --------------------------------------------------------------------------- | ------- | -------- | ------------------------------------------------------------------------------- |
-| `options`     | `Ref<any[]>`                                                                | —       | Yes      | Raw array of option items.                                                      |
-| `optionLabel` | `Ref<string>`                                                               | —       | Yes      | Key path for extracting the display label.                                      |
-| `optionValue` | `Ref<string>`                                                               | —       | Yes      | Key path for extracting the value.                                              |
-| `disabled`    | `Ref<boolean \| ((option: any, index: number, options: any[]) => boolean)>` | —       | Yes      | Global boolean or per-item function determining whether the option is disabled. |
+| Arg              | Type                                                                     | Default     | Required | Description                                            |
+| ---------------- | ------------------------------------------------------------------------ | ----------- | -------- | ------------------------------------------------------ |
+| `options`        | `Ref<any[]>`                                                             | —           | Yes      | Raw array of option items.                             |
+| `optionLabel`    | `Ref<string>`                                                            | —           | Yes      | Key path for extracting the display label.             |
+| `optionValue`    | `Ref<string>`                                                            | —           | Yes      | Key path for extracting the value.                     |
+| `optionDisabled` | `Ref<((option: any, index: number, options: any[]) => boolean) \| null>` | `ref(null)` |          | Function that returns whether each option is disabled. |
 
 ## Types
 

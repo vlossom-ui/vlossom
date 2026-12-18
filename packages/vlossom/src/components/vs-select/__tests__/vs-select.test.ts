@@ -355,7 +355,7 @@ describe('VsSelect', () => {
                     optionLabel: 'name',
                     optionValue: 'id',
                     modelValue: null,
-                    optionsDisabled: (option: any) => option.disabled,
+                    optionDisabled: (option: any) => option.disabled,
                 },
             });
 
@@ -1251,7 +1251,7 @@ describe('VsSelect', () => {
                 attachTo: document.body,
                 props: {
                     options: basicOptions,
-                    optionsDisabled: (option: string) => option === 'Banana',
+                    optionDisabled: (option: string) => option === 'Banana',
                     modelValue: 'Banana',
                 },
             });

@@ -108,7 +108,7 @@ export const DisabledOptions: Story = {
         ],
         optionLabel: 'label',
         optionValue: 'value',
-        optionsDisabled: (option: any) => option.soldOut,
+        optionDisabled: (option: any) => option.soldOut,
         modelValue: 'basic',
     },
 };

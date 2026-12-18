@@ -42,7 +42,7 @@
                     :radio-value="getOptionValue(option)"
                     :radio-label="getOptionLabel(option)"
                     :style-set="componentStyleSet.$radio"
-                    :disabled="computedDisabled"
+                    :disabled="computedDisabled || isOptionDisabled(option, index)"
                     :readonly="computedReadonly"
                     :state="computedState"
                     :name="resolvedName"
@@ -125,6 +125,7 @@ export default defineComponent({
             noMessages,
             noDefaultRules,
             options,
+            optionDisabled,
             optionLabel,
             optionValue,
             readonly,
@@ -218,6 +219,10 @@ export default defineComponent({
 
         const resolvedName = computed(() => name.value || computedId.value);
 
+        function isOptionDisabled(option: any, index: number): boolean {
+            return !!optionDisabled.value?.(option, index, options.value);
+        }
+
         function onRadioUpdate(value: any) {
             if (objectUtil.isEqual(inputValue.value, value)) {
                 return;
@@ -265,6 +270,7 @@ export default defineComponent({
             inputValue,
             getOptionLabel,
             getOptionValue,
+            isOptionDisabled,
             optionKeys: computedOptionKeys,
             resolvedName,
             onRadioUpdate,

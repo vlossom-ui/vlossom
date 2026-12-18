@@ -9,7 +9,7 @@ describe('option-list-composable', () => {
             const a = { name: 'A' };
             const b = { name: 'B' };
             const options = ref([a, b]);
-            const { computedOptions } = useOptionList(options, ref('name'), ref(''), ref(false));
+            const { computedOptions } = useOptionList(options, ref('name'), ref(''));
 
             const idA = computedOptions.value[0].id;
             const idB = computedOptions.value[1].id;
@@ -27,7 +27,7 @@ describe('option-list-composable', () => {
             const options = ref([{ name: 'same' }, { name: 'same' }]);
 
             // when
-            const { computedOptions } = useOptionList(options, ref('name'), ref(''), ref(false));
+            const { computedOptions } = useOptionList(options, ref('name'), ref(''));
 
             // then
             expect(computedOptions.value[0].id).not.toBe(computedOptions.value[1].id);
@@ -40,7 +40,7 @@ describe('option-list-composable', () => {
             [undefined, 'undefined'],
         ])('문자열 표현이 같아도 타입이 다른 원시값 옵션(%j, %j)은 다른 id를 가진다', (a, b) => {
             // given, when
-            const { computedOptions } = useOptionList(ref([a, b]), ref(''), ref(''), ref(false));
+            const { computedOptions } = useOptionList(ref([a, b]), ref(''), ref(''));
 
             // then
             expect(computedOptions.value[0].id).not.toBe(computedOptions.value[1].id);
@@ -49,7 +49,7 @@ describe('option-list-composable', () => {
         it('원시값 옵션의 id는 값 기반이라 순서가 바뀌어도 동일하다', () => {
             // given
             const options = ref(['apple', 'banana']);
-            const { computedOptions } = useOptionList(options, ref(''), ref(''), ref(false));
+            const { computedOptions } = useOptionList(options, ref(''), ref(''));
 
             const idApple = computedOptions.value[0].id;
             const idBanana = computedOptions.value[1].id;
@@ -67,7 +67,7 @@ describe('option-list-composable', () => {
             const options = ref([42, 'a b', { name: 'obj' }]);
 
             // when
-            const { computedOptions } = useOptionList(options, ref('name'), ref(''), ref(false));
+            const { computedOptions } = useOptionList(options, ref('name'), ref(''));
 
             // then
             computedOptions.value.forEach(({ id }) => {

@@ -277,7 +277,7 @@ test('attribute parsing ignores words inside quoted values and arrow functions',
     const result = await validateVlossomUsage({
         kind: 'sfc',
         packageJson,
-        code: `<template><vs-select v-model="v" :options="opts" label="Choose your fruit" :options-disabled="(o) => o.x > 1" /></template>`,
+        code: `<template><vs-select v-model="v" :options="opts" label="Choose your fruit" :option-disabled="(o) => o.x > 1" /></template>`,
     });
     assert.deepEqual(result.issues, []);
 });

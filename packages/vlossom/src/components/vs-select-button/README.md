@@ -11,7 +11,7 @@ A form input component that shows options as a connected button group. The selec
 - Single selection and multiple selection (`multiple`) in one component
 - A selection animation on the selected options
 - `allowEmpty` to clear the single selection when you click the selected option again
-- Per-option disabled state with `optionsDisabled`
+- Per-option disabled state with `optionDisabled`
 - Built-in validation with `required`, `min`, `max`, and custom rules, and support for `VsForm`
 
 ## Basic Usage
@@ -59,7 +59,7 @@ const filter = ref(null);
 
 ### Disabled Options
 
-Use `optionsDisabled` to disable all options or specific options. Keyboard navigation skips disabled options.
+Use `optionDisabled` to disable specific options. Keyboard navigation skips disabled options.
 
 ```html live
 <template>
@@ -69,7 +69,7 @@ Use `optionsDisabled` to disable all options or specific options. Keyboard navig
         :options="plans"
         option-label="label"
         option-value="value"
-        :options-disabled="(option) => option.soldOut"
+        :option-disabled="(option) => option.soldOut"
     />
 </template>
 
@@ -201,42 +201,42 @@ const aligns = [
 
 ## Props
 
-| Prop              | Type                                                                   | Default                   | Required | Description                                                                                       |
-| ----------------- | ---------------------------------------------------------------------- | ------------------------- | -------- | ------------------------------------------------------------------------------------------------- |
-| `colorScheme`     | `ColorScheme`                                                          |                           |          | Color scheme for the component                                                                    |
-| `styleSet`        | `string \| VsSelectButtonStyleSet`                                     |                           |          | Custom style set                                                                                  |
-| `width`           | `string \| number \| Breakpoints`                                      |                           |          | Width of the component. When set, the options share the width equally                             |
-| `grid`            | `string \| number \| Breakpoints`                                      |                           |          | Grid column span                                                                                  |
-| `allowEmpty`      | `boolean`                                                              | `false`                   |          | In single selection, a click on the selected option clears the value                              |
-| `beforeChange`    | `(from, to, optionValue) => Promise<boolean> \| null`                  | `null`                    |          | Async hook called before value change                                                             |
-| `disabled`        | `boolean`                                                              | `false`                   |          | Disables all options                                                                              |
-| `hidden`          | `boolean`                                                              | `false`                   |          | Hides the component                                                                               |
-| `id`              | `string`                                                               | `''`                      |          | HTML id attribute                                                                                 |
-| `label`           | `string`                                                               | `''`                      |          | Field label                                                                                       |
-| `loading`         | `boolean`                                                              | `false`                   |          | Shows a skeleton pill per option instead of the options                                           |
-| `max`             | `number \| string`                                                     | `Number.MAX_SAFE_INTEGER` |          | Maximum number of selected options. Works only in multiple selection. Once reached, unselected options are disabled |
-| `messages`        | `Message[]`                                                            | `[]`                      |          | Validation messages                                                                               |
-| `min`             | `number \| string`                                                     | `0`                       |          | Minimum number of selected options. Works only in multiple selection                              |
-| `modelValue`      | `any`                                                                  | `null`                    |          | v-model value. One option value in single selection, an array of option values in `multiple` mode |
-| `multiple`        | `boolean`                                                              | `false`                   |          | Enables multiple selection                                                                        |
-| `name`            | `string`                                                               | `''`                      |          | When set, each selected value gets a hidden input with this name for native form submission       |
-| `noDefaultRules`  | `boolean`                                                              | `false`                   |          | Disables default validation rules                                                                 |
-| `noLabel`         | `boolean`                                                              | `false`                   |          | Hides the label                                                                                   |
-| `noMessages`      | `boolean`                                                              | `false`                   |          | Hides validation messages                                                                         |
-| `options`         | `any[]`                                                                | `[]`                      |          | Array of options to show as buttons                                                               |
-| `optionLabel`     | `string`                                                               | `''`                      |          | Key to use as the label of each object option                                                     |
-| `optionValue`     | `string`                                                               | `''`                      |          | Key to use as the value of each object option                                                     |
-| `optionsDisabled` | `boolean \| ((option: any, index: number, options: any[]) => boolean)` | `false`                   |          | Disables all options or specific options                                                          |
-| `primary`         | `boolean`                                                              | `false`                   |          | Fills the selected options with the primary color                                                 |
-| `readonly`        | `boolean`                                                              | `false`                   |          | Blocks value changes. The options keep their normal look                                          |
-| `required`        | `boolean`                                                              | `false`                   |          | Marks field as required                                                                           |
-| `responsive`      | `boolean`                                                              | `false`                   |          | Fills the available width when the viewport is narrower than 768px                                 |
-| `rules`           | `Rule[]`                                                               | `[]`                      |          | Custom validation rules                                                                           |
-| `size`            | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                                 | `'md'`                    |          | Height, padding, and font size of the options                                                     |
-| `state`           | `UIState`                                                              | `'idle'`                  |          | Validation state. The group border shows the state color                                          |
-| `vertical`        | `boolean`                                                              | `false`                   |          | Stacks the options vertically                                                                     |
-| `changed`         | `boolean`                                                              | `false`                   |          | Read-only `v-model:changed` (output only). Externally set values are ignored.                     |
-| `valid`           | `boolean`                                                              | `false`                   |          | Read-only `v-model:valid` (output only). Externally set values are ignored.                       |
+| Prop             | Type                                                                | Default                   | Required | Description                                                                                                         |
+| ---------------- | ------------------------------------------------------------------- | ------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------- |
+| `colorScheme`    | `ColorScheme`                                                       |                           |          | Color scheme for the component                                                                                      |
+| `styleSet`       | `string \| VsSelectButtonStyleSet`                                  |                           |          | Custom style set                                                                                                    |
+| `width`          | `string \| number \| Breakpoints`                                   |                           |          | Width of the component. When set, the options share the width equally                                               |
+| `grid`           | `string \| number \| Breakpoints`                                   |                           |          | Grid column span                                                                                                    |
+| `allowEmpty`     | `boolean`                                                           | `false`                   |          | In single selection, a click on the selected option clears the value                                                |
+| `beforeChange`   | `(from, to, optionValue) => Promise<boolean> \| null`               | `null`                    |          | Async hook called before value change                                                                               |
+| `disabled`       | `boolean`                                                           | `false`                   |          | Disables all options                                                                                                |
+| `hidden`         | `boolean`                                                           | `false`                   |          | Hides the component                                                                                                 |
+| `id`             | `string`                                                            | `''`                      |          | HTML id attribute                                                                                                   |
+| `label`          | `string`                                                            | `''`                      |          | Field label                                                                                                         |
+| `loading`        | `boolean`                                                           | `false`                   |          | Shows a skeleton pill per option instead of the options                                                             |
+| `max`            | `number \| string`                                                  | `Number.MAX_SAFE_INTEGER` |          | Maximum number of selected options. Works only in multiple selection. Once reached, unselected options are disabled |
+| `messages`       | `Message[]`                                                         | `[]`                      |          | Validation messages                                                                                                 |
+| `min`            | `number \| string`                                                  | `0`                       |          | Minimum number of selected options. Works only in multiple selection                                                |
+| `modelValue`     | `any`                                                               | `null`                    |          | v-model value. One option value in single selection, an array of option values in `multiple` mode                   |
+| `multiple`       | `boolean`                                                           | `false`                   |          | Enables multiple selection                                                                                          |
+| `name`           | `string`                                                            | `''`                      |          | When set, each selected value gets a hidden input with this name for native form submission                         |
+| `noDefaultRules` | `boolean`                                                           | `false`                   |          | Disables default validation rules                                                                                   |
+| `noLabel`        | `boolean`                                                           | `false`                   |          | Hides the label                                                                                                     |
+| `noMessages`     | `boolean`                                                           | `false`                   |          | Hides validation messages                                                                                           |
+| `options`        | `any[]`                                                             | `[]`                      |          | Array of options to show as buttons                                                                                 |
+| `optionDisabled` | `((option: any, index: number, options: any[]) => boolean) \| null` | `null`                    |          | Function that returns whether each option is disabled                                                               |
+| `optionLabel`    | `string`                                                            | `''`                      |          | Key to use as the label of each object option                                                                       |
+| `optionValue`    | `string`                                                            | `''`                      |          | Key to use as the value of each object option                                                                       |
+| `primary`        | `boolean`                                                           | `false`                   |          | Fills the selected options with the primary color                                                                   |
+| `readonly`       | `boolean`                                                           | `false`                   |          | Blocks value changes. The options keep their normal look                                                            |
+| `required`       | `boolean`                                                           | `false`                   |          | Marks field as required                                                                                             |
+| `responsive`     | `boolean`                                                           | `false`                   |          | Fills the available width when the viewport is narrower than 768px                                                  |
+| `rules`          | `Rule[]`                                                            | `[]`                      |          | Custom validation rules                                                                                             |
+| `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                              | `'md'`                    |          | Height, padding, and font size of the options                                                                       |
+| `state`          | `UIState`                                                           | `'idle'`                  |          | Validation state. The group border shows the state color                                                            |
+| `vertical`       | `boolean`                                                           | `false`                   |          | Stacks the options vertically                                                                                       |
+| `changed`        | `boolean`                                                           | `false`                   |          | Read-only `v-model:changed` (output only). Externally set values are ignored.                                       |
+| `valid`          | `boolean`                                                           | `false`                   |          | Read-only `v-model:valid` (output only). Externally set values are ignored.                                         |
 
 ## Types
 

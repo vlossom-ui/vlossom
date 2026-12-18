@@ -197,25 +197,14 @@ describe('VsSelectButton', () => {
         });
     });
 
-    describe('optionsDisabled', () => {
-        it('boolean이면 모든 옵션이 비활성화된다', () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: { options: ['A', 'B'], modelValue: null, optionsDisabled: true },
-            });
-
-            // then
-            const inputs = wrapper.findAll('.vs-select-button-item input');
-            expect(inputs.every((input) => input.attributes('disabled') !== undefined)).toBe(true);
-        });
-
-        it('함수이면 특정 옵션만 비활성화된다', () => {
+    describe('optionDisabled', () => {
+        it('true를 반환한 옵션만 비활성화된다', () => {
             // given
             const wrapper = mount(VsSelectButton, {
                 props: {
                     options: ['A', 'B', 'C'],
                     modelValue: null,
-                    optionsDisabled: (option: string) => option === 'B',
+                    optionDisabled: (option: string) => option === 'B',
                 },
             });
 
@@ -232,7 +221,7 @@ describe('VsSelectButton', () => {
                 props: {
                     options: ['A', 'B', 'C'],
                     modelValue: null,
-                    optionsDisabled: (option: string) => option === 'B',
+                    optionDisabled: (option: string) => option === 'B',
                 },
             });
 
@@ -486,7 +475,7 @@ describe('VsSelectButton', () => {
                 props: {
                     options: ['A', 'B', 'C'],
                     modelValue: 'B',
-                    optionsDisabled: (option: string) => option === 'B',
+                    optionDisabled: (option: string) => option === 'B',
                 },
                 attachTo: document.body,
             });
@@ -593,7 +582,7 @@ describe('VsSelectButton', () => {
                 props: {
                     options: ['A', 'B', 'C'],
                     modelValue: 'A',
-                    optionsDisabled: (option: string) => option === 'B',
+                    optionDisabled: (option: string) => option === 'B',
                 },
                 attachTo: document.body,
             });

@@ -45,6 +45,26 @@ const options = ['사과', '바나나', '체리'];
 </script>
 ```
 
+### 비활성화된 옵션
+
+`optionDisabled`로 특정 옵션을 비활성화합니다.
+
+```html live
+<template>
+    <vs-radio-set
+        v-model="selected"
+        label="과일 선택"
+        :options="['사과', '바나나', '체리']"
+        :option-disabled="(option) => option === '바나나'"
+    />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const selected = ref(null);
+</script>
+```
+
 ### 수직 레이아웃
 
 ```html live
@@ -129,6 +149,7 @@ async function confirmChange(from, to) {
 | `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                               | `'md'`   | -        | 각 `VsRadio`로 전달되는 사이즈                                            |
 | `state`          | `'idle' \| 'info' \| 'success' \| 'warning' \| 'error'`              | `'idle'` | -        | 유효성 검사 상태                                                          |
 | `options`        | `any[]`                                                              | `[]`     | -        | 옵션 값 또는 객체의 배열                                                  |
+| `optionDisabled` | `((option: any, index: number, options: any[]) => boolean) \| null`  | `null`   | -        | 각 옵션의 비활성화 여부를 반환하는 함수                                   |
 | `optionLabel`    | `string`                                                             | -        | -        | 옵션이 객체일 때 레이블에 사용할 키 이름                                  |
 | `optionValue`    | `string`                                                             | -        | -        | 옵션이 객체일 때 값에 사용할 키 이름                                      |
 | `beforeChange`   | `(from: any, to: any, optionValue: any) => Promise<boolean> \| null` | `null`   | -        | 값 변경 전 호출되는 비동기 콜백                                           |
