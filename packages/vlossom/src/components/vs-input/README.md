@@ -101,6 +101,8 @@ const birthday = ref('');
 
 > [!NOTE]
 > `format` is ignored when `type` is `number` or `email`.
+>
+> A non-empty value that does not fill the required part of the format fails validation with `VS_VALIDATION_FORMAT`. `noDefaultRules` turns this check off.
 
 ## Props
 

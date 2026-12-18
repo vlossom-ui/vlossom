@@ -1138,6 +1138,41 @@ describe('VsInput', () => {
             expect(wrapper.emitted('update:modelValue')?.slice(-1)[0]).toEqual(['']);
         });
 
+        it('형식을 다 채우지 못한 값은 검증에 실패해야 한다', async () => {
+            // given
+            const wrapper = mount(VsInput, {
+                props: { modelValue: '', format: '999-9999-9999', formatOptions: { autoClear: false } },
+            });
+
+            // when
+            await wrapper.setProps({ modelValue: '010-12' });
+
+            // then
+            expect(await wrapper.vm.validate()).toBe(false);
+            expect(wrapper.vm.computedMessages[0].text).toBe('Incomplete input');
+        });
+
+        it('형식을 다 채운 값과 빈 값은 형식 검증을 통과해야 한다', async () => {
+            // given
+            const wrapper = mount(VsInput, { props: { modelValue: '010-1234-5678', format: '999-9999-9999' } });
+
+            // when, then
+            expect(await wrapper.vm.validate()).toBe(true);
+
+            await wrapper.setProps({ modelValue: '' });
+            expect(await wrapper.vm.validate()).toBe(true);
+        });
+
+        it('noDefaultRules가 true이면 형식 검증을 하지 않아야 한다', async () => {
+            // given
+            const wrapper = mount(VsInput, {
+                props: { modelValue: '010-12', format: '999-9999-9999', noDefaultRules: true },
+            });
+
+            // when, then
+            expect(await wrapper.vm.validate()).toBe(true);
+        });
+
         it('number 타입에서는 format을 적용하지 않아야 한다', async () => {
             // given
             const wrapper = mount(VsInput, { props: { modelValue: null, type: 'number', format: '999-9999-9999' } });

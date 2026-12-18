@@ -189,7 +189,19 @@ export default defineComponent({
         const hasBadInput = ref(false);
         const hasContent = computed(() => !isEmpty.value || hasBadInput.value);
 
-        const { defaultRules } = useVsInputRules(required, max, min, type, isEmptyValue);
+        // number, email은 커서 위치 API가 없어 format을 적용할 수 없다
+        const activeFormat = computed(() => (FORMATTABLE_TYPES.includes(type.value) ? format.value : ''));
+        const isFormatted = computed(() => !!activeFormat.value);
+        const formatModel = computed<string>({
+            get: () => (inputValue.value === null || inputValue.value === undefined ? '' : String(inputValue.value)),
+            set: (v) => {
+                inputValue.value = convertValue(v);
+            },
+        });
+        const { displayValue, isComplete, formatListeners } = useInputFormat(formatModel, activeFormat, formatOptions);
+
+        const isFormatIncomplete = computed(() => isFormatted.value && !isComplete.value);
+        const { defaultRules } = useVsInputRules(required, max, min, type, isEmptyValue, isFormatIncomplete);
 
         function convertValue(v: VsInputValueType | undefined): VsInputValueType {
             if (isEmptyValue(v)) {
@@ -245,17 +257,6 @@ export default defineComponent({
                 },
             },
         );
-
-        // number, email은 커서 위치 API가 없어 format을 적용할 수 없다
-        const activeFormat = computed(() => (FORMATTABLE_TYPES.includes(type.value) ? format.value : ''));
-        const isFormatted = computed(() => !!activeFormat.value);
-        const formatModel = computed<string>({
-            get: () => (inputValue.value === null || inputValue.value === undefined ? '' : String(inputValue.value)),
-            set: (v) => {
-                inputValue.value = convertValue(v);
-            },
-        });
-        const { displayValue, formatListeners } = useInputFormat(formatModel, activeFormat, formatOptions);
 
         const { sizeClass } = useSizeClass(size);
 

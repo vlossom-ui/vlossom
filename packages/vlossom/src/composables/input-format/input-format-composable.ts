@@ -82,6 +82,36 @@ export function useInputFormat(
         return (slotChar.length === format.value.length ? slotChar[token.index] : slotChar[0]) || '_';
     }
 
+    // 형식이 적용된 값은 자리별로 맞춰 읽어야 구분 문자 속 숫자/영문(예: '+82')을 입력으로 오인하지 않는다
+    function unformat(text: string) {
+        const list = [...text];
+        if (list.length > tokens.value.length) {
+            return null;
+        }
+        let result = '';
+        let filling = true;
+        for (const [position, char] of list.entries()) {
+            const token = tokens.value[position];
+            if (!token.test) {
+                if (char !== token.char) {
+                    return null;
+                }
+            } else if (filling && token.test.test(char)) {
+                result += char;
+            } else if (char === slotCharOf(token)) {
+                filling = false;
+            } else {
+                return null;
+            }
+        }
+        return result;
+    }
+
+    // 외부에서 들어온 값: 형식이 적용된 값이면 자리별로 읽고, 아니면 맞는 문자만 모은다
+    function parse(text: string) {
+        return unformat(text) ?? fit(text);
+    }
+
     function render(end: number, empty: (token: FormatToken) => string) {
         let filled = 0;
         return tokens.value
@@ -177,7 +207,9 @@ export function useInputFormat(
     }
 
     function commitRange(el: HTMLInputElement | HTMLTextAreaElement, from: number, to: number, inserted: string) {
-        const head = fit(chars.value.slice(0, from) + inserted);
+        // 전체를 덮어쓰는 붙여넣기는 형식이 적용된 값일 수 있다
+        const replacesAll = from === 0 && to === chars.value.length;
+        const head = replacesAll ? parse(inserted) : fit(chars.value.slice(0, from) + inserted);
         commit(fit(head + chars.value.slice(to)));
         paint(el, head.length);
     }
@@ -193,7 +225,7 @@ export function useInputFormat(
         }
         // beforeinput에서 막지 못한 입력(IME 조합, 자동완성 등)을 현재 값 기준으로 다시 맞춘다
         // ponytail: slotChar가 형식 토큰과 같은 종류의 문자(예: 'a' 형식에 'x')면 입력으로 오인한다
-        commit(fit(el.value));
+        commit(parse(el.value));
         paint(el, chars.value.length);
     }
 
@@ -229,7 +261,7 @@ export function useInputFormat(
         value,
         (next) => {
             if (hasFormat.value && (next ?? '') !== modelText.value) {
-                commit(fit(next ?? ''));
+                commit(parse(next ?? ''));
             }
         },
         { immediate: true },
@@ -237,7 +269,7 @@ export function useInputFormat(
     watch(
         [format, formatOptions ?? ref({})],
         (_, [oldFormat]) => {
-            commit(fit(oldFormat ? chars.value : (value.value ?? '')));
+            commit(oldFormat ? fit(chars.value) : parse(value.value ?? ''));
         },
         { deep: true },
     );

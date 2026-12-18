@@ -2,7 +2,7 @@
 
 # useInputFormat
 
-**Available Version**: 2.4.0+
+**Available Version**: 2.5.0+
 
 Applies an input format to a text input element. Only characters that fit a fixed format such as a phone number, date, or business registration number are accepted, and separators are inserted automatically.
 
@@ -88,7 +88,7 @@ const { displayValue, rawValue, isComplete, formatListeners } = useInputFormat(b
 - Pasting fills in only the valid characters in order (e.g. `'010 1234 5678'` → `'010-1234-5678'`).
 - The optional part after `?` is shown only as far as the user has typed.
 - When the input loses focus before the format is complete, the value is cleared if `autoClear` is `true`, and kept up to the typed part if `false`.
-- When the model is changed from outside, it is displayed in the format and the model is normalized to the form that matches `raw`. For example, with `raw: false`, setting `'01012345678'` changes it to `'010-1234-5678'`.
+- When the model is changed from outside, it is displayed in the format and the model is normalized to the form that matches `raw`. For example, with `raw: false`, setting `'01012345678'` changes it to `'010-1234-5678'`. A value already in the format is read position by position, so digits or letters inside separators (such as `+82`) are not taken as input.
 - When `format` or `formatOptions` changes, the currently typed characters are re-fitted to the new format.
 
 ## Args

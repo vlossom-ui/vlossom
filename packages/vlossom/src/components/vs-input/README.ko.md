@@ -101,6 +101,8 @@ const birthday = ref('');
 
 > [!NOTE]
 > `type`이 `number`나 `email`이면 `format`은 무시됩니다.
+>
+> 값이 있는데 형식의 필수 자리를 다 채우지 못하면 `VS_VALIDATION_FORMAT` 메시지로 검증에 실패합니다. `noDefaultRules`로 끌 수 있습니다.
 
 ## Props
 

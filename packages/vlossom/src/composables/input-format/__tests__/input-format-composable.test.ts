@@ -433,6 +433,55 @@ describe('useInputFormat', () => {
         });
     });
 
+    describe('숫자/영문 구분 문자', () => {
+        const INTL = '+82 99-9999-9999';
+
+        it('외부에서 넣은 포맷된 값의 구분 문자를 입력으로 읽지 않아야 한다', async () => {
+            // given
+            const { value, rawValue } = setup('', INTL);
+
+            // when
+            value.value = '+82 10-1234-5678';
+            await nextTick();
+
+            // then
+            expect(value.value).toBe('+82 10-1234-5678');
+            expect(rawValue.value).toBe('1012345678');
+        });
+
+        it('구분 문자가 없는 값은 슬롯에 순서대로 채워야 한다', () => {
+            // given, when
+            const { value } = setup('1012345678', INTL);
+
+            // then
+            expect(value.value).toBe('+82 10-1234-5678');
+        });
+
+        it('포맷된 값을 붙여넣어도 구분 문자를 입력으로 읽지 않아야 한다', () => {
+            // given
+            const { value, paste } = setup('', INTL);
+
+            // when
+            paste('+82 10-1234-5678');
+
+            // then
+            expect(value.value).toBe('+82 10-1234-5678');
+        });
+
+        it('input 이벤트로 들어온 화면 값에서 구분 문자를 입력으로 읽지 않아야 한다', () => {
+            // given
+            const { el, value } = setup('', INTL);
+
+            // when
+            el.value = '+82 10-12__-____';
+            el.dispatchEvent(new Event('input'));
+
+            // then
+            expect(value.value).toBe('+82 10-12');
+            expect(el.value).toBe('+82 10-12__-____');
+        });
+    });
+
     describe('format 없음', () => {
         it('format이 빈 문자열이면 입력을 그대로 모델에 반영해야 한다', () => {
             // given
