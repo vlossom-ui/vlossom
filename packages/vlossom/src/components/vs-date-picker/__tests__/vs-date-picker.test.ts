@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
 import { nextTick, defineComponent } from 'vue';
+import { createEventRecorder, getFormEntries, settle } from '@/test/input-event-recorder';
 import VsDatePicker from '../VsDatePicker.vue';
 import VsForm from '@/components/vs-form/VsForm.vue';
 
@@ -366,6 +367,231 @@ describe('VsDatePicker', () => {
             });
             await wrapper.setProps({ type: 'datetime-local' });
             expect(wrapper.emitted('update:modelValue')).toBeFalsy();
+        });
+    });
+
+    describe('명세: 이벤트 순서와 횟수', () => {
+        const rejectBad = (v: string) => (v === '2024-09-09' ? 'bad' : '');
+
+        function mountRecorded(modelValue: unknown) {
+            const recorder = createEventRecorder((value) => wrapper.setProps({ modelValue: value as string }));
+            const wrapper = mount(VsDatePicker, {
+                props: { modelValue: modelValue as string, rules: [rejectBad], ...recorder.listeners },
+            });
+            return { wrapper, recorder };
+        }
+
+        it('정규화가 필요 없는 초기값으로 mount하면 update:valid만 emit한다', async () => {
+            // given, when
+            const { recorder } = mountRecorded('2024-01-01');
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([['update:valid', true]]);
+        });
+
+        // null은 VsDatePicker가 아니라 내부 VsInput이 ''로 정규화하고, 그 값이 onDateInput의 빈 값 분기를 타서 clear()가 불린다
+        it('null 초기값으로 mount하면 clear와 update:modelValue를 emit하고 change는 emit하지 않는다', async () => {
+            // given, when
+            const { recorder } = mountRecorded(null);
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:valid', true],
+                ['clear', null],
+                ['update:modelValue', ''],
+            ]);
+        });
+
+        it.fails('정규화가 필요한 초기값으로 mount하면 change를 한 번 emit한다', async () => {
+            // given, when
+            const { recorder } = mountRecorded(null);
+            await settle();
+
+            // then
+            expect(recorder.take().filter(([name]) => name === 'change')).toEqual([['change', '']]);
+        });
+
+        it('사용자가 날짜를 입력하면 update:modelValue, change, update:changed 순으로 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('2024-01-01');
+            await settle();
+            recorder.take();
+
+            // when
+            await findDateInput(wrapper).setValue('2024-02-02');
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', '2024-02-02'],
+                ['change', '2024-02-02'],
+                ['update:changed', true],
+            ]);
+        });
+
+        it('사용자가 입력을 비우면 clear를 먼저 emit한 뒤 값 변경 이벤트를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('2024-01-01');
+            await settle();
+            recorder.take();
+
+            // when
+            await findDateInput(wrapper).setValue('');
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['clear', '2024-01-01'],
+                ['update:modelValue', ''],
+                ['change', ''],
+                ['update:changed', true],
+            ]);
+        });
+
+        it('외부에서 정규화가 필요 없는 modelValue가 들어오면 update:modelValue 없이 change를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('2024-01-01');
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.setProps({ modelValue: '2024-03-03' });
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['change', '2024-03-03'],
+                ['update:changed', true],
+            ]);
+        });
+
+        it('외부에서 null modelValue가 들어오면 clear를 사이에 두고 change를 두 번 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('2024-01-01');
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.setProps({ modelValue: null as unknown as string });
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['change', null],
+                ['update:changed', true],
+                ['clear', null],
+                ['update:modelValue', ''],
+                ['change', ''],
+            ]);
+        });
+
+        it.fails('외부에서 정규화가 필요한 modelValue가 들어오면 change를 한 번만 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('2024-01-01');
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.setProps({ modelValue: null as unknown as string });
+            await settle();
+
+            // then
+            expect(recorder.take().filter(([name]) => name === 'change')).toEqual([['change', '']]);
+        });
+
+        it('clear()는 clear를 먼저 emit한 뒤 값 변경 이벤트를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('2024-09-09');
+            await settle();
+            recorder.take();
+
+            // when
+            wrapper.vm.clear();
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['clear', '2024-09-09'],
+                ['update:modelValue', ''],
+                ['change', ''],
+                ['update:changed', true],
+                ['update:valid', true],
+            ]);
+        });
+
+        it('reset()은 초기값으로 되돌리며 change를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('2024-01-01');
+            await settle();
+            await findDateInput(wrapper).setValue('2024-09-09');
+            await settle();
+            recorder.take();
+
+            // when
+            wrapper.vm.reset();
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', '2024-01-01'],
+                ['change', '2024-01-01'],
+                ['update:changed', false],
+                ['update:valid', true],
+            ]);
+        });
+
+        it('validate()는 이벤트를 emit하지 않는다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('2024-09-09');
+            await settle();
+            recorder.take();
+
+            // when
+            const result = await wrapper.vm.validate();
+            await settle();
+
+            // then
+            expect(result).toBe(false);
+            expect(recorder.take()).toEqual([]);
+        });
+    });
+
+    describe('명세: FormData', () => {
+        let form: HTMLFormElement;
+
+        beforeEach(() => {
+            form = document.createElement('form');
+            document.body.appendChild(form);
+        });
+
+        afterEach(() => {
+            form.remove();
+        });
+
+        it('name이 있으면 값이 FormData에 들어간다', async () => {
+            // given
+            const wrapper = mount(VsDatePicker, { props: { name: 'date', modelValue: '' }, attachTo: form });
+
+            // when
+            await findDateInput(wrapper).setValue('2024-02-02');
+
+            // then
+            expect(getFormEntries(form)).toEqual([['date', '2024-02-02']]);
+            wrapper.unmount();
+        });
+
+        it('disabled이면 FormData에서 빠진다', () => {
+            // given, when
+            const wrapper = mount(VsDatePicker, {
+                props: { name: 'date', modelValue: '2024-02-02', disabled: true },
+                attachTo: form,
+            });
+
+            // then
+            expect(getFormEntries(form)).toEqual([]);
+            wrapper.unmount();
         });
     });
 });

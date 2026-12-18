@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { nextTick } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
+import { createEventRecorder, getFormEntries, settle } from '@/test/input-event-recorder';
 import VsInput from './../VsInput.vue';
 
 describe('VsInput', () => {
@@ -1066,6 +1067,275 @@ describe('VsInput', () => {
 
             // then
             expect(wrapper.emitted('update:valid')).toEqual([[false]]);
+        });
+    });
+
+    describe('명세: 이벤트 순서와 횟수', () => {
+        const rejectBad = (v: unknown) => (v === 'bad' ? 'bad' : '');
+
+        function mountRecorded(modelValue: unknown, props: Record<string, unknown> = {}) {
+            const recorder = createEventRecorder((value) => wrapper.setProps({ modelValue: value as string }));
+            const wrapper = mount(VsInput, {
+                props: { modelValue: modelValue as string, rules: [rejectBad], ...props, ...recorder.listeners },
+            });
+            return { wrapper, recorder };
+        }
+
+        it('정규화가 필요 없는 초기값으로 mount하면 update:valid만 emit한다', async () => {
+            // given, when
+            const { recorder } = mountRecorded('a');
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([['update:valid', true]]);
+        });
+
+        it('정규화가 필요한 초기값으로 mount하면 update:modelValue만 emit하고 change는 emit하지 않는다', async () => {
+            // given, when
+            const { recorder } = mountRecorded(null);
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:valid', true],
+                ['update:modelValue', ''],
+            ]);
+        });
+
+        it('number 타입에 문자열 초기값으로 mount하면 숫자로 바꾼 update:modelValue만 emit한다', async () => {
+            // given, when
+            const { recorder } = mountRecorded('5', { type: 'number' });
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:valid', true],
+                ['update:modelValue', 5],
+            ]);
+        });
+
+        it.fails('정규화가 필요한 초기값으로 mount하면 change를 한 번 emit한다', async () => {
+            // given, when
+            const { recorder } = mountRecorded(null);
+            await settle();
+
+            // then
+            expect(recorder.take().filter(([name]) => name === 'change')).toEqual([['change', '']]);
+        });
+
+        it('사용자가 입력하면 update:modelValue, change, update:changed 순으로 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('a');
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.find('input').setValue('b');
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', 'b'],
+                ['change', 'b'],
+                ['update:changed', true],
+            ]);
+        });
+
+        it('외부에서 정규화가 필요 없는 modelValue가 들어오면 update:modelValue 없이 change를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('a');
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.setProps({ modelValue: 'b' });
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['change', 'b'],
+                ['update:changed', true],
+            ]);
+        });
+
+        it('외부에서 정규화가 필요한 modelValue가 들어오면 정규화 전후 값으로 change를 두 번 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('a');
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.setProps({ modelValue: null as unknown as string });
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['change', null],
+                ['update:changed', true],
+                ['update:modelValue', ''],
+                ['change', ''],
+            ]);
+        });
+
+        it('number 타입에 외부에서 문자열 modelValue가 들어오면 문자열과 숫자로 change를 두 번 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded(1, { type: 'number' });
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.setProps({ modelValue: '7' });
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['change', '7'],
+                ['update:changed', true],
+                ['update:modelValue', 7],
+                ['change', 7],
+            ]);
+        });
+
+        it.fails('외부에서 정규화가 필요한 modelValue가 들어오면 change를 한 번만 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('a');
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.setProps({ modelValue: null as unknown as string });
+            await settle();
+
+            // then
+            expect(recorder.take().filter(([name]) => name === 'change')).toEqual([['change', '']]);
+        });
+
+        it('clear()는 clear를 먼저 emit한 뒤 값 변경 이벤트를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('bad');
+            await settle();
+            recorder.take();
+
+            // when
+            wrapper.vm.clear();
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['clear', 'bad'],
+                ['update:modelValue', ''],
+                ['change', ''],
+                ['update:changed', true],
+                ['update:valid', true],
+            ]);
+        });
+
+        it('clear 버튼을 누르면 clear()와 같은 순서로 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('bad');
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.find('button.vs-clear-button').trigger('click');
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['clear', 'bad'],
+                ['update:modelValue', ''],
+                ['change', ''],
+                ['update:changed', true],
+                ['update:valid', true],
+            ]);
+        });
+
+        it('reset()은 초기값으로 되돌리며 change를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('a');
+            await settle();
+            await wrapper.find('input').setValue('bad');
+            await settle();
+            recorder.take();
+
+            // when
+            wrapper.vm.reset();
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', 'a'],
+                ['change', 'a'],
+                ['update:changed', false],
+                ['update:valid', true],
+            ]);
+        });
+
+        it('validate()는 이벤트를 emit하지 않는다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('bad');
+            await settle();
+            recorder.take();
+
+            // when
+            const result = await wrapper.vm.validate();
+            await settle();
+
+            // then
+            expect(result).toBe(false);
+            expect(recorder.take()).toEqual([]);
+        });
+    });
+
+    describe('명세: FormData', () => {
+        let form: HTMLFormElement;
+
+        beforeEach(() => {
+            form = document.createElement('form');
+            document.body.appendChild(form);
+        });
+
+        afterEach(() => {
+            form.remove();
+        });
+
+        it('name이 있으면 값이 FormData에 들어간다', async () => {
+            // given
+            const wrapper = mount(VsInput, { props: { name: 'title', modelValue: 'a' }, attachTo: form });
+
+            // when
+            await wrapper.find('input').setValue('hello');
+
+            // then
+            expect(getFormEntries(form)).toEqual([['title', 'hello']]);
+            wrapper.unmount();
+        });
+
+        it('number 타입이면 숫자를 문자열로 FormData에 넣는다', async () => {
+            // given
+            const wrapper = mount(VsInput, {
+                props: { name: 'count', type: 'number', modelValue: 1 },
+                attachTo: form,
+            });
+
+            // when
+            await wrapper.find('input').setValue('42');
+
+            // then
+            expect(getFormEntries(form)).toEqual([['count', '42']]);
+            wrapper.unmount();
+        });
+
+        it('disabled이면 FormData에서 빠진다', () => {
+            // given, when
+            const wrapper = mount(VsInput, {
+                props: { name: 'title', modelValue: 'hello', disabled: true },
+                attachTo: form,
+            });
+
+            // then
+            expect(getFormEntries(form)).toEqual([]);
+            wrapper.unmount();
         });
     });
 });
