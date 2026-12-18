@@ -158,6 +158,9 @@ export default defineComponent({
         }
 
         function focus() {
+            if (disabled.value) {
+                return;
+            }
             triggerRef.value?.focus();
         }
 

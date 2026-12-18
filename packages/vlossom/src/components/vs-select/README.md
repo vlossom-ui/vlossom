@@ -298,7 +298,7 @@ interface SearchOptions {
 
 | Method         | Parameters | Description                                                                                    |
 | -------------- | ---------- | ---------------------------------------------------------------------------------------------- |
-| `focus`        | -          | Focuses the select trigger                                                                     |
+| `focus`        | -          | Focuses the select trigger. Does nothing when disabled                                         |
 | `blur`         | -          | Blurs the select trigger                                                                       |
 | `openOptions`  | -          | Opens the options dropdown                                                                     |
 | `closeOptions` | -          | Closes the options dropdown                                                                    |

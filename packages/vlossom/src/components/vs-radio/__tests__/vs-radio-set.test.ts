@@ -280,6 +280,46 @@ describe('VsRadioSet', () => {
             const inputs = wrapper.findAll('input');
             expect(inputs.every((input) => input.attributes('disabled') !== undefined)).toBe(true);
         });
+
+        it('focus를 호출하면 비활성화되지 않은 첫 옵션에 포커스된다', () => {
+            // given
+            const wrapper = mount(VsRadioSet, {
+                props: {
+                    options: ['A', 'B', 'C'],
+                    modelValue: null,
+                    optionDisabled: (option: string) => option === 'A',
+                },
+                attachTo: document.body,
+            });
+
+            // when
+            wrapper.vm.focus();
+
+            // then
+            expect(document.activeElement).toBe(wrapper.findAll('input')[1].element);
+
+            wrapper.unmount();
+        });
+
+        it('blur를 호출하면 첫 옵션이 아닌 옵션의 포커스도 해제된다', () => {
+            // given
+            const wrapper = mount(VsRadioSet, {
+                props: {
+                    options: ['A', 'B', 'C'],
+                    modelValue: null,
+                },
+                attachTo: document.body,
+            });
+            (wrapper.findAll('input')[2].element as HTMLInputElement).focus();
+
+            // when
+            wrapper.vm.blur();
+
+            // then
+            expect(document.activeElement).toBe(document.body);
+
+            wrapper.unmount();
+        });
     });
 
     describe('validation', () => {

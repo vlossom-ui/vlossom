@@ -258,6 +258,9 @@ export default defineComponent({
         }
 
         function focus(): void {
+            if (computedDisabled.value) {
+                return;
+            }
             containerRef.value?.focus();
         }
 

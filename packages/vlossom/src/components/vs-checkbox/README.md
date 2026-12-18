@@ -230,6 +230,8 @@ interface VsCheckboxSetStyleSet extends CSSProperties {
 
 ## Methods
 
+### VsCheckbox
+
 | Method     | Parameters | Description                                                                                    |
 | ---------- | ---------- | ---------------------------------------------------------------------------------------------- |
 | `clear`    | —          | Clears the checkbox value                                                                      |
@@ -238,6 +240,16 @@ interface VsCheckboxSetStyleSet extends CSSProperties {
 | `focus`    | —          | Focuses the checkbox input element                                                             |
 | `blur`     | —          | Blurs the checkbox input element                                                               |
 | `toggle`   | —          | Toggles the checked state and returns whether the value changed                                |
+
+### VsCheckboxSet
+
+| Method     | Parameters | Description                                                                                    |
+| ---------- | ---------- | ---------------------------------------------------------------------------------------------- |
+| `clear`    | —          | Clears the selected values                                                                     |
+| `reset`    | —          | Resets the selected values to their initial value                                              |
+| `validate` | —          | Triggers validation and returns `Promise<boolean>`, resolving after pending async rules finish |
+| `focus`    | —          | Focuses the first checkbox input not disabled by `optionDisabled`                              |
+| `blur`     | —          | Blurs the focused checkbox input                                                               |
 
 ## Accessibility
 
