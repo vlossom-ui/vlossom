@@ -233,4 +233,22 @@ describe('vs-file-input', () => {
             expect(result).toBe(true);
         });
     });
+
+    describe('focus', () => {
+        it('disabled 상태에서 focus를 호출해도 포커스되지 않는다', () => {
+            // given
+            const wrapper = mount(VsFileInput, {
+                props: { disabled: true },
+                attachTo: document.body,
+            });
+
+            // when
+            wrapper.vm.focus();
+
+            // then
+            expect(document.activeElement).toBe(document.body);
+
+            wrapper.unmount();
+        });
+    });
 });

@@ -155,7 +155,7 @@ interface VsFileInputStyleSet extends CSSProperties {
 
 | Method     | Parameters | Description                                                                                    |
 | ---------- | ---------- | ---------------------------------------------------------------------------------------------- |
-| `focus`    | -          | Focuses the component                                                                          |
+| `focus`    | -          | Focuses the component. Does nothing when disabled                                              |
 | `blur`     | -          | Blurs the component                                                                            |
 | `validate` | -          | Triggers validation and returns `Promise<boolean>`, resolving after pending async rules finish |
 | `clear`    | -          | Clears all selected files                                                                      |

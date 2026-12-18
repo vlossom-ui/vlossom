@@ -261,8 +261,8 @@ interface VsRadioSetStyleSet extends CSSProperties {
 
 | Method     | Parameters | Description                                                                                    |
 | ---------- | ---------- | ---------------------------------------------------------------------------------------------- |
-| `focus`    | -          | Focuses the first radio input                                                                  |
-| `blur`     | -          | Blurs the first radio input                                                                    |
+| `focus`    | -          | Focuses the first radio input not disabled by `optionDisabled`                                 |
+| `blur`     | -          | Blurs the focused radio input                                                                  |
 | `validate` | -          | Triggers validation and returns `Promise<boolean>`, resolving after pending async rules finish |
 | `clear`    | -          | Clears the selected value                                                                      |
 | `reset`    | -          | Resets the selected value to its initial value                                                 |
