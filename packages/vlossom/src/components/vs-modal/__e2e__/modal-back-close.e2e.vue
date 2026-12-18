@@ -75,17 +75,17 @@ export default defineComponent({
         }
 
         async function openConfirm(): Promise<void> {
-            const result = await $vs.confirm.open('Confirm message');
+            const result = await $vs.confirm.open('Confirm message', { backClose: true });
             status.value = `confirm-resolved-${result}`;
         }
 
         async function openAlert(): Promise<void> {
-            await $vs.alert.open('Alert message');
+            await $vs.alert.open('Alert message', { backClose: true });
             status.value = 'alert-resolved';
         }
 
         async function openPrompt(): Promise<void> {
-            const result = await $vs.prompt.open('Prompt message');
+            const result = await $vs.prompt.open('Prompt message', { backClose: true });
             status.value = `prompt-resolved-${result ?? 'null'}`;
         }
 
