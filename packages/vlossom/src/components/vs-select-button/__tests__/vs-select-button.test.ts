@@ -1217,6 +1217,18 @@ describe('VsSelectButton', () => {
             wrapper.unmount();
         });
 
+        it.fails('single에서 name이 있으면 선택값 하나만 FormData에 들어간다', () => {
+            // given, when
+            const wrapper = mount(VsSelectButton, {
+                props: { id: 'fruit', name: 'answer', options: ['A', 'B'], modelValue: 'A' },
+                attachTo: form,
+            });
+
+            // then
+            expect(getFormEntries(form)).toEqual([['answer', 'A']]);
+            wrapper.unmount();
+        });
+
         it('multiple에서 name이 있으면 선택값마다 FormData에 들어간다', () => {
             // given, when
             const wrapper = mount(VsSelectButton, {
@@ -1241,6 +1253,30 @@ describe('VsSelectButton', () => {
 
             // then
             expect(getFormEntries(form)).toEqual([['answer', 'A']]);
+            wrapper.unmount();
+        });
+
+        it.fails('disabled이면 FormData에서 빠진다', () => {
+            // given, when
+            const wrapper = mount(VsSelectButton, {
+                props: { name: 'answer', options: ['A', 'B'], modelValue: 'A', disabled: true },
+                attachTo: form,
+            });
+
+            // then
+            expect(getFormEntries(form)).toEqual([]);
+            wrapper.unmount();
+        });
+
+        it.fails('multiple에서 disabled이면 FormData에서 빠진다', () => {
+            // given, when
+            const wrapper = mount(VsSelectButton, {
+                props: { name: 'answers', options: ['A', 'B'], modelValue: ['A'], multiple: true, disabled: true },
+                attachTo: form,
+            });
+
+            // then
+            expect(getFormEntries(form)).toEqual([]);
             wrapper.unmount();
         });
     });
