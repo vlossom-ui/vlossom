@@ -162,3 +162,7 @@ interface VsSwitchStyleSet extends CSSProperties {
 - The switch input sets `aria-invalid` and `aria-describedby` based on the validation state.
 - The switch input sets `aria-readonly` when `readonly` is true.
 - The switch input sets `aria-required` to match the `required` prop.
+
+## Cautions
+
+- With `multiple`, `checked` emits a new array with `trueValue` added instead of changing the bound array. When several inputs share one `v-model`, set the initial values in the bound array instead of using `checked`; only the last `checked` input is kept.

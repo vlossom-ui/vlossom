@@ -427,6 +427,21 @@ describe('useValueMatcher', () => {
                 expect(inputValue.value).toEqual(['A', 'B', 'C']);
             });
 
+            it('원래 배열을 변경하지 않고 새 배열로 바꾼다', () => {
+                // given
+                const multiple = ref(true);
+                const originalArray = ['A'];
+                const inputValue = ref(originalArray);
+
+                // when
+                const { addTrueValue } = useValueMatcher(multiple, inputValue, ref('B'), ref('C'));
+                addTrueValue();
+
+                // then
+                expect(originalArray).toEqual(['A']);
+                expect(inputValue.value).toEqual(['A', 'B']);
+            });
+
             it('trueValue가 이미 존재하면 추가하지 않는다', () => {
                 // given
                 const multiple = ref(true);
