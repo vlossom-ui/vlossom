@@ -121,6 +121,31 @@
             <vs-input label="Disabled" placeholder="Disabled" disabled :grid="{ xs: 12, md: 6, lg: 3 }" />
             <vs-input label="Readonly" model-value="Readonly value" readonly :grid="{ xs: 12, md: 6, lg: 3 }" />
             <vs-input label="Required" placeholder="Required field" required :grid="{ xs: 12, md: 6, lg: 3 }" />
+            <vs-input
+                v-model="inputPhone"
+                label="Format (phone)"
+                placeholder="010-0000-0000"
+                format="999-9999-9999"
+                :grid="{ xs: 12, md: 6, lg: 3 }"
+            />
+            <vs-input
+                v-model="inputDate"
+                label="Format (slotChar)"
+                :format="{ pattern: '9999-99-99', slotChar: 'yyyy-mm-dd' }"
+                :grid="{ xs: 12, md: 6, lg: 3 }"
+            />
+            <vs-input
+                v-model="inputBusinessNumber"
+                label="Format (raw)"
+                :format="{ pattern: '999-99-99999', raw: true }"
+                :grid="{ xs: 12, md: 6, lg: 3 }"
+            />
+            <vs-input
+                v-model="inputExtension"
+                label="Format (optional part)"
+                :format="{ pattern: '(999) 999-9999? x99999', autoClear: false }"
+                :grid="{ xs: 12, md: 6, lg: 3 }"
+            />
         </vs-form>
         <vs-divider style-set="playground" />
 
@@ -288,7 +313,12 @@
             </vs-responsive>
             <vs-responsive :grid="{ xs: 12, md: 6, lg: 3 }">
                 <h4 class="mb-2 text-sm text-gray-500 dark:text-gray-400">Primary</h4>
-                <vs-select-button v-model="selectButtonPrimaryValue" label="Size" :options="['S', 'M', 'L', 'XL']" primary />
+                <vs-select-button
+                    v-model="selectButtonPrimaryValue"
+                    label="Size"
+                    :options="['S', 'M', 'L', 'XL']"
+                    primary
+                />
             </vs-responsive>
             <vs-responsive :grid="{ xs: 12, md: 6, lg: 3 }">
                 <h4 class="mb-2 text-sm text-gray-500 dark:text-gray-400">States</h4>
@@ -379,6 +409,10 @@ export default defineComponent({
         const inputText = ref('');
         const inputNumber: Ref<number | null> = ref(null);
         const inputPassword = ref('');
+        const inputPhone = ref('');
+        const inputDate = ref('');
+        const inputBusinessNumber = ref('');
+        const inputExtension = ref('');
         const searchText = ref('');
         const searchInputRef: TemplateRef<VsSearchInputRef> = useTemplateRef('searchInputRef');
         const fruits = [
@@ -466,6 +500,10 @@ export default defineComponent({
             inputText,
             inputNumber,
             inputPassword,
+            inputPhone,
+            inputDate,
+            inputBusinessNumber,
+            inputExtension,
             searchText,
             searchInputRef,
             filteredFruits,

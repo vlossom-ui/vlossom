@@ -9,6 +9,7 @@ export function useVsInputRules(
     min: Ref<number | string>,
     type: Ref<VsInputType>,
     isEmpty: (v: VsInputValueType) => boolean,
+    isFormatIncomplete: Ref<boolean>,
 ) {
     const { getMessage } = useMessages();
     const textRules = useTextRules(required, max, min, isEmpty);
@@ -31,11 +32,16 @@ export function useVsInputRules(
             : '';
     }
 
+    function formatCheck(v: VsInputValueType) {
+        return !isEmpty(v) && isFormatIncomplete.value ? getMessage('VS_VALIDATION_FORMAT') : '';
+    }
+
     const defaultRules = computed(() => {
         const arr: Rule<VsInputValueType>[] = [];
         if (required.value) {
             arr.push(textRules.requiredCheck);
         }
+        arr.push(formatCheck);
         if (Number(max.value) < Number.MAX_SAFE_INTEGER) {
             arr.push(maxCheck);
         }
@@ -47,6 +53,7 @@ export function useVsInputRules(
 
     return {
         requiredCheck: textRules.requiredCheck,
+        formatCheck,
         maxCheck,
         minCheck,
         defaultRules,

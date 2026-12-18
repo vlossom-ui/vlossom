@@ -20,6 +20,7 @@ export const DEFAULT_MESSAGES = {
     VS_VALIDATION_FILE_MAX: ({ value }: ValueParams) => `You can only upload up to ${value} ${plural(value, 'file')}`,
     VS_VALIDATION_FILE_MIN: ({ value }: ValueParams) => `You must upload at least ${value} ${plural(value, 'file')}`,
     VS_VALIDATION_FILE_TYPE: ({ value }: ValueParams) => `Allowed: ${value}`,
+    VS_VALIDATION_FORMAT: 'Incomplete input',
     VS_TABLE_NO_DATA: 'No data',
     VS_TABLE_ITEMS_SUMMARY: ({ start, end, total }: { start: number; end: number; total: number }) =>
         `${start}-${end} / ${total} ${plural(total, 'item')}`,

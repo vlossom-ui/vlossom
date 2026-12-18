@@ -30,13 +30,14 @@
                 :style="componentStyleSet.$input"
                 :id="computedId"
                 :type
-                :value="isEmpty ? '' : inputValue"
+                :value="isFormatted ? displayValue : isEmpty ? '' : inputValue"
                 :autocomplete="autocomplete ? 'on' : 'off'"
                 :name
                 :disabled="computedDisabled"
                 :readonly="computedReadonly"
                 :aria-required="required"
                 :placeholder="computedPlaceholder"
+                @beforeinput="onBeforeInput"
                 @input.stop="onInput"
                 @focus.stop="onFocus"
                 @blur.stop="onBlur"
@@ -88,6 +89,8 @@ import {
     useStateClass,
     useSizeClass,
     useMessages,
+    useInputFormat,
+    type VsInputFormat,
 } from '@/composables';
 import { getInputProps, getResponsiveProps, getColorSchemeProps, getStyleSetProps, getMinMaxProps } from '@/props';
 
@@ -98,6 +101,7 @@ import { XIcon } from '@lucide/vue';
 import VsInputWrapper from '@/components/vs-input-wrapper/VsInputWrapper.vue';
 
 const componentName = VsComponent.VsInput;
+const FORMATTABLE_TYPES = ['password', 'search', 'tel', 'text', 'url'];
 
 export default defineComponent({
     name: componentName,
@@ -111,6 +115,11 @@ export default defineComponent({
         ...getMinMaxProps(componentName, { minDefault: Number.MIN_SAFE_INTEGER }),
         autocomplete: { type: Boolean, default: false },
         emptyValue: { type: [String, Number] as PropType<VsInputValueType> },
+        format: {
+            type: [String, Object] as PropType<VsInputFormat>,
+            default: '',
+            validator: (value: VsInputFormat) => typeof value === 'string' || typeof value?.pattern === 'string',
+        },
         noClear: { type: Boolean, default: false },
         size: { type: String as PropType<Size>, default: 'md' },
         type: { type: String as PropType<VsInputType>, default: 'text' },
@@ -149,6 +158,7 @@ export default defineComponent({
             state,
             placeholder,
             focusPlaceholder,
+            format,
         } = toRefs(props);
 
         const inputValue: Ref<VsInputValueType> = ref(modelValue.value);
@@ -181,7 +191,24 @@ export default defineComponent({
         const hasBadInput = ref(false);
         const hasContent = computed(() => !isEmpty.value || hasBadInput.value);
 
-        const { defaultRules } = useVsInputRules(required, max, min, type, isEmptyValue);
+        // number, email은 커서 위치 API가 없어 format을 적용할 수 없다
+        const activeFormat = computed<VsInputFormat>(() =>
+            FORMATTABLE_TYPES.includes(type.value) ? format.value : '',
+        );
+        const isFormatted = computed(() => {
+            const { value } = activeFormat;
+            return !!(typeof value === 'string' ? value : value.pattern);
+        });
+        const formatModel = computed<string>({
+            get: () => (inputValue.value === null || inputValue.value === undefined ? '' : String(inputValue.value)),
+            set: (v) => {
+                inputValue.value = convertValue(v);
+            },
+        });
+        const { displayValue, isComplete, formatListeners } = useInputFormat(formatModel, activeFormat);
+
+        const isFormatIncomplete = computed(() => isFormatted.value && !isComplete.value);
+        const { defaultRules } = useVsInputRules(required, max, min, type, isEmptyValue, isFormatIncomplete);
 
         function convertValue(v: VsInputValueType | undefined): VsInputValueType {
             if (isEmptyValue(v)) {
@@ -261,7 +288,17 @@ export default defineComponent({
             return placeholder.value || '';
         });
 
+        function onBeforeInput(event: InputEvent) {
+            if (isFormatted.value) {
+                formatListeners.beforeinput(event);
+            }
+        }
+
         function onInput(event: Event) {
+            if (isFormatted.value) {
+                formatListeners.input(event);
+                return;
+            }
             const target = event.target as HTMLInputElement;
             hasBadInput.value = !!target.validity?.badInput;
             const value = target.value || '';
@@ -277,11 +314,17 @@ export default defineComponent({
         }
 
         function onFocus(e: FocusEvent) {
+            if (isFormatted.value) {
+                formatListeners.focus(e);
+            }
             emit('focus', e);
             focused.value = true;
         }
 
         function onBlur(e: FocusEvent) {
+            if (isFormatted.value) {
+                formatListeners.blur(e);
+            }
             emit('blur', e);
             focused.value = false;
         }
@@ -319,8 +362,11 @@ export default defineComponent({
             shake,
             stateBoxClasses,
             computedId,
+            isFormatted,
+            displayValue,
 
             // Methods
+            onBeforeInput,
             onInput,
             focus,
             blur,
