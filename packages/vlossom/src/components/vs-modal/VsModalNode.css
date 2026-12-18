@@ -16,12 +16,12 @@
         width: auto;
         max-width: 100%;
         height: auto;
-        max-height: 100%;
+        max-height: 90%;
         color: var(--vs-cs-text);
     }
 
     .vs-modal-content {
-        @apply min-h-0 flex-auto overflow-auto;
+        @apply flex min-h-0 flex-auto flex-col overflow-auto;
 
         padding: 1.8rem 2.4rem;
     }

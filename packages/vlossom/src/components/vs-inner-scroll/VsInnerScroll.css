@@ -1,7 +1,7 @@
 @reference 'tailwindcss';
 
 .vs-inner-scroll {
-    @apply relative flex h-full w-full flex-col;
+    @apply relative flex h-full min-h-0 w-full flex-auto flex-col;
 
     .vs-inner-scroll-header {
         @apply relative;
