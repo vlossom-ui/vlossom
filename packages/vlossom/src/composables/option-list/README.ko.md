@@ -11,7 +11,7 @@
 - 원시 `options` 배열에서 반응적으로 정규화된 옵션 목록을 계산합니다
 - 레이블과 인덱스의 해시를 사용하여 각 옵션에 안정적인 `id`를 생성합니다
 - `useOptionLabelValue`를 통해 `label`과 `value`를 추출합니다
-- 항목별 또는 전역 `disabled` 상태를 각 옵션 객체에 평가합니다
+- 항목별 `disabled` 상태를 각 옵션 객체에 평가합니다
 - 반환된 `computedOptions` 배열은 목록 렌더링에 바로 사용할 수 있습니다
 
 ## Basic Usage
@@ -39,20 +39,20 @@ const options = ref([
 ]);
 const optionLabel = ref('label');
 const optionValue = ref('value');
-const disabled = ref(false);
+const optionDisabled = ref((option) => option.value === 'banana');
 
-const { computedOptions } = useOptionList(options, optionLabel, optionValue, disabled);
+const { computedOptions } = useOptionList(options, optionLabel, optionValue, optionDisabled);
 </script>
 ```
 
 ## Args
 
-| 인자          | 타입                                                                        | 기본값 | 필수 | 설명                                                          |
-| ------------- | --------------------------------------------------------------------------- | ------ | ---- | ------------------------------------------------------------- |
-| `options`     | `Ref<any[]>`                                                                | —      | Yes  | 옵션 항목의 원시 배열.                                        |
-| `optionLabel` | `Ref<string>`                                                               | —      | Yes  | 표시 레이블을 추출하는 키 경로.                               |
-| `optionValue` | `Ref<string>`                                                               | —      | Yes  | 값을 추출하는 키 경로.                                        |
-| `disabled`    | `Ref<boolean \| ((option: any, index: number, options: any[]) => boolean)>` | —      | Yes  | 옵션이 비활성화되는지 결정하는 전역 boolean 또는 항목별 함수. |
+| 인자             | 타입                                                                     | 기본값      | 필수 | 설명                                     |
+| ---------------- | ------------------------------------------------------------------------ | ----------- | ---- | ---------------------------------------- |
+| `options`        | `Ref<any[]>`                                                             | —           | Yes  | 옵션 항목의 원시 배열.                   |
+| `optionLabel`    | `Ref<string>`                                                            | —           | Yes  | 표시 레이블을 추출하는 키 경로.          |
+| `optionValue`    | `Ref<string>`                                                            | —           | Yes  | 값을 추출하는 키 경로.                   |
+| `optionDisabled` | `Ref<((option: any, index: number, options: any[]) => boolean) \| null>` | `ref(null)` |      | 각 옵션의 비활성화 여부를 반환하는 함수. |
 
 ## Types
 

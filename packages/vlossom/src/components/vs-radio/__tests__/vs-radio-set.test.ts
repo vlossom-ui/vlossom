@@ -247,6 +247,41 @@ describe('VsRadioSet', () => {
         });
     });
 
+    describe('optionDisabled', () => {
+        it('true를 반환한 옵션만 비활성화된다', () => {
+            // given
+            const wrapper = mount(VsRadioSet, {
+                props: {
+                    options: ['A', 'B', 'C'],
+                    modelValue: null,
+                    optionDisabled: (option: string) => option === 'B',
+                },
+            });
+
+            // then
+            const inputs = wrapper.findAll('input');
+            expect(inputs[0].attributes('disabled')).toBeUndefined();
+            expect(inputs[1].attributes('disabled')).toBeDefined();
+            expect(inputs[2].attributes('disabled')).toBeUndefined();
+        });
+
+        it('disabled이면 optionDisabled와 관계없이 모든 옵션이 비활성화된다', () => {
+            // given
+            const wrapper = mount(VsRadioSet, {
+                props: {
+                    options: ['A', 'B'],
+                    modelValue: null,
+                    disabled: true,
+                    optionDisabled: () => false,
+                },
+            });
+
+            // then
+            const inputs = wrapper.findAll('input');
+            expect(inputs.every((input) => input.attributes('disabled') !== undefined)).toBe(true);
+        });
+    });
+
     describe('validation', () => {
         it('required 검증이 가능하다', async () => {
             // given

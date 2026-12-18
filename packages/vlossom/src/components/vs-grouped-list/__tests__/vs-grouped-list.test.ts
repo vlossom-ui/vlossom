@@ -17,7 +17,7 @@ function createManyOptionItems(count: number): OptionItem[] {
 }
 
 function createOptionItems(rawItems: any[]): OptionItem[] {
-    const { computedOptions } = useOptionList(ref(rawItems), ref('name'), ref('id'), ref(false));
+    const { computedOptions } = useOptionList(ref(rawItems), ref('name'), ref('id'));
     return computedOptions.value;
 }
 

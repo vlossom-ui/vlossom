@@ -142,10 +142,6 @@ export default defineComponent({
         },
         loading: { type: Boolean, default: false },
         multiple: { type: Boolean, default: false },
-        optionsDisabled: {
-            type: [Boolean, Function] as PropType<boolean | ((option: any, index: number, options: any[]) => boolean)>,
-            default: false,
-        },
         primary: { type: Boolean, default: false },
         responsive: { type: Boolean, default: false },
         size: { type: String as PropType<Size>, default: 'md' },
@@ -170,7 +166,7 @@ export default defineComponent({
             options,
             optionLabel,
             optionValue,
-            optionsDisabled,
+            optionDisabled,
             readonly,
             required,
             rules,
@@ -271,10 +267,7 @@ export default defineComponent({
         );
 
         function isOptionDisabled(option: any, index: number): boolean {
-            if (typeof optionsDisabled.value === 'function') {
-                return optionsDisabled.value(option, index, options.value);
-            }
-            return !!optionsDisabled.value;
+            return !!optionDisabled.value?.(option, index, options.value);
         }
 
         function isOptionEffectivelyDisabled(option: any, index: number): boolean {

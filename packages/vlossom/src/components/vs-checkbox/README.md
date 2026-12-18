@@ -45,6 +45,26 @@ const selectedFruits = ref([]);
 </script>
 ```
 
+### Disabled Options
+
+Use `optionDisabled` to disable specific options.
+
+```html live
+<template>
+    <vs-checkbox-set
+        v-model="selectedFruits"
+        label="Fruits"
+        :options="['Apple', 'Banana', 'Cherry']"
+        :option-disabled="(option) => option === 'Banana'"
+    />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const selectedFruits = ref([]);
+</script>
+```
+
 ### With Validation
 
 ```html live
@@ -111,37 +131,38 @@ async function confirmChange(from, to) {
 
 ### VsCheckboxSet Props
 
-| Prop             | Type                                                  | Default   | Required | Description                                                                   |
-| ---------------- | ----------------------------------------------------- | --------- | -------- | ----------------------------------------------------------------------------- |
-| `colorScheme`    | `ColorScheme`                                         |           |          | Color scheme for the component                                                |
-| `styleSet`       | `string \| VsCheckboxSetStyleSet`                     |           |          | Custom style set                                                              |
-| `width`          | `string \| number \| Breakpoints`                     |           |          | Width of the component                                                        |
-| `grid`           | `string \| number \| Breakpoints`                     |           |          | Grid column span                                                              |
-| `beforeChange`   | `(from, to, optionValue) => Promise<boolean> \| null` | `null`    |          | Async hook called before value change                                         |
-| `disabled`       | `boolean`                                             | `false`   |          | Disables all checkboxes in the set                                            |
-| `hidden`         | `boolean`                                             | `false`   |          | Hides the component                                                           |
-| `id`             | `string`                                              | `''`      |          | HTML id attribute                                                             |
-| `label`          | `string`                                              | `''`      |          | Field label                                                                   |
-| `loading`        | `boolean`                                             | `false`   |          | Shows a skeleton instead of checkboxes                                        |
-| `max`            | `number \| null`                                      | `null`    |          | Maximum number of selectable items                                            |
-| `messages`       | `Message[]`                                           | `[]`      |          | Validation messages                                                           |
-| `min`            | `number \| null`                                      | `null`    |          | Minimum number of selectable items                                            |
-| `modelValue`     | `any[]`                                               | `[]`      |          | v-model binding (array of selected values)                                    |
-| `name`           | `string`                                              | `''`      |          | HTML name attribute                                                           |
-| `noDefaultRules` | `boolean`                                             | `false`   |          | Disables default validation rules                                             |
-| `noLabel`        | `boolean`                                             | `false`   |          | Hides the label                                                               |
-| `noMessages`     | `boolean`                                             | `false`   |          | Hides validation messages                                                     |
-| `options`        | `any[]`                                               | `[]`      |          | Array of options to display as checkboxes                                     |
-| `optionLabel`    | `string`                                              | `'label'` |          | Key to use as the label for each option                                       |
-| `optionValue`    | `string`                                              | `'value'` |          | Key to use as the value for each option                                       |
-| `readonly`       | `boolean`                                             | `false`   |          | Makes all checkboxes read-only                                                |
-| `required`       | `boolean`                                             | `false`   |          | Marks field as required                                                       |
-| `rules`          | `Rule[]`                                              | `[]`      |          | Custom validation rules                                                       |
-| `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                | `'md'`    |          | Size propagated to each `VsCheckbox`                                          |
-| `state`          | `UIState`                                             | `'idle'`  |          | Validation state                                                              |
-| `vertical`       | `boolean`                                             | `false`   |          | Arranges checkboxes vertically                                                |
-| `changed`        | `boolean`                                             | `false`   |          | Read-only `v-model:changed` (output only). Externally set values are ignored. |
-| `valid`          | `boolean`                                             | `false`   |          | Read-only `v-model:valid` (output only). Externally set values are ignored.   |
+| Prop             | Type                                                                | Default   | Required | Description                                                                   |
+| ---------------- | ------------------------------------------------------------------- | --------- | -------- | ----------------------------------------------------------------------------- |
+| `colorScheme`    | `ColorScheme`                                                       |           |          | Color scheme for the component                                                |
+| `styleSet`       | `string \| VsCheckboxSetStyleSet`                                   |           |          | Custom style set                                                              |
+| `width`          | `string \| number \| Breakpoints`                                   |           |          | Width of the component                                                        |
+| `grid`           | `string \| number \| Breakpoints`                                   |           |          | Grid column span                                                              |
+| `beforeChange`   | `(from, to, optionValue) => Promise<boolean> \| null`               | `null`    |          | Async hook called before value change                                         |
+| `disabled`       | `boolean`                                                           | `false`   |          | Disables all checkboxes in the set                                            |
+| `hidden`         | `boolean`                                                           | `false`   |          | Hides the component                                                           |
+| `id`             | `string`                                                            | `''`      |          | HTML id attribute                                                             |
+| `label`          | `string`                                                            | `''`      |          | Field label                                                                   |
+| `loading`        | `boolean`                                                           | `false`   |          | Shows a skeleton instead of checkboxes                                        |
+| `max`            | `number \| null`                                                    | `null`    |          | Maximum number of selectable items                                            |
+| `messages`       | `Message[]`                                                         | `[]`      |          | Validation messages                                                           |
+| `min`            | `number \| null`                                                    | `null`    |          | Minimum number of selectable items                                            |
+| `modelValue`     | `any[]`                                                             | `[]`      |          | v-model binding (array of selected values)                                    |
+| `name`           | `string`                                                            | `''`      |          | HTML name attribute                                                           |
+| `noDefaultRules` | `boolean`                                                           | `false`   |          | Disables default validation rules                                             |
+| `noLabel`        | `boolean`                                                           | `false`   |          | Hides the label                                                               |
+| `noMessages`     | `boolean`                                                           | `false`   |          | Hides validation messages                                                     |
+| `options`        | `any[]`                                                             | `[]`      |          | Array of options to display as checkboxes                                     |
+| `optionDisabled` | `((option: any, index: number, options: any[]) => boolean) \| null` | `null`    |          | Function that returns whether each option is disabled                         |
+| `optionLabel`    | `string`                                                            | `'label'` |          | Key to use as the label for each option                                       |
+| `optionValue`    | `string`                                                            | `'value'` |          | Key to use as the value for each option                                       |
+| `readonly`       | `boolean`                                                           | `false`   |          | Makes all checkboxes read-only                                                |
+| `required`       | `boolean`                                                           | `false`   |          | Marks field as required                                                       |
+| `rules`          | `Rule[]`                                                            | `[]`      |          | Custom validation rules                                                       |
+| `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                              | `'md'`    |          | Size propagated to each `VsCheckbox`                                          |
+| `state`          | `UIState`                                                           | `'idle'`  |          | Validation state                                                              |
+| `vertical`       | `boolean`                                                           | `false`   |          | Arranges checkboxes vertically                                                |
+| `changed`        | `boolean`                                                           | `false`   |          | Read-only `v-model:changed` (output only). Externally set values are ignored. |
+| `valid`          | `boolean`                                                           | `false`   |          | Read-only `v-model:valid` (output only). Externally set values are ignored.   |
 
 ## Types
 

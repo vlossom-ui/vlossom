@@ -247,10 +247,6 @@ export default defineComponent({
         multiple: { type: Boolean, default: false },
         noClear: { type: Boolean, default: false },
         noVirtual: { type: Boolean, default: false },
-        optionsDisabled: {
-            type: [Boolean, Function] as PropType<boolean | ((option: any, index: number, options: any[]) => boolean)>,
-            default: false,
-        },
         selectAll: { type: Boolean, default: false },
         size: { type: String as PropType<Size>, default: 'md' },
 
@@ -277,7 +273,7 @@ export default defineComponent({
             options,
             optionLabel,
             optionValue,
-            optionsDisabled,
+            optionDisabled,
             modelValue,
             id,
             readonly,
@@ -332,7 +328,7 @@ export default defineComponent({
             baseStyleSet,
         );
 
-        const { computedOptions } = useOptionList(options, optionLabel, optionValue, optionsDisabled);
+        const { computedOptions } = useOptionList(options, optionLabel, optionValue, optionDisabled);
 
         const { isUsingSearch, searchProps, extraKeys } = useSelectSearch(search);
 

@@ -129,6 +129,15 @@ export const Disabled: Story = {
     },
 };
 
+export const OptionDisabled: Story = {
+    args: {
+        label: 'Option Disabled Radio Set',
+        options: ['Option 1', 'Option 2', 'Option 3'],
+        optionDisabled: (option: string) => option === 'Option 2',
+        modelValue: null,
+    },
+};
+
 export const Loading: Story = {
     args: {
         label: 'Loading Radio Set',
