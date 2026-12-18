@@ -241,6 +241,58 @@ describe('Vlossom class', () => {
             // then
             expect(vlossom.theme).toBe('light');
         });
+
+        it('theme 옵션을 light로 지정하면 시스템이 dark 모드여도 light 테마를 사용한다', () => {
+            // given
+            localStorage.getItem = vi.fn().mockReturnValue(null);
+            window.matchMedia = vi.fn().mockImplementation(() => ({ matches: true }));
+
+            // when
+            vlossom = new Vlossom({ ...createDefaultOptions(), theme: 'light' });
+
+            // then
+            expect(vlossom.theme).toBe('light');
+        });
+
+        it('초기 테마를 정할 때는 저장하지 않는다', () => {
+            // given
+            localStorage.getItem = vi.fn().mockReturnValue(null);
+            localStorage.setItem = vi.fn();
+
+            // when
+            vlossom = new Vlossom({ ...createDefaultOptions(), theme: 'dark' });
+
+            // then
+            expect(localStorage.setItem).not.toHaveBeenCalled();
+        });
+
+        it('저장값과 옵션이 없으면 OS 테마 변경을 따라가고, 테마를 직접 바꾸면 더 이상 따라가지 않는다', () => {
+            // given
+            const storage: Record<string, string> = {};
+            localStorage.getItem = vi.fn().mockImplementation((key: string) => storage[key] ?? null);
+            localStorage.setItem = vi.fn().mockImplementation((key: string, value: string) => {
+                storage[key] = value;
+            });
+            let onSystemChange: (event: { matches: boolean }) => void = () => {};
+            window.matchMedia = vi.fn().mockImplementation(() => ({
+                matches: false,
+                addEventListener: (_: string, listener: typeof onSystemChange) => {
+                    onSystemChange = listener;
+                },
+            }));
+            vlossom = new Vlossom(createDefaultOptions());
+
+            // when
+            onSystemChange({ matches: true });
+            const followed = vlossom.theme;
+            vlossom.theme = 'light';
+            onSystemChange({ matches: true });
+
+            // then
+            expect(followed).toBe('dark');
+            expect(vlossom.theme).toBe('light');
+            expect(storage[THEME_KEY]).toBe('light');
+        });
     });
 
     describe('messages 옵션', () => {
