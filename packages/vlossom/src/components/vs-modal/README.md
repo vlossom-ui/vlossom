@@ -10,7 +10,7 @@ A modal dialog component that renders content in an overlay layer via the Vlosso
 
 - Opens and closes a modal dialog controlled by a `v-model` boolean.
 - Content is teleported to a configurable container element (default: `body`).
-- Supports dimmed overlay background, focus locking, ESC key close, and dim click close.
+- Supports dimmed overlay background, focus locking, ESC key close, dim click close, and browser back close.
 - Optionally locks page scroll, or a specific scroll container by CSS selector, via `scroll-lock`.
 - Can be moved by dragging a grip handle at the top center with `draggable`.
 - Configurable width via predefined size keywords (`xs`, `sm`, `md`, `lg`, `xl`) or custom values; height fits the content unless specified explicitly.
@@ -166,6 +166,21 @@ const isOpen = ref(false);
 </script>
 ```
 
+### Back Close
+
+Set `back-close` to `true` to close the modal with the browser back button when it is the topmost modal.
+
+```html live
+<template>
+    <vs-button @click="isOpen = true">Open Modal</vs-button>
+
+    <vs-modal v-model="isOpen" :dimmed="true" :back-close="true">
+        <div>Press the browser back button to close this modal.</div>
+        <vs-button @click="isOpen = false">Close</vs-button>
+    </vs-modal>
+</template>
+```
+
 ## Props
 
 | Prop          | Type                                                                                                  | Default  | Required | Description                                                                                                |
@@ -174,6 +189,7 @@ const isOpen = ref(false);
 | `styleSet`    | `string \| VsModalNodeStyleSet`                                                                       | -        | -        | Custom style set for the modal node.                                                                       |
 | `modelValue`  | `boolean`                                                                                             | `false`  | -        | Controls the visibility of the modal (v-model).                                                            |
 | `beforeClose` | `() => Promise<boolean> \| boolean`                                                                   | -        | -        | Hook invoked before the modal closes. Resolve `false` to abort the close. Bypassed by `$vs.modal.clear()`. |
+| `backClose`   | `boolean`                                                                                             | `false`  | -        | Closes the modal when the browser back button is pressed while it is the topmost modal.                    |
 | `container`   | `string`                                                                                              | `'body'` | -        | CSS selector of the element to teleport the modal into.                                                    |
 | `draggable`   | `boolean`                                                                                             | `false`  | -        | Shows a grip handle at the top center that moves the modal within its container when dragged.              |
 | `escClose`    | `boolean`                                                                                             | `false`  | -        | Closes the modal when the ESC key is pressed.                                                              |
@@ -259,3 +275,5 @@ Set padding through `$content` rather than the root style set. The default paddi
 With `draggable`, the handle takes its own row above the content area, and the content area's top padding is removed by default. The handle is for mouse and touch only and is not focusable. The dragged position resets each time the modal opens.
 
 A modal with a `size` is a query container, so [breakpoints](../vs-responsive/README.md#breakpoints) inside it follow the modal width. A modal without `size`, or with a content-based width such as `auto` or `fit-content`, is sized by its content and is not a query container.
+
+`backClose` uses `history.pushState` to close the modal on browser back navigation (`popstate`). If your router resets scroll position even on same-URL `popstate` events (for example, a Vue Router `scrollBehavior` returning `savedPosition ?? { top: 0 }`), closing the modal may move the page scroll. To preserve the scroll position in Vue Router, return `false` for same-URL navigation in `scrollBehavior` (such as `if (to.fullPath === from.fullPath) return false`).
