@@ -41,7 +41,7 @@
                     :before-change
                     :style-set="checkboxStyleSet"
                     :check-label="getOptionLabel(option)"
-                    :disabled="computedDisabled"
+                    :disabled="computedDisabled || !!optionDisabled?.(option, index, options)"
                     :readonly="computedReadonly"
                     :id="`${computedId}-${index}`"
                     :state="computedState"

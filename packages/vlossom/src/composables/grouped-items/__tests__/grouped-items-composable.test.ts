@@ -5,7 +5,7 @@ import { useOptionList } from '@/composables/option-list/option-list-composable'
 import { useGroupedItems } from './../grouped-items-composable';
 
 function createOptionItems(rawItems: any[]): OptionItem[] {
-    const { computedOptions } = useOptionList(ref(rawItems), ref('name'), ref('id'), ref(false));
+    const { computedOptions } = useOptionList(ref(rawItems), ref('name'), ref('id'));
     return computedOptions.value;
 }
 

@@ -42,7 +42,7 @@
                     :radio-value="getOptionValue(option)"
                     :radio-label="getOptionLabel(option)"
                     :style-set="componentStyleSet.$radio"
-                    :disabled="computedDisabled"
+                    :disabled="computedDisabled || !!optionDisabled?.(option, index, options)"
                     :readonly="computedReadonly"
                     :state="computedState"
                     :name="resolvedName"

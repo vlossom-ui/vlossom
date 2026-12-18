@@ -11,7 +11,7 @@
 - 한 컴포넌트에서 단일 선택과 다중 선택(`multiple`)을 지원
 - 선택한 옵션에 나타나는 선택 애니메이션
 - 선택한 옵션을 다시 눌러 단일 선택을 해제하는 `allowEmpty`
-- `optionsDisabled`로 옵션별 비활성화
+- `optionDisabled`로 옵션별 비활성화
 - `required`, `min`, `max`, 커스텀 규칙을 쓰는 내장 유효성 검사와 `VsForm` 지원
 
 ## Basic Usage
@@ -59,7 +59,7 @@ const filter = ref(null);
 
 ### 비활성화된 옵션
 
-`optionsDisabled`로 모든 옵션이나 특정 옵션을 비활성화합니다. 키보드 이동은 비활성화된 옵션을 건너뜁니다.
+`optionDisabled`로 특정 옵션을 비활성화합니다. 키보드 이동은 비활성화된 옵션을 건너뜁니다.
 
 ```html live
 <template>
@@ -69,7 +69,7 @@ const filter = ref(null);
         :options="plans"
         option-label="label"
         option-value="value"
-        :options-disabled="(option) => option.soldOut"
+        :option-disabled="(option) => option.soldOut"
     />
 </template>
 
@@ -201,42 +201,42 @@ const aligns = [
 
 ## Props
 
-| Prop              | Type                                                                   | Default                   | Required | Description                                                                  |
-| ----------------- | ---------------------------------------------------------------------- | ------------------------- | -------- | ---------------------------------------------------------------------------- |
-| `colorScheme`     | `ColorScheme`                                                          |                           |          | 컴포넌트 색상 테마                                                           |
-| `styleSet`        | `string \| VsSelectButtonStyleSet`                                     |                           |          | 커스텀 스타일 설정                                                           |
-| `width`           | `string \| number \| Breakpoints`                                      |                           |          | 컴포넌트 너비. 설정하면 옵션이 너비를 같게 나눔                              |
-| `grid`            | `string \| number \| Breakpoints`                                      |                           |          | 그리드 컬럼 span                                                             |
-| `allowEmpty`      | `boolean`                                                              | `false`                   |          | 단일 선택에서 선택한 옵션을 클릭하면 값을 해제                               |
-| `beforeChange`    | `(from, to, optionValue) => Promise<boolean> \| null`                  | `null`                    |          | 값 변경 전에 호출되는 비동기 훅                                              |
-| `disabled`        | `boolean`                                                              | `false`                   |          | 모든 옵션을 비활성화                                                         |
-| `hidden`          | `boolean`                                                              | `false`                   |          | 컴포넌트를 숨김                                                              |
-| `id`              | `string`                                                               | `''`                      |          | HTML id 속성                                                                 |
-| `label`           | `string`                                                               | `''`                      |          | 필드 라벨                                                                    |
-| `loading`         | `boolean`                                                              | `false`                   |          | 옵션 대신 옵션 개수만큼 skeleton pill을 표시                                 |
-| `max`             | `number \| string`                                                     | `Number.MAX_SAFE_INTEGER` |          | 선택할 수 있는 최대 옵션 수. 다중 선택에서만 동작. 도달하면 선택되지 않은 옵션을 비활성화         |
-| `messages`        | `Message[]`                                                            | `[]`                      |          | 유효성 검사 메시지                                                           |
-| `min`             | `number \| string`                                                     | `0`                       |          | 선택해야 하는 최소 옵션 수. 다중 선택에서만 동작                             |
-| `modelValue`      | `any`                                                                  | `null`                    |          | v-model 값. 단일 선택에서는 옵션 값 하나, `multiple`에서는 옵션 값의 배열    |
-| `multiple`        | `boolean`                                                              | `false`                   |          | 다중 선택을 켬                                                               |
-| `name`            | `string`                                                               | `''`                      |          | 설정하면 선택한 값마다 이 name의 hidden input을 그려 native form 전송에 포함 |
-| `noDefaultRules`  | `boolean`                                                              | `false`                   |          | 기본 유효성 검사 규칙을 끔                                                   |
-| `noLabel`         | `boolean`                                                              | `false`                   |          | 라벨을 숨김                                                                  |
-| `noMessages`      | `boolean`                                                              | `false`                   |          | 유효성 검사 메시지를 숨김                                                    |
-| `options`         | `any[]`                                                                | `[]`                      |          | 버튼으로 표시할 옵션 배열                                                    |
-| `optionLabel`     | `string`                                                               | `''`                      |          | 객체 옵션에서 라벨로 쓸 키                                                   |
-| `optionValue`     | `string`                                                               | `''`                      |          | 객체 옵션에서 값으로 쓸 키                                                   |
-| `optionsDisabled` | `boolean \| ((option: any, index: number, options: any[]) => boolean)` | `false`                   |          | 모든 옵션이나 특정 옵션을 비활성화                                           |
-| `primary`         | `boolean`                                                              | `false`                   |          | 선택한 옵션을 primary 색으로 채움                                            |
-| `readonly`        | `boolean`                                                              | `false`                   |          | 값 변경을 막음. 옵션은 보통 모양을 유지                                      |
-| `required`        | `boolean`                                                              | `false`                   |          | 필수 입력으로 표시                                                           |
-| `responsive`      | `boolean`                                                              | `false`                   |          | 뷰포트가 768px보다 좁으면 쓸 수 있는 너비를 채움                             |
-| `rules`           | `Rule[]`                                                               | `[]`                      |          | 커스텀 유효성 검사 규칙                                                      |
-| `size`            | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                                 | `'md'`                    |          | 옵션의 높이, 패딩, 폰트 크기                                                 |
-| `state`           | `UIState`                                                              | `'idle'`                  |          | 유효성 검사 상태. 그룹 테두리가 상태 색을 표시                               |
-| `vertical`        | `boolean`                                                              | `false`                   |          | 옵션을 세로로 쌓음                                                           |
-| `changed`         | `boolean`                                                              | `false`                   |          | 읽기 전용 `v-model:changed` (출력 전용). 외부에서 설정한 값은 무시됩니다.    |
-| `valid`           | `boolean`                                                              | `false`                   |          | 읽기 전용 `v-model:valid` (출력 전용). 외부에서 설정한 값은 무시됩니다.      |
+| Prop             | Type                                                                | Default                   | Required | Description                                                                               |
+| ---------------- | ------------------------------------------------------------------- | ------------------------- | -------- | ----------------------------------------------------------------------------------------- |
+| `colorScheme`    | `ColorScheme`                                                       |                           |          | 컴포넌트 색상 테마                                                                        |
+| `styleSet`       | `string \| VsSelectButtonStyleSet`                                  |                           |          | 커스텀 스타일 설정                                                                        |
+| `width`          | `string \| number \| Breakpoints`                                   |                           |          | 컴포넌트 너비. 설정하면 옵션이 너비를 같게 나눔                                           |
+| `grid`           | `string \| number \| Breakpoints`                                   |                           |          | 그리드 컬럼 span                                                                          |
+| `allowEmpty`     | `boolean`                                                           | `false`                   |          | 단일 선택에서 선택한 옵션을 클릭하면 값을 해제                                            |
+| `beforeChange`   | `(from, to, optionValue) => Promise<boolean> \| null`               | `null`                    |          | 값 변경 전에 호출되는 비동기 훅                                                           |
+| `disabled`       | `boolean`                                                           | `false`                   |          | 모든 옵션을 비활성화                                                                      |
+| `hidden`         | `boolean`                                                           | `false`                   |          | 컴포넌트를 숨김                                                                           |
+| `id`             | `string`                                                            | `''`                      |          | HTML id 속성                                                                              |
+| `label`          | `string`                                                            | `''`                      |          | 필드 라벨                                                                                 |
+| `loading`        | `boolean`                                                           | `false`                   |          | 옵션 대신 옵션 개수만큼 skeleton pill을 표시                                              |
+| `max`            | `number \| string`                                                  | `Number.MAX_SAFE_INTEGER` |          | 선택할 수 있는 최대 옵션 수. 다중 선택에서만 동작. 도달하면 선택되지 않은 옵션을 비활성화 |
+| `messages`       | `Message[]`                                                         | `[]`                      |          | 유효성 검사 메시지                                                                        |
+| `min`            | `number \| string`                                                  | `0`                       |          | 선택해야 하는 최소 옵션 수. 다중 선택에서만 동작                                          |
+| `modelValue`     | `any`                                                               | `null`                    |          | v-model 값. 단일 선택에서는 옵션 값 하나, `multiple`에서는 옵션 값의 배열                 |
+| `multiple`       | `boolean`                                                           | `false`                   |          | 다중 선택을 켬                                                                            |
+| `name`           | `string`                                                            | `''`                      |          | 설정하면 선택한 값마다 이 name의 hidden input을 그려 native form 전송에 포함              |
+| `noDefaultRules` | `boolean`                                                           | `false`                   |          | 기본 유효성 검사 규칙을 끔                                                                |
+| `noLabel`        | `boolean`                                                           | `false`                   |          | 라벨을 숨김                                                                               |
+| `noMessages`     | `boolean`                                                           | `false`                   |          | 유효성 검사 메시지를 숨김                                                                 |
+| `options`        | `any[]`                                                             | `[]`                      |          | 버튼으로 표시할 옵션 배열                                                                 |
+| `optionDisabled` | `((option: any, index: number, options: any[]) => boolean) \| null` | `null`                    |          | 각 옵션의 비활성화 여부를 반환하는 함수                                                   |
+| `optionLabel`    | `string`                                                            | `''`                      |          | 객체 옵션에서 라벨로 쓸 키                                                                |
+| `optionValue`    | `string`                                                            | `''`                      |          | 객체 옵션에서 값으로 쓸 키                                                                |
+| `primary`        | `boolean`                                                           | `false`                   |          | 선택한 옵션을 primary 색으로 채움                                                         |
+| `readonly`       | `boolean`                                                           | `false`                   |          | 값 변경을 막음. 옵션은 보통 모양을 유지                                                   |
+| `required`       | `boolean`                                                           | `false`                   |          | 필수 입력으로 표시                                                                        |
+| `responsive`     | `boolean`                                                           | `false`                   |          | 뷰포트가 768px보다 좁으면 쓸 수 있는 너비를 채움                                          |
+| `rules`          | `Rule[]`                                                            | `[]`                      |          | 커스텀 유효성 검사 규칙                                                                   |
+| `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                              | `'md'`                    |          | 옵션의 높이, 패딩, 폰트 크기                                                              |
+| `state`          | `UIState`                                                           | `'idle'`                  |          | 유효성 검사 상태. 그룹 테두리가 상태 색을 표시                                            |
+| `vertical`       | `boolean`                                                           | `false`                   |          | 옵션을 세로로 쌓음                                                                        |
+| `changed`        | `boolean`                                                           | `false`                   |          | 읽기 전용 `v-model:changed` (출력 전용). 외부에서 설정한 값은 무시됩니다.                 |
+| `valid`          | `boolean`                                                           | `false`                   |          | 읽기 전용 `v-model:valid` (출력 전용). 외부에서 설정한 값은 무시됩니다.                   |
 
 ## Types
 

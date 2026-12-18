@@ -1,4 +1,4 @@
-import { computed, type Ref } from 'vue';
+import { computed, ref, type Ref } from 'vue';
 import { stringUtil } from '@/utils';
 import { useOptionLabelValue } from '@/composables/option-label-value/option-label-value-composable';
 
@@ -6,7 +6,7 @@ export function useOptionList(
     options: Ref<any[]>,
     optionLabel: Ref<string>,
     optionValue: Ref<string>,
-    disabled: Ref<boolean | ((option: any, index: number, options: any[]) => boolean)>,
+    optionDisabled: Ref<((option: any, index: number, options: any[]) => boolean) | null> = ref(null),
 ) {
     const { getOptionLabel, getOptionValue, getOptionKey } = useOptionLabelValue(optionLabel, optionValue);
 
@@ -27,10 +27,7 @@ export function useOptionList(
                 label,
                 value,
                 index,
-                disabled:
-                    typeof disabled.value === 'function'
-                        ? disabled.value(option, index, options.value)
-                        : disabled.value,
+                disabled: !!optionDisabled.value?.(option, index, options.value),
             };
         });
     });

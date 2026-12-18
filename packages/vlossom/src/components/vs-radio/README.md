@@ -45,6 +45,26 @@ const options = ['Apple', 'Banana', 'Cherry'];
 </script>
 ```
 
+### Disabled Options
+
+Use `optionDisabled` to disable specific options.
+
+```html live
+<template>
+    <vs-radio-set
+        v-model="selected"
+        label="Choose a fruit"
+        :options="['Apple', 'Banana', 'Cherry']"
+        :option-disabled="(option) => option === 'Banana'"
+    />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const selected = ref(null);
+</script>
+```
+
 ### Vertical Layout
 
 ```html live
@@ -129,6 +149,7 @@ async function confirmChange(from, to) {
 | `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                               | `'md'`   | -        | Size propagated to each `VsRadio`                                             |
 | `state`          | `'idle' \| 'info' \| 'success' \| 'warning' \| 'error'`              | `'idle'` | -        | Validation state                                                              |
 | `options`        | `any[]`                                                              | `[]`     | -        | Array of option values or objects                                             |
+| `optionDisabled` | `((option: any, index: number, options: any[]) => boolean) \| null`  | `null`   | -        | Function that returns whether each option is disabled                         |
 | `optionLabel`    | `string`                                                             | -        | -        | Key name for the label when options are objects                               |
 | `optionValue`    | `string`                                                             | -        | -        | Key name for the value when options are objects                               |
 | `beforeChange`   | `(from: any, to: any, optionValue: any) => Promise<boolean> \| null` | `null`   | -        | Async callback called before value changes                                    |

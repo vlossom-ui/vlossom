@@ -32,7 +32,7 @@ const options = ref([
     { name: 'Carrot', category: 'Vegetables' },
     { name: 'Banana', category: 'Fruits' },
 ]);
-const { computedOptions } = useOptionList(options, ref('name'), ref(''), ref(false));
+const { computedOptions } = useOptionList(options, ref('name'), ref(''));
 
 const groupBy = ref((option) => option.category);
 const groupOrder = ref(['Vegetables']);

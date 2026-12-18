@@ -45,6 +45,26 @@ const selectedFruits = ref([]);
 </script>
 ```
 
+### 비활성화된 옵션
+
+`optionDisabled`로 특정 옵션을 비활성화합니다.
+
+```html live
+<template>
+    <vs-checkbox-set
+        v-model="selectedFruits"
+        label="과일"
+        :options="['사과', '바나나', '체리']"
+        :option-disabled="(option) => option === '바나나'"
+    />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const selectedFruits = ref([]);
+</script>
+```
+
 ### 유효성 검사
 
 ```html live
@@ -111,37 +131,38 @@ async function confirmChange(from, to) {
 
 ### VsCheckboxSet Props
 
-| Prop             | Type                                                  | Default   | Required | Description                                                               |
-| ---------------- | ----------------------------------------------------- | --------- | -------- | ------------------------------------------------------------------------- |
-| `colorScheme`    | `ColorScheme`                                         |           |          | 컴포넌트 색상 테마                                                        |
-| `styleSet`       | `string \| VsCheckboxSetStyleSet`                     |           |          | 커스텀 스타일 세트                                                        |
-| `width`          | `string \| number \| Breakpoints`                     |           |          | 컴포넌트 너비                                                             |
-| `grid`           | `string \| number \| Breakpoints`                     |           |          | 그리드 컬럼 스팬                                                          |
-| `beforeChange`   | `(from, to, optionValue) => Promise<boolean> \| null` | `null`    |          | 값 변경 전 호출되는 비동기 훅                                             |
-| `disabled`       | `boolean`                                             | `false`   |          | 세트 내 모든 체크박스 비활성화                                            |
-| `hidden`         | `boolean`                                             | `false`   |          | 컴포넌트 숨김                                                             |
-| `id`             | `string`                                              | `''`      |          | HTML id 속성                                                              |
-| `label`          | `string`                                              | `''`      |          | 필드 라벨                                                                 |
-| `loading`        | `boolean`                                             | `false`   |          | 체크박스 대신 스켈레톤을 표시                                             |
-| `max`            | `number \| null`                                      | `null`    |          | 선택 가능한 최대 항목 수                                                  |
-| `messages`       | `Message[]`                                           | `[]`      |          | 유효성 검사 메시지                                                        |
-| `min`            | `number \| null`                                      | `null`    |          | 선택해야 하는 최소 항목 수                                                |
-| `modelValue`     | `any[]`                                               | `[]`      |          | v-model 바인딩 (선택된 값의 배열)                                         |
-| `name`           | `string`                                              | `''`      |          | HTML name 속성                                                            |
-| `noDefaultRules` | `boolean`                                             | `false`   |          | 기본 유효성 검사 규칙 비활성화                                            |
-| `noLabel`        | `boolean`                                             | `false`   |          | 라벨 숨김                                                                 |
-| `noMessages`     | `boolean`                                             | `false`   |          | 유효성 검사 메시지 숨김                                                   |
-| `options`        | `any[]`                                               | `[]`      |          | 체크박스로 표시할 옵션 배열                                               |
-| `optionLabel`    | `string`                                              | `'label'` |          | 각 옵션의 라벨로 사용할 키                                                |
-| `optionValue`    | `string`                                              | `'value'` |          | 각 옵션의 값으로 사용할 키                                                |
-| `readonly`       | `boolean`                                             | `false`   |          | 모든 체크박스를 읽기 전용으로 설정                                        |
-| `required`       | `boolean`                                             | `false`   |          | 필수 항목으로 표시                                                        |
-| `rules`          | `Rule[]`                                              | `[]`      |          | 커스텀 유효성 검사 규칙                                                   |
-| `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                | `'md'`    |          | 각 `VsCheckbox`로 전달되는 사이즈                                         |
-| `state`          | `UIState`                                             | `'idle'`  |          | 유효성 검사 상태                                                          |
-| `vertical`       | `boolean`                                             | `false`   |          | 체크박스를 수직으로 배치                                                  |
-| `changed`        | `boolean`                                             | `false`   |          | 읽기 전용 `v-model:changed` (출력 전용). 외부에서 설정한 값은 무시됩니다. |
-| `valid`          | `boolean`                                             | `false`   |          | 읽기 전용 `v-model:valid` (출력 전용). 외부에서 설정한 값은 무시됩니다.   |
+| Prop             | Type                                                                | Default   | Required | Description                                                               |
+| ---------------- | ------------------------------------------------------------------- | --------- | -------- | ------------------------------------------------------------------------- |
+| `colorScheme`    | `ColorScheme`                                                       |           |          | 컴포넌트 색상 테마                                                        |
+| `styleSet`       | `string \| VsCheckboxSetStyleSet`                                   |           |          | 커스텀 스타일 세트                                                        |
+| `width`          | `string \| number \| Breakpoints`                                   |           |          | 컴포넌트 너비                                                             |
+| `grid`           | `string \| number \| Breakpoints`                                   |           |          | 그리드 컬럼 스팬                                                          |
+| `beforeChange`   | `(from, to, optionValue) => Promise<boolean> \| null`               | `null`    |          | 값 변경 전 호출되는 비동기 훅                                             |
+| `disabled`       | `boolean`                                                           | `false`   |          | 세트 내 모든 체크박스 비활성화                                            |
+| `hidden`         | `boolean`                                                           | `false`   |          | 컴포넌트 숨김                                                             |
+| `id`             | `string`                                                            | `''`      |          | HTML id 속성                                                              |
+| `label`          | `string`                                                            | `''`      |          | 필드 라벨                                                                 |
+| `loading`        | `boolean`                                                           | `false`   |          | 체크박스 대신 스켈레톤을 표시                                             |
+| `max`            | `number \| null`                                                    | `null`    |          | 선택 가능한 최대 항목 수                                                  |
+| `messages`       | `Message[]`                                                         | `[]`      |          | 유효성 검사 메시지                                                        |
+| `min`            | `number \| null`                                                    | `null`    |          | 선택해야 하는 최소 항목 수                                                |
+| `modelValue`     | `any[]`                                                             | `[]`      |          | v-model 바인딩 (선택된 값의 배열)                                         |
+| `name`           | `string`                                                            | `''`      |          | HTML name 속성                                                            |
+| `noDefaultRules` | `boolean`                                                           | `false`   |          | 기본 유효성 검사 규칙 비활성화                                            |
+| `noLabel`        | `boolean`                                                           | `false`   |          | 라벨 숨김                                                                 |
+| `noMessages`     | `boolean`                                                           | `false`   |          | 유효성 검사 메시지 숨김                                                   |
+| `options`        | `any[]`                                                             | `[]`      |          | 체크박스로 표시할 옵션 배열                                               |
+| `optionDisabled` | `((option: any, index: number, options: any[]) => boolean) \| null` | `null`    |          | 각 옵션의 비활성화 여부를 반환하는 함수                                   |
+| `optionLabel`    | `string`                                                            | `'label'` |          | 각 옵션의 라벨로 사용할 키                                                |
+| `optionValue`    | `string`                                                            | `'value'` |          | 각 옵션의 값으로 사용할 키                                                |
+| `readonly`       | `boolean`                                                           | `false`   |          | 모든 체크박스를 읽기 전용으로 설정                                        |
+| `required`       | `boolean`                                                           | `false`   |          | 필수 항목으로 표시                                                        |
+| `rules`          | `Rule[]`                                                            | `[]`      |          | 커스텀 유효성 검사 규칙                                                   |
+| `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                              | `'md'`    |          | 각 `VsCheckbox`로 전달되는 사이즈                                         |
+| `state`          | `UIState`                                                           | `'idle'`  |          | 유효성 검사 상태                                                          |
+| `vertical`       | `boolean`                                                           | `false`   |          | 체크박스를 수직으로 배치                                                  |
+| `changed`        | `boolean`                                                           | `false`   |          | 읽기 전용 `v-model:changed` (출력 전용). 외부에서 설정한 값은 무시됩니다. |
+| `valid`          | `boolean`                                                           | `false`   |          | 읽기 전용 `v-model:valid` (출력 전용). 외부에서 설정한 값은 무시됩니다.   |
 
 ## Types
 

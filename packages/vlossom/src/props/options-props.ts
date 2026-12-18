@@ -3,6 +3,10 @@ import type { PropType } from 'vue';
 export function getOptionsProps() {
     return {
         options: { type: Array as PropType<any[]>, default: () => [] },
+        optionDisabled: {
+            type: Function as PropType<((option: any, index: number, options: any[]) => boolean) | null>,
+            default: null,
+        },
         optionLabel: { type: String, default: '' },
         optionValue: { type: String, default: '' },
     };

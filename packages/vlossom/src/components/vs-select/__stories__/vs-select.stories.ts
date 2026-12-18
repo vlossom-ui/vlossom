@@ -205,7 +205,7 @@ export const WithDisabledOptions: Story = {
         options: objectOptions,
         optionLabel: 'name',
         optionValue: 'id',
-        optionsDisabled: (option: any) => option.unavailable,
+        optionDisabled: (option: any) => option.unavailable,
         placeholder: 'Select a product',
         modelValue: null,
     },
