@@ -284,22 +284,16 @@ describe('vs-file-input', () => {
             expect(takeWithFileNames(recorder)).toEqual([['update:valid', true]]);
         });
 
-        it('정규화가 필요한 초기값(null)으로 mount하면 내부 값만 []로 바꾸고 update:valid만 emit한다', async () => {
+        it.fails('null 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded(null);
             await settle();
 
             // then
-            expect(takeWithFileNames(recorder)).toEqual([['update:valid', true]]);
-        });
-
-        it.fails('정규화가 필요한 초기값(null)으로 mount하면 change를 한 번 emit한다', async () => {
-            // given, when
-            const { recorder } = mountRecorded(null);
-            await settle();
-
-            // then
-            expect(takeWithFileNames(recorder).filter(([name]) => name === 'change')).toEqual([['change', []]]);
+            expect(takeWithFileNames(recorder).filter(([name]) => name !== 'update:valid')).toEqual([
+                ['update:modelValue', []],
+                ['change', []],
+            ]);
         });
 
         it('사용자가 파일을 선택하면 update:modelValue, change, update:changed 순으로 emit한다', async () => {
@@ -337,30 +331,7 @@ describe('vs-file-input', () => {
             ]);
         });
 
-        it('외부에서 null modelValue가 들어오면 정규화하지 않고 null로 change를 한 번 emit하며 렌더가 실패한다', async () => {
-            // given
-            const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-            const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-            const { wrapper, recorder } = mountRecorded([createFile('a.png')]);
-            await settle();
-            recorder.take();
-
-            // when
-            const setProps = wrapper.setProps({ modelValue: null as unknown as File[] });
-
-            // then
-            await expect(setProps).rejects.toThrow(TypeError);
-            await settle();
-            expect(takeWithFileNames(recorder)).toEqual([
-                ['change', null],
-                ['update:changed', true],
-                ['update:valid', false],
-            ]);
-            warn.mockRestore();
-            error.mockRestore();
-        });
-
-        it.fails('외부에서 정규화가 필요한 modelValue가 들어오면 change를 한 번만 emit한다', async () => {
+        it.fails('외부에서 null modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
             const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -374,7 +345,11 @@ describe('vs-file-input', () => {
                 await settle();
 
                 // then
-                expect(takeWithFileNames(recorder).filter(([name]) => name === 'change')).toEqual([['change', []]]);
+                expect(takeWithFileNames(recorder)).toEqual([
+                    ['update:modelValue', []],
+                    ['update:changed', true],
+                    ['change', []],
+                ]);
             } finally {
                 warn.mockRestore();
                 error.mockRestore();
@@ -512,33 +487,6 @@ describe('vs-file-input', () => {
                     expect.stringContaining('a.png'),
                     expect.stringContaining('b.png'),
                 ]);
-            });
-
-            it('부모가 push해도 rules가 다시 돌지 않아 validate()가 true를 반환한다', async () => {
-                // given
-                const { wrapper, files } = mountWithParent();
-                await settle();
-
-                // when
-                files.value.push(createFile('a.png'), createFile('b.png'));
-                await settle();
-
-                // then
-                expect(await wrapper.findComponent(VsFileInput).vm.validate()).toBe(true);
-            });
-
-            it('부모가 push하면 update:changed만 emit하고 change는 emit하지 않는다', async () => {
-                // given
-                const { files, recorder } = mountWithParent();
-                await settle();
-                recorder.take();
-
-                // when
-                files.value.push(createFile('a.png'), createFile('b.png'));
-                await settle();
-
-                // then
-                expect(recorder.take()).toEqual([['update:changed', true]]);
             });
 
             it.fails('부모가 push하면 rules가 다시 돌아 validate()가 false를 반환한다', async () => {

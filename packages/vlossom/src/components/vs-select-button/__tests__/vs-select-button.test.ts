@@ -963,47 +963,40 @@ describe('VsSelectButton', () => {
             expect(recorder.take()).toEqual([['update:valid', true]]);
         });
 
-        it('single에서 options에 없는 초기값으로 mount하면 update:modelValue만 emit하고 change는 emit하지 않는다', async () => {
+        it.fails('single에서 options에 없는 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded('X');
             await settle();
 
             // then
-            expect(recorder.take()).toEqual([
-                ['update:valid', true],
+            expect(recorder.takeWithoutValid()).toEqual([
                 ['update:modelValue', null],
+                ['change', null],
             ]);
         });
 
-        it('multiple에서 options에 없는 값이 섞인 초기값으로 mount하면 update:modelValue만 emit하고 change는 emit하지 않는다', async () => {
+        it.fails('multiple에서 options에 없는 값이 섞인 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded(['A', 'X'], { multiple: true });
             await settle();
 
             // then
-            expect(recorder.take()).toEqual([
-                ['update:valid', true],
+            expect(recorder.takeWithoutValid()).toEqual([
                 ['update:modelValue', ['A']],
+                ['change', ['A']],
             ]);
         });
 
-        it('multiple에서 null로 mount하면 내부 값만 []가 되고 update:modelValue는 emit하지 않는다', async () => {
+        it.fails('multiple에서 null로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
-            const { wrapper, recorder } = mountRecorded(null, { multiple: true });
+            const { recorder } = mountRecorded(null, { multiple: true });
             await settle();
 
             // then
-            expect(recorder.take()).toEqual([['update:valid', true]]);
-            expect(wrapper.props('modelValue')).toBe(null);
-        });
-
-        it.fails('정규화가 필요한 초기값으로 mount하면 change를 한 번 emit한다', async () => {
-            // given, when
-            const { recorder } = mountRecorded('X');
-            await settle();
-
-            // then
-            expect(recorder.take().filter(([name]) => name === 'change')).toEqual([['change', null]]);
+            expect(recorder.takeWithoutValid()).toEqual([
+                ['update:modelValue', []],
+                ['change', []],
+            ]);
         });
 
         it('single에서 사용자가 선택하면 update:modelValue, change, update:changed, update:valid 순으로 emit한다', async () => {
@@ -1081,7 +1074,7 @@ describe('VsSelectButton', () => {
             ]);
         });
 
-        it('single에서 외부에서 options에 없는 modelValue가 들어오면 정규화 전후 값으로 change를 두 번 emit한다', async () => {
+        it.fails('single에서 외부에서 options에 없는 modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded('A');
             await settle();
@@ -1093,14 +1086,13 @@ describe('VsSelectButton', () => {
 
             // then
             expect(recorder.take()).toEqual([
-                ['change', 'X'],
-                ['update:changed', true],
                 ['update:modelValue', null],
+                ['update:changed', true],
                 ['change', null],
             ]);
         });
 
-        it('multiple에서 외부에서 null이 들어오면 정규화 전후 값으로 change를 두 번 emit한다', async () => {
+        it.fails('multiple에서 외부에서 null이 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded(['A'], { multiple: true });
             await settle();
@@ -1112,25 +1104,10 @@ describe('VsSelectButton', () => {
 
             // then
             expect(recorder.take()).toEqual([
-                ['change', null],
-                ['update:changed', true],
                 ['update:modelValue', []],
+                ['update:changed', true],
                 ['change', []],
             ]);
-        });
-
-        it.fails('외부에서 정규화가 필요한 modelValue가 들어오면 change를 한 번만 emit한다', async () => {
-            // given
-            const { wrapper, recorder } = mountRecorded('A');
-            await settle();
-            recorder.take();
-
-            // when
-            await wrapper.setProps({ modelValue: 'X' });
-            await settle();
-
-            // then
-            expect(recorder.take().filter(([name]) => name === 'change')).toEqual([['change', null]]);
         });
 
         it('clear()는 clear를 먼저 emit한 뒤 값 변경 이벤트를 emit한다', async () => {

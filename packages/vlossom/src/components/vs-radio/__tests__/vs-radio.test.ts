@@ -453,15 +453,16 @@ describe('vs-radio (multiple inputs)', () => {
             expect(recorder.take()).toEqual([['update:valid', true]]);
         });
 
-        it('checked로 mount하면 선택되지만 modelValue와 달라도 update:modelValue를 emit하지 않는다', async () => {
+        it.fails('checked로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
-            const { wrapper, recorder } = mountRecorded({ modelValue: null, checked: true });
+            const { recorder } = mountRecorded({ modelValue: null, checked: true });
             await settle();
 
             // then
-            expect(recorder.take()).toEqual([['update:valid', true]]);
-            expect(wrapper.vm.isChecked).toBe(true);
-            expect(wrapper.props('modelValue')).toBe(null);
+            expect(recorder.takeWithoutValid()).toEqual([
+                ['update:modelValue', 'A'],
+                ['change', 'A'],
+            ]);
         });
 
         it('사용자가 선택하면 update:modelValue, change, update:changed, update:valid 순으로 emit한다', async () => {

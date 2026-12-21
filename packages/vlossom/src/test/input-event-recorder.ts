@@ -28,7 +28,12 @@ export function createEventRecorder(onModelValue?: (value: unknown) => unknown) 
         return events.splice(0);
     }
 
-    return { events, listeners, take };
+    // mount 시 update:valid와 init 이벤트의 상대 순서는 #981에서 정하지 않았다
+    function takeWithoutValid(): RecordedEvent[] {
+        return take().filter(([name]) => name !== 'update:valid');
+    }
+
+    return { events, listeners, take, takeWithoutValid };
 }
 
 // useInput은 watcher, onMounted 안의 nextTick, async rule이 섞여 있어 한 번의 nextTick으로는 끝나지 않는다

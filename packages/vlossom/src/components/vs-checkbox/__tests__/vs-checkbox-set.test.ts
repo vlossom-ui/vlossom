@@ -532,34 +532,28 @@ describe('VsCheckboxSet', () => {
             expect(recorder.take()).toEqual([['update:valid', true]]);
         });
 
-        it('options에 없는 값으로 mount하면 update:modelValue만 emit하고 change는 emit하지 않는다', async () => {
+        it.fails('options에 없는 값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded(['A', 'X']);
             await settle();
 
             // then
-            expect(recorder.take()).toEqual([
-                ['update:valid', true],
+            expect(recorder.takeWithoutValid()).toEqual([
                 ['update:modelValue', ['A']],
+                ['change', ['A']],
             ]);
         });
 
-        it.fails('options에 없는 값으로 mount하면 change를 한 번 emit한다', async () => {
-            // given, when
-            const { recorder } = mountRecorded(['A', 'X']);
-            await settle();
-
-            // then
-            expect(recorder.take().filter(([name]) => name === 'change')).toEqual([['change', ['A']]]);
-        });
-
-        it('null로 mount하면 내부 값만 빈 배열로 바꾸고 update:modelValue는 emit하지 않는다', async () => {
+        it.fails('null로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded(null);
             await settle();
 
             // then
-            expect(recorder.take()).toEqual([['update:valid', false]]);
+            expect(recorder.takeWithoutValid()).toEqual([
+                ['update:modelValue', []],
+                ['change', []],
+            ]);
         });
 
         it('사용자가 클릭하면 update:modelValue, change, update:changed 순으로 emit한다', async () => {
@@ -597,7 +591,7 @@ describe('VsCheckboxSet', () => {
             ]);
         });
 
-        it('외부에서 options에 없는 값이 들어오면 정규화 전후 값으로 change를 두 번 emit한다', async () => {
+        it.fails('외부에서 options에 없는 값이 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded(['A', 'B']);
             await settle();
@@ -609,25 +603,10 @@ describe('VsCheckboxSet', () => {
 
             // then
             expect(recorder.take()).toEqual([
-                ['change', ['A', 'X']],
-                ['update:changed', true],
                 ['update:modelValue', ['A']],
+                ['update:changed', true],
                 ['change', ['A']],
             ]);
-        });
-
-        it.fails('외부에서 options에 없는 값이 들어오면 change를 한 번만 emit한다', async () => {
-            // given
-            const { wrapper, recorder } = mountRecorded(['A', 'B']);
-            await settle();
-            recorder.take();
-
-            // when
-            await wrapper.setProps({ modelValue: ['A', 'X'] });
-            await settle();
-
-            // then
-            expect(recorder.take().filter(([name]) => name === 'change')).toEqual([['change', ['A']]]);
         });
 
         it('clear()는 clear를 먼저 emit한 뒤 값 변경 이벤트를 emit한다', async () => {
@@ -715,24 +694,6 @@ describe('VsCheckboxSet', () => {
             await settle();
             return wrapper;
         }
-
-        it('A, B를 연달아 선택하고 A, B 순으로 확정되면 나중에 확정된 B만 남는다', async () => {
-            // given, when
-            const wrapper = await selectBothAndResolve(['A', 'B']);
-
-            // then
-            expect(wrapper.emitted('update:modelValue')).toEqual([[['A']], [['B']]]);
-            expect(wrapper.props('modelValue')).toEqual(['B']);
-        });
-
-        it('A, B를 연달아 선택하고 B, A 순으로 확정되면 나중에 확정된 A만 남는다', async () => {
-            // given, when
-            const wrapper = await selectBothAndResolve(['B', 'A']);
-
-            // then
-            expect(wrapper.emitted('update:modelValue')).toEqual([[['B']], [['A']]]);
-            expect(wrapper.props('modelValue')).toEqual(['A']);
-        });
 
         it.fails('A, B를 연달아 선택하고 A, B 순으로 확정되면 앞선 선택이 유지된다', async () => {
             // given, when

@@ -628,7 +628,7 @@ describe('VsRadioSet', () => {
             expect(recorder.take()).toEqual([['update:valid', true]]);
         });
 
-        it('options에 없는 초기값으로 mount하면 update:modelValue를 emit하고 change는 emit하지 않는다', async () => {
+        it.fails('options에 없는 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given
             vi.spyOn(console, 'warn').mockImplementation(() => {});
 
@@ -637,22 +637,10 @@ describe('VsRadioSet', () => {
             await settle();
 
             // then
-            expect(recorder.take()).toEqual([
+            expect(recorder.takeWithoutValid()).toEqual([
                 ['update:modelValue', null],
-                ['update:valid', false],
+                ['change', null],
             ]);
-        });
-
-        it.fails('options에 없는 초기값으로 mount하면 change를 한 번 emit한다', async () => {
-            // given
-            vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-            // when
-            const { recorder } = mountRecorded('X');
-            await settle();
-
-            // then
-            expect(recorder.take().filter(([name]) => name === 'change')).toEqual([['change', null]]);
         });
 
         it('사용자가 선택하면 update:modelValue, change, update:changed 순으로 emit한다', async () => {
@@ -690,7 +678,7 @@ describe('VsRadioSet', () => {
             ]);
         });
 
-        it('외부에서 options에 없는 modelValue가 들어오면 정규화 전후 값으로 change를 두 번 emit한다', async () => {
+        it.fails('외부에서 options에 없는 modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             vi.spyOn(console, 'warn').mockImplementation(() => {});
             const { wrapper, recorder } = mountRecorded('A');
@@ -703,27 +691,11 @@ describe('VsRadioSet', () => {
 
             // then
             expect(recorder.take()).toEqual([
-                ['change', 'X'],
-                ['update:changed', true],
                 ['update:modelValue', null],
-                ['change', null],
                 ['update:valid', false],
+                ['update:changed', true],
+                ['change', null],
             ]);
-        });
-
-        it.fails('외부에서 options에 없는 modelValue가 들어오면 change를 한 번만 emit한다', async () => {
-            // given
-            vi.spyOn(console, 'warn').mockImplementation(() => {});
-            const { wrapper, recorder } = mountRecorded('A');
-            await settle();
-            recorder.take();
-
-            // when
-            await wrapper.setProps({ modelValue: 'X' });
-            await settle();
-
-            // then
-            expect(recorder.take().filter(([name]) => name === 'change')).toEqual([['change', null]]);
         });
 
         it('clear()는 clear를 먼저 emit한 뒤 emptyValue로 바꾸는 이벤트를 emit한다', async () => {

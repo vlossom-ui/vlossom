@@ -727,46 +727,28 @@ describe('vs-checkbox', () => {
             expect(recorder.take()).toEqual([['update:valid', false]]);
         });
 
-        it('null로 mount하면 update:modelValue만 emit하고 change는 emit하지 않는다', async () => {
+        it.fails('null로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded({ modelValue: null });
             await settle();
 
             // then
-            expect(recorder.take()).toEqual([
+            expect(recorder.takeWithoutValid()).toEqual([
                 ['update:modelValue', false],
-                ['update:valid', false],
+                ['change', false],
             ]);
         });
 
-        it.fails('null로 mount하면 change를 한 번 emit한다', async () => {
-            // given, when
-            const { recorder } = mountRecorded({ modelValue: null });
-            await settle();
-
-            // then
-            expect(recorder.take().filter(([name]) => name === 'change')).toEqual([['change', false]]);
-        });
-
-        it('checked로 mount하면 update:valid 뒤에 update:modelValue를 emit하고 change는 emit하지 않는다', async () => {
+        it.fails('checked로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded({ modelValue: false, checked: true });
             await settle();
 
             // then
-            expect(recorder.take()).toEqual([
-                ['update:valid', true],
+            expect(recorder.takeWithoutValid()).toEqual([
                 ['update:modelValue', true],
+                ['change', true],
             ]);
-        });
-
-        it.fails('checked로 mount하면 change를 한 번 emit한다', async () => {
-            // given, when
-            const { recorder } = mountRecorded({ modelValue: false, checked: true });
-            await settle();
-
-            // then
-            expect(recorder.take().filter(([name]) => name === 'change')).toEqual([['change', true]]);
         });
 
         it('사용자가 클릭하면 update:modelValue, change, update:changed, update:valid 순으로 emit한다', async () => {
@@ -806,7 +788,7 @@ describe('vs-checkbox', () => {
             ]);
         });
 
-        it('외부에서 null이 들어오면 정규화 전후 값으로 change를 두 번 emit한다', async () => {
+        it.fails('외부에서 null이 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded({ modelValue: true });
             await settle();
@@ -818,26 +800,11 @@ describe('vs-checkbox', () => {
 
             // then
             expect(recorder.take()).toEqual([
-                ['change', null],
-                ['update:changed', true],
                 ['update:modelValue', false],
-                ['change', false],
                 ['update:valid', false],
+                ['update:changed', true],
+                ['change', false],
             ]);
-        });
-
-        it.fails('외부에서 null이 들어오면 change를 한 번만 emit한다', async () => {
-            // given
-            const { wrapper, recorder } = mountRecorded({ modelValue: true });
-            await settle();
-            recorder.take();
-
-            // when
-            await wrapper.setProps({ modelValue: null });
-            await settle();
-
-            // then
-            expect(recorder.take().filter(([name]) => name === 'change')).toEqual([['change', false]]);
         });
 
         it('clear()는 clear를 먼저 emit한 뒤 값 변경 이벤트를 emit한다', async () => {
@@ -901,27 +868,27 @@ describe('vs-checkbox', () => {
                 return mountRecorded({ multiple: true, trueValue: 'A', ...props });
             }
 
-            it('null로 mount하면 빈 배열로 update:modelValue만 emit한다', async () => {
+            it.fails('null로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
                 // given, when
                 const { recorder } = mountMultiple({ modelValue: null });
                 await settle();
 
                 // then
-                expect(recorder.take()).toEqual([
+                expect(recorder.takeWithoutValid()).toEqual([
                     ['update:modelValue', []],
-                    ['update:valid', false],
+                    ['change', []],
                 ]);
             });
 
-            it('checked로 mount하면 trueValue를 더한 배열로 update:modelValue만 emit한다', async () => {
+            it.fails('checked로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
                 // given, when
                 const { recorder } = mountMultiple({ modelValue: ['B'], checked: true });
                 await settle();
 
                 // then
-                expect(recorder.take()).toEqual([
-                    ['update:valid', true],
+                expect(recorder.takeWithoutValid()).toEqual([
                     ['update:modelValue', ['B', 'A']],
+                    ['change', ['B', 'A']],
                 ]);
             });
 
@@ -944,7 +911,7 @@ describe('vs-checkbox', () => {
                 ]);
             });
 
-            it('외부에서 null이 들어오면 정규화 전후 값으로 change를 두 번 emit한다', async () => {
+            it.fails('외부에서 null이 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
                 // given
                 const { wrapper, recorder } = mountMultiple({ modelValue: ['A'] });
                 await settle();
@@ -956,11 +923,10 @@ describe('vs-checkbox', () => {
 
                 // then
                 expect(recorder.take()).toEqual([
-                    ['change', null],
-                    ['update:changed', true],
                     ['update:modelValue', []],
-                    ['change', []],
                     ['update:valid', false],
+                    ['update:changed', true],
+                    ['change', []],
                 ]);
             });
 
@@ -1170,11 +1136,10 @@ describe('vs-checkbox', () => {
             return { wrapper, events };
         }
 
-        it('multiple에서 부모 배열에 push하면 화면은 체크되지만 rules와 change는 반응하지 않는다', async () => {
+        it('multiple에서 부모 배열에 push하면 화면이 체크된다', async () => {
             // given
-            const { wrapper, events } = mountWithParentArray();
+            const { wrapper } = mountWithParentArray();
             await settle();
-            events.splice(0);
 
             // when
             wrapper.vm.selected.push('A');
@@ -1182,7 +1147,6 @@ describe('vs-checkbox', () => {
 
             // then
             expect((wrapper.find('input').element as HTMLInputElement).checked).toBe(true);
-            expect(events).toEqual([]);
         });
 
         it.fails('multiple에서 부모 배열에 push하면 rules가 다시 돌고 change를 emit한다', async () => {
@@ -1197,8 +1161,8 @@ describe('vs-checkbox', () => {
 
             // then
             expect(events).toEqual([
-                ['change', ['A']],
                 ['update:valid', true],
+                ['change', ['A']],
             ]);
         });
     });

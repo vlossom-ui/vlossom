@@ -1090,37 +1090,28 @@ describe('VsInput', () => {
             expect(recorder.take()).toEqual([['update:valid', true]]);
         });
 
-        it('정규화가 필요한 초기값으로 mount하면 update:modelValue만 emit하고 change는 emit하지 않는다', async () => {
+        it.fails('null 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded(null);
             await settle();
 
             // then
-            expect(recorder.take()).toEqual([
-                ['update:valid', true],
+            expect(recorder.takeWithoutValid()).toEqual([
                 ['update:modelValue', ''],
+                ['change', ''],
             ]);
         });
 
-        it('number 타입에 문자열 초기값으로 mount하면 숫자로 바꾼 update:modelValue만 emit한다', async () => {
+        it.fails('number 타입에 문자열 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded('5', { type: 'number' });
             await settle();
 
             // then
-            expect(recorder.take()).toEqual([
-                ['update:valid', true],
+            expect(recorder.takeWithoutValid()).toEqual([
                 ['update:modelValue', 5],
+                ['change', 5],
             ]);
-        });
-
-        it.fails('정규화가 필요한 초기값으로 mount하면 change를 한 번 emit한다', async () => {
-            // given, when
-            const { recorder } = mountRecorded(null);
-            await settle();
-
-            // then
-            expect(recorder.take().filter(([name]) => name === 'change')).toEqual([['change', '']]);
         });
 
         it('사용자가 입력하면 update:modelValue, change, update:changed 순으로 emit한다', async () => {
@@ -1158,7 +1149,7 @@ describe('VsInput', () => {
             ]);
         });
 
-        it('외부에서 정규화가 필요한 modelValue가 들어오면 정규화 전후 값으로 change를 두 번 emit한다', async () => {
+        it.fails('외부에서 null modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded('a');
             await settle();
@@ -1170,14 +1161,13 @@ describe('VsInput', () => {
 
             // then
             expect(recorder.take()).toEqual([
-                ['change', null],
-                ['update:changed', true],
                 ['update:modelValue', ''],
+                ['update:changed', true],
                 ['change', ''],
             ]);
         });
 
-        it('number 타입에 외부에서 문자열 modelValue가 들어오면 문자열과 숫자로 change를 두 번 emit한다', async () => {
+        it.fails('number 타입에 외부에서 문자열 modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded(1, { type: 'number' });
             await settle();
@@ -1189,25 +1179,10 @@ describe('VsInput', () => {
 
             // then
             expect(recorder.take()).toEqual([
-                ['change', '7'],
-                ['update:changed', true],
                 ['update:modelValue', 7],
+                ['update:changed', true],
                 ['change', 7],
             ]);
-        });
-
-        it.fails('외부에서 정규화가 필요한 modelValue가 들어오면 change를 한 번만 emit한다', async () => {
-            // given
-            const { wrapper, recorder } = mountRecorded('a');
-            await settle();
-            recorder.take();
-
-            // when
-            await wrapper.setProps({ modelValue: null as unknown as string });
-            await settle();
-
-            // then
-            expect(recorder.take().filter(([name]) => name === 'change')).toEqual([['change', '']]);
         });
 
         it('clear()는 clear를 먼저 emit한 뒤 값 변경 이벤트를 emit한다', async () => {

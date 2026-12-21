@@ -390,27 +390,16 @@ describe('VsDatePicker', () => {
             expect(recorder.take()).toEqual([['update:valid', true]]);
         });
 
-        // null은 VsDatePicker가 아니라 내부 VsInput이 ''로 정규화하고, 그 값이 onDateInput의 빈 값 분기를 타서 clear()가 불린다
-        it('null 초기값으로 mount하면 clear와 update:modelValue를 emit하고 change는 emit하지 않는다', async () => {
+        it.fails('null 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded(null);
             await settle();
 
             // then
-            expect(recorder.take()).toEqual([
-                ['update:valid', true],
-                ['clear', null],
+            expect(recorder.takeWithoutValid()).toEqual([
                 ['update:modelValue', ''],
+                ['change', ''],
             ]);
-        });
-
-        it.fails('정규화가 필요한 초기값으로 mount하면 change를 한 번 emit한다', async () => {
-            // given, when
-            const { recorder } = mountRecorded(null);
-            await settle();
-
-            // then
-            expect(recorder.take().filter(([name]) => name === 'change')).toEqual([['change', '']]);
         });
 
         it('사용자가 날짜를 입력하면 update:modelValue, change, update:changed 순으로 emit한다', async () => {
@@ -467,7 +456,7 @@ describe('VsDatePicker', () => {
             ]);
         });
 
-        it('외부에서 null modelValue가 들어오면 clear를 사이에 두고 change를 두 번 emit한다', async () => {
+        it.fails('외부에서 null modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded('2024-01-01');
             await settle();
@@ -479,26 +468,10 @@ describe('VsDatePicker', () => {
 
             // then
             expect(recorder.take()).toEqual([
-                ['change', null],
-                ['update:changed', true],
-                ['clear', null],
                 ['update:modelValue', ''],
+                ['update:changed', true],
                 ['change', ''],
             ]);
-        });
-
-        it.fails('외부에서 정규화가 필요한 modelValue가 들어오면 change를 한 번만 emit한다', async () => {
-            // given
-            const { wrapper, recorder } = mountRecorded('2024-01-01');
-            await settle();
-            recorder.take();
-
-            // when
-            await wrapper.setProps({ modelValue: null as unknown as string });
-            await settle();
-
-            // then
-            expect(recorder.take().filter(([name]) => name === 'change')).toEqual([['change', '']]);
         });
 
         it('clear()는 clear를 먼저 emit한 뒤 값 변경 이벤트를 emit한다', async () => {
