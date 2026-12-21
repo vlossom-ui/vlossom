@@ -2,8 +2,11 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { defineComponent, h, nextTick, ref } from 'vue';
 import { mount, flushPromises } from '@vue/test-utils';
 import type { FormInputEntry } from '@/declaration';
+import { createEventRecorder, getFormEntries, settle } from '@/test/input-event-recorder';
 import VsForm from './../VsForm.vue';
 import VsInput from '@/components/vs-input/VsInput.vue';
+import VsTextarea from '@/components/vs-textarea/VsTextarea.vue';
+import VsCheckbox from '@/components/vs-checkbox/VsCheckbox.vue';
 import VsCheckboxSet from '@/components/vs-checkbox/VsCheckboxSet.vue';
 import VsDatePicker from '@/components/vs-date-picker/VsDatePicker.vue';
 import VsRadioSet from '@/components/vs-radio/VsRadioSet.vue';
@@ -438,6 +441,215 @@ describe('VsForm', () => {
             expect([...formStore.inputs.keys()]).toEqual(['select']);
             wrapper.unmount();
             vi.useRealTimers();
+        });
+    });
+
+    describe('명세: 이벤트 순서와 횟수', () => {
+        const required = (v: unknown) => (v ? '' : 'required');
+
+        async function mountWithInputs() {
+            const firstValue = ref('a');
+            const secondValue = ref('b');
+            const first = createEventRecorder((value) => (firstValue.value = value as string));
+            const second = createEventRecorder((value) => (secondValue.value = value as string));
+            const wrapper = mount(VsForm, {
+                slots: {
+                    default: () => [
+                        h(VsInput, {
+                            id: 'first',
+                            modelValue: firstValue.value,
+                            rules: [required],
+                            ...first.listeners,
+                        }),
+                        h(VsTextarea, { id: 'second', modelValue: secondValue.value, ...second.listeners }),
+                    ],
+                },
+            });
+            await settle();
+            first.take();
+            second.take();
+            return { wrapper, first, second };
+        }
+
+        it('clear()는 각 input에서 clear 다음 값 변경 이벤트를 emit한다', async () => {
+            // given
+            const { wrapper, first, second } = await mountWithInputs();
+
+            // when
+            wrapper.vm.clear();
+            await settle();
+
+            // then
+            expect(first.take()).toEqual([
+                ['clear', 'a'],
+                ['update:modelValue', ''],
+                ['change', ''],
+                ['update:changed', true],
+                ['update:valid', false],
+            ]);
+            expect(second.take()).toEqual([
+                ['clear', 'b'],
+                ['update:modelValue', ''],
+                ['change', ''],
+                ['update:changed', true],
+            ]);
+        });
+
+        it('reset()은 각 input을 초기값으로 되돌리며 change를 emit한다', async () => {
+            // given
+            const { wrapper, first, second } = await mountWithInputs();
+            await wrapper.find('input').setValue('');
+            await settle();
+            first.take();
+
+            // when
+            wrapper.vm.reset();
+            await settle();
+
+            // then
+            expect(first.take()).toEqual([
+                ['update:modelValue', 'a'],
+                ['change', 'a'],
+                ['update:changed', false],
+                ['update:valid', true],
+            ]);
+            expect(second.take()).toEqual([]);
+        });
+
+        it('validate()는 input 이벤트 없이 실패한 id로 error를 emit한다', async () => {
+            // given
+            const { wrapper, first, second } = await mountWithInputs();
+            await wrapper.find('input').setValue('');
+            await settle();
+            first.take();
+
+            // when
+            const result = await wrapper.vm.validate();
+            await settle();
+
+            // then
+            expect(result).toBe(false);
+            expect(wrapper.emitted('error')).toEqual([[['first']]]);
+            expect(first.take()).toEqual([]);
+            expect(second.take()).toEqual([]);
+        });
+    });
+
+    describe('명세: submit', () => {
+        function mountInvalidForm(nativeSubmit: boolean) {
+            return mount(VsForm, {
+                props: { nativeSubmit },
+                slots: { default: () => h(VsInput, { id: 'name', required: true }) },
+            });
+        }
+
+        function submit(wrapper: ReturnType<typeof mountInvalidForm>) {
+            const event = new Event('submit', { cancelable: true });
+            wrapper.find('form').element.dispatchEvent(event);
+            return event;
+        }
+
+        it('nativeSubmit이면 검증하지 않고 invalid여도 제출을 막지 않는다', async () => {
+            // given
+            const wrapper = mountInvalidForm(true);
+            await settle();
+
+            // when
+            const event = submit(wrapper);
+            await settle();
+
+            // then
+            expect(event.defaultPrevented).toBe(false);
+            expect(wrapper.emitted('error')).toBeUndefined();
+        });
+
+        it.fails('submit 시 검증하고 실패하면 nativeSubmit이어도 제출을 막는다', async () => {
+            // given
+            const wrapper = mountInvalidForm(true);
+            await settle();
+
+            // when
+            const event = submit(wrapper);
+            await settle();
+
+            // then
+            expect(event.defaultPrevented).toBe(true);
+            expect(wrapper.emitted('error')).toEqual([[['name']]]);
+        });
+    });
+
+    describe('명세: 같은 id를 가진 input', () => {
+        function mountDuplicatedIds() {
+            return mount(VsForm, {
+                slots: {
+                    default: () => [
+                        h(VsInput, { id: 'dup', required: true }),
+                        h(VsInput, { id: 'dup', modelValue: 'filled' }),
+                    ],
+                },
+            });
+        }
+
+        it('나중에 mount된 input이 앞의 등록을 덮어써 앞 input의 검증 실패가 무시된다', async () => {
+            // given
+            const wrapper = mountDuplicatedIds();
+            await settle();
+
+            // when
+            const result = await wrapper.vm.validate();
+
+            // then
+            expect(formStore.inputs.size).toBe(1);
+            expect(result).toBe(true);
+        });
+
+        it.fails('같은 id를 가진 input이 모두 등록되어 함께 검증된다', async () => {
+            // given
+            const wrapper = mountDuplicatedIds();
+            await settle();
+
+            // when
+            const result = await wrapper.vm.validate();
+
+            // then
+            expect(result).toBe(false);
+        });
+    });
+
+    describe('명세: FormData', () => {
+        function mountNamedInputs(disabled: boolean) {
+            return mount(VsForm, {
+                props: { disabled },
+                slots: {
+                    default: () => [
+                        h(VsInput, { name: 'title', modelValue: 'hello' }),
+                        h(VsTextarea, { name: 'memo', modelValue: 'world' }),
+                        h(VsCheckbox, { name: 'agree', modelValue: true }),
+                    ],
+                },
+            });
+        }
+
+        it('form 안 input의 name과 값이 FormData에 들어간다', async () => {
+            // given, when
+            const wrapper = mountNamedInputs(false);
+            await settle();
+
+            // then
+            expect(getFormEntries(wrapper.find('form').element)).toEqual([
+                ['title', 'hello'],
+                ['memo', 'world'],
+                ['agree', 'true'],
+            ]);
+        });
+
+        it('form이 disabled이면 FormData에서 모두 빠진다', async () => {
+            // given, when
+            const wrapper = mountNamedInputs(true);
+            await settle();
+
+            // then
+            expect(getFormEntries(wrapper.find('form').element)).toEqual([]);
         });
     });
 });

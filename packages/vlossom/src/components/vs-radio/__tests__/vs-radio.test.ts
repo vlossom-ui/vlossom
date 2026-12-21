@@ -1,6 +1,7 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { type VueWrapper, mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
+import { createEventRecorder, getFormEntries, settle } from '@/test/input-event-recorder';
 import VsRadio from './../VsRadio.vue';
 
 describe('vs-radio', () => {
@@ -430,5 +431,202 @@ describe('vs-radio (multiple inputs)', () => {
 
         // then
         expect(wrapper.emitted('change')).toEqual([['A']]);
+    });
+
+    describe('명세: 이벤트 순서와 횟수', () => {
+        const rejectNull = (v: unknown) => (v === null ? 'empty' : '');
+
+        function mountRecorded(props: Record<string, unknown>) {
+            const recorder = createEventRecorder((value) => wrapper.setProps({ modelValue: value }));
+            const wrapper = mount(VsRadio, {
+                props: { radioValue: 'A', rules: [rejectNull], ...props, ...recorder.listeners },
+            });
+            return { wrapper, recorder };
+        }
+
+        it('radioValue와 같은 초기값으로 mount하면 update:valid만 emit한다', async () => {
+            // given, when
+            const { recorder } = mountRecorded({ modelValue: 'A' });
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([['update:valid', true]]);
+        });
+
+        it.fails('checked로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+            // given, when
+            const { recorder } = mountRecorded({ modelValue: null, checked: true });
+            await settle();
+
+            // then
+            expect(recorder.takeWithoutValid()).toEqual([
+                ['update:modelValue', 'A'],
+                ['change', 'A'],
+            ]);
+        });
+
+        it('사용자가 선택하면 update:modelValue, change, update:changed, update:valid 순으로 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded({ modelValue: null });
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.find('input').trigger('click');
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', 'A'],
+                ['change', 'A'],
+                ['update:changed', true],
+                ['update:valid', true],
+            ]);
+        });
+
+        it('외부에서 modelValue가 들어오면 radioValue와 달라도 그대로 받아 update:modelValue 없이 change를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded({ modelValue: 'A' });
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.setProps({ modelValue: 'B' });
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['change', 'B'],
+                ['update:changed', true],
+            ]);
+        });
+
+        it('clear()는 clear를 먼저 emit한 뒤 emptyValue로 바꾸는 이벤트를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded({ modelValue: 'A' });
+            await settle();
+            recorder.take();
+
+            // when
+            wrapper.vm.clear();
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['clear', 'A'],
+                ['update:modelValue', null],
+                ['change', null],
+                ['update:changed', true],
+                ['update:valid', false],
+            ]);
+        });
+
+        it('reset()은 초기값으로 되돌리며 change를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded({ modelValue: null });
+            await settle();
+            await wrapper.find('input').trigger('click');
+            await settle();
+            recorder.take();
+
+            // when
+            wrapper.vm.reset();
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', null],
+                ['change', null],
+                ['update:changed', false],
+                ['update:valid', false],
+            ]);
+        });
+
+        it('validate()는 이벤트를 emit하지 않는다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded({ modelValue: null });
+            await settle();
+            recorder.take();
+
+            // when
+            const result = await wrapper.vm.validate();
+            await settle();
+
+            // then
+            expect(result).toBe(false);
+            expect(recorder.take()).toEqual([]);
+        });
+    });
+
+    describe('명세: FormData', () => {
+        let form: HTMLFormElement;
+
+        beforeEach(() => {
+            form = document.createElement('form');
+            document.body.appendChild(form);
+        });
+
+        afterEach(() => {
+            form.remove();
+        });
+
+        it('선택되면 radioValue가 FormData에 들어간다', async () => {
+            // given
+            const wrapper = mount(VsRadio, {
+                props: { name: 'fruit', radioValue: 'A', modelValue: null },
+                attachTo: form,
+            });
+
+            // when
+            await wrapper.find('input').trigger('click');
+
+            // then
+            expect(getFormEntries(form)).toEqual([['fruit', 'A']]);
+            wrapper.unmount();
+        });
+
+        it('선택되지 않으면 FormData에 들어가지 않는다', () => {
+            // given, when
+            const wrapper = mount(VsRadio, {
+                props: { name: 'fruit', radioValue: 'A', modelValue: null },
+                attachTo: form,
+            });
+
+            // then
+            expect(getFormEntries(form)).toEqual([]);
+            wrapper.unmount();
+        });
+
+        it('문자열이 아닌 radioValue는 convertToString으로 바꿔 제출한다', () => {
+            // given, when
+            const numberRadio = mount(VsRadio, {
+                props: { name: 'num', radioValue: 1, modelValue: 1 },
+                attachTo: form,
+            });
+            const objectRadio = mount(VsRadio, {
+                props: { name: 'obj', radioValue: { a: 1 }, modelValue: { a: 1 } },
+                attachTo: form,
+            });
+
+            // then
+            expect(getFormEntries(form)).toEqual([
+                ['num', '1'],
+                ['obj', '{"a":1}'],
+            ]);
+            numberRadio.unmount();
+            objectRadio.unmount();
+        });
+
+        it('disabled이면 FormData에서 빠진다', () => {
+            // given, when
+            const wrapper = mount(VsRadio, {
+                props: { name: 'fruit', radioValue: 'A', modelValue: 'A', disabled: true },
+                attachTo: form,
+            });
+
+            // then
+            expect(getFormEntries(form)).toEqual([]);
+            wrapper.unmount();
+        });
     });
 });

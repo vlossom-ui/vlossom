@@ -1,6 +1,7 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { defineComponent, nextTick, ref } from 'vue';
+import { createEventRecorder, getFormEntries, settle } from '@/test/input-event-recorder';
 
 import VsRadioSet from './../VsRadioSet.vue';
 import VsForm from '@/components/vs-form/VsForm.vue';
@@ -600,6 +601,295 @@ describe('VsRadioSet', () => {
             // then
             const events = wrapper.emitted('update:modelValue');
             expect(events?.[events.length - 1]).toEqual([null]);
+        });
+    });
+
+    describe('명세: 이벤트 순서와 횟수', () => {
+        const rejectNull = (v: unknown) => (v === null ? 'empty' : '');
+
+        function mountRecorded(modelValue: unknown) {
+            const recorder = createEventRecorder((value) => wrapper.setProps({ modelValue: value }));
+            const wrapper = mount(VsRadioSet, {
+                props: { modelValue, options: ['A', 'B', 'C'], rules: [rejectNull], ...recorder.listeners },
+            });
+            return { wrapper, recorder };
+        }
+
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        it('options에 있는 초기값으로 mount하면 update:valid만 emit한다', async () => {
+            // given, when
+            const { recorder } = mountRecorded('A');
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([['update:valid', true]]);
+        });
+
+        it.fails('options에 없는 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+            // given
+            vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+            // when
+            const { recorder } = mountRecorded('X');
+            await settle();
+
+            // then
+            expect(recorder.takeWithoutValid()).toEqual([
+                ['update:modelValue', null],
+                ['change', null],
+            ]);
+        });
+
+        it('사용자가 선택하면 update:modelValue, change, update:changed 순으로 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('A');
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.findAll('input')[1].trigger('click');
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', 'B'],
+                ['change', 'B'],
+                ['update:changed', true],
+            ]);
+        });
+
+        it('외부에서 options에 있는 modelValue가 들어오면 update:modelValue 없이 change를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('A');
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.setProps({ modelValue: 'B' });
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['change', 'B'],
+                ['update:changed', true],
+            ]);
+        });
+
+        it.fails('외부에서 options에 없는 modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
+            // given
+            vi.spyOn(console, 'warn').mockImplementation(() => {});
+            const { wrapper, recorder } = mountRecorded('A');
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.setProps({ modelValue: 'X' });
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', null],
+                ['update:valid', false],
+                ['update:changed', true],
+                ['change', null],
+            ]);
+        });
+
+        it('clear()는 clear를 먼저 emit한 뒤 emptyValue로 바꾸는 이벤트를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('A');
+            await settle();
+            recorder.take();
+
+            // when
+            wrapper.vm.clear();
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['clear', 'A'],
+                ['update:modelValue', null],
+                ['change', null],
+                ['update:changed', true],
+                ['update:valid', false],
+            ]);
+        });
+
+        it('reset()은 초기값으로 되돌리며 change를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('A');
+            await settle();
+            await wrapper.findAll('input')[1].trigger('click');
+            await settle();
+            recorder.take();
+
+            // when
+            wrapper.vm.reset();
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', 'A'],
+                ['change', 'A'],
+                ['update:changed', false],
+            ]);
+        });
+
+        it('validate()는 이벤트를 emit하지 않는다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded(null);
+            await settle();
+            recorder.take();
+
+            // when
+            const result = await wrapper.vm.validate();
+            await settle();
+
+            // then
+            expect(result).toBe(false);
+            expect(recorder.take()).toEqual([]);
+        });
+    });
+
+    describe('명세: beforeChange 동시성', () => {
+        function mountPending() {
+            const resolvers: Record<string, (ok: boolean) => void> = {};
+            const beforeChange = (_from: unknown, _to: unknown, optionValue: string) =>
+                new Promise<boolean>((resolve) => {
+                    resolvers[optionValue] = resolve;
+                });
+            const recorder = createEventRecorder((value) => wrapper.setProps({ modelValue: value }));
+            const wrapper = mount(VsRadioSet, {
+                props: { modelValue: null, options: ['A', 'B'], beforeChange, ...recorder.listeners },
+            });
+            return { wrapper, recorder, resolvers };
+        }
+
+        it('A 대기 중 B를 누르고 A, B 순으로 통과하면 나중에 통과한 B가 남는다', async () => {
+            // given
+            const { wrapper, recorder, resolvers } = mountPending();
+            await settle();
+            recorder.take();
+            const inputs = wrapper.findAll('input');
+
+            // when
+            await inputs[0].trigger('click');
+            await inputs[1].trigger('click');
+            resolvers['A']!(true);
+            await settle();
+            resolvers['B']!(true);
+            await settle();
+
+            // then
+            expect(wrapper.props('modelValue')).toBe('B');
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', 'A'],
+                ['change', 'A'],
+                ['update:changed', true],
+                ['update:modelValue', 'B'],
+                ['change', 'B'],
+            ]);
+        });
+
+        it('A 대기 중 B를 누르고 B, A 순으로 통과하면 나중에 통과한 A가 남는다', async () => {
+            // given
+            const { wrapper, recorder, resolvers } = mountPending();
+            await settle();
+            recorder.take();
+            const inputs = wrapper.findAll('input');
+
+            // when
+            await inputs[0].trigger('click');
+            await inputs[1].trigger('click');
+            resolvers['B']!(true);
+            await settle();
+            resolvers['A']!(true);
+            await settle();
+
+            // then
+            expect(wrapper.props('modelValue')).toBe('A');
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', 'B'],
+                ['change', 'B'],
+                ['update:changed', true],
+                ['update:modelValue', 'A'],
+                ['change', 'A'],
+            ]);
+        });
+    });
+
+    describe('명세: FormData', () => {
+        let form: HTMLFormElement;
+
+        beforeEach(() => {
+            form = document.createElement('form');
+            document.body.appendChild(form);
+        });
+
+        afterEach(() => {
+            form.remove();
+        });
+
+        it('name이 있으면 선택된 option 값만 FormData에 들어간다', async () => {
+            // given
+            const wrapper = mount(VsRadioSet, {
+                props: { name: 'fruit', options: ['A', 'B'], modelValue: 'A' },
+                attachTo: form,
+            });
+
+            // when
+            await wrapper.findAll('input')[1].trigger('click');
+
+            // then
+            expect(getFormEntries(form)).toEqual([['fruit', 'B']]);
+            wrapper.unmount();
+        });
+
+        it('name이 없으면 id를 name으로 써서 FormData에 들어간다', () => {
+            // given, when
+            const wrapper = mount(VsRadioSet, {
+                props: { id: 'fruit', options: ['A', 'B'], modelValue: 'B' },
+                attachTo: form,
+            });
+
+            // then
+            expect(getFormEntries(form)).toEqual([['fruit', 'B']]);
+            wrapper.unmount();
+        });
+
+        it('문자열이 아닌 option 값은 convertToString으로 바꿔 제출한다', () => {
+            // given, when
+            const numberSet = mount(VsRadioSet, {
+                props: { name: 'num', options: [1, 2], modelValue: 2 },
+                attachTo: form,
+            });
+            const objectSet = mount(VsRadioSet, {
+                props: { name: 'obj', options: [{ a: 1 }], modelValue: { a: 1 } },
+                attachTo: form,
+            });
+
+            // then
+            expect(getFormEntries(form)).toEqual([
+                ['num', '2'],
+                ['obj', '{"a":1}'],
+            ]);
+            numberSet.unmount();
+            objectSet.unmount();
+        });
+
+        it('disabled이면 FormData에서 빠진다', () => {
+            // given, when
+            const wrapper = mount(VsRadioSet, {
+                props: { name: 'fruit', options: ['A', 'B'], modelValue: 'B', disabled: true },
+                attachTo: form,
+            });
+
+            // then
+            expect(getFormEntries(form)).toEqual([]);
+            wrapper.unmount();
         });
     });
 });

@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
+import { createEventRecorder, getFormEntries, settle } from '@/test/input-event-recorder';
 import VsTextarea from './../VsTextarea.vue';
 
 describe('VsTextarea', () => {
@@ -879,6 +880,206 @@ describe('VsTextarea', () => {
             ]);
             expect(wrapper.find('.my-header').exists()).toBe(true);
             expect(wrapper.find('.my-footer').exists()).toBe(true);
+        });
+    });
+
+    describe('명세: 이벤트 순서와 횟수', () => {
+        const rejectBad = (v: unknown) => (v === 'bad' ? 'bad' : '');
+
+        function mountRecorded(modelValue: unknown) {
+            const recorder = createEventRecorder((value) => wrapper.setProps({ modelValue: value as string }));
+            const wrapper = mount(VsTextarea, {
+                props: { modelValue: modelValue as string, rules: [rejectBad], ...recorder.listeners },
+            });
+            return { wrapper, recorder };
+        }
+
+        it('정규화가 필요 없는 초기값으로 mount하면 update:valid만 emit한다', async () => {
+            // given, when
+            const { recorder } = mountRecorded('a');
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([['update:valid', true]]);
+        });
+
+        it.fails('정규화가 필요한 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+            // given, when
+            const { recorder } = mountRecorded(null);
+            await settle();
+
+            // then
+            expect(recorder.takeWithoutValid()).toEqual([
+                ['update:modelValue', ''],
+                ['change', ''],
+            ]);
+        });
+
+        it('사용자가 입력하면 update:modelValue, change, update:changed 순으로 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('a');
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.find('textarea').setValue('b');
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', 'b'],
+                ['change', 'b'],
+                ['update:changed', true],
+            ]);
+        });
+
+        it('외부에서 정규화가 필요 없는 modelValue가 들어오면 update:modelValue 없이 change를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('a');
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.setProps({ modelValue: 'b' });
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['change', 'b'],
+                ['update:changed', true],
+            ]);
+        });
+
+        it.fails('외부에서 정규화가 필요한 modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('a');
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.setProps({ modelValue: null as unknown as string });
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', ''],
+                ['update:changed', true],
+                ['change', ''],
+            ]);
+        });
+
+        it('clear()는 clear를 먼저 emit한 뒤 값 변경 이벤트를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('bad');
+            await settle();
+            recorder.take();
+
+            // when
+            wrapper.vm.clear();
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['clear', 'bad'],
+                ['update:modelValue', ''],
+                ['change', ''],
+                ['update:changed', true],
+                ['update:valid', true],
+            ]);
+        });
+
+        it('reset()은 초기값으로 되돌리며 change를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('a');
+            await settle();
+            await wrapper.find('textarea').setValue('bad');
+            await settle();
+            recorder.take();
+
+            // when
+            wrapper.vm.reset();
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', 'a'],
+                ['change', 'a'],
+                ['update:changed', false],
+                ['update:valid', true],
+            ]);
+        });
+
+        it('validate()는 이벤트를 emit하지 않는다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('bad');
+            await settle();
+            recorder.take();
+
+            // when
+            const result = await wrapper.vm.validate();
+            await settle();
+
+            // then
+            expect(result).toBe(false);
+            expect(recorder.take()).toEqual([]);
+        });
+
+        it.fails('messages 함수가 reject해도 처리되지 않은 rejection이 생기지 않는다', async () => {
+            // vitest가 처리되지 않은 rejection을 실행 실패로 집계하지 않도록 잠시 리스너를 바꿔 직접 수집한다
+            const originalListeners = process.listeners('unhandledRejection');
+            process.removeAllListeners('unhandledRejection');
+            const unhandled: unknown[] = [];
+            process.on('unhandledRejection', (reason) => unhandled.push(reason));
+
+            try {
+                // given, when
+                mount(VsTextarea, { props: { messages: [() => Promise.reject(new Error('failed'))] } });
+                await settle();
+                await new Promise((resolve) => setTimeout(resolve));
+
+                // then
+                expect(unhandled).toEqual([]);
+            } finally {
+                process.removeAllListeners('unhandledRejection');
+                originalListeners.forEach((listener) => process.on('unhandledRejection', listener));
+            }
+        });
+    });
+
+    describe('명세: FormData', () => {
+        let form: HTMLFormElement;
+
+        beforeEach(() => {
+            form = document.createElement('form');
+            document.body.appendChild(form);
+        });
+
+        afterEach(() => {
+            form.remove();
+        });
+
+        it('name이 있으면 값이 FormData에 들어간다', async () => {
+            // given
+            const wrapper = mount(VsTextarea, { props: { name: 'memo', modelValue: 'a' }, attachTo: form });
+
+            // when
+            await wrapper.find('textarea').setValue('hello');
+
+            // then
+            expect(getFormEntries(form)).toEqual([['memo', 'hello']]);
+            wrapper.unmount();
+        });
+
+        it('disabled이면 FormData에서 빠진다', () => {
+            // given, when
+            const wrapper = mount(VsTextarea, {
+                props: { name: 'memo', modelValue: 'hello', disabled: true },
+                attachTo: form,
+            });
+
+            // then
+            expect(getFormEntries(form)).toEqual([]);
+            wrapper.unmount();
         });
     });
 });

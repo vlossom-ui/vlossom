@@ -1,6 +1,7 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
+import { defineComponent, h, nextTick, ref } from 'vue';
+import { createEventRecorder, getFormEntries, settle } from '@/test/input-event-recorder';
 
 import VsCheckboxSet from './../VsCheckboxSet.vue';
 
@@ -497,6 +498,319 @@ describe('VsCheckboxSet', () => {
             // then
             const events = wrapper.emitted('update:modelValue');
             expect(events?.[events.length - 1]).toEqual([['A']]);
+        });
+    });
+
+    describe('명세: 이벤트 순서와 횟수', () => {
+        function mountRecorded(modelValue: unknown) {
+            const recorder = createEventRecorder((value) => wrapper.setProps({ modelValue: value as string[] }));
+            const wrapper = mount(VsCheckboxSet, {
+                props: {
+                    modelValue: modelValue as string[],
+                    options: ['A', 'B', 'C'],
+                    required: true,
+                    ...recorder.listeners,
+                },
+            });
+            return { wrapper, recorder };
+        }
+
+        beforeEach(() => {
+            vi.spyOn(console, 'warn').mockImplementation(() => {});
+        });
+
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        it('정규화가 필요 없는 초기값으로 mount하면 update:valid만 emit한다', async () => {
+            // given, when
+            const { recorder } = mountRecorded(['A']);
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([['update:valid', true]]);
+        });
+
+        it.fails('options에 없는 값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+            // given, when
+            const { recorder } = mountRecorded(['A', 'X']);
+            await settle();
+
+            // then
+            expect(recorder.takeWithoutValid()).toEqual([
+                ['update:modelValue', ['A']],
+                ['change', ['A']],
+            ]);
+        });
+
+        it.fails('null로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+            // given, when
+            const { recorder } = mountRecorded(null);
+            await settle();
+
+            // then
+            expect(recorder.takeWithoutValid()).toEqual([
+                ['update:modelValue', []],
+                ['change', []],
+            ]);
+        });
+
+        it('사용자가 클릭하면 update:modelValue, change, update:changed 순으로 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded(['A']);
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.findAll('input[type="checkbox"]')[1].trigger('click');
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', ['A', 'B']],
+                ['change', ['A', 'B']],
+                ['update:changed', true],
+            ]);
+        });
+
+        it('외부에서 정규화가 필요 없는 modelValue가 들어오면 update:modelValue 없이 change를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded(['A']);
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.setProps({ modelValue: ['A', 'B'] });
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['change', ['A', 'B']],
+                ['update:changed', true],
+            ]);
+        });
+
+        it.fails('외부에서 options에 없는 값이 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded(['A', 'B']);
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.setProps({ modelValue: ['A', 'X'] });
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', ['A']],
+                ['update:changed', true],
+                ['change', ['A']],
+            ]);
+        });
+
+        it('clear()는 clear를 먼저 emit한 뒤 값 변경 이벤트를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded(['A']);
+            await settle();
+            recorder.take();
+
+            // when
+            wrapper.vm.clear();
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['clear', ['A']],
+                ['update:modelValue', []],
+                ['change', []],
+                ['update:changed', true],
+                ['update:valid', false],
+            ]);
+        });
+
+        it('reset()은 초기값으로 되돌리며 change를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded(['A']);
+            await settle();
+            await wrapper.findAll('input[type="checkbox"]')[1].trigger('click');
+            await settle();
+            recorder.take();
+
+            // when
+            wrapper.vm.reset();
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', ['A']],
+                ['change', ['A']],
+                ['update:changed', false],
+            ]);
+        });
+
+        it('validate()는 이벤트를 emit하지 않는다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded([]);
+            await settle();
+            recorder.take();
+
+            // when
+            const result = await wrapper.vm.validate();
+            await settle();
+
+            // then
+            expect(result).toBe(false);
+            expect(recorder.take()).toEqual([]);
+        });
+    });
+
+    describe('명세: beforeChange 동시성', () => {
+        function mountWithDeferredBeforeChange() {
+            const resolvers: Record<string, (ok: boolean) => void> = {};
+            const beforeChange = (_from: unknown, _to: unknown, optionValue: string) =>
+                new Promise<boolean>((resolve) => {
+                    resolvers[optionValue] = resolve;
+                });
+            const wrapper = mount(VsCheckboxSet, {
+                props: {
+                    modelValue: [],
+                    'onUpdate:modelValue': (e: string[]) => wrapper.setProps({ modelValue: e }),
+                    options: ['A', 'B'],
+                    beforeChange,
+                },
+            });
+            return { wrapper, resolvers };
+        }
+
+        async function selectBothAndResolve(order: [string, string]) {
+            const { wrapper, resolvers } = mountWithDeferredBeforeChange();
+            const inputs = wrapper.findAll('input[type="checkbox"]');
+            await inputs[0].trigger('click');
+            await inputs[1].trigger('click');
+            resolvers[order[0]]!(true);
+            await settle();
+            resolvers[order[1]]!(true);
+            await settle();
+            return wrapper;
+        }
+
+        it.fails('A, B를 연달아 선택하고 A, B 순으로 확정되면 앞선 선택이 유지된다', async () => {
+            // given, when
+            const wrapper = await selectBothAndResolve(['A', 'B']);
+
+            // then
+            expect(wrapper.props('modelValue')).toEqual(['A', 'B']);
+        });
+
+        it.fails('A, B를 연달아 선택하고 B, A 순으로 확정되면 앞선 선택이 유지된다', async () => {
+            // given, when
+            const wrapper = await selectBothAndResolve(['B', 'A']);
+
+            // then
+            expect(wrapper.props('modelValue')).toEqual(expect.arrayContaining(['A', 'B']));
+            expect(wrapper.props('modelValue')).toHaveLength(2);
+        });
+    });
+
+    describe('명세: FormData', () => {
+        let form: HTMLFormElement;
+
+        beforeEach(() => {
+            form = document.createElement('form');
+            document.body.appendChild(form);
+        });
+
+        afterEach(() => {
+            form.remove();
+        });
+
+        it('선택된 option마다 같은 name으로 FormData에 들어간다', async () => {
+            // given
+            const wrapper = mount(VsCheckboxSet, {
+                props: {
+                    name: 'fruits',
+                    modelValue: ['A'],
+                    'onUpdate:modelValue': (e: string[]) => wrapper.setProps({ modelValue: e }),
+                    options: ['A', 'B', 'C'],
+                },
+                attachTo: form,
+            });
+
+            // when
+            await wrapper.findAll('input[type="checkbox"]')[2].trigger('click');
+            await settle();
+
+            // then
+            expect(getFormEntries(form)).toEqual([
+                ['fruits', 'A'],
+                ['fruits', 'C'],
+            ]);
+            wrapper.unmount();
+        });
+
+        it('disabled이면 FormData에서 빠진다', async () => {
+            // given, when
+            const wrapper = mount(VsCheckboxSet, {
+                props: { name: 'fruits', modelValue: ['A', 'B'], options: ['A', 'B', 'C'], disabled: true },
+                attachTo: form,
+            });
+            await settle();
+
+            // then
+            expect(getFormEntries(form)).toEqual([]);
+            wrapper.unmount();
+        });
+    });
+
+    describe('명세: v-model 배열 in-place 변경', () => {
+        function mountWithParentArray() {
+            const events: unknown[][] = [];
+            const Parent = defineComponent({
+                setup() {
+                    const selected = ref<string[]>([]);
+                    return { selected };
+                },
+                render() {
+                    return h(VsCheckboxSet, {
+                        options: ['A', 'B'],
+                        rules: [(value: string[]) => (value.length > 0 ? '' : 'empty')],
+                        modelValue: this.selected,
+                        'onUpdate:modelValue': (next: string[]) => {
+                            this.selected = next;
+                        },
+                        onChange: (value: string[]) => events.push(['change', [...value]]),
+                        'onUpdate:valid': (valid: boolean) => events.push(['update:valid', valid]),
+                    });
+                },
+            });
+            const wrapper = mount(Parent);
+            return { wrapper, events };
+        }
+
+        // mount와 change 때 options 정리로 내부 값이 부모 배열의 복사본이 되어 in-place 변경도 감지된다
+        it('부모 배열에 push하면 화면이 체크되고 rules가 다시 돌며 change를 emit한다', async () => {
+            // given
+            const { wrapper, events } = mountWithParentArray();
+            await settle();
+            events.splice(0);
+
+            // when
+            wrapper.vm.selected.push('A');
+            await settle();
+            wrapper.vm.selected.push('B');
+            await settle();
+
+            // then
+            const checkedStates = wrapper
+                .findAll('input[type="checkbox"]')
+                .map((input) => (input.element as HTMLInputElement).checked);
+            expect(checkedStates).toEqual([true, true]);
+            expect(events).toEqual([
+                ['change', ['A']],
+                ['update:valid', true],
+                ['change', ['A', 'B']],
+            ]);
         });
     });
 });
