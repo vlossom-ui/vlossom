@@ -75,7 +75,7 @@ import { objectUtil } from '@/utils';
 import { getColorSchemeProps, getInputProps, getResponsiveProps, getStyleSetProps } from '@/props';
 import {
     useColorScheme,
-    useInput,
+    useLegacyInput,
     useSizeClass,
     useStateClass,
     useStyleSet,
@@ -178,7 +178,7 @@ export default defineComponent({
             validate,
             clear,
             reset,
-        } = useInput(
+        } = useLegacyInput(
             { emit },
             {
                 inputValue,

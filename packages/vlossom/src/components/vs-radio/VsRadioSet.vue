@@ -76,7 +76,14 @@
 
 <script lang="ts">
 import { computed, defineComponent, ref, toRefs, type TemplateRef, useTemplateRef, type PropType } from 'vue';
-import { useColorScheme, useInput, useInputOption, useOptionRules, useSizeClass, useStyleSet } from '@/composables';
+import {
+    useColorScheme,
+    useLegacyInput,
+    useInputOption,
+    useOptionRules,
+    useSizeClass,
+    useStyleSet,
+} from '@/composables';
 import { getColorSchemeProps, getOptionsProps, getInputProps, getResponsiveProps, getStyleSetProps } from '@/props';
 import { VsComponent, type Size } from '@/declaration';
 import { logUtil, objectUtil } from '@/utils';
@@ -186,7 +193,7 @@ export default defineComponent({
             validate,
             clear,
             reset,
-        } = useInput(
+        } = useLegacyInput(
             { emit },
             {
                 inputValue,

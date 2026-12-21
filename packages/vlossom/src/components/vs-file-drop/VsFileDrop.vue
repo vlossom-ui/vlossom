@@ -109,7 +109,7 @@ import {
     type TemplateRef,
 } from 'vue';
 import { VsComponent, type Breakpoints } from '@/declaration';
-import { useColorScheme, useFileRules, useStyleSet, useInput, useStateClass, useMessages } from '@/composables';
+import { useColorScheme, useFileRules, useStyleSet, useLegacyInput, useStateClass, useMessages } from '@/composables';
 import { getInputProps, getResponsiveProps, getColorSchemeProps, getStyleSetProps, getMinMaxProps } from '@/props';
 import { stringUtil, objectUtil } from '@/utils';
 
@@ -209,7 +209,7 @@ export default defineComponent({
             validate,
             clear,
             reset,
-        } = useInput(
+        } = useLegacyInput(
             { emit },
             {
                 inputValue,

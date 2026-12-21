@@ -4,35 +4,37 @@
 
 **Available Version**: 2.0.0+
 
-Central composable for form input components. Orchestrates validation rules, user-facing messages, form integration, disabled/readonly states, and lifecycle callbacks in a single call.
+Central composable for form input components. It owns the input value and runs every value change through a single commit pipeline, together with validation rules, messages, form integration, and disabled/readonly states.
 
 ## Feature
 
-- Synchronizes `inputValue` with `modelValue` via a two-way watcher and emits `update:modelValue` and `change`
-- Integrates with `useInputRules` for synchronous and asynchronous rule validation
-- Integrates with `useInputMessages` to display static and rule-derived messages
-- Connects to a parent `VsForm` through `useInputForm` to support form-level validate/clear
-- Derives `computedDisabled` and `computedReadonly` by merging prop values with form-level overrides
-- Generates a unique element `id` via `stringUtil.createID()` when none is provided
-- Exposes a `validate()` method that triggers visual error display and a shake animation on failure
+- Owns `inputValue` and exposes it read-only; the only way to change it is through the entry points (`setValue`, `clearByUser`, `clear`, `reset`) or the `modelValue` prop
+- Every change goes through one pipeline: normalize → compare → write → notify (`update:modelValue` → rules/messages → `update:valid`/`update:changed` → `change`)
+- Works with or without a `v-model` binding; the internal value is the source of truth
+- Runs `beforeChange` only for direct user operations and stays fully synchronous when there is no async guard
+- Supports in-place changes of a `v-model` array (`push`, `splice`, index assignment) without sharing the array container with the parent
+- Integrates `useInputRules`, `useInputMessages`, and `useInputForm`
+- Exposes a `validate()` method that shows rule messages and triggers a shake animation on failure
 
 ## Basic Usage
 
 ```html
 <template>
-    <vs-input-wrapper :id="computedId" :messages="computedMessages" :state="computedState">
+    <vs-input-wrapper :id="computedId" :messages="computedMessages" :shake>
         <input
             :id="computedId"
-            v-model="inputValue"
+            :value="inputValue"
             :disabled="computedDisabled"
             :readonly="computedReadonly"
-            :class="{ 'vs-shake': shake }"
+            :aria-invalid
+            :aria-describedby
+            @input="setValue($event.target.value)"
         />
     </vs-input-wrapper>
 </template>
 
 <script setup>
-import { ref, toRefs } from 'vue';
+import { toRefs } from 'vue';
 import { useInput } from '@/composables';
 
 const props = defineProps({
@@ -45,29 +47,58 @@ const props = defineProps({
     state: { type: String, default: 'idle' },
 });
 
-const emit = defineEmits(['update:modelValue', 'update:valid', 'update:changed', 'change']);
+const emit = defineEmits(['update:modelValue', 'update:valid', 'update:changed', 'change', 'clear']);
 const { modelValue, disabled, readonly, rules, messages, id, state } = toRefs(props);
 
-const inputValue = ref(props.modelValue);
+const {
+    inputValue,
+    setValue,
+    computedId,
+    computedDisabled,
+    computedReadonly,
+    computedMessages,
+    ariaInvalid,
+    ariaDescribedby,
+    shake,
+    validate,
+    clear,
+    reset,
+} = useInput(
+    { emit },
+    {
+        modelValue,
+        normalize: (value) => (value === null || value === undefined ? '' : String(value)),
+        emptyValue: '',
+        disabled,
+        readonly,
+        rules,
+        messages,
+        id,
+        state,
+    },
+);
 
-const { computedId, computedDisabled, computedReadonly, computedMessages, computedState, validate, clear, shake } =
-    useInput({ emit }, { inputValue, modelValue, disabled, readonly, rules, messages, id, state });
+defineExpose({ validate, clear, reset });
 </script>
 ```
 
 ## Args
 
-| Arg           | Type                      | Default | Required | Description                                                             |
-| ------------- | ------------------------- | ------- | -------- | ----------------------------------------------------------------------- |
-| `ctx`         | `{ emit: Function }`      | —       | Yes      | Component context providing the `emit` function.                        |
-| `inputParams` | `InputComponentParams<T>` | —       | Yes      | Object describing the input's reactive state and callbacks (see Types). |
+| Arg      | Type                 | Default | Required | Description                                                 |
+| -------- | -------------------- | ------- | -------- | ----------------------------------------------------------- |
+| `ctx`    | `{ emit: Function }` | —       | Yes      | Component context providing the `emit` function.            |
+| `params` | `InputParams<T>`     | —       | Yes      | Object describing how the input handles its value (see Types). |
 
 ## Types
 
 ```typescript
-interface InputComponentParams<T> {
-    inputValue: Ref<T>;
-    modelValue: Ref<T | undefined>;
+interface InputParams<T> {
+    modelValue: Ref<T>;
+    normalize: (value: T) => T;
+    emptyValue: MaybeRefOrGetter<T>;
+    isEqual?: (a: T, b: T) => boolean;
+    getInitialValue?: () => T;
+    beforeChange?: Ref<((from: T, to: T, optionValue?: any) => unknown) | null | undefined>;
     id?: Ref<string>;
     disabled?: Ref<boolean>;
     readonly?: Ref<boolean>;
@@ -76,50 +107,58 @@ interface InputComponentParams<T> {
     defaultRules?: Ref<Rule<T>[]>;
     noDefaultRules?: Ref<boolean>;
     state?: Ref<UIState>;
-    callbacks?: {
-        onBeforeMount?: () => void;
-        onMounted?: () => void;
-        onBeforeUnmount?: () => void;
-        onUnmounted?: () => void;
-        onChange?: (value: T, oldValue: T) => void;
-        onClear?: () => void;
-    };
 }
 ```
 
+| Param             | Description                                                                                                                                                         |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `normalize`       | Converts any incoming value into the form the component stores. Must be idempotent and free of side effects other than warning logs; it can run several times per change. |
+| `emptyValue`      | The value `clear()` commits. Pass a getter (`() => []`) for array values.                                                                                           |
+| `isEqual`         | Comparison used by the pipeline. Defaults to a deep comparison that compares `File` instances by reference.                                                         |
+| `getInitialValue` | Computes the initial value when a prop other than `modelValue` takes part in it. Defaults to `modelValue`.                                                          |
+| `beforeChange`    | Guard called as `beforeChange(from, to, optionValue)` before a user operation is committed. A falsy result (or a promise resolving to one) cancels the change.      |
+
 ## Return Refs
 
-| RefType            | Type                          | Description                                                                                                                                      |
-| ------------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `changed`          | `ComputedRef<boolean>`        | `true` when the current value differs from the value captured at initialization (dirty). Reverting to the initial value sets it back to `false`. |
-| `valid`            | `ComputedRef<boolean>`        | `true` when there are no active rule messages.                                                                                                   |
-| `shake`            | `Ref<boolean>`                | Toggled each time `validate()` fails — bind to a shake CSS class.                                                                                |
-| `computedMessages` | `ComputedRef<StateMessage[]>` | Combined list of static and rule messages to display.                                                                                            |
-| `showRuleMessages` | `Ref<boolean>`                | Whether rule messages are currently visible.                                                                                                     |
-| `computedId`       | `ComputedRef<string>`         | The element id (prop value or auto-generated).                                                                                                   |
-| `computedDisabled` | `ComputedRef<boolean>`        | `true` when the prop or the parent form disables the input.                                                                                      |
-| `computedReadonly` | `ComputedRef<boolean>`        | `true` when the prop or the parent form sets readonly.                                                                                           |
-| `computedState`    | `ComputedRef<UIState>`        | `'error'` when rule messages are visible and invalid; otherwise the prop state.                                                                  |
+| RefType            | Type                           | Description                                                                                                                                       |
+| ------------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `inputValue`       | `ComputedRef<T>`               | The current value (read-only). Bind native elements to it.                                                                                        |
+| `changed`          | `ComputedRef<boolean>`         | `true` when the current value differs from the normalized initial value (dirty). Reverting to the initial value sets it back to `false`.          |
+| `valid`            | `ComputedRef<boolean>`         | `true` when there are no active rule messages.                                                                                                    |
+| `shake`            | `Ref<boolean>`                 | Toggled each time `validate()` fails — bind to a shake CSS class.                                                                                 |
+| `computedMessages` | `ComputedRef<StateMessage[]>`  | Combined list of static and rule messages to display.                                                                                             |
+| `showRuleMessages` | `Ref<boolean>`                 | Whether rule messages are currently visible.                                                                                                      |
+| `computedId`       | `ComputedRef<string>`          | The element id (prop value or auto-generated).                                                                                                    |
+| `computedDisabled` | `ComputedRef<boolean>`         | `true` when the prop or the parent form disables the input.                                                                                       |
+| `computedReadonly` | `ComputedRef<boolean>`         | `true` when the prop or the parent form sets readonly.                                                                                            |
+| `computedState`    | `ComputedRef<UIState>`         | `'error'` when rule messages are visible and invalid; otherwise the prop state.                                                                   |
+| `ariaInvalid`      | `ComputedRef<true \| undefined>` | `true` while `computedState` is `'error'`.                                                                                                      |
+| `ariaDescribedby`  | `ComputedRef<string \| undefined>` | Id of the message area rendered by `VsInputWrapper` while there are messages.                                                                 |
 
 ## Return Methods
 
-| Method     | Parameters | Description                                                                                                                                                                                |
-| ---------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `validate` | —          | Shows rule messages, waits for pending async rules, and toggles `shake` if invalid. Returns `Promise<boolean>` resolving to `true` if valid.                                               |
-| `clear`    | —          | Invokes the `onClear` callback and hides rule messages. `changed` follows from the resulting value vs. the initial value (clearing a prefilled input makes it `true`).                     |
-| `reset`    | —          | Restores `inputValue` to the value captured at initialization and hides rule messages, so `changed` becomes `false`. Unlike `clear`, it returns to the initial value rather than emptying. |
+| Method        | Parameters                                                     | Description                                                                                                                                                                                                                                             |
+| ------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `setValue`    | `next: T \| ((current: T) => T), options?: { optionValue? }`    | Entry point for direct user operations. Runs `beforeChange`, commits the value, then shows rule messages. Does nothing when the normalized value equals the current value or when the input is disabled/readonly. Returns whether the value was committed; a `Promise` only when `beforeChange` is async. |
+| `clearByUser` | —                                                              | Entry point for a user clearing the value (e.g. a clear button). Runs `beforeChange` and calls `clear()` when it passes.                                                                                                                               |
+| `clear`       | —                                                              | Emits `clear` with the previous value, commits `emptyValue`, and hides rule messages. Does not run `beforeChange`.                                                                                                                                     |
+| `reset`       | —                                                              | Commits the initial value and hides rule messages, so `changed` becomes `false`. Does not run `beforeChange`.                                                                                                                                          |
+| `validate`    | —                                                              | Shows rule messages, waits for pending async rules, and toggles `shake` if invalid. Returns `Promise<boolean>` resolving to `true` if valid.                                                                                                           |
 
 ## Hooks
 
-| Hook              | Description                                                                  |
-| ----------------- | ---------------------------------------------------------------------------- |
-| `onBeforeMount`   | Calls `callbacks.onBeforeMount` if provided.                                 |
-| `onMounted`       | Calls `callbacks.onMounted`, runs initial `checkMessages` / `checkRules`.    |
-| `onBeforeUnmount` | Calls `callbacks.onBeforeUnmount` if provided.                               |
-| `onUnmounted`     | Calls `callbacks.onUnmounted` if provided.                                   |
-| `watch`           | Syncs `inputValue` ↔ `modelValue`, emits events, and re-validates on change. |
+| Hook              | Description                                                                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onMounted`       | Runs the first rules/messages evaluation and emits `update:valid` once. Emits `update:modelValue` and `change` when the normalized initial value differs from `modelValue`. |
+| `onBeforeUnmount` | Marks the input as unmounted so that changes still waiting for an async `beforeChange` are dropped.                                                     |
+| `watch`           | Watches `modelValue` (one level deep) and commits external changes, then shows rule messages.                                                           |
 
 ## Cautions
 
-- `inputValue` must be a separate `ref` from `modelValue` — the composable manages the sync internally.
+- `inputValue` is read-only. Change the value only through `setValue`, `clearByUser`, `clear`, `reset`, or the `modelValue` prop.
+- The initial value is normalized synchronously in setup. It does not show rule messages and leaves `changed` as `false`.
+- `beforeChange` runs only for `setValue` and `clearByUser`. `clear()`, `reset()`, and external `modelValue` changes skip it.
+- When `beforeChange` is async, an updater passed to `setValue` is applied to the value at the time the guard resolves. The change is dropped if the input was unmounted, disabled, or set readonly in the meantime.
+- Array values are shallow-copied when received and when emitted. Elements keep their references, and changes inside an element (`model[0].name = 'x'`) are not detected.
+- When the value changes several times in the same tick, the events are emitted that many times.
 - `defaultRules` are prepended to `rules` unless `noDefaultRules` is `true`.

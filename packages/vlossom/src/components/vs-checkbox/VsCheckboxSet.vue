@@ -84,7 +84,14 @@ import {
     getStyleSetProps,
     getMinMaxProps,
 } from '@/props';
-import { useColorScheme, useInput, useSizeClass, useStyleSet, useInputOption, useOptionRules } from '@/composables';
+import {
+    useColorScheme,
+    useLegacyInput,
+    useSizeClass,
+    useStyleSet,
+    useInputOption,
+    useOptionRules,
+} from '@/composables';
 import { logUtil, objectUtil } from '@/utils';
 
 import type { VsCheckboxSetStyleSet } from './types';
@@ -188,7 +195,7 @@ export default defineComponent({
             validate,
             clear,
             reset,
-        } = useInput(
+        } = useLegacyInput(
             { emit },
             {
                 inputValue,

@@ -83,7 +83,7 @@ import { VsComponent, type Size, type StringModifiers } from '@/declaration';
 import {
     useColorScheme,
     useStyleSet,
-    useInput,
+    useLegacyInput,
     useStringModifier,
     useStateClass,
     useSizeClass,
@@ -207,7 +207,7 @@ export default defineComponent({
             validate,
             clear,
             reset,
-        } = useInput(
+        } = useLegacyInput(
             { emit },
             {
                 inputValue,

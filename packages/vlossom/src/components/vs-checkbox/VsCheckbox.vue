@@ -73,7 +73,7 @@ import { VsComponent, type Size } from '@/declaration';
 import { getColorSchemeProps, getInputProps, getResponsiveProps, getStyleSetProps } from '@/props';
 import {
     useColorScheme,
-    useInput,
+    useLegacyInput,
     useSizeClass,
     useStyleSet,
     useStateClass,
@@ -171,7 +171,7 @@ export default defineComponent({
             validate,
             clear,
             reset,
-        } = useInput(
+        } = useLegacyInput(
             { emit },
             {
                 inputValue,

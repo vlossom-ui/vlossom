@@ -490,8 +490,8 @@ describe('VsForm', () => {
             expect(second.take()).toEqual([
                 ['clear', 'b'],
                 ['update:modelValue', ''],
-                ['change', ''],
                 ['update:changed', true],
+                ['change', ''],
             ]);
         });
 
