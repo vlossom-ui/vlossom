@@ -1,69 +1,15 @@
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toValue, useId, watch } from 'vue';
-import type { ComputedRef, Ref } from 'vue';
-import type { InputParams, Message, Rule } from '@/declaration';
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, toValue, useId, watch } from 'vue';
+import type { InputParams } from '@/declaration';
 import { useInputForm } from '@/composables/input-form/input-form-composable';
-import { useInputMessages } from '@/composables/input-messages/input-messages-composable';
-import { useInputRules } from '@/composables/input-rules/input-rules-composable';
 import { logUtil, objectUtil } from '@/utils';
 import { isThenable } from './input-evaluator';
+import { useStatusEmit } from './input-status-emit-composable';
+import { useValidation } from './input-validation-composable';
 
 type Emit = (event: any, ...args: any[]) => void;
 
 // 부모가 v-model 배열을 in-place로 바꿔도 내부 값과 구분되도록 배열 컨테이너는 경계에서 공유하지 않는다
 const detach = objectUtil.copyIfArray;
-
-function useValidation<T>(
-    inputValue: Ref<T>,
-    messages: Ref<Message<T>[]>,
-    rules: Ref<Rule<T>[]>,
-    defaultRules: Ref<Rule<T>[]>,
-    noDefaultRules: Ref<boolean>,
-) {
-    const { ruleMessages, checkRules, waitRules } = useInputRules<T>(inputValue, rules, defaultRules, noDefaultRules);
-    const { computedMessages, checkMessages, showRuleMessages } = useInputMessages(inputValue, messages, ruleMessages);
-    const valid = computed(() => ruleMessages.value.length === 0);
-
-    function evaluate() {
-        checkMessages();
-        checkRules();
-    }
-
-    const shake = ref(false);
-    async function validate(): Promise<boolean> {
-        showRuleMessages.value = true;
-        await nextTick(); // 직전에 바뀐 modelValue나 rules의 watcher가 돌아야 최신 값으로 검사가 시작된다
-        await waitRules();
-        if (!valid.value) {
-            shake.value = false;
-            nextTick(() => {
-                shake.value = true;
-            });
-        }
-        return valid.value;
-    }
-
-    return { valid, computedMessages, showRuleMessages, shake, evaluate, validate };
-}
-
-function useStatusEmit(emit: Emit, valid: ComputedRef<boolean>, changed: ComputedRef<boolean>) {
-    let emittedValid: boolean | undefined;
-    let emittedChanged = false;
-
-    function emitStatus() {
-        if (valid.value !== emittedValid) {
-            emittedValid = valid.value;
-            emit('update:valid', emittedValid);
-        }
-        if (changed.value !== emittedChanged) {
-            emittedChanged = changed.value;
-            emit('update:changed', emittedChanged);
-        }
-    }
-    // async rule 결과나 rules prop 변경은 commit 밖에서 valid를 바꾼다
-    watch([valid, changed], emitStatus);
-
-    return emitStatus;
-}
 
 export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T>) {
     const { emit } = ctx;
