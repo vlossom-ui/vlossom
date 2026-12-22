@@ -94,16 +94,18 @@ const size = stringUtil.toStringSize(100); // '100px'
 
 ### objectUtil
 
-| Category   | Method     | Parameters      | Description                                                                                  |
-| ---------- | ---------- | --------------- | -------------------------------------------------------------------------------------------- |
-| objectUtil | `assign`   | _(from radash)_ | Deep assigns properties from source objects to a target object.                              |
-| objectUtil | `crush`    | _(from radash)_ | Flattens a nested object into a single-level object with dot-notation keys.                  |
-| objectUtil | `get`      | _(from radash)_ | Safely retrieves a nested value from an object by dot-notation path.                         |
-| objectUtil | `isEmpty`  | _(from radash)_ | Returns `true` if the value is an empty object, array, string, `null`, or `undefined`.       |
-| objectUtil | `isEqual`  | _(from radash)_ | Performs a deep equality comparison between two values.                                      |
-| objectUtil | `isObject` | _(from radash)_ | Returns `true` if the value is a plain object (not an array or null).                        |
-| objectUtil | `omit`     | _(from radash)_ | Returns a copy of the object with the specified keys removed.                                |
-| objectUtil | `shake`    | _(from radash)_ | Returns a copy of the object with all falsy values (or values matching a predicate) removed. |
+| Category   | Method               | Parameters               | Description                                                                                  |
+| ---------- | -------------------- | ------------------------ | -------------------------------------------------------------------------------------------- |
+| objectUtil | `assign`             | _(from radash)_          | Deep assigns properties from source objects to a target object.                              |
+| objectUtil | `copyIfArray`        | `value: T`               | Returns a shallow copy if the value is an array; otherwise returns the value as is.          |
+| objectUtil | `crush`              | _(from radash)_          | Flattens a nested object into a single-level object with dot-notation keys.                  |
+| objectUtil | `get`                | _(from radash)_          | Safely retrieves a nested value from an object by dot-notation path.                         |
+| objectUtil | `isEmpty`            | _(from radash)_          | Returns `true` if the value is an empty object, array, string, `null`, or `undefined`.       |
+| objectUtil | `isEqual`            | _(from radash)_          | Performs a deep equality comparison between two values.                                      |
+| objectUtil | `isEqualWithFileRef` | `a: unknown, b: unknown` | Same as `isEqual`, but compares `File` values (and arrays containing them) by reference.     |
+| objectUtil | `isObject`           | _(from radash)_          | Returns `true` if the value is a plain object (not an array or null).                        |
+| objectUtil | `omit`               | _(from radash)_          | Returns a copy of the object with the specified keys removed.                                |
+| objectUtil | `shake`              | _(from radash)_          | Returns a copy of the object with all falsy values (or values matching a predicate) removed. |
 
 ### propsUtil
 

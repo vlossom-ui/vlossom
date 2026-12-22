@@ -94,16 +94,18 @@ const size = stringUtil.toStringSize(100); // '100px'
 
 ### objectUtil
 
-| 카테고리   | 메서드     | 파라미터              | 설명                                                                          |
-| ---------- | ---------- | --------------------- | ----------------------------------------------------------------------------- |
-| objectUtil | `assign`   | _(radash에서 가져옴)_ | 소스 객체의 속성을 대상 객체에 깊은 복사로 할당합니다.                        |
-| objectUtil | `crush`    | _(radash에서 가져옴)_ | 중첩된 객체를 점 표기법 키를 사용하는 단일 레벨 객체로 평탄화합니다.          |
-| objectUtil | `get`      | _(radash에서 가져옴)_ | 점 표기법 경로를 통해 객체에서 중첩된 값을 안전하게 가져옵니다.               |
-| objectUtil | `isEmpty`  | _(radash에서 가져옴)_ | 값이 빈 객체, 배열, 문자열, `null` 또는 `undefined`이면 `true`를 반환합니다.  |
-| objectUtil | `isEqual`  | _(radash에서 가져옴)_ | 두 값 간의 깊은 동등성 비교를 수행합니다.                                     |
-| objectUtil | `isObject` | _(radash에서 가져옴)_ | 값이 일반 객체(배열이나 null이 아닌)인 경우 `true`를 반환합니다.              |
-| objectUtil | `omit`     | _(radash에서 가져옴)_ | 지정된 키가 제거된 객체의 복사본을 반환합니다.                                |
-| objectUtil | `shake`    | _(radash에서 가져옴)_ | 모든 falsy 값(또는 조건자와 일치하는 값)이 제거된 객체의 복사본을 반환합니다. |
+| 카테고리   | 메서드               | 파라미터                 | 설명                                                                          |
+| ---------- | -------------------- | ------------------------ | ----------------------------------------------------------------------------- |
+| objectUtil | `assign`             | _(radash에서 가져옴)_    | 소스 객체의 속성을 대상 객체에 깊은 복사로 할당합니다.                        |
+| objectUtil | `copyIfArray`        | `value: T`               | 값이 배열이면 얕은 복사본을, 아니면 값을 그대로 반환합니다.                   |
+| objectUtil | `crush`              | _(radash에서 가져옴)_    | 중첩된 객체를 점 표기법 키를 사용하는 단일 레벨 객체로 평탄화합니다.          |
+| objectUtil | `get`                | _(radash에서 가져옴)_    | 점 표기법 경로를 통해 객체에서 중첩된 값을 안전하게 가져옵니다.               |
+| objectUtil | `isEmpty`            | _(radash에서 가져옴)_    | 값이 빈 객체, 배열, 문자열, `null` 또는 `undefined`이면 `true`를 반환합니다.  |
+| objectUtil | `isEqual`            | _(radash에서 가져옴)_    | 두 값 간의 깊은 동등성 비교를 수행합니다.                                     |
+| objectUtil | `isEqualWithFileRef` | `a: unknown, b: unknown` | `isEqual`과 같지만 `File`(과 `File`을 담은 배열)은 참조로 비교합니다.         |
+| objectUtil | `isObject`           | _(radash에서 가져옴)_    | 값이 일반 객체(배열이나 null이 아닌)인 경우 `true`를 반환합니다.              |
+| objectUtil | `omit`               | _(radash에서 가져옴)_    | 지정된 키가 제거된 객체의 복사본을 반환합니다.                                |
+| objectUtil | `shake`              | _(radash에서 가져옴)_    | 모든 falsy 값(또는 조건자와 일치하는 값)이 제거된 객체의 복사본을 반환합니다. |
 
 ### propsUtil
 
