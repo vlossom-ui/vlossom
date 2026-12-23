@@ -58,28 +58,19 @@
 </template>
 
 <script lang="ts">
-import {
-    computed,
-    defineComponent,
-    nextTick,
-    ref,
-    toRefs,
-    useTemplateRef,
-    watch,
-    type PropType,
-    type TemplateRef,
-} from 'vue';
+import { computed, defineComponent, toRefs, useTemplateRef, type PropType, type TemplateRef } from 'vue';
 import { VsComponent, type Size } from '@/declaration';
 import { getColorSchemeProps, getInputProps, getResponsiveProps, getStyleSetProps } from '@/props';
 import {
     useColorScheme,
-    useLegacyInput,
+    useInput,
     useSizeClass,
     useStyleSet,
     useStateClass,
     useValueMatcher,
     useMessages,
 } from '@/composables';
+import { useNativeChecked } from '@/composables/input/native-checked-composable';
 import { stringUtil } from '@/utils';
 import type { VsCheckboxStyleSet } from './types';
 
@@ -95,7 +86,7 @@ export default defineComponent({
         ...getInputProps<any, 'placeholder'>('placeholder'),
         ...getResponsiveProps(),
         beforeChange: {
-            type: Function as PropType<(from: any, to: any, optionValue: any) => Promise<boolean> | null>,
+            type: Function as PropType<(from: any, to: any, optionValue?: any) => boolean | Promise<boolean>>,
             default: null,
         },
         checked: { type: Boolean, default: false },
@@ -143,18 +134,14 @@ export default defineComponent({
             styleSet,
         );
 
-        const inputValue = ref(modelValue.value);
+        const { isMatched, getNormalizedValue, getUpdatedValue, getClearedValue } = useValueMatcher(
+            multiple,
+            trueValue,
+            falseValue,
+        );
 
-        const {
-            isMatched: isChecked,
-            getInitialValue,
-            getClearedValue,
-            getUpdatedValue,
-            addTrueValue,
-        } = useValueMatcher(multiple, inputValue, trueValue, falseValue);
-
-        function requiredCheck() {
-            return required.value && !isChecked.value ? getMessage('VS_VALIDATION_REQUIRED') : '';
+        function requiredCheck(value: any) {
+            return required.value && !isMatched(value) ? getMessage('VS_VALIDATION_REQUIRED') : '';
         }
 
         const defaultRules = computed(() => (required.value ? [requiredCheck] : []));
@@ -167,15 +154,21 @@ export default defineComponent({
             computedState,
             computedDisabled,
             computedReadonly,
+            inputValue,
             shake,
+            setValue,
             validate,
             clear,
             reset,
-        } = useLegacyInput(
+        } = useInput(
             { emit },
             {
-                inputValue,
                 modelValue,
+                normalize: (value) => (value === undefined || value === null ? getClearedValue() : value),
+                emptyValue: getClearedValue,
+                getInitialValue: () =>
+                    checked.value ? getUpdatedValue(modelValue.value, true) : getNormalizedValue(modelValue.value),
+                beforeChange,
                 id,
                 disabled,
                 readonly,
@@ -184,28 +177,14 @@ export default defineComponent({
                 defaultRules,
                 noDefaultRules,
                 state,
-                callbacks: {
-                    onMounted: () => {
-                        if (checked.value) {
-                            if (multiple.value) {
-                                addTrueValue();
-                            } else {
-                                inputValue.value = getUpdatedValue(true);
-                            }
-                        } else {
-                            inputValue.value = getInitialValue();
-                        }
-                    },
-                    onChange: () => {
-                        if (inputValue.value === undefined || inputValue.value === null) {
-                            inputValue.value = getClearedValue();
-                        }
-                    },
-                    onClear: () => {
-                        inputValue.value = getClearedValue();
-                    },
-                },
             },
+        );
+
+        const isChecked = computed(() => isMatched(inputValue.value));
+
+        useNativeChecked(
+            () => [checkboxRef.value],
+            () => [isChecked.value],
         );
 
         const { stateBoxClasses } = useStateClass(computedState);
@@ -221,22 +200,8 @@ export default defineComponent({
         }));
 
         async function toggle(): Promise<boolean> {
-            if (computedDisabled.value || computedReadonly.value) {
-                return false;
-            }
-
-            const toValue = getUpdatedValue(!isChecked.value);
-
-            const beforeChangeFn = beforeChange.value;
-            if (beforeChangeFn) {
-                const result = await beforeChangeFn(inputValue.value, toValue, trueValue.value);
-                if (!result) {
-                    return false;
-                }
-            }
-
-            inputValue.value = toValue;
-            return true;
+            const nextChecked = !isChecked.value;
+            return setValue((current: any) => getUpdatedValue(current, nextChecked), { optionValue: trueValue.value });
         }
 
         async function onToggle(e: MouseEvent) {
@@ -261,18 +226,6 @@ export default defineComponent({
         function blur() {
             checkboxRef.value?.blur();
         }
-
-        watch(
-            isChecked,
-            (value) => {
-                nextTick(() => {
-                    if (checkboxRef.value) {
-                        checkboxRef.value.checked = value;
-                    }
-                });
-            },
-            { immediate: true },
-        );
 
         return {
             ariaInvalid,
