@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.4.1](https://github.com/vlossom-ui/vlossom/compare/vlossom-v2.4.0...vlossom-v2.4.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **VsSelect:** show select-all without search ([#994](https://github.com/vlossom-ui/vlossom/issues/994)) ([ac50da0](https://github.com/vlossom-ui/vlossom/commit/ac50da05a2ef6ab321d83f362e23fb1a7dc2a44e))
+
 ## [2.4.0](https://github.com/vlossom-ui/vlossom/compare/vlossom-v2.3.1...vlossom-v2.4.0) (2026-12-18)
 
 
