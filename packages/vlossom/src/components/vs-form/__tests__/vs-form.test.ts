@@ -483,9 +483,9 @@ describe('VsForm', () => {
             expect(first.take()).toEqual([
                 ['clear', 'a'],
                 ['update:modelValue', ''],
-                ['change', ''],
-                ['update:changed', true],
                 ['update:valid', false],
+                ['update:changed', true],
+                ['change', ''],
             ]);
             expect(second.take()).toEqual([
                 ['clear', 'b'],
@@ -509,9 +509,9 @@ describe('VsForm', () => {
             // then
             expect(first.take()).toEqual([
                 ['update:modelValue', 'a'],
-                ['change', 'a'],
-                ['update:changed', false],
                 ['update:valid', true],
+                ['update:changed', false],
+                ['change', 'a'],
             ]);
             expect(second.take()).toEqual([]);
         });

@@ -104,7 +104,7 @@ Show a different hint while a file is being dragged over the area or the file di
 | `height`           | `string \| number \| Breakpoints`                       | `'auto'`                  |          | Height of the drop area                                                                                                   |
 | `directory`        | `boolean`                                               | `false`                   |          | Enable folder selection mode (webkitdirectory)                                                                            |
 | `noClear`          | `boolean`                                               | `false`                   |          | Hide the clear button                                                                                                     |
-| `multiple`         | `boolean`                                               | `false`                   |          | Allow multiple file selection. When false, only the first dropped or selected file is kept                                |
+| `multiple`         | `boolean`                                               | `false`                   |          | Allow multiple file selection. When false, only the first file is kept, including files set through `v-model`             |
 | `min`              | `number \| string`                                      | `0`                       |          | Minimum number of files required                                                                                          |
 | `max`              | `number \| string`                                      | `Number.MAX_SAFE_INTEGER` |          | Maximum number of files allowed                                                                                           |
 | `modelValue`       | `File[]`                                                | `[]`                      |          | v-model binding for selected files. See [Caution](#caution).                                                              |
@@ -185,4 +185,4 @@ interface VsFileDropStyleSet extends CSSProperties {
 
 ## Caution
 
-Writing a non-empty `File[]` to `v-model` updates the Vlossom UI and validation, but the browser does not allow injecting `File` objects into the native `<input type="file">` — those files are not included in a native form submit. Writing `[]` (clear) does propagate.
+The native `<input type="file">` always holds the same files as `v-model`, whether they were selected, dropped, removed, or set from code, so a native form submit sends the current value when `name` is set. This relies on the browser's `DataTransfer` constructor.

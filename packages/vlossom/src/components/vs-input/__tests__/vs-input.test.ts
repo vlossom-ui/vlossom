@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { nextTick } from 'vue';
+import { h, nextTick } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createEventRecorder, getFormEntries, settle } from '@/test/input-event-recorder';
+import VsForm from '@/components/vs-form/VsForm.vue';
 import VsInput from './../VsInput.vue';
 
 describe('VsInput', () => {
@@ -1070,11 +1071,100 @@ describe('VsInput', () => {
         });
     });
 
+    describe('native value 동기화', () => {
+        it('정규화 결과가 기존 값과 같아도 native value를 값에 맞추고 캐럿을 유지한다', async () => {
+            // given
+            const wrapper = mount(VsInput, {
+                props: { modelValue: 'ABC', modelModifiers: { upper: true } },
+                attachTo: document.body,
+            });
+            const input = wrapper.find('input');
+            input.element.focus();
+
+            // when
+            input.element.value = 'aBC';
+            input.element.setSelectionRange(1, 1);
+            await input.trigger('input');
+
+            // then
+            expect(input.element.value).toBe('ABC');
+            expect(input.element.selectionStart).toBe(1);
+            wrapper.unmount();
+        });
+
+        it('IME 조합 중에는 덮어쓰지 않고 조합이 끝나면 맞춘다', async () => {
+            // given
+            const wrapper = mount(VsInput, { props: { modelValue: '', modelModifiers: { upper: true } } });
+            const input = wrapper.find('input');
+
+            // when
+            await input.trigger('compositionstart');
+            await input.setValue('ka');
+
+            // then
+            expect(wrapper.vm.inputValue).toBe('KA');
+            expect(input.element.value).toBe('ka');
+
+            // when
+            await input.trigger('compositionend');
+
+            // then
+            expect(input.element.value).toBe('KA');
+        });
+
+        it('조합 중에 clear()하면 텍스트를 지운다', async () => {
+            // given
+            const wrapper = mount(VsInput);
+            const input = wrapper.find('input');
+            await input.trigger('compositionstart');
+            await input.setValue('ka');
+
+            // when
+            wrapper.vm.clear();
+            await nextTick();
+
+            // then
+            expect(input.element.value).toBe('');
+        });
+
+        it('number 타입에서 값이 같은 표기는 덮어쓰지 않는다', async () => {
+            // given
+            const wrapper = mount(VsInput, { props: { modelValue: 1, type: 'number' } });
+            const input = wrapper.find('input');
+
+            // when
+            await input.setValue('1.0');
+
+            // then
+            expect(input.element.value).toBe('1.0');
+            expect(wrapper.vm.inputValue).toBe(1);
+        });
+
+        it('VsForm의 clear()도 badInput 상태를 지운다', async () => {
+            // given
+            const wrapper = mount(VsForm, { slots: { default: () => h(VsInput, { type: 'number' }) } });
+            const input = wrapper.find('input');
+            Object.defineProperty(input.element, 'validity', { value: { badInput: true }, configurable: true });
+            await input.trigger('input');
+            expect(wrapper.find('.vs-clear-button').exists()).toBe(true);
+
+            // when
+            wrapper.vm.clear();
+            await nextTick();
+
+            // then
+            expect(wrapper.find('.vs-clear-button').exists()).toBe(false);
+        });
+    });
+
     describe('명세: 이벤트 순서와 횟수', () => {
         const rejectBad = (v: unknown) => (v === 'bad' ? 'bad' : '');
 
         function mountRecorded(modelValue: unknown, props: Record<string, unknown> = {}) {
-            const recorder = createEventRecorder((value) => wrapper.setProps({ modelValue: value as string }));
+            // mount 중에 emit되는 시점에는 wrapper가 아직 없어서 한 tick 미룬다
+            const recorder = createEventRecorder((value) =>
+                nextTick(() => wrapper.setProps({ modelValue: value as string })),
+            );
             const wrapper = mount(VsInput, {
                 props: { modelValue: modelValue as string, rules: [rejectBad], ...props, ...recorder.listeners },
             });
@@ -1090,7 +1180,7 @@ describe('VsInput', () => {
             expect(recorder.take()).toEqual([['update:valid', true]]);
         });
 
-        it.fails('null 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+        it('null 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded(null);
             await settle();
@@ -1102,7 +1192,7 @@ describe('VsInput', () => {
             ]);
         });
 
-        it.fails('number 타입에 문자열 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+        it('number 타입에 문자열 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded('5', { type: 'number' });
             await settle();
@@ -1114,7 +1204,7 @@ describe('VsInput', () => {
             ]);
         });
 
-        it('사용자가 입력하면 update:modelValue, change, update:changed 순으로 emit한다', async () => {
+        it('사용자가 입력하면 update:modelValue, update:changed, change 순으로 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded('a');
             await settle();
@@ -1127,8 +1217,8 @@ describe('VsInput', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', 'b'],
-                ['change', 'b'],
                 ['update:changed', true],
+                ['change', 'b'],
             ]);
         });
 
@@ -1144,12 +1234,12 @@ describe('VsInput', () => {
 
             // then
             expect(recorder.take()).toEqual([
-                ['change', 'b'],
                 ['update:changed', true],
+                ['change', 'b'],
             ]);
         });
 
-        it.fails('외부에서 null modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
+        it('외부에서 null modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded('a');
             await settle();
@@ -1167,7 +1257,7 @@ describe('VsInput', () => {
             ]);
         });
 
-        it.fails('number 타입에 외부에서 문자열 modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
+        it('number 타입에 외부에서 문자열 modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded(1, { type: 'number' });
             await settle();
@@ -1199,9 +1289,9 @@ describe('VsInput', () => {
             expect(recorder.take()).toEqual([
                 ['clear', 'bad'],
                 ['update:modelValue', ''],
-                ['change', ''],
-                ['update:changed', true],
                 ['update:valid', true],
+                ['update:changed', true],
+                ['change', ''],
             ]);
         });
 
@@ -1219,9 +1309,9 @@ describe('VsInput', () => {
             expect(recorder.take()).toEqual([
                 ['clear', 'bad'],
                 ['update:modelValue', ''],
-                ['change', ''],
-                ['update:changed', true],
                 ['update:valid', true],
+                ['update:changed', true],
+                ['change', ''],
             ]);
         });
 
@@ -1240,9 +1330,9 @@ describe('VsInput', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', 'a'],
-                ['change', 'a'],
-                ['update:changed', false],
                 ['update:valid', true],
+                ['update:changed', false],
+                ['change', 'a'],
             ]);
         });
 

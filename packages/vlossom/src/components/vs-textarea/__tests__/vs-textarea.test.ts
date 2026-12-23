@@ -883,6 +883,63 @@ describe('VsTextarea', () => {
         });
     });
 
+    describe('native value 동기화', () => {
+        it('정규화 결과가 기존 값과 같아도 native value를 값에 맞추고 캐럿을 유지한다', async () => {
+            // given
+            const wrapper = mount(VsTextarea, {
+                props: { modelValue: 'ABC', modelModifiers: { upper: true } },
+                attachTo: document.body,
+            });
+            const input = wrapper.find('textarea');
+            input.element.focus();
+
+            // when
+            input.element.value = 'aBC';
+            input.element.setSelectionRange(1, 1);
+            await input.trigger('input');
+
+            // then
+            expect(input.element.value).toBe('ABC');
+            expect(input.element.selectionStart).toBe(1);
+            wrapper.unmount();
+        });
+
+        it('IME 조합 중에는 덮어쓰지 않고 조합이 끝나면 맞춘다', async () => {
+            // given
+            const wrapper = mount(VsTextarea, { props: { modelValue: '', modelModifiers: { upper: true } } });
+            const input = wrapper.find('textarea');
+
+            // when
+            await input.trigger('compositionstart');
+            await input.setValue('ka');
+
+            // then
+            expect(wrapper.vm.inputValue).toBe('KA');
+            expect(input.element.value).toBe('ka');
+
+            // when
+            await input.trigger('compositionend');
+
+            // then
+            expect(input.element.value).toBe('KA');
+        });
+
+        it('조합 중에 clear()하면 텍스트를 지운다', async () => {
+            // given
+            const wrapper = mount(VsTextarea);
+            const input = wrapper.find('textarea');
+            await input.trigger('compositionstart');
+            await input.setValue('ka');
+
+            // when
+            wrapper.vm.clear();
+            await nextTick();
+
+            // then
+            expect(input.element.value).toBe('');
+        });
+    });
+
     describe('명세: 이벤트 순서와 횟수', () => {
         const rejectBad = (v: unknown) => (v === 'bad' ? 'bad' : '');
 

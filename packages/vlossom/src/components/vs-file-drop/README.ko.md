@@ -104,7 +104,7 @@ const files = ref([]);
 | `height`           | `string \| number \| Breakpoints`                       | `'auto'`                  |      | 드롭 영역 높이                                                                                                       |
 | `directory`        | `boolean`                                               | `false`                   |      | 폴더 선택 모드 활성화 (webkitdirectory)                                                                              |
 | `noClear`          | `boolean`                                               | `false`                   |      | 지우기 버튼 숨기기                                                                                                   |
-| `multiple`         | `boolean`                                               | `false`                   |      | 다중 파일 선택 허용. false이면 여러 파일을 드롭/선택해도 첫 번째 파일만 유지합니다                                   |
+| `multiple`         | `boolean`                                               | `false`                   |      | 다중 파일 선택 허용. false이면 드롭, 선택, `v-model`로 여러 파일이 들어와도 첫 번째 파일만 유지합니다                |
 | `min`              | `number \| string`                                      | `0`                       |      | 필요한 최소 파일 수                                                                                                  |
 | `max`              | `number \| string`                                      | `Number.MAX_SAFE_INTEGER` |      | 허용되는 최대 파일 수                                                                                                |
 | `modelValue`       | `File[]`                                                | `[]`                      |      | 선택된 파일의 v-model 바인딩. [주의사항](#주의사항) 참고.                                                            |
@@ -185,4 +185,4 @@ interface VsFileDropStyleSet extends CSSProperties {
 
 ## 주의사항
 
-`v-model`에 비어있지 않은 `File[]`을 쓰면 Vlossom UI와 validation에는 반영되지만, 브라우저가 네이티브 `<input type="file">`에 `File` 객체 주입을 허용하지 않아 네이티브 폼 submit에는 포함되지 않습니다. `[]`로 비우는 것은 네이티브까지 반영됩니다.
+네이티브 `<input type="file">`은 항상 `v-model`과 같은 파일을 가집니다. 선택, 드롭, 삭제, 코드로 넣은 값이 모두 반영되므로 `name`이 있으면 네이티브 폼 submit에 현재 값이 포함됩니다. 브라우저의 `DataTransfer` 생성자를 사용합니다.

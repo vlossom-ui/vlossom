@@ -119,7 +119,7 @@ value = '2026-05';
 | ---------------- | ------------------------------------------------- | ----------- | -------- | -------------------------------------------------------------------------------------- |
 | `colorScheme`    | `string`                                          | -           | -        | 컴포넌트의 색상 스킴.                                                                  |
 | `styleSet`       | `string \| VsDatePickerStyleSet`                  | -           | -        | 커스텀 스타일 셋.                                                                      |
-| `modelValue`     | `string`                                          | `''`        | -        | v-model — format-validated 문자열.                                                     |
+| `modelValue`     | `string`                                          | `''`        | -        | v-model — format-validated 문자열. `null`은 `''`로 정규화됩니다.                       |
 | `type`           | `'date' \| 'datetime-local' \| 'time' \| 'month'` | `'date'`    | -        | 네이티브 input 타입. `modelValue` format 도 함께 결정.                                 |
 | `min`            | `string \| undefined`                             | `undefined` | -        | 가장 빠른 유효 값 (rule 기반, 문자열 사전식 비교 — 예: `'2026-05-18' < '2026-12-31'`). |
 | `max`            | `string \| undefined`                             | `undefined` | -        | 가장 늦은 유효 값 (rule 기반, 문자열 사전식 비교 — 예: `'2026-05-18' < '2026-12-31'`). |

@@ -374,7 +374,10 @@ describe('VsDatePicker', () => {
         const rejectBad = (v: string) => (v === '2024-09-09' ? 'bad' : '');
 
         function mountRecorded(modelValue: unknown) {
-            const recorder = createEventRecorder((value) => wrapper.setProps({ modelValue: value as string }));
+            // mount 중에 emit되는 시점에는 wrapper가 아직 없어서 한 tick 미룬다
+            const recorder = createEventRecorder((value) =>
+                nextTick(() => wrapper.setProps({ modelValue: value as string })),
+            );
             const wrapper = mount(VsDatePicker, {
                 props: { modelValue: modelValue as string, rules: [rejectBad], ...recorder.listeners },
             });
@@ -390,7 +393,7 @@ describe('VsDatePicker', () => {
             expect(recorder.take()).toEqual([['update:valid', true]]);
         });
 
-        it.fails('null 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+        it('null 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded(null);
             await settle();
@@ -402,7 +405,7 @@ describe('VsDatePicker', () => {
             ]);
         });
 
-        it('사용자가 날짜를 입력하면 update:modelValue, change, update:changed 순으로 emit한다', async () => {
+        it('사용자가 날짜를 입력하면 update:modelValue, update:changed, change 순으로 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded('2024-01-01');
             await settle();
@@ -415,8 +418,8 @@ describe('VsDatePicker', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', '2024-02-02'],
-                ['change', '2024-02-02'],
                 ['update:changed', true],
+                ['change', '2024-02-02'],
             ]);
         });
 
@@ -434,8 +437,8 @@ describe('VsDatePicker', () => {
             expect(recorder.take()).toEqual([
                 ['clear', '2024-01-01'],
                 ['update:modelValue', ''],
-                ['change', ''],
                 ['update:changed', true],
+                ['change', ''],
             ]);
         });
 
@@ -451,12 +454,12 @@ describe('VsDatePicker', () => {
 
             // then
             expect(recorder.take()).toEqual([
-                ['change', '2024-03-03'],
                 ['update:changed', true],
+                ['change', '2024-03-03'],
             ]);
         });
 
-        it.fails('외부에서 null modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
+        it('외부에서 null modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded('2024-01-01');
             await settle();
@@ -488,9 +491,9 @@ describe('VsDatePicker', () => {
             expect(recorder.take()).toEqual([
                 ['clear', '2024-09-09'],
                 ['update:modelValue', ''],
-                ['change', ''],
-                ['update:changed', true],
                 ['update:valid', true],
+                ['update:changed', true],
+                ['change', ''],
             ]);
         });
 
@@ -509,9 +512,9 @@ describe('VsDatePicker', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', '2024-01-01'],
-                ['change', '2024-01-01'],
-                ['update:changed', false],
                 ['update:valid', true],
+                ['update:changed', false],
+                ['change', '2024-01-01'],
             ]);
         });
 
