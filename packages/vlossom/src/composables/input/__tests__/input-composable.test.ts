@@ -1045,6 +1045,25 @@ describe('useInput composable', () => {
             expect(wrapper.props('modelValue')).toBe('');
         });
 
+        it('값이 이미 비어 있어도 onClear를 호출하고, reset()에서는 호출하지 않는다', () => {
+            // given
+            const onClear = vi.fn();
+            const wrapper = mount(
+                defineComponent({
+                    setup: (_, { emit }) =>
+                        useInput({ emit }, { modelValue: ref(''), normalize: (v) => v, emptyValue: '', onClear }),
+                    render: () => null,
+                }),
+            );
+
+            // when
+            wrapper.vm.reset();
+            wrapper.vm.clear();
+
+            // then
+            expect(onClear).toHaveBeenCalledTimes(1);
+        });
+
         it('이미 비어 있어도 clear 이벤트를 emit한다', () => {
             // given
             const { wrapper } = mountText();
