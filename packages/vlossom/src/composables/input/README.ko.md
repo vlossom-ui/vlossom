@@ -159,6 +159,6 @@ interface InputParams<T> {
 - 초기값은 setup에서 동기로 정규화합니다. 이때 규칙 메시지를 표시하지 않고 `changed`는 `false`로 둡니다.
 - `beforeChange`는 `setValue`와 `clearByUser`에서만 실행됩니다. `clear()`, `reset()`, 외부 `modelValue` 변경은 거치지 않습니다.
 - `beforeChange`가 async이면 `setValue`에 넘긴 updater는 guard가 끝난 시점의 값에 적용됩니다. 그 사이 입력이 unmount되었거나 비활성화/읽기 전용이 되면 변경을 버립니다.
-- 배열 값은 받을 때와 emit할 때 얕은 복사합니다. 원소는 참조를 유지하며, 원소 내부 변경(`model[0].name = 'x'`)은 감지하지 않습니다.
+- 배열 값은 받을 때, emit할 때(`clear` 포함), `beforeChange`에 현재 값으로 넘길 때 얕은 복사합니다. 원소는 참조를 유지하며, 원소 내부 변경(`model[0].name = 'x'`)은 감지하지 않습니다.
 - 같은 tick에 값이 여러 번 바뀌면 그 횟수만큼 이벤트를 emit합니다.
 - `noDefaultRules`가 `true`가 아닌 한 `defaultRules`는 `rules` 앞에 추가됩니다.

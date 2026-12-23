@@ -15,6 +15,10 @@ function copyIfArray<T>(value: T): T {
     return Array.isArray(value) ? ([...value] as T) : value;
 }
 
+function isThenable<R>(value: R | PromiseLike<R>): value is PromiseLike<R> {
+    return typeof (value as PromiseLike<R> | null | undefined)?.then === 'function';
+}
+
 export const objectUtil = {
     assign,
     clone,
@@ -25,6 +29,7 @@ export const objectUtil = {
     isEqual,
     isEqualWithFileRef,
     isObject,
+    isThenable,
     omit,
     shake,
 };

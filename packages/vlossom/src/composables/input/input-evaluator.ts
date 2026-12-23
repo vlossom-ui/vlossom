@@ -1,8 +1,6 @@
-type Task<R> = () => R | PromiseLike<R>;
+import { objectUtil } from '@/utils';
 
-export function isThenable<R>(value: R | PromiseLike<R>): value is PromiseLike<R> {
-    return typeof (value as PromiseLike<R> | null | undefined)?.then === 'function';
-}
+type Task<R> = () => R | PromiseLike<R>;
 
 export function toErrorText(error: unknown): string {
     return error instanceof Error && error.message ? error.message : String(error);
@@ -24,7 +22,7 @@ export function createEvaluator<R>(apply: (results: R[]) => void, recover: (erro
             } catch (error) {
                 result = recover(error);
             }
-            if (isThenable(result)) {
+            if (objectUtil.isThenable(result)) {
                 pending.push(result);
             } else {
                 results.push(result);

@@ -159,6 +159,6 @@ interface InputParams<T> {
 - The initial value is normalized synchronously in setup. It does not show rule messages and leaves `changed` as `false`.
 - `beforeChange` runs only for `setValue` and `clearByUser`. `clear()`, `reset()`, and external `modelValue` changes skip it.
 - When `beforeChange` is async, an updater passed to `setValue` is applied to the value at the time the guard resolves. The change is dropped if the input was unmounted, disabled, or set readonly in the meantime.
-- Array values are shallow-copied when received and when emitted. Elements keep their references, and changes inside an element (`model[0].name = 'x'`) are not detected.
+- Array values are shallow-copied when received, when emitted (including `clear`), and when passed to `beforeChange` as the current value. Elements keep their references, and changes inside an element (`model[0].name = 'x'`) are not detected.
 - When the value changes several times in the same tick, the events are emitted that many times.
 - `defaultRules` are prepended to `rules` unless `noDefaultRules` is `true`.

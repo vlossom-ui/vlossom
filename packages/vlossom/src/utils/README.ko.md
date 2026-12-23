@@ -104,6 +104,7 @@ const size = stringUtil.toStringSize(100); // '100px'
 | objectUtil | `isEqual`            | _(radash에서 가져옴)_    | 두 값 간의 깊은 동등성 비교를 수행합니다.                                     |
 | objectUtil | `isEqualWithFileRef` | `a: unknown, b: unknown` | `isEqual`과 같지만 `File`(과 `File`을 담은 배열)은 참조로 비교합니다.         |
 | objectUtil | `isObject`           | _(radash에서 가져옴)_    | 값이 일반 객체(배열이나 null이 아닌)인 경우 `true`를 반환합니다.              |
+| objectUtil | `isThenable`         | `value: unknown`         | `then` 메서드가 있는 값(`Promise` 등)이면 `true`를 반환합니다.                |
 | objectUtil | `omit`               | _(radash에서 가져옴)_    | 지정된 키가 제거된 객체의 복사본을 반환합니다.                                |
 | objectUtil | `shake`              | _(radash에서 가져옴)_    | 모든 falsy 값(또는 조건자와 일치하는 값)이 제거된 객체의 복사본을 반환합니다. |
 

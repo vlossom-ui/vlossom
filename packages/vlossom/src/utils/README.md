@@ -104,6 +104,7 @@ const size = stringUtil.toStringSize(100); // '100px'
 | objectUtil | `isEqual`            | _(from radash)_          | Performs a deep equality comparison between two values.                                      |
 | objectUtil | `isEqualWithFileRef` | `a: unknown, b: unknown` | Same as `isEqual`, but compares `File` values (and arrays containing them) by reference.     |
 | objectUtil | `isObject`           | _(from radash)_          | Returns `true` if the value is a plain object (not an array or null).                        |
+| objectUtil | `isThenable`         | `value: unknown`         | Returns `true` if the value has a `then` method (a `Promise` or any other thenable).         |
 | objectUtil | `omit`               | _(from radash)_          | Returns a copy of the object with the specified keys removed.                                |
 | objectUtil | `shake`              | _(from radash)_          | Returns a copy of the object with all falsy values (or values matching a predicate) removed. |
 

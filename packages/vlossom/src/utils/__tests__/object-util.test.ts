@@ -50,6 +50,15 @@ describe('object-util', () => {
         expect(objectUtil.isEqualWithFileRef({ a: [1] }, { a: [1] })).toBe(true);
     });
 
+    it('isThenable은 then 메서드가 있는 값만 true로 판정한다', () => {
+        expect(objectUtil.isThenable(Promise.resolve())).toBe(true);
+        expect(objectUtil.isThenable({ then: () => {} })).toBe(true);
+        expect(objectUtil.isThenable({ then: true })).toBe(false);
+        expect(objectUtil.isThenable(true)).toBe(false);
+        expect(objectUtil.isThenable(null)).toBe(false);
+        expect(objectUtil.isThenable(undefined)).toBe(false);
+    });
+
     it('copyIfArray는 배열만 얕게 복사하고 나머지는 그대로 돌려준다', () => {
         const item = { a: 1 };
         const list = [item];

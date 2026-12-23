@@ -2,7 +2,6 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, toValue, useId, 
 import type { InputParams } from '@/declaration';
 import { useInputForm } from '@/composables/input-form/input-form-composable';
 import { logUtil, objectUtil } from '@/utils';
-import { isThenable } from './input-evaluator';
 import { useStatusEmit } from './input-status-emit-composable';
 import { useValidation } from './input-validation-composable';
 
@@ -116,8 +115,8 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
         if (isBlocked()) {
             return false;
         }
-        const allowed = beforeChange.value ? beforeChange.value(inputValue.value, to, optionValue) : true;
-        if (!isThenable(allowed)) {
+        const allowed = beforeChange.value ? beforeChange.value(detach(inputValue.value), to, optionValue) : true;
+        if (!objectUtil.isThenable(allowed)) {
             return !!allowed && proceed();
         }
         return Promise.resolve(allowed).then(
@@ -158,7 +157,7 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
     }
 
     function clear() {
-        emit('clear', inputValue.value);
+        emit('clear', detach(inputValue.value));
         commit(toValue(emptyValue));
         showRuleMessages.value = false;
     }

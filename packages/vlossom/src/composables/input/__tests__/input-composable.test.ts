@@ -770,6 +770,37 @@ describe('useInput composable', () => {
             expect(wrapper.vm.inputValue).toEqual(['A']);
         });
 
+        it('clear 핸들러가 payload 배열을 바꿔도 값 변경 이벤트가 누락되지 않는다', () => {
+            // given
+            const onClear = vi.fn((value: unknown[]) => value.splice(0));
+            const wrapper = mount(ListInput, { props: { modelValue: ['A'], onClear } });
+
+            // when
+            wrapper.vm.clear();
+
+            // then
+            expect(onClear).toHaveBeenCalledTimes(1);
+            expect(wrapper.vm.inputValue).toEqual([]);
+            expect(wrapper.emitted('update:modelValue')).toEqual([[[]]]);
+            expect(wrapper.emitted('change')).toEqual([[[]]]);
+        });
+
+        it('beforeChange가 from 배열을 바꾸고 거부해도 내부 값은 그대로다', () => {
+            // given
+            const beforeChange = vi.fn((from: unknown[]) => {
+                from.push('X');
+                return false;
+            });
+            const wrapper = mount(ListInput, { props: { modelValue: ['A'], beforeChange } });
+
+            // when
+            wrapper.vm.setValue(['B']);
+
+            // then
+            expect(beforeChange).toHaveBeenCalledTimes(1);
+            expect(wrapper.vm.inputValue).toEqual(['A']);
+        });
+
         it('배열의 원소는 참조를 유지한다', () => {
             // given
             const wrapper = mount(ListInput);
