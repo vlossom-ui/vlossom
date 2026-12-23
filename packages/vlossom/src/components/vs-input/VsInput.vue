@@ -30,7 +30,7 @@
                 :style="componentStyleSet.$input"
                 :id="computedId"
                 :type
-                :value="nativeValue"
+                :value="isEmpty ? '' : inputValue"
                 :autocomplete="autocomplete ? 'on' : 'off'"
                 :name
                 :disabled="computedDisabled"
@@ -38,8 +38,6 @@
                 :aria-required="required"
                 :placeholder="computedPlaceholder"
                 @input.stop="onInput"
-                @compositionstart="onCompositionStart"
-                @compositionend="onCompositionEnd"
                 @focus.stop="onFocus"
                 @blur.stop="onBlur"
                 @change.stop
@@ -91,7 +89,7 @@ import {
     useSizeClass,
     useMessages,
 } from '@/composables';
-import { useNativeValue } from '@/composables/input/native-value-composable';
+import { clearNativeValue, syncNativeValue } from '@/composables/input/native-value';
 import { getInputProps, getResponsiveProps, getColorSchemeProps, getStyleSetProps, getMinMaxProps } from '@/props';
 
 import type { VsInputType, VsInputValueType, VsInputStyleSet } from './types';
@@ -209,12 +207,12 @@ export default defineComponent({
             reset,
         } = useInput(
             {
-                // VsForm의 clear()는 컴포넌트를 거치지 않아서, 예외로 남겨둔 텍스트를 지울 시점을 clear 이벤트로 안다
+                // VsForm의 clear()는 컴포넌트를 거치지 않아서, badInput 텍스트를 지울 시점을 clear 이벤트로 안다
                 emit: (event: any, ...args: any[]) => {
                     emit(event, ...args);
                     if (event === 'clear') {
                         hasBadInput.value = false;
-                        clearNativeValue();
+                        clearNativeValue(inputRef.value);
                     }
                 },
             },
@@ -237,12 +235,6 @@ export default defineComponent({
         // number input: non-numeric text makes target.value '' while the text stays visible
         const hasBadInput = ref(false);
         const hasContent = computed(() => !isEmpty.value || hasBadInput.value);
-
-        const { nativeValue, syncNativeValue, clearNativeValue, onCompositionStart, onCompositionEnd } = useNativeValue(
-            () => inputRef.value,
-            () => (isEmpty.value ? '' : String(inputValue.value)),
-            (typed, text) => isNumberInput.value && text !== '' && Number(typed) === Number(text),
-        );
 
         const { sizeClass } = useSizeClass(size);
 
@@ -271,7 +263,10 @@ export default defineComponent({
             const target = event.target as HTMLInputElement;
             hasBadInput.value = !!target.validity?.badInput;
             setValue(target.value);
-            syncNativeValue();
+            // number는 1.0처럼 값이 같은 표기를 덮어쓰면 1.05를 입력할 수 없다
+            if (!isNumberInput.value) {
+                syncNativeValue(event, isEmpty.value ? '' : String(inputValue.value));
+            }
         }
 
         function focus() {
@@ -314,7 +309,6 @@ export default defineComponent({
             styleSetVariables,
             componentInlineStyle,
             inputValue,
-            nativeValue,
             isEmpty,
             hasContent,
             computedMessages,
@@ -329,8 +323,6 @@ export default defineComponent({
 
             // Methods
             onInput,
-            onCompositionStart,
-            onCompositionEnd,
             focus,
             blur,
             select,

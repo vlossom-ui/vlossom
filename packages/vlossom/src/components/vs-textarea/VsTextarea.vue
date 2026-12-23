@@ -33,12 +33,10 @@
                 :readonly="computedReadonly"
                 :name
                 :placeholder="computedPlaceholder"
-                :value="nativeValue"
+                :value="isEmpty ? '' : inputValue"
                 :aria-required="required"
                 :autocomplete="autocomplete ? 'on' : 'off'"
                 @input.stop="updateValue"
-                @compositionstart="onCompositionStart"
-                @compositionend="onCompositionEnd"
                 @focus.stop="onFocus"
                 @blur.stop="onBlur"
                 @change.stop
@@ -68,7 +66,7 @@ import {
     useStringModifier,
     useTextRules,
 } from '@/composables';
-import { useNativeValue } from '@/composables/input/native-value-composable';
+import { syncNativeValue } from '@/composables/input/native-value';
 
 import type { VsTextareaStyleSet, VsTextareaValueType } from './types';
 
@@ -156,15 +154,7 @@ export default defineComponent({
             clear,
             reset,
         } = useInput(
-            {
-                // VsForm의 clear()는 컴포넌트를 거치지 않아서, 예외로 남겨둔 텍스트를 지울 시점을 clear 이벤트로 안다
-                emit: (event: any, ...args: any[]) => {
-                    emit(event, ...args);
-                    if (event === 'clear') {
-                        clearNativeValue();
-                    }
-                },
-            },
+            { emit },
             {
                 modelValue,
                 normalize: convertValue,
@@ -181,11 +171,6 @@ export default defineComponent({
         );
 
         const isEmpty = computed(() => isEmptyValue(inputValue.value));
-
-        const { nativeValue, syncNativeValue, clearNativeValue, onCompositionStart, onCompositionEnd } = useNativeValue(
-            () => textareaRef.value,
-            () => (isEmpty.value ? '' : String(inputValue.value)),
-        );
 
         const { sizeClass } = useSizeClass(size);
 
@@ -209,7 +194,7 @@ export default defineComponent({
         function updateValue(event: Event) {
             const target = event.target as HTMLTextAreaElement;
             setValue(target.value);
-            syncNativeValue();
+            syncNativeValue(event, isEmpty.value ? '' : String(inputValue.value));
         }
 
         function onFocus(e: FocusEvent) {
@@ -253,14 +238,11 @@ export default defineComponent({
             computedState,
             computedPlaceholder,
             inputValue,
-            nativeValue,
             isEmpty,
             shake,
 
             // Methods
             updateValue,
-            onCompositionStart,
-            onCompositionEnd,
             onFocus,
             onBlur,
             clear,

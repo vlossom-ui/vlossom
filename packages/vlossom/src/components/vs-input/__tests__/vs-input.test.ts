@@ -1092,45 +1092,25 @@ describe('VsInput', () => {
             wrapper.unmount();
         });
 
-        it('IME 조합 중에는 덮어쓰지 않고 조합이 끝나면 맞춘다', async () => {
+        it('IME 조합 중에는 덮어쓰지 않는다', async () => {
             // given
-            const wrapper = mount(VsInput, { props: { modelValue: '', modelModifiers: { upper: true } } });
+            const wrapper = mount(VsInput, { props: { modelValue: 'ABC', modelModifiers: { upper: true } } });
             const input = wrapper.find('input');
-
-            // when
-            await input.trigger('compositionstart');
-            await input.setValue('ka');
-
-            // then
-            expect(wrapper.vm.inputValue).toBe('KA');
-            expect(input.element.value).toBe('ka');
-
-            // when
-            await input.trigger('compositionend');
-
-            // then
-            expect(input.element.value).toBe('KA');
-        });
-
-        it('조합 중에 clear()하면 텍스트를 지운다', async () => {
-            // given
-            const wrapper = mount(VsInput);
-            const input = wrapper.find('input');
-            await input.trigger('compositionstart');
-            await input.setValue('ka');
-
-            // when
-            wrapper.vm.clear();
             await nextTick();
 
+            // when
+            input.element.value = 'aBC';
+            await input.trigger('input', { isComposing: true });
+
             // then
-            expect(input.element.value).toBe('');
+            expect(input.element.value).toBe('aBC');
         });
 
         it('number 타입에서 값이 같은 표기는 덮어쓰지 않는다', async () => {
             // given
             const wrapper = mount(VsInput, { props: { modelValue: 1, type: 'number' } });
             const input = wrapper.find('input');
+            await nextTick();
 
             // when
             await input.setValue('1.0');
