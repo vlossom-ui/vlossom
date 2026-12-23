@@ -206,20 +206,15 @@ export default defineComponent({
             clear,
             reset,
         } = useInput(
-            {
-                // VsForm의 clear()는 컴포넌트를 거치지 않아서, badInput 텍스트를 지울 시점을 clear 이벤트로 안다
-                emit: (event: any, ...args: any[]) => {
-                    emit(event, ...args);
-                    if (event === 'clear') {
-                        hasBadInput.value = false;
-                        clearNativeValue(inputRef.value);
-                    }
-                },
-            },
+            { emit },
             {
                 modelValue,
                 normalize: convertValue,
                 emptyValue: computedEmptyValue,
+                onClear: () => {
+                    hasBadInput.value = false;
+                    clearNativeValue(inputRef.value);
+                },
                 id,
                 disabled,
                 readonly,
