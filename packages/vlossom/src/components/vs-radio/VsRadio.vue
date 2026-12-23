@@ -50,17 +50,9 @@
 </template>
 
 <script lang="ts">
-import {
-    computed,
-    defineComponent,
-    ref,
-    toRefs,
-    watch,
-    useTemplateRef,
-    type TemplateRef,
-    type PropType,
-} from 'vue';
-import { useColorScheme, useSizeClass, useStyleSet, useLegacyInput, useStateClass, useMessages } from '@/composables';
+import { computed, defineComponent, ref, toRefs, useTemplateRef, type TemplateRef, type PropType } from 'vue';
+import { useColorScheme, useSizeClass, useStyleSet, useInput, useStateClass, useMessages } from '@/composables';
+import { useNativeChecked } from '@/composables/input/native-checked-composable';
 import { getColorSchemeProps, getInputProps, getResponsiveProps, getStyleSetProps } from '@/props';
 import { VsComponent, type Size } from '@/declaration';
 import { stringUtil, objectUtil } from '@/utils';
@@ -78,7 +70,7 @@ export default defineComponent({
         ...getInputProps<any, 'placeholder'>('placeholder'),
         ...getResponsiveProps(),
         beforeChange: {
-            type: Function as PropType<(from: any, to: any, optionValue: any) => Promise<boolean> | null>,
+            type: Function as PropType<(from: any, to: any, optionValue?: any) => boolean | Promise<boolean>>,
             default: null,
         },
         checked: { type: Boolean, default: false },
@@ -118,12 +110,6 @@ export default defineComponent({
 
         const { componentStyleSet, styleSetVariables } = useStyleSet<VsRadioStyleSet>(componentName, styleSet);
 
-        const inputValue = ref(checked.value ? radioValue.value : modelValue.value);
-
-        const isChecked = computed(() => {
-            return objectUtil.isEqual(inputValue.value, radioValue.value);
-        });
-
         function requiredCheck(value: any) {
             if (!required.value) {
                 return '';
@@ -141,15 +127,20 @@ export default defineComponent({
             computedState,
             computedDisabled,
             computedReadonly,
+            inputValue,
             shake,
+            setValue,
             validate,
             clear,
             reset,
-        } = useLegacyInput(
+        } = useInput(
             { emit },
             {
-                inputValue,
                 modelValue,
+                normalize: (value) => value,
+                emptyValue,
+                getInitialValue: () => (checked.value ? radioValue.value : modelValue.value),
+                beforeChange,
                 id,
                 disabled,
                 readonly,
@@ -158,17 +149,14 @@ export default defineComponent({
                 defaultRules: ref([requiredCheck]),
                 noDefaultRules,
                 state,
-                callbacks: {
-                    onMounted: () => {
-                        if (checked.value) {
-                            inputValue.value = radioValue.value;
-                        }
-                    },
-                    onClear: () => {
-                        inputValue.value = emptyValue.value;
-                    },
-                },
             },
+        );
+
+        const isChecked = computed(() => objectUtil.isEqual(inputValue.value, radioValue.value));
+
+        useNativeChecked(
+            () => [radioRef.value],
+            () => [isChecked.value],
         );
 
         const { stateBoxClasses } = useStateClass(computedState);
@@ -182,35 +170,11 @@ export default defineComponent({
         }));
 
         async function onToggle() {
-            if (computedDisabled.value || computedReadonly.value || isChecked.value) {
-                return;
+            const selected = await setValue(() => radioValue.value, { optionValue: radioValue.value });
+            if (selected) {
+                emit('toggle', isChecked.value);
             }
-
-            const beforeChangeFn = beforeChange.value;
-
-            if (beforeChangeFn) {
-                const result = await beforeChangeFn(inputValue.value, radioValue.value, radioValue.value);
-                if (!result) {
-                    return;
-                }
-            }
-            inputValue.value = radioValue.value;
-            emit('toggle', isChecked.value);
         }
-
-        // click을 preventDefault해 beforeChange 거부 시 네이티브 checked가 먼저 바뀌지 않게 하고, 실제 상태는 값 기준으로 맞춘다
-        // 브라우저는 click dispatch가 끝난 뒤 checked를 되돌리므로, 마이크로태스크(nextTick)가 아닌 다음 태스크에서 맞춰야 한다
-        watch(
-            isChecked,
-            (value) => {
-                setTimeout(() => {
-                    if (radioRef.value) {
-                        radioRef.value.checked = value;
-                    }
-                });
-            },
-            { immediate: true },
-        );
 
         function onFocus(e: FocusEvent) {
             emit('focus', e);

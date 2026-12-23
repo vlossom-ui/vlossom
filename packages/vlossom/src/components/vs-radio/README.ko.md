@@ -99,34 +99,34 @@ async function confirmChange(from, to) {
 
 ### VsRadio
 
-| Prop             | Type                                                                 | Default  | Required | 설명                                                                      |
-| ---------------- | -------------------------------------------------------------------- | -------- | -------- | ------------------------------------------------------------------------- |
-| `colorScheme`    | `string`                                                             | -        | -        | 컴포넌트의 색상 스킴                                                      |
-| `styleSet`       | `string \| VsRadioStyleSet`                                          | -        | -        | 컴포넌트에 적용할 커스텀 스타일 세트                                      |
-| `disabled`       | `boolean`                                                            | `false`  | -        | 라디오 입력 비활성화                                                      |
-| `hidden`         | `boolean`                                                            | `false`  | -        | 컴포넌트 숨김                                                             |
-| `id`             | `string`                                                             | `''`     | -        | HTML id 속성                                                              |
-| `label`          | `string`                                                             | `''`     | -        | 입력 래퍼의 레이블 텍스트                                                 |
-| `noLabel`        | `boolean`                                                            | `false`  | -        | 레이블 숨김                                                               |
-| `noMessages`     | `boolean`                                                            | `false`  | -        | 유효성 검사 메시지 숨김                                                   |
-| `required`       | `boolean`                                                            | `false`  | -        | 필수 입력 필드로 지정                                                     |
-| `messages`       | `Message[]`                                                          | `[]`     | -        | 유효성 검사 메시지                                                        |
-| `name`           | `string`                                                             | `''`     | -        | 라디오 버튼 그룹화를 위한 HTML name 속성                                  |
-| `noDefaultRules` | `boolean`                                                            | `false`  | -        | 내장 유효성 검사 규칙 비활성화                                            |
-| `readonly`       | `boolean`                                                            | `false`  | -        | 읽기 전용으로 설정                                                        |
-| `rules`          | `Rule[]`                                                             | `[]`     | -        | 커스텀 유효성 검사 규칙                                                   |
-| `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                               | `'md'`   | -        | 라디오 크기 및 라벨 폰트 크기                                             |
-| `state`          | `'idle' \| 'info' \| 'success' \| 'warning' \| 'error'`              | `'idle'` | -        | 유효성 검사 상태                                                          |
-| `beforeChange`   | `(from: any, to: any, optionValue: any) => Promise<boolean> \| null` | `null`   | -        | 값 변경 전 호출되는 비동기 콜백                                           |
-| `checked`        | `boolean`                                                            | `false`  | -        | 마운트 시 이 라디오를 미리 선택                                           |
-| `emptyValue`     | `any`                                                                | `null`   | -        | clear 시 설정되는 값                                                      |
-| `radioLabel`     | `string`                                                             | `''`     | -        | 라디오 원 옆에 표시되는 레이블                                            |
-| `radioValue`     | `any`                                                                | -        | Yes      | 이 라디오가 나타내는 값                                                   |
-| `modelValue`     | `any`                                                                | `null`   | -        | 현재 선택된 값 (v-model)                                                  |
-| `width`          | `string \| number \| Breakpoints`                                    | -        | -        | 컴포넌트의 너비                                                           |
-| `grid`           | `string \| number \| Breakpoints`                                    | -        | -        | 그리드 컬럼 스팬                                                          |
-| `changed`        | `boolean`                                                            | `false`  | -        | 읽기 전용 `v-model:changed` (출력 전용). 외부에서 설정한 값은 무시됩니다. |
-| `valid`          | `boolean`                                                            | `false`  | -        | 읽기 전용 `v-model:valid` (출력 전용). 외부에서 설정한 값은 무시됩니다.   |
+| Prop             | Type                                                                     | Default  | Required | 설명                                                                      |
+| ---------------- | ------------------------------------------------------------------------ | -------- | -------- | ------------------------------------------------------------------------- |
+| `colorScheme`    | `string`                                                                 | -        | -        | 컴포넌트의 색상 스킴                                                      |
+| `styleSet`       | `string \| VsRadioStyleSet`                                              | -        | -        | 컴포넌트에 적용할 커스텀 스타일 세트                                      |
+| `disabled`       | `boolean`                                                                | `false`  | -        | 라디오 입력 비활성화                                                      |
+| `hidden`         | `boolean`                                                                | `false`  | -        | 컴포넌트 숨김                                                             |
+| `id`             | `string`                                                                 | `''`     | -        | HTML id 속성                                                              |
+| `label`          | `string`                                                                 | `''`     | -        | 입력 래퍼의 레이블 텍스트                                                 |
+| `noLabel`        | `boolean`                                                                | `false`  | -        | 레이블 숨김                                                               |
+| `noMessages`     | `boolean`                                                                | `false`  | -        | 유효성 검사 메시지 숨김                                                   |
+| `required`       | `boolean`                                                                | `false`  | -        | 필수 입력 필드로 지정                                                     |
+| `messages`       | `Message[]`                                                              | `[]`     | -        | 유효성 검사 메시지                                                        |
+| `name`           | `string`                                                                 | `''`     | -        | 라디오 버튼 그룹화를 위한 HTML name 속성                                  |
+| `noDefaultRules` | `boolean`                                                                | `false`  | -        | 내장 유효성 검사 규칙 비활성화                                            |
+| `readonly`       | `boolean`                                                                | `false`  | -        | 읽기 전용으로 설정                                                        |
+| `rules`          | `Rule[]`                                                                 | `[]`     | -        | 커스텀 유효성 검사 규칙                                                   |
+| `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                                   | `'md'`   | -        | 라디오 크기 및 라벨 폰트 크기                                             |
+| `state`          | `'idle' \| 'info' \| 'success' \| 'warning' \| 'error'`                  | `'idle'` | -        | 유효성 검사 상태                                                          |
+| `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   | -        | 값 변경 전 호출되는 훅. `false`나 `Promise<false>`를 반환하면 취소        |
+| `checked`        | `boolean`                                                                | `false`  | -        | 마운트 시 이 라디오를 미리 선택                                           |
+| `emptyValue`     | `any`                                                                    | `null`   | -        | clear 시 설정되는 값                                                      |
+| `radioLabel`     | `string`                                                                 | `''`     | -        | 라디오 원 옆에 표시되는 레이블                                            |
+| `radioValue`     | `any`                                                                    | -        | Yes      | 이 라디오가 나타내는 값                                                   |
+| `modelValue`     | `any`                                                                    | `null`   | -        | 현재 선택된 값 (v-model)                                                  |
+| `width`          | `string \| number \| Breakpoints`                                        | -        | -        | 컴포넌트의 너비                                                           |
+| `grid`           | `string \| number \| Breakpoints`                                        | -        | -        | 그리드 컬럼 스팬                                                          |
+| `changed`        | `boolean`                                                                | `false`  | -        | 읽기 전용 `v-model:changed` (출력 전용). 외부에서 설정한 값은 무시됩니다. |
+| `valid`          | `boolean`                                                                | `false`  | -        | 읽기 전용 `v-model:valid` (출력 전용). 외부에서 설정한 값은 무시됩니다.   |
 
 ### VsRadioSet
 
