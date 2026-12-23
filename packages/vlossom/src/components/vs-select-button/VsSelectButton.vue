@@ -109,7 +109,7 @@ import {
 } from '@/props';
 import {
     useColorScheme,
-    useInput,
+    useLegacyInput,
     useInputOption,
     useOptionRules,
     useSizeClass,
@@ -239,7 +239,7 @@ export default defineComponent({
             validate,
             clear,
             reset,
-        } = useInput(
+        } = useLegacyInput(
             { emit },
             {
                 inputValue,

@@ -9,7 +9,7 @@
 ## Feature
 
 - 정적 `StateMessage` 객체와 동기/비동기 메시지 함수를 지원합니다
-- 모든 대기 중인 비동기 메시지 함수를 `Promise.all`로 병렬 처리하며, 가장 마지막 검사 결과만 반영됩니다
+- 모든 대기 중인 비동기 메시지 함수를 병렬 처리하며, 가장 마지막 검사 결과만 반영됩니다
 - `showRuleMessages` ref를 통해 규칙 메시지 표시 여부를 토글합니다
 - `messages` 배열이 변경될 때마다 메시지를 반응적으로 재평가합니다
 
@@ -70,3 +70,5 @@ interface StateMessage {
 | `watch` | `messages`를 깊이 감시하고 `checkMessages`를 다시 실행합니다. |
 
 ## Cautions
+
+- 예외를 던지거나 reject된 Promise를 반환하는 메시지 함수가 있어도 평가는 중단되지 않습니다. 에러 메시지(없으면 사유를 문자열로 바꾼 값)가 `error` 메시지로 표시되고 콘솔에도 기록됩니다.

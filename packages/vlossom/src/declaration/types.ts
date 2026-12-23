@@ -1,4 +1,4 @@
-import type { Component, Ref } from 'vue';
+import type { Component, MaybeRefOrGetter, Ref } from 'vue';
 import type { VsComponentRegistry } from '@/components/component-map';
 import type { ALIGNMENTS, COLOR_SCHEMES, PLACEMENTS, SIZES, TEXT_ALIGNMENTS, VERTICAL_ALIGNMENTS } from './constants';
 import type { VsComponent } from './enums';
@@ -116,6 +116,23 @@ export interface InputComponentParams<T = unknown> {
         onBeforeUnmount?: () => void;
         onUnmounted?: () => void;
     };
+}
+
+export interface InputParams<T = unknown> {
+    modelValue: Ref<T>;
+    normalize: (value: T) => T;
+    emptyValue: MaybeRefOrGetter<T>;
+    isEqual?: (a: T, b: T) => boolean;
+    getInitialValue?: () => T;
+    beforeChange?: Ref<((from: T, to: T, optionValue?: any) => unknown) | null | undefined>;
+    id?: Ref<string>;
+    disabled?: Ref<boolean>;
+    readonly?: Ref<boolean>;
+    messages?: Ref<Message<T>[]>;
+    rules?: Ref<Rule<T>[]>;
+    defaultRules?: Ref<Rule<T>[]>;
+    noDefaultRules?: Ref<boolean>;
+    state?: Ref<UIState>;
 }
 
 export interface FormChildRef {

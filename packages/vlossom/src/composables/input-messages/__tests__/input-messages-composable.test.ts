@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ref, type Ref, nextTick } from 'vue';
 import type { Message, StateMessage } from '@/declaration';
 import { useInputMessages } from './../input-messages-composable';
@@ -201,5 +201,45 @@ describe('useInputMessages', () => {
 
         // then
         expect(computedMessages.value).toEqual([{ state: 'info', text: 'new message' }]);
+    });
+
+    describe('예외를 던지는 message', () => {
+        beforeEach(() => {
+            vi.spyOn(console, 'error').mockImplementation(() => {});
+        });
+
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        it('Promise를 반환하는 message가 reject되면 reject 사유를 error 메시지로 표시하고 checkMessages는 reject되지 않는다', async () => {
+            // given
+            messages.value = [() => Promise.reject(new Error('failed'))] as unknown as Message<string>[];
+            const { computedMessages, checkMessages } = useInputMessages(inputValue, messages, ruleMessages);
+
+            // when
+            await expect(checkMessages()).resolves.toBeUndefined();
+
+            // then
+            expect(computedMessages.value).toEqual([{ state: 'error', text: 'failed' }]);
+        });
+
+        it('동기 message 함수가 throw해도 error 메시지로 표시하고 나머지 message를 계속 평가한다', async () => {
+            // given
+            const info: StateMessage = { state: 'info', text: '정보 메시지' };
+            messages.value = [
+                () => {
+                    throw new Error('failed');
+                },
+                info,
+            ];
+            const { computedMessages, checkMessages } = useInputMessages(inputValue, messages, ruleMessages);
+
+            // when
+            await checkMessages();
+
+            // then
+            expect(computedMessages.value).toEqual([{ state: 'error', text: 'failed' }, info]);
+        });
     });
 });

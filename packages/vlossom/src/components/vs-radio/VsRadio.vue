@@ -60,7 +60,7 @@ import {
     type TemplateRef,
     type PropType,
 } from 'vue';
-import { useColorScheme, useSizeClass, useStyleSet, useInput, useStateClass, useMessages } from '@/composables';
+import { useColorScheme, useSizeClass, useStyleSet, useLegacyInput, useStateClass, useMessages } from '@/composables';
 import { getColorSchemeProps, getInputProps, getResponsiveProps, getStyleSetProps } from '@/props';
 import { VsComponent, type Size } from '@/declaration';
 import { stringUtil, objectUtil } from '@/utils';
@@ -145,7 +145,7 @@ export default defineComponent({
             validate,
             clear,
             reset,
-        } = useInput(
+        } = useLegacyInput(
             { emit },
             {
                 inputValue,

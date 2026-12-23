@@ -117,7 +117,6 @@ export default defineComponent({
         } = toRefs(props);
 
         const textareaRef: TemplateRef<HTMLTextAreaElement> = useTemplateRef('textareaRef');
-        const inputValue: Ref<VsTextareaValueType> = ref(modelValue.value);
         const isFocused: Ref<boolean> = ref(false);
 
         const { colorSchemeClass } = useColorScheme(componentName, colorScheme);
@@ -128,8 +127,6 @@ export default defineComponent({
         function isEmptyValue(v: VsTextareaValueType | undefined) {
             return v === undefined || v === null || v === '' || v === emptyValue.value;
         }
-
-        const isEmpty = computed(() => isEmptyValue(inputValue.value));
 
         const { defaultRules } = useTextRules(required, max, min, isEmptyValue);
 
@@ -149,15 +146,18 @@ export default defineComponent({
             computedState,
             computedDisabled,
             computedReadonly,
+            inputValue,
             shake,
+            setValue,
             validate,
             clear,
             reset,
         } = useInput(
             { emit },
             {
-                inputValue,
                 modelValue,
+                normalize: convertValue,
+                emptyValue,
                 id,
                 disabled,
                 readonly,
@@ -166,19 +166,10 @@ export default defineComponent({
                 defaultRules,
                 noDefaultRules,
                 state,
-                callbacks: {
-                    onMounted: () => {
-                        inputValue.value = convertValue(modelValue.value);
-                    },
-                    onChange: () => {
-                        inputValue.value = convertValue(inputValue.value);
-                    },
-                    onClear: () => {
-                        inputValue.value = emptyValue.value;
-                    },
-                },
             },
         );
+
+        const isEmpty = computed(() => isEmptyValue(inputValue.value));
 
         const { sizeClass } = useSizeClass(size);
 
@@ -201,8 +192,7 @@ export default defineComponent({
 
         function updateValue(event: Event) {
             const target = event.target as HTMLTextAreaElement;
-            const value = target.value || '';
-            inputValue.value = convertValue(value);
+            setValue(target.value);
         }
 
         function onFocus(e: FocusEvent) {

@@ -36,7 +36,7 @@ export function createEventRecorder(onModelValue?: (value: unknown) => unknown) 
     return { events, listeners, take, takeWithoutValid };
 }
 
-// useInput은 watcher, onMounted 안의 nextTick, async rule이 섞여 있어 한 번의 nextTick으로는 끝나지 않는다
+// legacy useInput은 watcher, onMounted 안의 nextTick, async rule이 섞여 있어 한 번의 nextTick으로는 끝나지 않는다
 export async function settle() {
     await flushPromises();
     await nextTick();

@@ -887,7 +887,10 @@ describe('VsTextarea', () => {
         const rejectBad = (v: unknown) => (v === 'bad' ? 'bad' : '');
 
         function mountRecorded(modelValue: unknown) {
-            const recorder = createEventRecorder((value) => wrapper.setProps({ modelValue: value as string }));
+            // mount 중에 emit되는 시점에는 wrapper가 아직 없어서 한 tick 미룬다
+            const recorder = createEventRecorder((value) =>
+                nextTick(() => wrapper.setProps({ modelValue: value as string })),
+            );
             const wrapper = mount(VsTextarea, {
                 props: { modelValue: modelValue as string, rules: [rejectBad], ...recorder.listeners },
             });
@@ -903,7 +906,7 @@ describe('VsTextarea', () => {
             expect(recorder.take()).toEqual([['update:valid', true]]);
         });
 
-        it.fails('정규화가 필요한 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+        it('정규화가 필요한 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded(null);
             await settle();
@@ -915,7 +918,7 @@ describe('VsTextarea', () => {
             ]);
         });
 
-        it('사용자가 입력하면 update:modelValue, change, update:changed 순으로 emit한다', async () => {
+        it('사용자가 입력하면 update:modelValue, update:changed, change 순으로 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded('a');
             await settle();
@@ -928,8 +931,8 @@ describe('VsTextarea', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', 'b'],
-                ['change', 'b'],
                 ['update:changed', true],
+                ['change', 'b'],
             ]);
         });
 
@@ -945,12 +948,12 @@ describe('VsTextarea', () => {
 
             // then
             expect(recorder.take()).toEqual([
-                ['change', 'b'],
                 ['update:changed', true],
+                ['change', 'b'],
             ]);
         });
 
-        it.fails('외부에서 정규화가 필요한 modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
+        it('외부에서 정규화가 필요한 modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded('a');
             await settle();
@@ -982,9 +985,9 @@ describe('VsTextarea', () => {
             expect(recorder.take()).toEqual([
                 ['clear', 'bad'],
                 ['update:modelValue', ''],
-                ['change', ''],
-                ['update:changed', true],
                 ['update:valid', true],
+                ['update:changed', true],
+                ['change', ''],
             ]);
         });
 
@@ -1003,9 +1006,9 @@ describe('VsTextarea', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', 'a'],
-                ['change', 'a'],
-                ['update:changed', false],
                 ['update:valid', true],
+                ['update:changed', false],
+                ['change', 'a'],
             ]);
         });
 
@@ -1024,7 +1027,7 @@ describe('VsTextarea', () => {
             expect(recorder.take()).toEqual([]);
         });
 
-        it.fails('messages 함수가 reject해도 처리되지 않은 rejection이 생기지 않는다', async () => {
+        it('messages 함수가 reject해도 처리되지 않은 rejection이 생기지 않는다', async () => {
             // vitest가 처리되지 않은 rejection을 실행 실패로 집계하지 않도록 잠시 리스너를 바꿔 직접 수집한다
             const originalListeners = process.listeners('unhandledRejection');
             process.removeAllListeners('unhandledRejection');

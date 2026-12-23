@@ -38,4 +38,35 @@ describe('object-util', () => {
         expect(cloned).toEqual(original);
         expect(cloned).not.toBe(original);
     });
+
+    it('isEqualWithFileRef는 File을 참조로 비교하고 나머지는 깊게 비교한다', () => {
+        const file = new File(['a'], 'a.txt');
+        const same = new File(['a'], 'a.txt');
+
+        expect(objectUtil.isEqualWithFileRef(file, file)).toBe(true);
+        expect(objectUtil.isEqualWithFileRef(file, same)).toBe(false);
+        expect(objectUtil.isEqualWithFileRef([file], [file])).toBe(true);
+        expect(objectUtil.isEqualWithFileRef([file], [same])).toBe(false);
+        expect(objectUtil.isEqualWithFileRef({ a: [1] }, { a: [1] })).toBe(true);
+    });
+
+    it('isThenable은 then 메서드가 있는 값만 true로 판정한다', () => {
+        expect(objectUtil.isThenable(Promise.resolve())).toBe(true);
+        expect(objectUtil.isThenable({ then: () => {} })).toBe(true);
+        expect(objectUtil.isThenable({ then: true })).toBe(false);
+        expect(objectUtil.isThenable(true)).toBe(false);
+        expect(objectUtil.isThenable(null)).toBe(false);
+        expect(objectUtil.isThenable(undefined)).toBe(false);
+    });
+
+    it('copyIfArray는 배열만 얕게 복사하고 나머지는 그대로 돌려준다', () => {
+        const item = { a: 1 };
+        const list = [item];
+        const copied = objectUtil.copyIfArray(list);
+
+        expect(copied).toEqual(list);
+        expect(copied).not.toBe(list);
+        expect(copied[0]).toBe(item);
+        expect(objectUtil.copyIfArray(item)).toBe(item);
+    });
 });

@@ -74,7 +74,7 @@ import {
 } from 'vue';
 import { VsComponent, type Size } from '@/declaration';
 import { logUtil } from '@/utils';
-import { useStyleSet, useInput } from '@/composables';
+import { useStyleSet, useLegacyInput } from '@/composables';
 import type { VsInputRef, VsInputType } from '@/components';
 import { getInputProps, getResponsiveProps, getColorSchemeProps, getStyleSetProps } from '@/props';
 
@@ -199,7 +199,7 @@ export default defineComponent({
             validate,
             clear,
             reset,
-        } = useInput<VsDatePickerValueType>(
+        } = useLegacyInput<VsDatePickerValueType>(
             { emit },
             {
                 inputValue,

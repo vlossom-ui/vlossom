@@ -113,7 +113,7 @@ import {
     useColorScheme,
     useFileRules,
     useStyleSet,
-    useInput,
+    useLegacyInput,
     useStateClass,
     useSizeClass,
     useMessages,
@@ -193,7 +193,7 @@ export default defineComponent({
             validate,
             clear,
             reset,
-        } = useInput<FileInputValueType>(
+        } = useLegacyInput<FileInputValueType>(
             { emit },
             {
                 inputValue,

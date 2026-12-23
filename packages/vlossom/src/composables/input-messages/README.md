@@ -9,7 +9,7 @@ Evaluates static and function-based messages for an input value and combines the
 ## Feature
 
 - Supports static `StateMessage` objects and synchronous/asynchronous message functions
-- Resolves all pending async message functions in parallel with `Promise.all`; only the result of the latest check is applied
+- Resolves all pending async message functions in parallel; only the result of the latest check is applied
 - Toggles rule message visibility via the `showRuleMessages` ref
 - Re-evaluates messages reactively whenever the `messages` array changes
 
@@ -70,3 +70,5 @@ interface StateMessage {
 | `watch` | Watches `messages` deeply and re-runs `checkMessages`. |
 
 ## Cautions
+
+- A message function that throws or returns a rejected promise does not break the evaluation: the error message (or the stringified reason) is shown as an `error` message and logged to the console.

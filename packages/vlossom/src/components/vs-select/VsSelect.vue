@@ -201,7 +201,7 @@ import {
 import {
     useColorScheme,
     useStyleSet,
-    useInput,
+    useLegacyInput,
     useInputOption,
     useOptionList,
     useFocusable,
@@ -404,7 +404,7 @@ export default defineComponent({
             validate,
             clear,
             reset,
-        } = useInput(
+        } = useLegacyInput(
             { emit },
             {
                 inputValue,
