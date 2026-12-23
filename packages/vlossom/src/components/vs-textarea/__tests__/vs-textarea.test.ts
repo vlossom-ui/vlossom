@@ -883,6 +883,42 @@ describe('VsTextarea', () => {
         });
     });
 
+    describe('native value 동기화', () => {
+        it('정규화 결과가 기존 값과 같아도 native value를 값에 맞추고 캐럿을 유지한다', async () => {
+            // given
+            const wrapper = mount(VsTextarea, {
+                props: { modelValue: 'ABC', modelModifiers: { upper: true } },
+                attachTo: document.body,
+            });
+            const input = wrapper.find('textarea');
+            input.element.focus();
+
+            // when
+            input.element.value = 'aBC';
+            input.element.setSelectionRange(1, 1);
+            await input.trigger('input');
+
+            // then
+            expect(input.element.value).toBe('ABC');
+            expect(input.element.selectionStart).toBe(1);
+            wrapper.unmount();
+        });
+
+        it('IME 조합 중에는 덮어쓰지 않는다', async () => {
+            // given
+            const wrapper = mount(VsTextarea, { props: { modelValue: 'ABC', modelModifiers: { upper: true } } });
+            const input = wrapper.find('textarea');
+            await nextTick();
+
+            // when
+            input.element.value = 'aBC';
+            await input.trigger('input', { isComposing: true });
+
+            // then
+            expect(input.element.value).toBe('aBC');
+        });
+    });
+
     describe('명세: 이벤트 순서와 횟수', () => {
         const rejectBad = (v: unknown) => (v === 'bad' ? 'bad' : '');
 

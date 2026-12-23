@@ -99,6 +99,7 @@ interface InputParams<T> {
     isEqual?: (a: T, b: T) => boolean;
     getInitialValue?: () => T;
     beforeChange?: Ref<((from: T, to: T, optionValue?: any) => unknown) | null | undefined>;
+    onClear?: () => void;
     id?: Ref<string>;
     disabled?: Ref<boolean>;
     readonly?: Ref<boolean>;
@@ -117,6 +118,7 @@ interface InputParams<T> {
 | `isEqual`         | Comparison used by the pipeline. Defaults to a deep comparison that compares `File` instances by reference.                                                         |
 | `getInitialValue` | Computes the initial value when a prop other than `modelValue` takes part in it. Defaults to `modelValue`.                                                          |
 | `beforeChange`    | Guard called as `beforeChange(from, to, optionValue)` before a user operation is committed. A falsy result (or a promise resolving to one) cancels the change.      |
+| `onClear`         | Called on every clear, including by `VsForm`. Only for cleaning up what is not part of `inputValue`, such as leftover native text or a search keyword.              |
 
 ## Return Refs
 

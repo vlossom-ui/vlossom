@@ -88,7 +88,7 @@ const text = ref('');
 | ------------------ | --------------------------------------------------------------------------- | -------- | -------- | ------------------------------------------------------------------------------------------ |
 | `colorScheme`      | `string`                                                                    | -        | -        | 컴포넌트의 색상 스킴.                                                                      |
 | `styleSet`         | `string \| VsInputStyleSet`                                                 | -        | -        | 컴포넌트의 커스텀 스타일 셋.                                                               |
-| `modelValue`       | `string \| number \| null`                                                  | `null`   | -        | 바인딩 값 (v-model).                                                                       |
+| `modelValue`       | `string \| number \| null`                                                  | `null`   | -        | 바인딩 값 (v-model). `null` 같은 빈 값은 `emptyValue`로 정규화됩니다.                      |
 | `type`             | `'email' \| 'number' \| 'password' \| 'search' \| 'tel' \| 'text' \| 'url'` | `'text'` | -        | HTML 입력 타입.                                                                            |
 | `label`            | `string`                                                                    | `''`     | -        | 입력 위에 표시되는 라벨 텍스트.                                                            |
 | `placeholder`      | `string`                                                                    | `''`     | -        | 입력의 플레이스홀더 텍스트.                                                                |

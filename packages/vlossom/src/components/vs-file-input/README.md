@@ -97,7 +97,7 @@ const files = ref([]);
 | `min`            | `number \| string`                                      | -        | -        | Minimum number of files                                                       |
 | `collapseChips`  | `boolean`                                               | `false`  | -        | Show only the first chip and abbreviate the rest as +N                        |
 | `directory`      | `boolean`                                               | `false`  | -        | Enables folder selection mode (webkitdirectory)                               |
-| `multiple`       | `boolean`                                               | `false`  | -        | Allows multiple file selection                                                |
+| `multiple`       | `boolean`                                               | `false`  | -        | Allows multiple file selection. When false, only the first file is kept       |
 | `noClear`        | `boolean`                                               | `false`  | -        | Hides the clear-all button                                                    |
 | `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                  | `'md'`   | -        | Component size                                                                |
 | `modelValue`     | `File[]`                                                | `[]`     | -        | Selected files (v-model). See [Caution](#caution).                            |
@@ -137,7 +137,7 @@ interface VsFileInputStyleSet extends CSSProperties {
 | `update:modelValue` | `File[]`     | Emitted when the selected files change                     |
 | `update:changed`    | `boolean`    | Emitted when the changed state updates                     |
 | `update:valid`      | `boolean`    | Emitted when the validation state updates                  |
-| `change`            | `File[]`     | Emitted when files change via user interaction             |
+| `change`            | `File[]`     | Emitted when the selected files change                     |
 | `focus`             | `FocusEvent` | Emitted when the component receives focus                  |
 | `blur`              | `FocusEvent` | Emitted when the component loses focus                     |
 | `clear`             | `File[]`     | Emitted with the previous files when all files are cleared |
@@ -172,4 +172,4 @@ interface VsFileInputStyleSet extends CSSProperties {
 
 ## Caution
 
-Writing a non-empty `File[]` to `v-model` updates the Vlossom UI and validation, but the browser does not allow injecting `File` objects into the native `<input type="file">` — those files are not included in a native form submit. Writing `[]` (clear) does propagate.
+The native `<input type="file">` always holds the same files as `v-model`, whether they were selected, dropped, removed, or set from code, so a native form submit sends the current value when `name` is set. This relies on the browser's `DataTransfer` constructor.

@@ -83,12 +83,13 @@ import { VsComponent, type Size, type StringModifiers } from '@/declaration';
 import {
     useColorScheme,
     useStyleSet,
-    useLegacyInput,
+    useInput,
     useStringModifier,
     useStateClass,
     useSizeClass,
     useMessages,
 } from '@/composables';
+import { clearNativeValue, syncNativeValue } from '@/composables/input/native-value';
 import { getInputProps, getResponsiveProps, getColorSchemeProps, getStyleSetProps, getMinMaxProps } from '@/props';
 
 import type { VsInputType, VsInputValueType, VsInputStyleSet } from './types';
@@ -151,7 +152,6 @@ export default defineComponent({
             focusPlaceholder,
         } = toRefs(props);
 
-        const inputValue: Ref<VsInputValueType> = ref(modelValue.value);
         const focused: Ref<boolean> = ref(false);
 
         const inputRef: TemplateRef<HTMLInputElement> = useTemplateRef('inputRef');
@@ -176,11 +176,6 @@ export default defineComponent({
             return v === undefined || v === null || v === '' || v === computedEmptyValue.value;
         }
 
-        const isEmpty = computed(() => isEmptyValue(inputValue.value));
-        // number input: non-numeric text makes target.value '' while the text stays visible
-        const hasBadInput = ref(false);
-        const hasContent = computed(() => !isEmpty.value || hasBadInput.value);
-
         const { defaultRules } = useVsInputRules(required, max, min, type, isEmptyValue);
 
         function convertValue(v: VsInputValueType | undefined): VsInputValueType {
@@ -203,15 +198,23 @@ export default defineComponent({
             computedState,
             computedDisabled,
             computedReadonly,
+            inputValue,
             shake,
+            setValue,
+            clearByUser,
             validate,
             clear,
             reset,
-        } = useLegacyInput(
+        } = useInput(
             { emit },
             {
-                inputValue,
                 modelValue,
+                normalize: convertValue,
+                emptyValue: computedEmptyValue,
+                onClear: () => {
+                    hasBadInput.value = false;
+                    clearNativeValue(inputRef.value);
+                },
                 id,
                 disabled,
                 readonly,
@@ -220,23 +223,13 @@ export default defineComponent({
                 defaultRules,
                 noDefaultRules,
                 state,
-                callbacks: {
-                    onMounted: () => {
-                        inputValue.value = convertValue(inputValue.value);
-                    },
-                    onChange: () => {
-                        inputValue.value = convertValue(inputValue.value);
-                    },
-                    onClear: () => {
-                        inputValue.value = computedEmptyValue.value;
-                        hasBadInput.value = false;
-                        if (inputRef.value) {
-                            inputRef.value.value = '';
-                        }
-                    },
-                },
             },
         );
+
+        const isEmpty = computed(() => isEmptyValue(inputValue.value));
+        // number input: non-numeric text makes target.value '' while the text stays visible
+        const hasBadInput = ref(false);
+        const hasContent = computed(() => !isEmpty.value || hasBadInput.value);
 
         const { sizeClass } = useSizeClass(size);
 
@@ -264,8 +257,11 @@ export default defineComponent({
         function onInput(event: Event) {
             const target = event.target as HTMLInputElement;
             hasBadInput.value = !!target.validity?.badInput;
-            const value = target.value || '';
-            inputValue.value = convertValue(value);
+            setValue(target.value);
+            // number는 1.0처럼 값이 같은 표기를 덮어쓰면 1.05를 입력할 수 없다
+            if (!isNumberInput.value) {
+                syncNativeValue(event, isEmpty.value ? '' : String(inputValue.value));
+            }
         }
 
         function focus() {
@@ -291,7 +287,7 @@ export default defineComponent({
         }
 
         function clearWithFocus() {
-            clear();
+            clearByUser();
             focus();
         }
 

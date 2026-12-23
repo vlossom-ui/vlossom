@@ -22,7 +22,7 @@ describe('vs-file-drop', () => {
         it('입력된 파일이 있을 때 clear 버튼을 클릭하면 모든 파일이 제거된다', async () => {
             // given
             const files = [createFile('a.png'), createFile('b.png')];
-            const wrapper = mount(VsFileDrop, { props: { modelValue: files } });
+            const wrapper = mount(VsFileDrop, { props: { modelValue: files, multiple: true } });
             await flushPromises();
 
             // when
@@ -308,7 +308,7 @@ describe('vs-file-drop', () => {
         it('clear 메서드를 호출하면 모든 파일이 제거된다', async () => {
             // given
             const files = [createFile('a.png'), createFile('b.png')];
-            const wrapper = mount(VsFileDrop, { props: { modelValue: files } });
+            const wrapper = mount(VsFileDrop, { props: { modelValue: files, multiple: true } });
             await flushPromises();
 
             // when
@@ -704,7 +704,7 @@ describe('vs-file-drop', () => {
         it('dialog에서 파일 입력을 취소하면, 기존의 파일이 유지된다', async () => {
             // given
             const files = [createFile('a.png'), createFile('b.exe'), createFile('c.txt')];
-            const wrapper = mount(VsFileDrop, { props: { modelValue: files } });
+            const wrapper = mount(VsFileDrop, { props: { modelValue: files, multiple: true } });
 
             // when
             await wrapper.vm.handleFileDialog({
@@ -1482,11 +1482,36 @@ describe('vs-file-drop', () => {
         });
     });
 
+    describe('정규화', () => {
+        it('multiple이 아니면 외부 값도 첫 파일만 남긴다', async () => {
+            // given, when
+            const wrapper = mount(VsFileDrop, { props: { modelValue: [createFile('a.png'), createFile('b.png')] } });
+            await flushPromises();
+
+            // then
+            expect(wrapper.vm.inputValue.map((file: File) => file.name)).toEqual(['a.png']);
+            expect(wrapper.emitted('update:modelValue')).toHaveLength(1);
+        });
+
+        it('directory이면 모든 파일을 유지한다', () => {
+            // given, when
+            const wrapper = mount(VsFileDrop, {
+                props: { directory: true, modelValue: [createFile('a.png'), createFile('b.png')] },
+            });
+
+            // then
+            expect(wrapper.vm.inputValue).toHaveLength(2);
+        });
+    });
+
     describe('명세: 이벤트 순서와 횟수', () => {
         const maxOne = (v: File[]) => (v.length > 1 ? 'max one' : '');
 
         function mountRecorded(modelValue: unknown) {
-            const recorder = createEventRecorder((value) => wrapper.setProps({ modelValue: value as File[] }));
+            // mount 중에 emit되는 시점에는 wrapper가 아직 없어서 한 tick 미룬다
+            const recorder = createEventRecorder((value) =>
+                nextTick(() => wrapper.setProps({ modelValue: value as File[] })),
+            );
             const wrapper = mount(VsFileDrop, {
                 props: { modelValue: modelValue as File[], multiple: true, rules: [maxOne], ...recorder.listeners },
             });
@@ -1512,7 +1537,7 @@ describe('vs-file-drop', () => {
             expect(takeWithFileNames(recorder)).toEqual([['update:valid', true]]);
         });
 
-        it.fails('null 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+        it('null 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded(null);
             await settle();
@@ -1524,7 +1549,7 @@ describe('vs-file-drop', () => {
             ]);
         });
 
-        it('사용자가 파일을 선택하면 update:modelValue, change, update:changed 순으로 emit한다', async () => {
+        it('사용자가 파일을 선택하면 update:modelValue, update:changed, change 순으로 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded([]);
             await settle();
@@ -1537,8 +1562,8 @@ describe('vs-file-drop', () => {
             // then
             expect(takeWithFileNames(recorder)).toEqual([
                 ['update:modelValue', ['a.png']],
-                ['change', ['a.png']],
                 ['update:changed', true],
+                ['change', ['a.png']],
             ]);
         });
 
@@ -1554,12 +1579,12 @@ describe('vs-file-drop', () => {
 
             // then
             expect(takeWithFileNames(recorder)).toEqual([
-                ['change', ['b.png']],
                 ['update:changed', true],
+                ['change', ['b.png']],
             ]);
         });
 
-        it.fails('외부에서 null modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
+        it('외부에서 null modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
             const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -1598,9 +1623,9 @@ describe('vs-file-drop', () => {
             expect(takeWithFileNames(recorder)).toEqual([
                 ['clear', ['a.png', 'b.png']],
                 ['update:modelValue', []],
-                ['change', []],
-                ['update:changed', true],
                 ['update:valid', true],
+                ['update:changed', true],
+                ['change', []],
             ]);
         });
 
@@ -1618,9 +1643,9 @@ describe('vs-file-drop', () => {
             expect(takeWithFileNames(recorder)).toEqual([
                 ['clear', ['a.png', 'b.png']],
                 ['update:modelValue', []],
-                ['change', []],
-                ['update:changed', true],
                 ['update:valid', true],
+                ['update:changed', true],
+                ['change', []],
             ]);
         });
 
@@ -1637,9 +1662,9 @@ describe('vs-file-drop', () => {
             // then
             expect(takeWithFileNames(recorder)).toEqual([
                 ['update:modelValue', ['b.png']],
-                ['change', ['b.png']],
-                ['update:changed', true],
                 ['update:valid', true],
+                ['update:changed', true],
+                ['change', ['b.png']],
             ]);
         });
 
@@ -1660,9 +1685,9 @@ describe('vs-file-drop', () => {
             // then
             expect(takeWithFileNames(recorder)).toEqual([
                 ['update:modelValue', ['a.png']],
-                ['change', ['a.png']],
-                ['update:changed', false],
                 ['update:valid', true],
+                ['update:changed', false],
+                ['change', ['a.png']],
             ]);
         });
 
@@ -1717,7 +1742,7 @@ describe('vs-file-drop', () => {
                 ]);
             });
 
-            it.fails('부모가 push하면 rules가 다시 돌아 validate()가 false를 반환한다', async () => {
+            it('부모가 push하면 rules가 다시 돌아 validate()가 false를 반환한다', async () => {
                 // given
                 const { wrapper, files } = mountWithParent();
                 await settle();
@@ -1730,7 +1755,7 @@ describe('vs-file-drop', () => {
                 expect(await wrapper.findComponent(VsFileDrop).vm.validate()).toBe(false);
             });
 
-            it.fails('부모가 push하면 change를 emit한다', async () => {
+            it('부모가 push하면 change를 emit한다', async () => {
                 // given
                 const { files, recorder } = mountWithParent();
                 await settle();
@@ -1760,20 +1785,40 @@ describe('vs-file-drop', () => {
             form.remove();
         });
 
-        it('name이 있으면 파일을 선택해도 FormData에는 빈 파일이 들어간다', async () => {
+        // jsdom은 DataTransfer가 없고 input.files 대입도 막아서, FormData 대신 input.files에 넣는 값을 확인한다
+        it('선택과 삭제가 native input.files에 반영된다', async () => {
             // given
-            const wrapper = mount(VsFileDrop, { props: { name: 'files', modelValue: [] }, attachTo: form });
+            vi.stubGlobal(
+                'DataTransfer',
+                class {
+                    files: File[] = [];
+                    items = { add: (file: File) => this.files.push(file) };
+                },
+            );
+            const wrapper = mount(VsFileDrop, { props: { name: 'files', multiple: true } });
+            const input = wrapper.find('input').element;
+            Object.defineProperty(input, 'files', { value: [], writable: true });
+            const getNativeFileNames = () => Array.from(input.files!).map((file) => file.name);
 
-            // when
-            wrapper.vm.handleFileDialog({ target: { files: [createFile('a.png')] } } as unknown as Event);
-            await settle();
+            try {
+                // when
+                wrapper.vm.handleFileDialog({
+                    target: { files: [createFile('a.png'), createFile('b.png')] },
+                } as unknown as Event);
+                await settle();
 
-            // then
-            // 선택한 파일은 native input.files에 남지 않는다 (#979). jsdom에서는 input.files를 채울 수도 없다
-            expect(
-                getFormEntries(form).map(([name, value]) => [name, (value as File).name, (value as File).size]),
-            ).toEqual([['files', '', 0]]);
-            wrapper.unmount();
+                // then
+                expect(getNativeFileNames()).toEqual(['a.png', 'b.png']);
+
+                // when
+                await wrapper.find('.vs-chip-close-button').trigger('click');
+                await settle();
+
+                // then
+                expect(getNativeFileNames()).toEqual(['b.png']);
+            } finally {
+                vi.unstubAllGlobals();
+            }
         });
 
         it('disabled이면 FormData에서 빠진다', () => {
