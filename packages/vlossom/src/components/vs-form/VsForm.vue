@@ -1,5 +1,5 @@
 <template>
-    <vs-grid class="vs-form" tag="form" :grid-size :column-gap :row-gap @submit="onSubmit" @reset="onReset">
+    <vs-grid class="vs-form" tag="form" :grid-size :column-gap :row-gap @submit="onSubmit" @reset.prevent="reset">
         <slot />
     </vs-grid>
 </template>
@@ -64,6 +64,7 @@ export default defineComponent({
             [...fields].forEach((field) => field.clear());
         }
 
+        // native reset은 DOM 기본값으로 되돌려서 input의 값과 어긋나므로, 막고 이 함수로 대신한다
         function reset() {
             [...fields].forEach((field) => field.reset());
         }
@@ -103,16 +104,11 @@ export default defineComponent({
             isResubmitting = true;
             try {
                 // form.submit()과 달리 submitter의 name/value/formaction이 유지된다
-                form.requestSubmit(event.submitter);
+                // null을 넘기면 TypeError를 던지는 구현이 있다
+                form.requestSubmit(event.submitter ?? undefined);
             } finally {
                 isResubmitting = false;
             }
-        }
-
-        function onReset(event: Event) {
-            // native reset은 DOM 기본값으로 되돌려서 input의 값과 어긋난다
-            event.preventDefault();
-            reset();
         }
 
         return {
@@ -120,7 +116,6 @@ export default defineComponent({
             clear,
             reset,
             onSubmit,
-            onReset,
         };
     },
 });

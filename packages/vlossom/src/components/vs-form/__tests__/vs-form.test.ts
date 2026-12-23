@@ -635,6 +635,21 @@ describe('VsForm', () => {
             wrapper.unmount();
         });
 
+        it('submitter 없이 제출해도 검증을 통과하면 다시 제출한다', async () => {
+            // given
+            const onSubmit = vi.fn((event: Event) => event.preventDefault());
+            const { wrapper, form } = mountForm({ nativeSubmit: true, onSubmit });
+            await settle();
+
+            // when
+            form.requestSubmit();
+
+            // then
+            await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+            expect((onSubmit.mock.calls[0][0] as SubmitEvent).submitter).toBeNull();
+            wrapper.unmount();
+        });
+
         it('nativeSubmit이 아니면 검증을 통과했을 때 제출하지 않고 submit만 emit한다', async () => {
             // given
             const onSubmit = vi.fn();
