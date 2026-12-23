@@ -8,14 +8,15 @@
 
 ## 기능
 
-- 모든 자식 `Vlossom` 폼 입력이 구독할 수 있는 폼 스토어 컨텍스트 제공
+- 모든 자식 `Vlossom` 폼 입력이 등록되는 폼 컨텍스트 제공
 - 모든 자식 입력의 유효성 검사를 트리거하는 중앙화된 `validate()` 메서드
 - 모든 자식 입력을 비우는 중앙화된 `clear()` 메서드
 - 모든 자식 입력을 초기값으로 되돌리는 중앙화된 `reset()` 메서드
-- 폼 수준 상태 확인을 위한 `valid` 및 `changed` 계산 속성
+- `v-model:valid`, `v-model:changed`로 폼 수준의 `valid`, `changed` 상태 제공
 - 모든 자식 폼 컴포넌트에 `disabled` 및 `readonly` 상태 전파
 - 반응형 레이아웃을 위해 내부적으로 `VsGrid`를 사용하여 `<form>` 요소로 렌더링
-- 기본적으로 브라우저의 폼 제출을 막으며, 필요하면 `native-submit`으로 기본 제출을 허용
+- submit 시 모든 자식 입력을 검증하고 기본적으로 브라우저의 폼 제출을 막음. `native-submit`을 설정하면 검증을 통과했을 때 브라우저가 제출
+- native `reset` 이벤트를 `reset()`에 연결
 
 ## 기본 사용법
 
@@ -65,6 +66,53 @@ const value = ref('');
 </script>
 ```
 
+### 폼 상태, 제출, 되돌리기
+
+제출하면 모든 자식 입력을 검증하고, 통과하면 `submit`이 발생합니다. `type="reset"` 버튼은 초기값으로 되돌립니다.
+
+```html live
+<template>
+    <vs-form v-model:valid="valid" v-model:changed="changed" :row-gap="8" @submit="onSubmit">
+        <vs-input v-model="name" label="이름" required />
+        <div>
+            <vs-button type="submit">제출</vs-button>
+            <vs-button type="reset">되돌리기</vs-button>
+        </div>
+        <p>valid: {{ valid }}, changed: {{ changed }}</p>
+    </vs-form>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const name = ref('');
+const valid = ref(false);
+const changed = ref(false);
+
+function onSubmit() {
+    console.log('제출:', name.value);
+}
+</script>
+```
+
+### 브라우저 기본 제출
+
+`native-submit`을 설정하면 검증을 통과했을 때만 브라우저가 폼을 제출합니다.
+
+```html
+<template>
+    <vs-form native-submit action="/articles" method="post">
+        <vs-input v-model="title" name="title" label="제목" required />
+        <vs-button type="submit" name="action" value="save">저장</vs-button>
+        <vs-button type="submit" name="action" value="publish" formaction="/articles/publish">발행</vs-button>
+    </vs-form>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const title = ref('');
+</script>
+```
+
 ### 그리드 레이아웃 사용
 
 ```html live
@@ -78,14 +126,16 @@ const value = ref('');
 
 ## Props
 
-| Prop           | 타입               | 기본값  | 필수 | 설명                                                                  |
-| -------------- | ------------------ | ------- | ---- | --------------------------------------------------------------------- |
-| `gridSize`     | `number \| string` |         |      | 그리드 열 수 (기본값: 12)                                             |
-| `columnGap`    | `number \| string` |         |      | 그리드 열 사이의 간격                                                 |
-| `rowGap`       | `number \| string` |         |      | 그리드 행 사이의 간격                                                 |
-| `disabled`     | `boolean`          | `false` |      | 모든 자식 폼 입력 비활성화                                            |
-| `nativeSubmit` | `boolean`          | `false` |      | `true`이면 Enter 또는 submit 버튼에 의한 브라우저 기본 폼 제출을 허용 |
-| `readonly`     | `boolean`          | `false` |      | 모든 자식 폼 입력을 읽기 전용으로 만들기                              |
+| Prop           | 타입               | 기본값  | 필수 | 설명                                                                      |
+| -------------- | ------------------ | ------- | ---- | ------------------------------------------------------------------------- |
+| `gridSize`     | `number \| string` |         |      | 그리드 열 수 (기본값: 12)                                                 |
+| `columnGap`    | `number \| string` |         |      | 그리드 열 사이의 간격                                                     |
+| `rowGap`       | `number \| string` |         |      | 그리드 행 사이의 간격                                                     |
+| `changed`      | `boolean`          | `false` |      | 읽기 전용 `v-model:changed` (출력 전용). 외부에서 설정한 값은 무시됩니다. |
+| `disabled`     | `boolean`          | `false` |      | 모든 자식 폼 입력 비활성화                                                |
+| `nativeSubmit` | `boolean`          | `false` |      | 검증을 통과하면 브라우저 기본 폼 제출(Enter 또는 submit 버튼)을 진행      |
+| `readonly`     | `boolean`          | `false` |      | 모든 자식 폼 입력을 읽기 전용으로 만들기                                  |
+| `valid`        | `boolean`          | `false` |      | 읽기 전용 `v-model:valid` (출력 전용). 외부에서 설정한 값은 무시됩니다.   |
 
 ## 타입
 
@@ -97,9 +147,12 @@ VsForm은 `styleSet` prop을 사용하지 않습니다. 레이아웃 제어에�
 
 ## 이벤트
 
-| 이벤트  | 페이로드   | 설명                                                                                      |
-| ------- | ---------- | ----------------------------------------------------------------------------------------- |
-| `error` | `string[]` | 폼이 유효하지 않을 때 `validate()` 후 발생. 페이로드에는 유효하지 않은 필드의 id가 포함됨 |
+| 이벤트           | 페이로드      | 설명                                                                                                       |
+| ---------------- | ------------- | ---------------------------------------------------------------------------------------------------------- |
+| `update:changed` | `boolean`     | 폼의 changed 상태 업데이트 시 발생                                                                         |
+| `update:valid`   | `boolean`     | mount 시 한 번, 이후 폼의 valid 상태 업데이트 시 발생                                                      |
+| `error`          | `string[]`    | `validate()`나 submit에서 유효하지 않은 필드가 있을 때 발생. 페이로드에는 유효하지 않은 필드의 id가 포함됨 |
+| `submit`         | `SubmitEvent` | submit(Enter 또는 submit 버튼)이 검증을 통과했을 때 발생                                                   |
 
 ## 슬롯
 
@@ -114,9 +167,11 @@ VsForm은 `styleSet` prop을 사용하지 않습니다. 레이아웃 제어에�
 | `validate` | -        | 모든 자식 입력의 유효성 검사를 트리거하고 대기 중인 비동기 규칙이 끝날 때까지 기다립니다. 폼이 유효한지 여부를 나타내는 `Promise<boolean>` 반환 |
 | `clear`    | -        | 모든 자식 입력을 비움                                                                                                                           |
 | `reset`    | -        | 모든 자식 입력을 초기화 시점의 값으로 되돌림 (`changed`가 `false`가 됨)                                                                         |
-| `valid`    | -        | `boolean` — 모든 자식 입력이 유효할 때 `true`                                                                                                   |
-| `changed`  | -        | `boolean` — 자식 입력 중 하나라도 변경되었을 때 `true`                                                                                          |
 
 ## Cautions
 
+- `native-submit`이면 검증이 끝날 때까지 브라우저 제출을 미뤘다가, submit 버튼의 `name`, `value`, `formaction`을 유지한 채 이어서 제출합니다. `submit`은 브라우저가 제출하기 직전에 발생하므로 페이로드의 `preventDefault()`를 호출하면 제출이 취소됩니다.
+- 검증에 실패했거나 `validate()`를 직접 호출한 경우에는 `submit`이 발생하지 않습니다.
+- 검증이 진행 중일 때 발생한 submit은 무시됩니다.
+- native `reset` 이벤트를 막고 `reset()`으로 대체하므로, 폼 안에 직접 넣은 HTML 입력 요소는 초기화되지 않습니다.
 - 다른 입력 컴포넌트 안에 렌더링되는 입력(`VsRadioSet`의 라디오, `VsSelect`의 검색창, `VsDatePicker`의 입력 등)은 따로 등록되지 않고 바깥 입력이 대표합니다. 다른 입력의 slot에 넣은 입력도 마찬가지입니다.

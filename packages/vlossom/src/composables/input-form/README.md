@@ -8,9 +8,9 @@ Connects an individual input component to the nearest parent `VsForm` via Vue's 
 
 ## Feature
 
-- Injects the parent form store using `FORM_STORE_KEY`; falls back to a no-op default store when no form is present
-- Registers one entry per input (`valid`, `changed`, `validate`, `clear`, `reset`) with the form store, so `VsForm` reads the input's refs directly and calls its functions
-- Automatically registers and unregisters the input on mount/unmount and id changes
+- Injects the `FormContext` provided by the nearest `VsForm`; does nothing when no form is present
+- Registers one field object per input, so `VsForm` reads the input's refs directly and calls its functions
+- Registers during setup and unregisters on unmount
 - Exposes form-driven `formDisabled` and `formReadonly` refs
 
 ## Basic Usage
@@ -29,24 +29,45 @@ async function validate() { return valid.value; }
 function clear() { /* empty the value */ }
 function reset() { /* restore the initial value */ }
 
-const { formDisabled, formReadonly } = useInputForm(id, valid, changed, validate, clear, reset);
+const { formDisabled, formReadonly } = useInputForm({ id, valid, changed, validate, clear, reset });
 </script>
 ```
 
 ## Args
 
-| Arg        | Type                     | Default | Required | Description                                                              |
-| ---------- | ------------------------ | ------- | -------- | ------------------------------------------------------------------------ |
-| `id`       | `Ref<string>`            | —       | Yes      | Reactive ref holding the input's unique id used to register in the form. |
-| `valid`    | `Ref<boolean>`           | —       | Yes      | Reactive validity state of the input.                                    |
-| `changed`  | `Ref<boolean>`           | —       | Yes      | Reactive ref indicating whether the user has changed the value.          |
-| `validate` | `() => Promise<boolean>` | —       | Yes      | Validation function called when the form triggers validation.            |
-| `clear`    | `() => void`             | —       | Yes      | Clear function called when the form triggers a clear.                    |
-| `reset`    | `() => void`             | —       | Yes      | Reset function called when the form triggers a reset.                    |
+| Arg     | Type        | Default | Required | Description                                   |
+| ------- | ----------- | ------- | -------- | --------------------------------------------- |
+| `field` | `FormField` | —       | Yes      | Object that represents the input in the form. |
+
+### FormField
+
+| Field      | Type                     | Description                                                               |
+| ---------- | ------------------------ | ------------------------------------------------------------------------- |
+| `id`       | `Ref<string>`            | Input id, reported in the `error` event of `VsForm`.                      |
+| `valid`    | `Ref<boolean>`           | Reactive validity state of the input.                                     |
+| `changed`  | `Ref<boolean>`           | Reactive ref indicating whether the value differs from the initial value. |
+| `validate` | `() => Promise<boolean>` | Called when the form triggers validation.                                 |
+| `clear`    | `() => void`             | Called when the form triggers a clear.                                    |
+| `reset`    | `() => void`             | Called when the form triggers a reset.                                    |
 
 ## Types
 
-No additional exported types.
+```typescript
+interface FormField {
+    id: Ref<string>;
+    valid: Ref<boolean>;
+    changed: Ref<boolean>;
+    validate: () => Promise<boolean>;
+    clear: () => void;
+    reset: () => void;
+}
+
+interface FormContext {
+    disabled: Ref<boolean>;
+    readonly: Ref<boolean>;
+    register?: (field: FormField) => () => void;
+}
+```
 
 ## Return Refs
 
@@ -57,14 +78,12 @@ No additional exported types.
 
 ## Hooks
 
-| Hook              | Description                                                                            |
-| ----------------- | -------------------------------------------------------------------------------------- |
-| `onMounted`       | Registers the input's entry with the form store under the current `id`.                |
-| `onBeforeUnmount` | Unregisters the input from the form store.                                             |
-| `watch`           | Watches `id`; unregisters the old id first, then registers the entry under the new id. |
+| Hook              | Description                          |
+| ----------------- | ------------------------------------ |
+| `onBeforeUnmount` | Unregisters the field from the form. |
 
 ## Cautions
 
-- This composable is intended to be used inside `useInput`. Using it standalone requires a compatible form store to be provided.
-- When `id` changes, the old id is removed from the form and the new id is registered automatically.
-- Inputs rendered inside another input component (such as the radios of `VsRadioSet`, the search box of `VsSelect`, or the input of `VsDatePicker`) are not registered separately; the outer input represents them. This also applies to inputs placed in another input's slots.
+- This composable is intended to be used inside `useInput`. Call it once per component, during setup.
+- Fields are identified by object, not by `id`. Inputs that share an `id` are all registered, and a changed `id` is picked up without registering again.
+- Inputs rendered inside another input component (such as the radios of `VsRadioSet`, the search box of `VsSelect`, or the input of `VsDatePicker`) are not registered separately; the outer input represents them. This also applies to inputs placed in another input's slots. They still follow the form's `disabled` and `readonly`.

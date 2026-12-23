@@ -141,9 +141,17 @@ export interface FormChildRef {
     reset: () => void;
 }
 
-export interface FormInputEntry extends FormChildRef {
+export interface FormField extends FormChildRef {
+    id: Ref<string>;
     valid: Ref<boolean>;
     changed: Ref<boolean>;
+}
+
+export interface FormContext {
+    disabled: Ref<boolean>;
+    readonly: Ref<boolean>;
+    // 없으면 다른 입력의 안쪽이라는 뜻이다. 바깥 입력이 대표하므로 등록하지 않는다
+    register?: (field: FormField) => () => void;
 }
 
 export interface FocusableRef {
