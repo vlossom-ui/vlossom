@@ -19,6 +19,7 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
         isEqual = objectUtil.isEqualWithFileRef,
         getInitialValue = () => modelValue.value,
         beforeChange = ref(null),
+        onClear,
         id = ref(''),
         disabled = ref(false),
         readonly = ref(false),
@@ -174,6 +175,7 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
     function clear() {
         emit('clear', detach(inputValue.value));
         commit(toValue(emptyValue));
+        onClear?.();
         showRuleMessages.value = false;
     }
 

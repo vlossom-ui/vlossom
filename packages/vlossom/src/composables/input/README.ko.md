@@ -99,6 +99,7 @@ interface InputParams<T> {
     isEqual?: (a: T, b: T) => boolean;
     getInitialValue?: () => T;
     beforeChange?: Ref<((from: T, to: T, optionValue?: any) => unknown) | null | undefined>;
+    onClear?: () => void;
     id?: Ref<string>;
     disabled?: Ref<boolean>;
     readonly?: Ref<boolean>;
@@ -117,6 +118,7 @@ interface InputParams<T> {
 | `isEqual`         | 파이프라인이 쓰는 비교 함수입니다. 기본은 깊은 비교이며 `File` 인스턴스는 참조로 비교합니다.                                                                 |
 | `getInitialValue` | `modelValue` 외의 prop이 초기값에 관여할 때 초기값을 계산합니다. 기본은 `modelValue`입니다.                                                                  |
 | `beforeChange`    | 사용자 조작을 commit하기 전에 `beforeChange(from, to, optionValue)`로 호출되는 guard입니다. falsy 결과(또는 그렇게 resolve되는 Promise)는 변경을 취소합니다. |
+| `onClear`         | 비울 때마다(`VsForm` 포함) 호출됩니다. 네이티브 텍스트나 검색어처럼 `inputValue`에 없는 것을 정리하는 용도로만 씁니다.                                       |
 
 ## Return Refs
 
