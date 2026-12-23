@@ -104,7 +104,7 @@ export default defineComponent({
         ...getResponsiveProps(),
         ...getOptionsProps(),
         beforeChange: {
-            type: Function as PropType<(from: any, to: any, optionValue: any) => Promise<boolean> | null>,
+            type: Function as PropType<(from: any, to: any, optionValue?: any) => boolean | Promise<boolean>>,
             default: null,
         },
         emptyValue: { type: null, default: null },

@@ -695,7 +695,7 @@ describe('VsCheckboxSet', () => {
             return wrapper;
         }
 
-        it.fails('A, B를 연달아 선택하고 A, B 순으로 확정되면 앞선 선택이 유지된다', async () => {
+        it('A, B를 연달아 선택하고 A, B 순으로 확정되면 앞선 선택이 유지된다', async () => {
             // given, when
             const wrapper = await selectBothAndResolve(['A', 'B']);
 
@@ -703,7 +703,7 @@ describe('VsCheckboxSet', () => {
             expect(wrapper.props('modelValue')).toEqual(['A', 'B']);
         });
 
-        it.fails('A, B를 연달아 선택하고 B, A 순으로 확정되면 앞선 선택이 유지된다', async () => {
+        it('A, B를 연달아 선택하고 B, A 순으로 확정되면 앞선 선택이 유지된다', async () => {
             // given, when
             const wrapper = await selectBothAndResolve(['B', 'A']);
 
