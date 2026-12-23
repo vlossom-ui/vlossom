@@ -76,7 +76,7 @@
                     :no-virtual
                     @click-item="selectOptionItem"
                 >
-                    <template #header v-if="isUsingSearch || $slots['options-header']">
+                    <template #header v-if="isUsingSearch || isUsingSelectAll || $slots['options-header']">
                         <div
                             v-if="isUsingSearch"
                             :class="[

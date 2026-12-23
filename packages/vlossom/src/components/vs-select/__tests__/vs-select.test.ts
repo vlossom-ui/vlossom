@@ -2197,6 +2197,25 @@ describe('VsSelect', () => {
             wrapper.unmount();
         });
 
+        it('search 없이 selectAll만 사용해도 select-all이 표시되고 클릭하면 모든 옵션이 선택된다', async () => {
+            // given
+            const wrapper = await mountOpenedSelect({
+                options: manyOptions,
+                multiple: true,
+                selectAll: true,
+                modelValue: [],
+            });
+            expect(findInDocument('.vs-select-search').exists()).toBe(false);
+            expect(findInDocument('.vs-select-all').exists()).toBe(true);
+
+            // when
+            await findInDocument('.vs-select-all').trigger('click');
+
+            // then
+            expect(wrapper.emitted('update:modelValue')?.slice(-1)[0]?.[0]).toHaveLength(manyOptions.length);
+            wrapper.unmount();
+        });
+
         it('search에서 ArrowDown을 누르면 select-all로 포커스가 이동한다', async () => {
             // given
             const wrapper = await mountOpenedSelect({
