@@ -1133,18 +1133,23 @@ describe('useInput composable', () => {
             ]);
         });
 
-        it('정규화 결과가 현재 값과 같으면 아무것도 하지 않는다', async () => {
+        it('정규화 결과가 현재 값과 같으면 값 이벤트와 메시지 표시 없이 rule만 다시 평가한다', async () => {
             // given
-            const { wrapper, recorder } = mountText({ modelValue: 'test' });
+            let allowed = false;
+            const { wrapper, recorder } = mountText({
+                modelValue: 'test',
+                rules: [() => (allowed ? '' : 'not allowed')],
+            });
             await settle();
             recorder.take();
+            allowed = true;
 
             // when
             wrapper.vm.renormalize();
 
             // then
             expect(wrapper.vm.showRuleMessages).toBe(false);
-            expect(recorder.take()).toEqual([]);
+            expect(recorder.take()).toEqual([['update:valid', true]]);
         });
     });
 

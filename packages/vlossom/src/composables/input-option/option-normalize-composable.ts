@@ -31,8 +31,7 @@ export function useOptionNormalize(
 
     function renormalizeOnOptionsChange(inputValue: ComputedRef<any>, renormalize: (next: any) => void) {
         watch(options, (newOptions, oldOptions) => {
-            // 빈 options는 아직 불러오는 중(또는 다시 불러오는 중)일 수 있어 정리를 미룬다
-            if (newOptions.length === 0 || objectUtil.isEqual(newOptions, oldOptions)) {
+            if (objectUtil.isEqual(newOptions, oldOptions)) {
                 return;
             }
             const { value: next, removed } = sanitize(inputValue.value);

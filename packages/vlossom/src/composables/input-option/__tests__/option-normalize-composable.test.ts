@@ -72,14 +72,25 @@ describe('useOptionNormalize', () => {
             expect(warnSpy).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('no longer in options: ["A"]'));
         });
 
-        it('options가 비워지거나 내용이 같으면 재정규화하지 않는다', async () => {
+        it('options가 비워지면 값을 그대로 두고 재정규화를 부른다', async () => {
+            // given
+            const { options, renormalize } = setup('A');
+
+            // when
+            options.value = [];
+            await nextTick();
+
+            // then
+            expect(renormalize).toHaveBeenCalledExactlyOnceWith('A');
+            expect(warnSpy).not.toHaveBeenCalled();
+        });
+
+        it('options의 내용이 같으면 재정규화하지 않는다', async () => {
             // given
             const { options, renormalize } = setup('A');
 
             // when
             options.value = ['A', 'B', 'C'];
-            await nextTick();
-            options.value = [];
             await nextTick();
 
             // then
