@@ -55,13 +55,13 @@
                     <input
                         :type="multiple ? 'checkbox' : 'radio'"
                         class="vs-select-button-item-input"
+                        form=""
                         :name="multiple ? undefined : groupName"
                         :checked="isOptionSelected(option)"
                         :disabled="isOptionEffectivelyDisabled(option, index)"
                         :tabindex="index === activeIndex ? 0 : -1"
                         :aria-label="$slots['option'] ? getOptionLabel(option) : undefined"
-                        @click="onItemClick(option, index, $event)"
-                        @change="onItemChange(option, index, $event)"
+                        @click.prevent="onItemClick(option, index)"
                         @keydown="onItemKeydown($event, index)"
                         @focus="onOptionFocus(option, index, $event)"
                         @blur="onOptionBlur(option, $event)"
@@ -85,6 +85,7 @@
                     :key="`vs-select-button-hidden-${index}`"
                     type="hidden"
                     :name
+                    :disabled="computedDisabled"
                     :value="convertToString(value)"
                 />
             </template>
@@ -109,14 +110,16 @@ import {
 } from '@/props';
 import {
     useColorScheme,
-    useLegacyInput,
+    useInput,
     useInputOption,
     useOptionRules,
     useSizeClass,
     useStateClass,
     useStyleSet,
 } from '@/composables';
-import { logUtil, objectUtil, stringUtil } from '@/utils';
+import { toggleOptionValue, useOptionNormalize } from '@/composables/input-option/option-normalize-composable';
+import { useNativeChecked } from '@/composables/input/native-checked-composable';
+import { objectUtil, stringUtil } from '@/utils';
 
 import type { VsSelectButtonStyleSet } from './types';
 
@@ -137,7 +140,7 @@ export default defineComponent({
         ...getMinMaxProps(componentName),
         allowEmpty: { type: Boolean, default: false },
         beforeChange: {
-            type: Function as PropType<(from: any, to: any, optionValue: any) => Promise<boolean> | null>,
+            type: Function as PropType<(from: any, to: any, optionValue?: any) => boolean | Promise<boolean>>,
             default: null,
         },
         loading: { type: Boolean, default: false },
@@ -183,12 +186,7 @@ export default defineComponent({
             styleSet,
         );
 
-        const inputValue = ref<any>(
-            multiple.value ? (Array.isArray(modelValue.value) ? modelValue.value : []) : (modelValue.value ?? null),
-        );
-
-        const { getOptionLabel, getOptionValue, isOptionValue, partitionOptionValues } = useInputOption(
-            inputValue,
+        const { getOptionLabel, getOptionValue, isOptionValue, sanitize } = useInputOption(
             options,
             optionLabel,
             optionValue,
@@ -197,37 +195,12 @@ export default defineComponent({
 
         const { defaultRules } = useOptionRules(required, isOptionValue, multiple, max, min);
 
-        function sanitizeValue(value: any): any {
-            if (options.value.length === 0) {
-                return value;
-            }
-
-            if (multiple.value) {
-                if (!Array.isArray(value)) {
-                    return [];
-                }
-                const { kept, removed } = partitionOptionValues(value);
-                if (removed.length > 0) {
-                    const attempted = JSON.stringify(value);
-                    const missing = JSON.stringify(removed);
-                    logUtil.warning(
-                        componentName,
-                        `Tried to set ${attempted}, but some values are not in options: ${missing}. Removed them.`,
-                    );
-                }
-                return kept;
-            }
-
-            if (value === null || value === undefined || isOptionValue(value)) {
-                return value;
-            }
-
-            logUtil.warning(
-                componentName,
-                `Tried to set ${JSON.stringify(value)}, but it is not in options. Reset to null.`,
-            );
-            return null;
-        }
+        const { normalize, renormalizeOnOptionsChange } = useOptionNormalize(
+            componentName,
+            options,
+            multiple,
+            sanitize,
+        );
 
         const {
             computedId,
@@ -235,15 +208,21 @@ export default defineComponent({
             computedState,
             computedDisabled,
             computedReadonly,
+            inputValue,
             shake,
+            setValue,
+            clearByUser,
+            renormalize,
             validate,
             clear,
             reset,
-        } = useLegacyInput(
+        } = useInput(
             { emit },
             {
-                inputValue,
                 modelValue,
+                normalize: (value) => normalize(multiple.value && !Array.isArray(value) ? [] : value),
+                emptyValue: () => (multiple.value ? [] : null),
+                beforeChange,
                 id,
                 disabled,
                 readonly,
@@ -252,19 +231,10 @@ export default defineComponent({
                 defaultRules,
                 noDefaultRules,
                 state,
-                callbacks: {
-                    onMounted: () => {
-                        inputValue.value = sanitizeValue(modelValue.value);
-                    },
-                    onChange: () => {
-                        inputValue.value = sanitizeValue(inputValue.value);
-                    },
-                    onClear: () => {
-                        inputValue.value = multiple.value ? [] : null;
-                    },
-                },
             },
         );
+
+        renormalizeOnOptionsChange(inputValue, renormalize);
 
         function isOptionDisabled(option: any, index: number): boolean {
             return !!optionDisabled.value?.(option, index, options.value);
@@ -308,100 +278,27 @@ export default defineComponent({
             return Array.from(groupRef.value?.querySelectorAll<HTMLInputElement>('.vs-select-button-item-input') ?? []);
         }
 
-        function restorePreviousChecked() {
-            const idx = options.value.findIndex((option) =>
-                objectUtil.isEqual(getOptionValue(option), inputValue.value),
-            );
-            const el = idx === -1 ? undefined : getOptionInputs()[idx];
-            if (el) {
-                el.checked = true;
-            }
+        function selectSingleOption(option: any) {
+            const value = getOptionValue(option);
+            setValue(value, { optionValue: value });
         }
 
-        async function onSingleClick(option: any, index: number, event: Event) {
-            if (computedReadonly.value || isOptionEffectivelyDisabled(option, index)) {
-                return;
-            }
-            if (!allowEmpty.value || !isOptionSelected(option)) {
-                return;
-            }
-            const target = event.target as HTMLInputElement;
-            const prev = inputValue.value;
-            const beforeChangeFn = beforeChange.value;
-            if (beforeChangeFn) {
-                const ok = await beforeChangeFn(prev, null, getOptionValue(option));
-                if (!ok) {
-                    return;
-                }
-            }
-            inputValue.value = null;
-            target.checked = false;
-            emit('clear', prev);
+        function toggleMultipleOption(option: any) {
+            const value = getOptionValue(option);
+            const selected = !isOptionSelected(option);
+            setValue((current: any) => toggleOptionValue(current, value, selected), { optionValue: value });
         }
 
-        async function onSingleChange(option: any, index: number, event: Event) {
-            const target = event.target as HTMLInputElement;
-            if (computedReadonly.value) {
-                target.checked = false;
-                restorePreviousChecked();
-                return;
-            }
-            const optionVal = getOptionValue(option);
-            const beforeChangeFn = beforeChange.value;
-            if (beforeChangeFn) {
-                const ok = await beforeChangeFn(inputValue.value, optionVal, optionVal);
-                if (!ok) {
-                    target.checked = false;
-                    restorePreviousChecked();
-                    return;
-                }
-            }
-            inputValue.value = optionVal;
-        }
-
-        async function onMultipleChange(option: any, index: number, event: Event) {
-            const target = event.target as HTMLInputElement;
-            if (computedReadonly.value) {
-                target.checked = isOptionSelected(option);
-                return;
-            }
-            const optionVal = getOptionValue(option);
-            const nowChecked = target.checked;
-            const beforeChangeFn = beforeChange.value;
-            if (beforeChangeFn) {
-                const current = Array.isArray(inputValue.value) ? inputValue.value : [];
-                const prospective = nowChecked
-                    ? [...current, optionVal]
-                    : current.filter((v: any) => !objectUtil.isEqual(v, optionVal));
-                const ok = await beforeChangeFn(inputValue.value, prospective, optionVal);
-                if (!ok) {
-                    target.checked = !nowChecked;
-                    return;
-                }
-            }
-            const latest = Array.isArray(inputValue.value) ? inputValue.value : [];
-            inputValue.value = nowChecked
-                ? latest.some((v: any) => objectUtil.isEqual(v, optionVal))
-                    ? latest
-                    : [...latest, optionVal]
-                : latest.filter((v: any) => !objectUtil.isEqual(v, optionVal));
-        }
-
-        function onItemClick(option: any, index: number, event: Event) {
-            if (multiple.value) {
-                return;
-            }
-            onSingleClick(option, index, event);
-        }
-
-        function onItemChange(option: any, index: number, event: Event) {
+        function onItemClick(option: any, index: number) {
             if (isOptionEffectivelyDisabled(option, index)) {
                 return;
             }
             if (multiple.value) {
-                onMultipleChange(option, index, event);
-            } else {
-                onSingleChange(option, index, event);
+                toggleMultipleOption(option);
+            } else if (!isOptionSelected(option)) {
+                selectSingleOption(option);
+            } else if (allowEmpty.value) {
+                clearByUser();
             }
         }
 
@@ -413,6 +310,8 @@ export default defineComponent({
         });
 
         const groupRef: TemplateRef<HTMLDivElement> = ref(null);
+
+        useNativeChecked(getOptionInputs, () => options.value.map(isOptionSelected));
 
         const groupName = computed(() => `${computedId.value}-group`);
 
@@ -440,11 +339,9 @@ export default defineComponent({
 
         function moveFocusTo(index: number): void {
             lastFocusedIndex.value = index;
-            const input = getOptionInputs()[index];
-            input?.focus();
-            if (!multiple.value && input && !input.checked) {
-                input.checked = true;
-                input.dispatchEvent(new Event('change', { bubbles: true }));
+            getOptionInputs()[index]?.focus();
+            if (!multiple.value) {
+                selectSingleOption(options.value[index]);
             }
         }
 
@@ -535,7 +432,6 @@ export default defineComponent({
             groupName,
             activeIndex,
             onItemClick,
-            onItemChange,
             onItemKeydown,
             onOptionFocus,
             onOptionBlur,

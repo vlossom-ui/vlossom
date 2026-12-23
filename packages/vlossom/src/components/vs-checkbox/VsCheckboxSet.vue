@@ -38,7 +38,7 @@
                     width="unset"
                     :model-value="inputValue"
                     :true-value="getOptionValue(option)"
-                    :before-change
+                    :before-change="requestChange"
                     :style-set="checkboxStyleSet"
                     :check-label="getOptionLabel(option)"
                     :disabled="computedDisabled || isOptionDisabled(option, index)"
@@ -51,7 +51,6 @@
                     :color-scheme
                     :name
                     :size
-                    @update:modelValue="onCheckboxUpdate"
                     @focus="onFocus(option, $event)"
                     @blur="onBlur(option, $event)"
                 >
@@ -84,15 +83,9 @@ import {
     getStyleSetProps,
     getMinMaxProps,
 } from '@/props';
-import {
-    useColorScheme,
-    useLegacyInput,
-    useSizeClass,
-    useStyleSet,
-    useInputOption,
-    useOptionRules,
-} from '@/composables';
-import { logUtil, objectUtil } from '@/utils';
+import { useColorScheme, useInput, useSizeClass, useStyleSet, useInputOption, useOptionRules } from '@/composables';
+import { toggleOptionValue, useOptionNormalize } from '@/composables/input-option/option-normalize-composable';
+import { objectUtil } from '@/utils';
 
 import type { VsCheckboxSetStyleSet } from './types';
 
@@ -129,6 +122,7 @@ export default defineComponent({
     // expose: ['focus', 'blur', 'validate', 'clear', 'reset'],
     setup(props, { emit }) {
         const {
+            beforeChange,
             colorScheme,
             styleSet,
             disabled,
@@ -158,32 +152,23 @@ export default defineComponent({
 
         const { componentStyleSet, componentInlineStyle } = useStyleSet<VsCheckboxSetStyleSet>(componentName, styleSet);
 
-        const inputValue = ref<any[]>(modelValue.value || []);
+        const multiple = ref(true);
 
-        const { getOptionLabel, getOptionValue, computedOptionKeys, isOptionValue, partitionOptionValues } =
-            useInputOption(inputValue, options, optionLabel, optionValue, ref(true));
+        const { getOptionLabel, getOptionValue, computedOptionKeys, isOptionValue, sanitize } = useInputOption(
+            options,
+            optionLabel,
+            optionValue,
+            multiple,
+        );
 
-        const { defaultRules } = useOptionRules(required, isOptionValue, ref(true), max, min);
+        const { defaultRules } = useOptionRules(required, isOptionValue, multiple, max, min);
 
-        function sanitizeValue(value: any) {
-            if (!Array.isArray(value)) {
-                return [];
-            }
-            // options를 비동기로 불러오는 중일 수 있어 정리를 미루고, options가 들어오면 useInputOption이 정리한다
-            if (options.value.length === 0) {
-                return value;
-            }
-            const { kept, removed } = partitionOptionValues(value);
-            if (removed.length > 0) {
-                const attempted = JSON.stringify(value);
-                const missing = JSON.stringify(removed);
-                logUtil.warning(
-                    'VsCheckboxSet',
-                    `Tried to set ${attempted}, but some values are not in options: ${missing}. Removed them.`,
-                );
-            }
-            return kept;
-        }
+        const { normalize, renormalizeOnOptionsChange } = useOptionNormalize(
+            componentName,
+            options,
+            multiple,
+            sanitize,
+        );
 
         const {
             computedId,
@@ -191,15 +176,20 @@ export default defineComponent({
             computedState,
             computedDisabled,
             computedReadonly,
+            inputValue,
             shake,
+            setValue,
+            renormalize,
             validate,
             clear,
             reset,
-        } = useLegacyInput(
+        } = useInput<any[]>(
             { emit },
             {
-                inputValue,
                 modelValue,
+                normalize: (value) => normalize(Array.isArray(value) ? value : []),
+                emptyValue: () => [],
+                beforeChange,
                 id,
                 disabled,
                 readonly,
@@ -208,19 +198,10 @@ export default defineComponent({
                 defaultRules,
                 noDefaultRules,
                 state,
-                callbacks: {
-                    onMounted: () => {
-                        inputValue.value = sanitizeValue(modelValue.value);
-                    },
-                    onChange: () => {
-                        inputValue.value = sanitizeValue(inputValue.value);
-                    },
-                    onClear: () => {
-                        inputValue.value = [];
-                    },
-                },
             },
         );
+
+        renormalizeOnOptionsChange(inputValue, renormalize);
 
         const classObj = computed(() => ({
             'vs-vertical': vertical.value,
@@ -236,11 +217,9 @@ export default defineComponent({
             return !!optionDisabled.value?.(option, index, options.value);
         }
 
-        function onCheckboxUpdate(value: any[]) {
-            if (objectUtil.isEqual(inputValue.value, value)) {
-                return;
-            }
-            inputValue.value = value;
+        function requestChange(_from: any, _to: any, value: any) {
+            const selected = !inputValue.value.some((v: any) => objectUtil.isEqual(v, value));
+            return setValue((current) => toggleOptionValue(current, value, selected), { optionValue: value });
         }
 
         function onFocus(option: any, e: FocusEvent): void {
@@ -279,7 +258,7 @@ export default defineComponent({
             getOptionValue,
             isOptionDisabled,
             optionKeys: computedOptionKeys,
-            onCheckboxUpdate,
+            requestChange,
             onFocus,
             onBlur,
             validate,

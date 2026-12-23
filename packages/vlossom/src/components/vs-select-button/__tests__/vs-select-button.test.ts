@@ -42,8 +42,7 @@ describe('VsSelectButton', () => {
             const inputs = wrapper.findAll('.vs-select-button-item input');
 
             // when
-            (inputs[1].element as HTMLInputElement).checked = true;
-            await inputs[1].trigger('change');
+            await inputs[1].trigger('click');
 
             // then
             expect(wrapper.props('modelValue')).toBe('B');
@@ -123,8 +122,7 @@ describe('VsSelectButton', () => {
             const inputs = wrapper.findAll('.vs-select-button-item input');
 
             // when
-            (inputs[1].element as HTMLInputElement).checked = true;
-            await inputs[1].trigger('change');
+            await inputs[1].trigger('click');
             await nextTick();
 
             // then
@@ -148,15 +146,13 @@ describe('VsSelectButton', () => {
             const inputs = wrapper.findAll('.vs-select-button-item input');
 
             // when
-            (inputs[1].element as HTMLInputElement).checked = true;
-            await inputs[1].trigger('change');
+            await inputs[1].trigger('click');
 
             // then
             expect(wrapper.props('modelValue')).toEqual(['A', 'B']);
 
             // when
-            (inputs[0].element as HTMLInputElement).checked = false;
-            await inputs[0].trigger('change');
+            await inputs[0].trigger('click');
 
             // then
             expect(wrapper.props('modelValue')).toEqual(['B']);
@@ -190,8 +186,7 @@ describe('VsSelectButton', () => {
             const input = wrapper.findAll('.vs-select-button-item input')[0];
 
             // when
-            (input.element as HTMLInputElement).checked = false;
-            await input.trigger('change');
+            await input.trigger('click');
 
             // then
             expect(wrapper.props('modelValue')).toEqual([]);
@@ -263,8 +258,7 @@ describe('VsSelectButton', () => {
             const inputs = wrapper.findAll('.vs-select-button-item input');
 
             // when
-            (inputs[1].element as HTMLInputElement).checked = true;
-            await inputs[1].trigger('change');
+            await inputs[1].trigger('click');
 
             // then
             expect(wrapper.emitted('update:modelValue')).toBeUndefined();
@@ -287,7 +281,7 @@ describe('VsSelectButton', () => {
             });
 
             // when
-            await wrapper.findAll('.vs-select-button-item input')[1].trigger('change');
+            await wrapper.findAll('.vs-select-button-item input')[1].trigger('click');
 
             // then
             expect(wrapper.emitted('update:modelValue')).toBeUndefined();
@@ -423,8 +417,7 @@ describe('VsSelectButton', () => {
             });
             await nextTick();
             const input = wrapper.findAll('.vs-select-button-item input')[1];
-            (input.element as HTMLInputElement).checked = true;
-            await input.trigger('change');
+            await input.trigger('click');
             await nextTick();
             expect(wrapper.props('modelValue')).toBe('B');
 
@@ -705,8 +698,7 @@ describe('VsSelectButton', () => {
             const input = wrapper.findAll('.vs-select-button-item input')[1];
 
             // when
-            (input.element as HTMLInputElement).checked = true;
-            await input.trigger('change');
+            await input.trigger('click');
 
             // then
             expect(beforeChange).toHaveBeenCalledWith('A', 'B', 'B');
@@ -725,8 +717,7 @@ describe('VsSelectButton', () => {
             const input = wrapper.findAll('.vs-select-button-item input')[1];
 
             // when
-            (input.element as HTMLInputElement).checked = true;
-            await input.trigger('change');
+            await input.trigger('click');
 
             // then
             expect(wrapper.emitted('update:modelValue')).toBeUndefined();
@@ -751,10 +742,8 @@ describe('VsSelectButton', () => {
             const inputs = wrapper.findAll('.vs-select-button-item input');
 
             // when: A와 B를 연달아 선택하고, A의 beforeChange가 먼저 확정된다
-            (inputs[0].element as HTMLInputElement).checked = true;
-            const changeA = inputs[0].trigger('change');
-            (inputs[1].element as HTMLInputElement).checked = true;
-            const changeB = inputs[1].trigger('change');
+            const changeA = inputs[0].trigger('click');
+            const changeB = inputs[1].trigger('click');
 
             resolvers['A']!(true);
             await changeA;
@@ -935,7 +924,7 @@ describe('VsSelectButton', () => {
         const maxOne = (v: unknown) => (Array.isArray(v) && v.length > 1 ? 'too many' : '');
 
         function mountRecorded(modelValue: unknown, props: Record<string, unknown> = {}) {
-            const recorder = createEventRecorder((value) => wrapper.setProps({ modelValue: value }));
+            const recorder = createEventRecorder((value) => nextTick(() => wrapper.setProps({ modelValue: value })));
             const wrapper = mount(VsSelectButton, {
                 props: {
                     options,
@@ -948,10 +937,9 @@ describe('VsSelectButton', () => {
             return { wrapper, recorder };
         }
 
-        async function check(wrapper: VueWrapper<any>, index: number, checked = true) {
+        async function check(wrapper: VueWrapper<any>, index: number) {
             const input = wrapper.findAll('.vs-select-button-item input')[index];
-            (input.element as HTMLInputElement).checked = checked;
-            await input.trigger('change');
+            await input.trigger('click');
         }
 
         it('정규화가 필요 없는 초기값으로 mount하면 update:valid만 emit한다', async () => {
@@ -963,7 +951,7 @@ describe('VsSelectButton', () => {
             expect(recorder.take()).toEqual([['update:valid', true]]);
         });
 
-        it.fails('single에서 options에 없는 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+        it('single에서 options에 없는 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded('X');
             await settle();
@@ -975,7 +963,7 @@ describe('VsSelectButton', () => {
             ]);
         });
 
-        it.fails('multiple에서 options에 없는 값이 섞인 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+        it('multiple에서 options에 없는 값이 섞인 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded(['A', 'X'], { multiple: true });
             await settle();
@@ -987,7 +975,7 @@ describe('VsSelectButton', () => {
             ]);
         });
 
-        it.fails('multiple에서 null로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+        it('multiple에서 null로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded(null, { multiple: true });
             await settle();
@@ -999,7 +987,7 @@ describe('VsSelectButton', () => {
             ]);
         });
 
-        it('single에서 사용자가 선택하면 update:modelValue, change, update:changed, update:valid 순으로 emit한다', async () => {
+        it('single에서 사용자가 선택하면 update:modelValue, update:valid, update:changed, change 순으로 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded('A');
             await settle();
@@ -1012,13 +1000,13 @@ describe('VsSelectButton', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', 'C'],
-                ['change', 'C'],
-                ['update:changed', true],
                 ['update:valid', false],
+                ['update:changed', true],
+                ['change', 'C'],
             ]);
         });
 
-        it('multiple에서 사용자가 선택하면 update:modelValue, change, update:changed, update:valid 순으로 emit한다', async () => {
+        it('multiple에서 사용자가 선택하면 update:modelValue, update:valid, update:changed, change 순으로 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded(['A'], { multiple: true });
             await settle();
@@ -1031,9 +1019,9 @@ describe('VsSelectButton', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', ['A', 'B']],
-                ['change', ['A', 'B']],
-                ['update:changed', true],
                 ['update:valid', false],
+                ['update:changed', true],
+                ['change', ['A', 'B']],
             ]);
         });
 
@@ -1051,8 +1039,8 @@ describe('VsSelectButton', () => {
             expect(recorder.take()).toEqual([
                 ['clear', 'A'],
                 ['update:modelValue', null],
-                ['change', null],
                 ['update:changed', true],
+                ['change', null],
             ]);
         });
 
@@ -1068,13 +1056,13 @@ describe('VsSelectButton', () => {
 
             // then
             expect(recorder.take()).toEqual([
-                ['change', ['A', 'B']],
-                ['update:changed', true],
                 ['update:valid', false],
+                ['update:changed', true],
+                ['change', ['A', 'B']],
             ]);
         });
 
-        it.fails('single에서 외부에서 options에 없는 modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
+        it('single에서 외부에서 options에 없는 modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded('A');
             await settle();
@@ -1092,7 +1080,7 @@ describe('VsSelectButton', () => {
             ]);
         });
 
-        it.fails('multiple에서 외부에서 null이 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
+        it('multiple에서 외부에서 null이 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded(['A'], { multiple: true });
             await settle();
@@ -1124,9 +1112,9 @@ describe('VsSelectButton', () => {
             expect(recorder.take()).toEqual([
                 ['clear', ['A', 'B']],
                 ['update:modelValue', []],
-                ['change', []],
-                ['update:changed', true],
                 ['update:valid', true],
+                ['update:changed', true],
+                ['change', []],
             ]);
         });
 
@@ -1145,9 +1133,9 @@ describe('VsSelectButton', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', 'C'],
-                ['change', 'C'],
-                ['update:changed', false],
                 ['update:valid', false],
+                ['update:changed', false],
+                ['change', 'C'],
             ]);
         });
 
@@ -1179,22 +1167,7 @@ describe('VsSelectButton', () => {
             form.remove();
         });
 
-        it('single에서 name이 있으면 hidden input 값과 함께 radio group의 기본값 on도 FormData에 들어간다', () => {
-            // given, when
-            const wrapper = mount(VsSelectButton, {
-                props: { id: 'fruit', name: 'answer', options: ['A', 'B'], modelValue: 'A' },
-                attachTo: form,
-            });
-
-            // then
-            expect(getFormEntries(form)).toEqual([
-                ['fruit-group', 'on'],
-                ['answer', 'A'],
-            ]);
-            wrapper.unmount();
-        });
-
-        it.fails('single에서 name이 있으면 선택값 하나만 FormData에 들어간다', () => {
+        it('single에서 name이 있으면 선택값 하나만 FormData에 들어간다', () => {
             // given, when
             const wrapper = mount(VsSelectButton, {
                 props: { id: 'fruit', name: 'answer', options: ['A', 'B'], modelValue: 'A' },
@@ -1221,19 +1194,7 @@ describe('VsSelectButton', () => {
             wrapper.unmount();
         });
 
-        it('disabled여도 hidden input 값은 FormData에 남는다', () => {
-            // given, when
-            const wrapper = mount(VsSelectButton, {
-                props: { name: 'answer', options: ['A', 'B'], modelValue: 'A', disabled: true },
-                attachTo: form,
-            });
-
-            // then
-            expect(getFormEntries(form)).toEqual([['answer', 'A']]);
-            wrapper.unmount();
-        });
-
-        it.fails('disabled이면 FormData에서 빠진다', () => {
+        it('disabled이면 FormData에서 빠진다', () => {
             // given, when
             const wrapper = mount(VsSelectButton, {
                 props: { name: 'answer', options: ['A', 'B'], modelValue: 'A', disabled: true },
@@ -1245,7 +1206,7 @@ describe('VsSelectButton', () => {
             wrapper.unmount();
         });
 
-        it.fails('multiple에서 disabled이면 FormData에서 빠진다', () => {
+        it('multiple에서 disabled이면 FormData에서 빠진다', () => {
             // given, when
             const wrapper = mount(VsSelectButton, {
                 props: { name: 'answers', options: ['A', 'B'], modelValue: ['A'], multiple: true, disabled: true },
@@ -1316,10 +1277,10 @@ describe('VsSelectButton', () => {
 
             // then
             expect(recorder.take()).toEqual([
-                ['change', ['A']],
                 ['update:changed', true],
-                ['change', ['A', 'B']],
+                ['change', ['A']],
                 ['update:valid', false],
+                ['change', ['A', 'B']],
             ]);
         });
     });
