@@ -133,8 +133,7 @@ describe('VsSearchInput', () => {
 
             // when
             const toggle = wrapper.find('.vs-select-button-item input');
-            (toggle.element as HTMLInputElement).checked = true;
-            await toggle.trigger('change');
+            await toggle.trigger('click');
             await nextTick();
 
             // then
@@ -175,8 +174,7 @@ describe('VsSearchInput', () => {
 
             // when
             const toggle = wrapper.find('.vs-select-button-item input');
-            (toggle.element as HTMLInputElement).checked = true;
-            await toggle.trigger('change');
+            await toggle.trigger('click');
             await nextTick();
 
             // then
@@ -312,9 +310,7 @@ describe('VsSearchInput', () => {
             // when
             const toggle = wrapper.find('.vs-select-button-item input');
             expect(wrapper.vm.isCaseSensitiveOn).toBe(false);
-
-            (toggle.element as HTMLInputElement).checked = true;
-            await toggle.trigger('change');
+            await toggle.trigger('click');
             await nextTick();
 
             // then
@@ -332,9 +328,7 @@ describe('VsSearchInput', () => {
             // when
             const toggle = wrapper.find('.vs-select-button-item input');
             expect(wrapper.vm.isRegexOn).toBe(false);
-
-            (toggle.element as HTMLInputElement).checked = true;
-            await toggle.trigger('change');
+            await toggle.trigger('click');
             await nextTick();
 
             // then
@@ -350,8 +344,7 @@ describe('VsSearchInput', () => {
 
             // when
             const toggle = wrapper.find('.vs-select-button-item input');
-            (toggle.element as HTMLInputElement).checked = true;
-            await toggle.trigger('change');
+            await toggle.trigger('click');
             vi.advanceTimersByTime(400);
             await nextTick();
 

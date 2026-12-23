@@ -137,7 +137,7 @@ async function confirmChange(from, to) {
 | `styleSet`       | `string \| VsCheckboxSetStyleSet`                                   |           |          | 커스텀 스타일 세트                                                        |
 | `width`          | `string \| number \| Breakpoints`                                   |           |          | 컴포넌트 너비                                                             |
 | `grid`           | `string \| number \| Breakpoints`                                   |           |          | 그리드 컬럼 스팬                                                          |
-| `beforeChange`   | `(from, to, optionValue) => Promise<boolean> \| null`               | `null`    |          | 값 변경 전 호출되는 비동기 훅                                             |
+| `beforeChange` | `(from, to, optionValue?) => boolean \| Promise<boolean>` | `null` | | 사용자 조작으로 값이 바뀌기 전 호출되는 훅. falsy를 반환하면 취소 |
 | `disabled`       | `boolean`                                                           | `false`   |          | 세트 내 모든 체크박스 비활성화                                            |
 | `hidden`         | `boolean`                                                           | `false`   |          | 컴포넌트 숨김                                                             |
 | `id`             | `string`                                                            | `''`      |          | HTML id 속성                                                              |

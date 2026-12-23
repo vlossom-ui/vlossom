@@ -70,23 +70,26 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
     }
 
     function notify() {
-        const value = detach(inputValue.value);
-        if (!isEqual(value, outerValue)) {
-            outerValue = value;
-            emit('update:modelValue', value);
-        }
+        syncModelValue();
         evaluate();
         emitStatus();
-        emit('change', value);
+        emit('change', detach(inputValue.value));
+    }
+
+    function syncModelValue() {
+        if (!isEqual(inputValue.value, outerValue)) {
+            outerValue = detach(inputValue.value);
+            emit('update:modelValue', outerValue);
+        }
     }
 
     watch(
         modelValue,
         (value) => {
             outerValue = value;
-            if (commit(value)) {
-                showRuleMessages.value = true;
-            }
+            renormalize(value);
+            // 정규화 결과가 내부 값과 같으면 commit이 알리지 않아 부모에 정규화 전 값이 남는다
+            syncModelValue();
         },
         { deep: 1 },
     );
@@ -156,6 +159,12 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
         });
     }
 
+    function renormalize(next: T = inputValue.value) {
+        if (commit(next)) {
+            showRuleMessages.value = true;
+        }
+    }
+
     function clear() {
         emit('clear', detach(inputValue.value));
         commit(toValue(emptyValue));
@@ -178,6 +187,7 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
         showRuleMessages,
         setValue,
         clearByUser,
+        renormalize,
         validate,
         clear,
         reset,

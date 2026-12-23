@@ -176,6 +176,27 @@ const options = ['Apple', 'Banana', 'Cherry'];
 </template>
 ```
 
+### 변경 전 확인
+
+`beforeChange`는 사용자 조작으로 값이 바뀌기 전에 호출됩니다. `false`(또는 `false`로 이행되는 promise)를 반환하면 변경이 취소됩니다.
+
+```html
+<template>
+    <vs-select v-model="selected" :options="options" :before-change="confirmChange" />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+
+const selected = ref('Apple');
+const options = ['Apple', 'Banana', 'Orange'];
+
+function confirmChange(from, to, optionValue) {
+    return window.confirm(`${from} → ${to}`);
+}
+</script>
+```
+
 ## Props
 
 | Prop               | Type                                                                | Default                   | Required | 설명                                                                                           |
@@ -190,7 +211,7 @@ const options = ['Apple', 'Banana', 'Cherry'];
 | `noMessages`       | `boolean`                                                           | `false`                   | -        | 유효성 검사 메시지 숨김                                                                        |
 | `required`         | `boolean`                                                           | `false`                   | -        | 필수 입력 필드로 지정                                                                          |
 | `messages`         | `Message[]`                                                         | `[]`                      | -        | 유효성 검사 메시지                                                                             |
-| `name`             | `string`                                                            | `''`                      | -        | HTML name 속성                                                                                 |
+| `name`             | `string`                                                            | `''`                      | -        | 설정하면 선택된 값마다 이 name의 hidden input을 그려 native form 전송에 포함                   |
 | `noDefaultRules`   | `boolean`                                                           | `false`                   | -        | 내장 유효성 검사 규칙 비활성화                                                                 |
 | `placeholder`      | `string`                                                            | `''`                      | -        | 선택된 옵션이 없을 때 표시되는 placeholder                                                     |
 | `focusPlaceholder` | `string`                                                            | `''`                      | -        | 셀렉트가 포커스되거나 열려 있을 때 표시되는 placeholder. 그 외에는 `placeholder`로 폴백합니다. |
@@ -208,6 +229,7 @@ const options = ['Apple', 'Banana', 'Cherry'];
 | `min`              | `number \| string`                                                  | `0`                       | -        | 최소 선택 수 (다중 선택 모드)                                                                  |
 | `max`              | `number \| string`                                                  | `Number.MAX_SAFE_INTEGER` | -        | 최대 선택 수 (다중 선택 모드)                                                                  |
 | `search`           | `boolean \| SearchOptions`                                          | `false`                   | -        | 내장 검색 기능 활성화                                                                          |
+| `beforeChange`     | `(from, to, optionValue?) => boolean \| Promise<boolean>`           | `null`                    | -        | 사용자 조작으로 값이 바뀌기 전 호출되는 훅. falsy를 반환하면 취소                              |
 | `closableChips`    | `boolean`                                                           | `false`                   | -        | 선택된 칩에 닫기 버튼 표시 (disabled/readonly일 때는 숨김)                                     |
 | `collapseChips`    | `boolean`                                                           | `false`                   | -        | 선택된 칩을 개수 표시로 접기                                                                   |
 | `emptyValue`       | `any`                                                               | -                         | -        | 선택이 없을 때 사용하는 값. 기본값은 `null` (다중 선택은 `[]`)                                 |
@@ -339,3 +361,4 @@ interface SearchOptions {
 - `emptyValue`와 같은 값의 옵션이 있으면 그 값은 해당 옵션을 선택합니다. `required`는 옵션이 선택되어 있으면 `''`나 `0` 같은 값이어도 통과합니다.
 - 트리거 안 어디를 클릭해도 옵션 목록이 열리고 닫히며, `selection`과 `selected-option` 슬롯 안의 클릭도 마찬가지입니다. 이 슬롯 안의 상호작용 요소에는 `@click.stop`을 사용하세요.
 - `selection` 슬롯의 `selectedOptions` 항목은 `selected-option` 슬롯 props와 같은 모양입니다. `deselect(id)`와 `clear()`는 disabled, readonly, loading 상태에서는 아무 동작도 하지 않습니다. `noClear`는 clear 버튼만 숨기므로 `clear()`는 그대로 동작합니다.
+- `beforeChange`는 옵션 선택/해제, 칩 닫기, 전체 선택, clear 버튼(`selection` 슬롯의 `deselect`와 `clear` 포함)에서 실행됩니다. `optionValue`는 옵션 하나를 선택하거나 해제할 때는 그 옵션의 값이고, 전체 선택과 clear에서는 `undefined`입니다. `clear()`/`reset()` 메서드와 외부 `modelValue` 변경은 거치지 않습니다.

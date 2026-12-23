@@ -152,7 +152,7 @@ async function confirmChange(from, to) {
 | `optionDisabled` | `((option: any, index: number, options: any[]) => boolean) \| null`  | `null`   | -        | 각 옵션의 비활성화 여부를 반환하는 함수                                   |
 | `optionLabel`    | `string`                                                             | -        | -        | 옵션이 객체일 때 레이블에 사용할 키 이름                                  |
 | `optionValue`    | `string`                                                             | -        | -        | 옵션이 객체일 때 값에 사용할 키 이름                                      |
-| `beforeChange`   | `(from: any, to: any, optionValue: any) => Promise<boolean> \| null` | `null`   | -        | 값 변경 전 호출되는 비동기 콜백                                           |
+| `beforeChange` | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null` | - | 사용자 조작으로 값이 바뀌기 전 호출되는 콜백. falsy를 반환하면 취소 |
 | `emptyValue`     | `any`                                                                | `null`   | -        | 선택이 없을 때 사용하는 값                                                |
 | `loading`        | `boolean`                                                            | `false`  | -        | 라디오 버튼 대신 스켈레톤을 표시                                          |
 | `vertical`       | `boolean`                                                            | `false`  | -        | 라디오 버튼을 수직으로 배치                                               |

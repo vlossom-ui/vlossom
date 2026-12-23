@@ -1111,6 +1111,60 @@ describe('useInput composable', () => {
         });
     });
 
+    describe('renormalize', () => {
+        it('normalize가 의존하는 값이 바뀐 뒤 부르면 beforeChange 없이 현재 값을 다시 정규화하고 메시지를 켠다', async () => {
+            // given
+            const beforeChange = vi.fn(() => false);
+            const { wrapper, recorder } = mountText({ modelValue: 'test', beforeChange });
+            await settle();
+            recorder.take();
+            await wrapper.setProps({ upper: true });
+
+            // when
+            wrapper.vm.renormalize();
+
+            // then
+            expect(beforeChange).not.toHaveBeenCalled();
+            expect(wrapper.vm.showRuleMessages).toBe(true);
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', 'TEST'],
+                ['update:changed', true],
+                ['change', 'TEST'],
+            ]);
+        });
+
+        it('정규화 결과가 현재 값과 같으면 아무것도 하지 않는다', async () => {
+            // given
+            const { wrapper, recorder } = mountText({ modelValue: 'test' });
+            await settle();
+            recorder.take();
+
+            // when
+            wrapper.vm.renormalize();
+
+            // then
+            expect(wrapper.vm.showRuleMessages).toBe(false);
+            expect(recorder.take()).toEqual([]);
+        });
+    });
+
+    describe('정규화하면 내부 값과 같아지는 외부 값', () => {
+        it('change 없이 정규화된 값을 부모에 돌려준다', async () => {
+            // given
+            const { wrapper, recorder } = mountText({ modelValue: 'TEST', upper: true });
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.setProps({ modelValue: 'test' });
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([['update:modelValue', 'TEST']]);
+            expect(wrapper.props('modelValue')).toBe('TEST');
+        });
+    });
+
     describe('changed', () => {
         it('값을 바꿨다가 초기값으로 되돌리면 changed가 false가 된다', () => {
             // given

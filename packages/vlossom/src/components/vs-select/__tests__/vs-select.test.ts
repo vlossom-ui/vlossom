@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { DOMWrapper, enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
-import { defineComponent, nextTick, ref } from 'vue';
+import { DOMWrapper, enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils';
+import { defineComponent, h, nextTick, ref } from 'vue';
 import { useOverlayCallbackStore } from '@/stores';
 import { createEventRecorder, getFormEntries, settle } from '@/test/input-event-recorder';
 import VsSelect from './../VsSelect.vue';
 import VsChip from '@/components/vs-chip/VsChip.vue';
+import VsForm from '@/components/vs-form/VsForm.vue';
+import VsSearchInput from '@/components/vs-search-input/VsSearchInput.vue';
 
 describe('VsSelect', () => {
     enableAutoUnmount(afterEach);
@@ -790,6 +792,30 @@ describe('VsSelect', () => {
                 expect(wrapper.vm.filteredOptions).toHaveLength(0);
 
                 wrapper.unmount();
+            });
+
+            it('VsForm의 clear()도 검색어를 지운다', async () => {
+                // given
+                const form = mount(VsForm, {
+                    attachTo: document.body,
+                    slots: { default: () => h(VsSelect, { options: users, optionLabel: 'name', search: true }) },
+                });
+                const select = form.findComponent(VsSelect);
+                (select.vm as any).openOptions();
+                await nextTick();
+                vi.advanceTimersByTime(100);
+                await nextTick();
+                const searchInput = select.findComponent(VsSearchInput).find('input');
+                await searchInput.setValue('jane');
+
+                // when
+                (form.vm as any).clear();
+                await nextTick();
+
+                // then
+                expect(searchInput.element.value).toBe('');
+
+                form.unmount();
             });
 
             it('extraKeys에 지정한 필드의 값으로 검색할 수 있다', async () => {
@@ -2498,7 +2524,7 @@ describe('VsSelect', () => {
         const maxOne = (v: unknown) => (Array.isArray(v) && v.length > 1 ? 'too many' : '');
 
         function mountRecorded(modelValue: unknown, props: Record<string, unknown> = {}) {
-            const recorder = createEventRecorder((value) => wrapper.setProps({ modelValue: value }));
+            const recorder = createEventRecorder((value) => nextTick(() => wrapper.setProps({ modelValue: value })));
             const wrapper = mount(VsSelect, {
                 props: {
                     options,
@@ -2524,7 +2550,7 @@ describe('VsSelect', () => {
             expect(recorder.take()).toEqual([['update:valid', true]]);
         });
 
-        it.fails('single에서 options에 없는 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+        it('single에서 options에 없는 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded('X');
             await settle();
@@ -2536,7 +2562,7 @@ describe('VsSelect', () => {
             ]);
         });
 
-        it.fails('multiple에서 null로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+        it('multiple에서 null로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded(null, { multiple: true });
             await settle();
@@ -2548,7 +2574,7 @@ describe('VsSelect', () => {
             ]);
         });
 
-        it.fails('multiple에서 options에 없는 값이 섞인 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+        it('multiple에서 options에 없는 값이 섞인 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given
             // 이 경우 setup 도중에 update:modelValue가 나가 mount()가 반환되기 전이라 setProps로 되돌려줄 수 없다
             const recorder = createEventRecorder();
@@ -2571,7 +2597,7 @@ describe('VsSelect', () => {
             ]);
         });
 
-        it('single에서 사용자가 선택하면 update:modelValue, change, update:changed, update:valid 순으로 emit한다', async () => {
+        it('single에서 사용자가 선택하면 update:modelValue, update:valid, update:changed, change 순으로 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded('A');
             await settle();
@@ -2584,13 +2610,13 @@ describe('VsSelect', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', 'C'],
-                ['change', 'C'],
-                ['update:changed', true],
                 ['update:valid', false],
+                ['update:changed', true],
+                ['change', 'C'],
             ]);
         });
 
-        it('multiple에서 사용자가 선택하면 update:modelValue, change, update:changed, update:valid 순으로 emit한다', async () => {
+        it('multiple에서 사용자가 선택하면 update:modelValue, update:valid, update:changed, change 순으로 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded(['A'], { multiple: true });
             await settle();
@@ -2603,9 +2629,9 @@ describe('VsSelect', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', ['A', 'B']],
-                ['change', ['A', 'B']],
-                ['update:changed', true],
                 ['update:valid', false],
+                ['update:changed', true],
+                ['change', ['A', 'B']],
             ]);
         });
 
@@ -2623,9 +2649,9 @@ describe('VsSelect', () => {
             expect(recorder.take()).toEqual([
                 ['clear', 'C'],
                 ['update:modelValue', null],
-                ['change', null],
-                ['update:changed', true],
                 ['update:valid', true],
+                ['update:changed', true],
+                ['change', null],
             ]);
         });
 
@@ -2643,9 +2669,9 @@ describe('VsSelect', () => {
             expect(recorder.take()).toEqual([
                 ['clear', ['A', 'B']],
                 ['update:modelValue', []],
-                ['change', []],
-                ['update:changed', true],
                 ['update:valid', true],
+                ['update:changed', true],
+                ['change', []],
             ]);
         });
 
@@ -2662,9 +2688,9 @@ describe('VsSelect', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', ['B']],
-                ['change', ['B']],
-                ['update:changed', true],
                 ['update:valid', true],
+                ['update:changed', true],
+                ['change', ['B']],
             ]);
         });
 
@@ -2681,9 +2707,9 @@ describe('VsSelect', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', ['B', 'A', 'C']],
-                ['change', ['B', 'A', 'C']],
-                ['update:changed', true],
                 ['update:valid', false],
+                ['update:changed', true],
+                ['change', ['B', 'A', 'C']],
             ]);
         });
 
@@ -2700,9 +2726,9 @@ describe('VsSelect', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', []],
-                ['change', []],
-                ['update:changed', true],
                 ['update:valid', true],
+                ['update:changed', true],
+                ['change', []],
             ]);
         });
 
@@ -2718,13 +2744,13 @@ describe('VsSelect', () => {
 
             // then
             expect(recorder.take()).toEqual([
-                ['change', ['A', 'B']],
-                ['update:changed', true],
                 ['update:valid', false],
+                ['update:changed', true],
+                ['change', ['A', 'B']],
             ]);
         });
 
-        it.fails('single에서 외부에서 options에 없는 modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
+        it('single에서 외부에서 options에 없는 modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded('A');
             await settle();
@@ -2742,7 +2768,7 @@ describe('VsSelect', () => {
             ]);
         });
 
-        it.fails('multiple에서 외부에서 null이 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
+        it('multiple에서 외부에서 null이 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded(['A'], { multiple: true });
             await settle();
@@ -2774,9 +2800,9 @@ describe('VsSelect', () => {
             expect(recorder.take()).toEqual([
                 ['clear', 'C'],
                 ['update:modelValue', null],
-                ['change', null],
-                ['update:changed', true],
                 ['update:valid', true],
+                ['update:changed', true],
+                ['change', null],
             ]);
         });
 
@@ -2795,9 +2821,9 @@ describe('VsSelect', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', ['A', 'B']],
-                ['change', ['A', 'B']],
-                ['update:changed', false],
                 ['update:valid', false],
+                ['update:changed', false],
+                ['change', ['A', 'B']],
             ]);
         });
 
@@ -2817,6 +2843,141 @@ describe('VsSelect', () => {
         });
     });
 
+    describe('beforeChange', () => {
+        const optionValues = ['Apple', 'Banana', 'Orange'];
+
+        function mountSelect(props: Record<string, unknown>) {
+            const wrapper: VueWrapper<any> = mount(VsSelect, {
+                props: {
+                    options: optionValues,
+                    'onUpdate:modelValue': (value: unknown) => wrapper.setProps({ modelValue: value }),
+                    ...props,
+                },
+            });
+            return wrapper;
+        }
+
+        function clickOption(wrapper: VueWrapper<any>, value: string) {
+            wrapper.vm.selectOptionItem(findOption(wrapper, value));
+        }
+
+        function findOption(wrapper: VueWrapper<any>, value: string) {
+            return wrapper.vm.filteredOptions.find((option: { value: string }) => option.value === value);
+        }
+
+        it('옵션 선택과 해제는 optionValue로 그 옵션의 값을 넘긴다', async () => {
+            // given
+            const beforeChange = vi.fn(() => true);
+            const wrapper = mountSelect({ multiple: true, modelValue: ['Apple'], beforeChange });
+
+            // when
+            clickOption(wrapper, 'Banana');
+            await nextTick();
+            clickOption(wrapper, 'Apple');
+            await nextTick();
+
+            // then
+            expect(beforeChange.mock.calls).toEqual([
+                [['Apple'], ['Apple', 'Banana'], 'Banana'],
+                [['Apple', 'Banana'], ['Banana'], 'Apple'],
+            ]);
+            expect(wrapper.props('modelValue')).toEqual(['Banana']);
+        });
+
+        it('false를 반환하면 값과 선택 표시가 바뀌지 않는다', async () => {
+            // given
+            const wrapper = mountSelect({ modelValue: 'Apple', beforeChange: () => Promise.resolve(false) });
+
+            // when
+            clickOption(wrapper, 'Banana');
+            await flushPromises();
+
+            // then
+            expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+            expect(wrapper.vm.isSelected(findOption(wrapper, 'Apple').id)).toBe(true);
+            expect(wrapper.vm.isSelected(findOption(wrapper, 'Banana').id)).toBe(false);
+        });
+
+        it('칩을 닫으면 그 옵션의 값을 넘긴다', async () => {
+            // given
+            const beforeChange = vi.fn(() => false);
+            const wrapper = mountSelect({
+                multiple: true,
+                closableChips: true,
+                modelValue: ['Apple', 'Banana'],
+                beforeChange,
+            });
+
+            // when
+            wrapper.findAllComponents({ name: 'VsChip' })[0].vm.$emit('close');
+            await nextTick();
+
+            // then
+            expect(beforeChange).toHaveBeenCalledExactlyOnceWith(['Apple', 'Banana'], ['Banana'], 'Apple');
+            expect(wrapper.props('modelValue')).toEqual(['Apple', 'Banana']);
+        });
+
+        it('전체 선택과 clear 버튼은 optionValue로 undefined를 넘긴다', async () => {
+            // given
+            const beforeChange = vi.fn(() => true);
+            const wrapper = mountSelect({ multiple: true, selectAll: true, modelValue: ['Apple'], beforeChange });
+
+            // when
+            wrapper.vm.toggleSelectAll();
+            await nextTick();
+            await wrapper.find('.vs-select-clear-button').trigger('click');
+
+            // then
+            expect(beforeChange.mock.calls).toEqual([
+                [['Apple'], optionValues, undefined],
+                [optionValues, [], undefined],
+            ]);
+            expect(wrapper.props('modelValue')).toEqual([]);
+        });
+
+        it('clear 버튼이 거부되면 값을 유지하고 clear를 emit하지 않지만, clear() 메서드는 거치지 않는다', async () => {
+            // given
+            const beforeChange = vi.fn(() => false);
+            const wrapper = mountSelect({ modelValue: 'Apple', beforeChange });
+
+            // when
+            await wrapper.find('.vs-select-clear-button').trigger('click');
+
+            // then
+            expect(wrapper.emitted('clear')).toBeUndefined();
+            expect(wrapper.props('modelValue')).toBe('Apple');
+
+            // when
+            wrapper.vm.clear();
+            await nextTick();
+
+            // then
+            expect(beforeChange).toHaveBeenCalledTimes(1);
+            expect(wrapper.props('modelValue')).toBeNull();
+        });
+
+        it('multiple에서 처리 중에 먼저 확정된 선택을 잃지 않는다', async () => {
+            // given
+            const resolvers: Record<string, (ok: boolean) => void> = {};
+            const beforeChange = (_from: unknown, _to: unknown, optionValue: string) =>
+                new Promise<boolean>((resolve) => {
+                    resolvers[optionValue] = resolve;
+                });
+            const wrapper = mountSelect({ multiple: true, modelValue: [], beforeChange });
+
+            // when
+            clickOption(wrapper, 'Apple');
+            clickOption(wrapper, 'Banana');
+            resolvers.Banana(true);
+            await flushPromises();
+            resolvers.Apple(true);
+            await flushPromises();
+
+            // then
+            expect(wrapper.props('modelValue')).toEqual(['Banana', 'Apple']);
+        });
+    });
+
     describe('명세: FormData', () => {
         let form: HTMLFormElement;
 
@@ -2829,18 +2990,7 @@ describe('VsSelect', () => {
             form.remove();
         });
 
-        it('name을 주어도 form control을 렌더링하지 않아 FormData가 비어 있다', () => {
-            // given, when
-            mount(VsSelect, {
-                props: { name: 'fruit', options: basicOptions, modelValue: 'Apple' },
-                attachTo: form,
-            });
-
-            // then
-            expect(getFormEntries(form)).toEqual([]);
-        });
-
-        it.fails('single에서 name을 주면 FormData에 값이 들어간다', () => {
+        it('single에서 name을 주면 FormData에 값이 들어간다', () => {
             // given, when
             mount(VsSelect, {
                 props: { name: 'fruit', options: basicOptions, modelValue: 'Apple' },
@@ -2851,7 +3001,7 @@ describe('VsSelect', () => {
             expect(getFormEntries(form)).toEqual([['fruit', 'Apple']]);
         });
 
-        it.fails('multiple에서 name을 주면 선택값마다 FormData에 들어간다', () => {
+        it('multiple에서 name을 주면 선택값마다 FormData에 들어간다', () => {
             // given, when
             mount(VsSelect, {
                 props: { name: 'fruits', options: basicOptions, modelValue: ['Apple', 'Orange'], multiple: true },
@@ -2863,6 +3013,21 @@ describe('VsSelect', () => {
                 ['fruits', 'Apple'],
                 ['fruits', 'Orange'],
             ]);
+        });
+
+        it('options를 불러오는 중에도 값이 FormData에 들어가고, 빈 값은 들어가지 않는다', async () => {
+            // given
+            const wrapper = mount(VsSelect, {
+                props: { name: 'fruit', options: [] as string[], modelValue: 'Apple', emptyValue: '' },
+                attachTo: form,
+            });
+            expect(getFormEntries(form)).toEqual([['fruit', 'Apple']]);
+
+            // when
+            await wrapper.setProps({ modelValue: '' });
+
+            // then
+            expect(getFormEntries(form)).toEqual([]);
         });
 
         it('disabled이면 FormData에서 빠진다', () => {
@@ -2935,10 +3100,10 @@ describe('VsSelect', () => {
 
             // then
             expect(recorder.take()).toEqual([
-                ['change', ['A']],
                 ['update:changed', true],
-                ['change', ['A', 'B']],
+                ['change', ['A']],
                 ['update:valid', false],
+                ['change', ['A', 'B']],
             ]);
         });
     });

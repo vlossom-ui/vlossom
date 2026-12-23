@@ -137,7 +137,7 @@ async function confirmChange(from, to) {
 | `styleSet`       | `string \| VsCheckboxSetStyleSet`                                   |           |          | Custom style set                                                              |
 | `width`          | `string \| number \| Breakpoints`                                   |           |          | Width of the component                                                        |
 | `grid`           | `string \| number \| Breakpoints`                                   |           |          | Grid column span                                                              |
-| `beforeChange`   | `(from, to, optionValue) => Promise<boolean> \| null`               | `null`    |          | Async hook called before value change                                         |
+| `beforeChange` | `(from, to, optionValue?) => boolean \| Promise<boolean>` | `null` | | Hook called before a user operation changes the value. A falsy result cancels it |
 | `disabled`       | `boolean`                                                           | `false`   |          | Disables all checkboxes in the set                                            |
 | `hidden`         | `boolean`                                                           | `false`   |          | Hides the component                                                           |
 | `id`             | `string`                                                            | `''`      |          | HTML id attribute                                                             |

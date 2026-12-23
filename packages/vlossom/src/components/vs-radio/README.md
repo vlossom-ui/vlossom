@@ -152,7 +152,7 @@ async function confirmChange(from, to) {
 | `optionDisabled` | `((option: any, index: number, options: any[]) => boolean) \| null`  | `null`   | -        | Function that returns whether each option is disabled                         |
 | `optionLabel`    | `string`                                                             | -        | -        | Key name for the label when options are objects                               |
 | `optionValue`    | `string`                                                             | -        | -        | Key name for the value when options are objects                               |
-| `beforeChange`   | `(from: any, to: any, optionValue: any) => Promise<boolean> \| null` | `null`   | -        | Async callback called before value changes                                    |
+| `beforeChange` | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null` | - | Callback called before a user operation changes the value. A falsy result cancels it |
 | `emptyValue`     | `any`                                                                | `null`   | -        | Value used when nothing is selected                                           |
 | `loading`        | `boolean`                                                            | `false`  | -        | Shows a skeleton instead of radio buttons                                     |
 | `vertical`       | `boolean`                                                            | `false`  | -        | Displays radio buttons in a vertical layout                                   |

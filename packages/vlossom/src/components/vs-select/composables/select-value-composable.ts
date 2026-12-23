@@ -1,152 +1,98 @@
-import { computed, ref, type Ref } from 'vue';
+import { computed, type Ref } from 'vue';
+import { toggleOptionValue } from '@/composables/input-option/option-normalize-composable';
 import { objectUtil } from '@/utils';
 import type { OptionItem } from '@/declaration';
 
 export function useSelectValue({
-    isSelectUnavailable,
+    inputValue,
     computedOptions,
     filteredOptions,
     multiple,
     isOptionValue,
-    emptyValue = computed(() => (multiple.value ? [] : null)),
 }: {
-    isSelectUnavailable: Ref<boolean>;
+    inputValue: Readonly<Ref<any>>;
     computedOptions: Ref<OptionItem[]>;
     filteredOptions: Ref<OptionItem[]>;
     multiple: Ref<boolean>;
     isOptionValue: (value: any) => boolean;
-    emptyValue?: Ref<any>;
 }) {
-    const selectedOptionIds: Ref<string[]> = ref([]);
-
-    const isEmpty = computed(() => {
-        return selectedOptionIds.value.length === 0;
-    });
-
-    const availableOptionIds = computed(() => {
-        return filteredOptions.value.filter((option) => !option.disabled).map((option) => option.id);
-    });
-
-    const isSelectedAll = computed(() => {
-        if (!multiple.value) {
-            return false;
-        }
-
-        return (
-            availableOptionIds.value.length > 0 &&
-            availableOptionIds.value.every((optionId) => selectedOptionIds.value.includes(optionId))
-        );
-    });
-
     const selectedOptions = computed(() => {
-        return selectedOptionIds.value
-            .map((id) => computedOptions.value.find((option) => option.id === id))
+        const value = inputValue.value;
+        if (value === undefined || value === null) {
+            return [];
+        }
+        const values: any[] = multiple.value && Array.isArray(value) ? value : [value];
+        return values
+            .map((v) => computedOptions.value.find((option) => objectUtil.isEqual(option.value, v)))
             .filter((option): option is OptionItem => option !== undefined);
     });
+
+    const selectedOptionIds = computed(() => selectedOptions.value.map((option) => option.id));
+
+    const selectedValues = computed(() => selectedOptions.value.map((option) => option.value));
+
+    const isEmpty = computed(() => selectedOptions.value.length === 0);
+
+    const availableOptions = computed(() => filteredOptions.value.filter((option) => !option.disabled));
+
+    const isSelectedAll = computed(
+        () =>
+            multiple.value &&
+            availableOptions.value.length > 0 &&
+            availableOptions.value.every((option) => isSelected(option.id)),
+    );
 
     function isSelected(optionId: string) {
         return selectedOptionIds.value.includes(optionId);
     }
 
-    function selectOption(optionId: string) {
-        if (isSelectUnavailable.value || !availableOptionIds.value.includes(optionId)) {
-            return;
-        }
+    // emptyValue가 배열이 아니거나 options에 없는 값일 수 있어, 다음 값에 섞이지 않게 options에 있는 값만 이어받는다
+    function toOptionValues(current: any): any[] {
+        return Array.isArray(current) ? current.filter(isOptionValue) : [];
+    }
 
+    function getSelectedValue(current: any, optionId: string): any {
+        const option = availableOptions.value.find(({ id }) => id === optionId);
+        if (!option) {
+            return current;
+        }
+        return multiple.value ? toggleOptionValue(toOptionValues(current), option.value, true) : option.value;
+    }
+
+    function getDeselectedValue(current: any, optionId: string): any {
+        const option = computedOptions.value.find(({ id }) => id === optionId);
+        if (!option) {
+            return current;
+        }
         if (multiple.value) {
-            selectedOptionIds.value.push(optionId);
-        } else {
-            selectedOptionIds.value = [optionId];
+            return toggleOptionValue(toOptionValues(current), option.value, false);
         }
+        return objectUtil.isEqual(current, option.value) ? null : current;
     }
 
-    function deselectOption(optionId: string) {
-        if (isSelectUnavailable.value || !isSelected(optionId)) {
-            return;
-        }
-
-        selectedOptionIds.value = selectedOptionIds.value.filter((id) => id !== optionId);
+    function getAllSelectedValue(current: any): any[] {
+        return availableOptions.value.reduce(
+            (values, option) => toggleOptionValue(values, option.value, true),
+            toOptionValues(current),
+        );
     }
 
-    function toggleSelect(optionId: string) {
-        if (isSelectUnavailable.value) {
-            return;
-        }
-
-        if (multiple.value) {
-            if (isSelected(optionId)) {
-                deselectOption(optionId);
-            } else {
-                selectOption(optionId);
-            }
-        } else {
-            selectOption(optionId);
-        }
-    }
-
-    function selectAll() {
-        if (isSelectUnavailable.value) {
-            return;
-        }
-
-        const existingIds = selectedOptionIds.value;
-        const newIds = availableOptionIds.value.filter((id) => !existingIds.includes(id));
-        selectedOptionIds.value = [...existingIds, ...newIds];
-    }
-
-    function deselectAll() {
-        selectedOptionIds.value = selectedOptionIds.value.filter((id) => !availableOptionIds.value.includes(id));
-    }
-
-    function clearSelected() {
-        selectedOptionIds.value = [];
-    }
-
-    function toggleSelectAll() {
-        if (isSelectUnavailable.value) {
-            return;
-        }
-
-        if (isSelectedAll.value) {
-            deselectAll();
-        } else {
-            selectAll();
-        }
-    }
-
-    function convertValue(v: any) {
-        if (multiple.value) {
-            if (v === undefined || v === null) {
-                return emptyValue.value;
-            }
-
-            const arrayValue = Array.isArray(v) ? v : [v];
-            const existingValues = arrayValue.filter((value) => isOptionValue(value));
-            return existingValues.length > 0 ? existingValues : emptyValue.value;
-        }
-
-        return isOptionValue(v) ? v : emptyValue.value;
-    }
-
-    function isEmptyValue(v: any) {
-        return v === undefined || v === null || objectUtil.isEqual(v, emptyValue.value);
+    function getAllDeselectedValue(current: any): any[] {
+        return availableOptions.value.reduce(
+            (values, option) => toggleOptionValue(values, option.value, false),
+            toOptionValues(current),
+        );
     }
 
     return {
-        selectedOptionIds,
-        availableOptionIds,
         isSelectedAll,
         isEmpty,
         selectedOptions,
-        convertValue,
-        isEmptyValue,
+        selectedValues,
         isSelected,
-        selectOption,
-        deselectOption,
-        toggleSelect,
-        selectAll,
-        deselectAll,
-        clearSelected,
-        toggleSelectAll,
+        getSelectedValue,
+        getDeselectedValue,
+        getAllSelectedValue,
+        getAllDeselectedValue,
     };
 }
