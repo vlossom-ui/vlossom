@@ -8,9 +8,9 @@ Vue의 provide/inject 메커니즘을 통해 개별 입력 컴포넌트를 가�
 
 ## Feature
 
-- `FORM_STORE_KEY`를 사용하여 부모 폼 스토어를 주입합니다. 폼이 없을 경우 기본 no-op 스토어로 폴백합니다
-- 입력마다 항목 하나(`valid`, `changed`, `validate`, `clear`, `reset`)를 폼 스토어에 등록하여 `VsForm`이 입력의 ref를 직접 읽고 함수를 직접 호출하게 합니다
-- 마운트/언마운트 및 id 변경 시 폼에 입력을 자동으로 등록하고 해제합니다
+- 가장 가까운 `VsForm`이 제공하는 `FormContext`를 주입받습니다. 폼이 없으면 아무 일도 하지 않습니다
+- 입력마다 field 객체 하나를 등록하여 `VsForm`이 입력의 ref를 직접 읽고 함수를 직접 호출하게 합니다
+- setup에서 등록하고 언마운트 시 해제합니다
 - 폼 주도의 `formDisabled` 및 `formReadonly` ref를 노출합니다
 
 ## Basic Usage
@@ -29,24 +29,45 @@ async function validate() { return valid.value; }
 function clear() { /* 값을 비웁니다 */ }
 function reset() { /* 초기값으로 되돌립니다 */ }
 
-const { formDisabled, formReadonly } = useInputForm(id, valid, changed, validate, clear, reset);
+const { formDisabled, formReadonly } = useInputForm({ id, valid, changed, validate, clear, reset });
 </script>
 ```
 
 ## Args
 
-| 인자       | 타입                     | 기본값 | 필수 | 설명                                                        |
-| ---------- | ------------------------ | ------ | ---- | ----------------------------------------------------------- |
-| `id`       | `Ref<string>`            | —      | Yes  | 폼에 등록하는 데 사용되는 입력의 고유 id를 담은 반응형 ref. |
-| `valid`    | `Ref<boolean>`           | —      | Yes  | 입력의 반응형 유효성 상태.                                  |
-| `changed`  | `Ref<boolean>`           | —      | Yes  | 사용자가 값을 변경했는지 나타내는 반응형 ref.               |
-| `validate` | `() => Promise<boolean>` | —      | Yes  | 폼이 유효성 검사를 트리거할 때 호출되는 함수.               |
-| `clear`    | `() => void`             | —      | Yes  | 폼이 비우기를 트리거할 때 호출되는 함수.                    |
-| `reset`    | `() => void`             | —      | Yes  | 폼이 되돌리기를 트리거할 때 호출되는 함수.                  |
+| 인자    | 타입        | 기본값 | 필수 | 설명                            |
+| ------- | ----------- | ------ | ---- | ------------------------------- |
+| `field` | `FormField` | —      | Yes  | 폼에서 이 입력을 나타내는 객체. |
+
+### FormField
+
+| 필드       | 타입                     | 설명                                               |
+| ---------- | ------------------------ | -------------------------------------------------- |
+| `id`       | `Ref<string>`            | 입력의 id. `VsForm`의 `error` 이벤트로 전달됩니다. |
+| `valid`    | `Ref<boolean>`           | 입력의 반응형 유효성 상태.                         |
+| `changed`  | `Ref<boolean>`           | 값이 초기값과 다른지 나타내는 반응형 ref.          |
+| `validate` | `() => Promise<boolean>` | 폼이 유효성 검사를 트리거할 때 호출되는 함수.      |
+| `clear`    | `() => void`             | 폼이 비우기를 트리거할 때 호출되는 함수.           |
+| `reset`    | `() => void`             | 폼이 되돌리기를 트리거할 때 호출되는 함수.         |
 
 ## Types
 
-추가로 내보내는 타입이 없습니다.
+```typescript
+interface FormField {
+    id: Ref<string>;
+    valid: Ref<boolean>;
+    changed: Ref<boolean>;
+    validate: () => Promise<boolean>;
+    clear: () => void;
+    reset: () => void;
+}
+
+interface FormContext {
+    disabled: Ref<boolean>;
+    readonly: Ref<boolean>;
+    register?: (field: FormField) => () => void;
+}
+```
 
 ## Return Refs
 
@@ -57,14 +78,12 @@ const { formDisabled, formReadonly } = useInputForm(id, valid, changed, validate
 
 ## Hooks
 
-| Hook              | 설명                                                                |
-| ----------------- | ------------------------------------------------------------------- |
-| `onMounted`       | 현재 `id`로 입력의 항목을 폼 스토어에 등록합니다.                   |
-| `onBeforeUnmount` | 폼 스토어에서 입력을 해제합니다.                                    |
-| `watch`           | `id`를 감시하여 이전 id를 먼저 해제한 뒤 새 id로 항목을 등록합니다. |
+| Hook              | 설명                       |
+| ----------------- | -------------------------- |
+| `onBeforeUnmount` | 폼에서 field를 해제합니다. |
 
 ## Cautions
 
-- 이 컴포저블은 `useInput` 내부에서 사용하도록 의도되었습니다. 독립적으로 사용하려면 호환 가능한 폼 스토어가 제공되어야 합니다.
-- `id`가 변경되면 이전 id는 폼에서 제거되고 새 id가 자동으로 등록됩니다.
-- 다른 입력 컴포넌트 안에 렌더링되는 입력(`VsRadioSet`의 라디오, `VsSelect`의 검색창, `VsDatePicker`의 입력 등)은 따로 등록되지 않고 바깥 입력이 대표합니다. 다른 입력의 slot에 넣은 입력도 마찬가지입니다.
+- 이 컴포저블은 `useInput` 내부에서 사용하도록 의도되었습니다. setup에서 컴포넌트당 한 번만 호출하세요.
+- field는 `id`가 아니라 객체로 구분합니다. 같은 `id`를 가진 입력도 모두 등록되고, `id`가 바뀌어도 다시 등록하지 않고 반영됩니다.
+- 다른 입력 컴포넌트 안에 렌더링되는 입력(`VsRadioSet`의 라디오, `VsSelect`의 검색창, `VsDatePicker`의 입력 등)은 따로 등록되지 않고 바깥 입력이 대표합니다. 다른 입력의 slot에 넣은 입력도 마찬가지입니다. 이 경우에도 폼의 `disabled`와 `readonly`는 따릅니다.

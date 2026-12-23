@@ -1,89 +1,101 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { ref, defineComponent, type Ref, nextTick } from 'vue';
+import { describe, it, expect, vi } from 'vitest';
+import { defineComponent, h, ref } from 'vue';
 import { mount } from '@vue/test-utils';
-import { FormStore } from '@/stores';
+import { FORM_CONTEXT_KEY, type FormContext, type FormField } from '@/declaration';
 import { useInputForm } from './../input-form-composable';
 
+function createField(id: string): FormField {
+    return {
+        id: ref(id),
+        valid: ref(true),
+        changed: ref(false),
+        validate: async () => true,
+        clear: () => {},
+        reset: () => {},
+    };
+}
+
+function createInput(field: FormField, onSetup: (state: ReturnType<typeof useInputForm>) => void = () => {}) {
+    return defineComponent({
+        setup(_, { slots }) {
+            onSetup(useInputForm(field));
+            return () => h('div', slots.default?.());
+        },
+    });
+}
+
+function createContext() {
+    const unregister = vi.fn();
+    const register = vi.fn<(field: FormField) => () => void>(() => unregister);
+    const context: FormContext = { disabled: ref(false), readonly: ref(false), register };
+    return { context, register, unregister };
+}
+
 describe('useInputForm', () => {
-    let formStore: FormStore;
-    let id: Ref<string>;
-    let valid: Ref<boolean>;
-    let changed: Ref<boolean>;
-    let validateSpy: ReturnType<typeof vi.fn<() => Promise<boolean>>>;
-    let clearSpy: ReturnType<typeof vi.fn<() => void>>;
-    let resetSpy: ReturnType<typeof vi.fn<() => void>>;
-    let TestComponent: ReturnType<typeof defineComponent>;
-
-    beforeEach(() => {
-        formStore = new FormStore();
-        vi.spyOn(FormStore, 'getDefaultFormStore').mockImplementation(() => formStore);
-        id = ref('test-input-id');
-        valid = ref(true);
-        changed = ref(false);
-        validateSpy = vi.fn<() => Promise<boolean>>(async () => true);
-        clearSpy = vi.fn<() => void>();
-        resetSpy = vi.fn<() => void>();
-        TestComponent = defineComponent({
-            setup() {
-                const result = useInputForm(id, valid, changed, validateSpy, clearSpy, resetSpy);
-                return { result };
-            },
-            template: '<div></div>',
-        });
-    });
-
-    it('컴포넌트 마운트 시 input의 상태와 함수가 폼 스토어에 등록되어야 한다', () => {
-        // when
-        mount(TestComponent);
-
-        // then
-        const entry = formStore.inputs.get('test-input-id');
-        expect(entry?.valid).toBe(valid);
-        expect(entry?.changed).toBe(changed);
-        expect(entry?.validate).toBe(validateSpy);
-        expect(entry?.clear).toBe(clearSpy);
-        expect(entry?.reset).toBe(resetSpy);
-    });
-
-    it('valid, changed 값이 변경되면 등록된 항목에서 바로 반영되어야 한다', () => {
+    it('setup에서 field를 그대로 등록하고 언마운트 시 해제한다', () => {
         // given
-        mount(TestComponent);
+        const { context, register, unregister } = createContext();
+        const field = createField('name');
 
         // when
-        valid.value = false;
-        changed.value = true;
+        const wrapper = mount(createInput(field), { global: { provide: { [FORM_CONTEXT_KEY]: context } } });
 
         // then
-        const entry = formStore.inputs.get('test-input-id');
-        expect(entry?.valid.value).toBe(false);
-        expect(entry?.changed.value).toBe(true);
-    });
-
-    it('id가 변경되면 이전 id를 해제하고 새 id로 등록해야 한다', async () => {
-        // given
-        mount(TestComponent);
-        const unregisterSpy = vi.spyOn(formStore, 'unregister');
-        const registerSpy = vi.spyOn(formStore, 'register');
-
-        // when
-        id.value = 'new-input-id';
-        await nextTick();
-
-        // then
-        expect(unregisterSpy).toHaveBeenCalledWith('test-input-id');
-        expect(registerSpy).toHaveBeenCalledWith('new-input-id', expect.any(Object));
-        expect(unregisterSpy.mock.invocationCallOrder[0]).toBeLessThan(registerSpy.mock.invocationCallOrder[0]);
-        expect([...formStore.inputs.keys()]).toEqual(['new-input-id']);
-    });
-
-    it('컴포넌트 언마운트 시 폼 스토어에서 해제되어야 한다', () => {
-        // given
-        const wrapper = mount(TestComponent);
+        expect(register).toHaveBeenCalledTimes(1);
+        expect(register.mock.calls[0][0]).toBe(field);
+        expect(unregister).not.toHaveBeenCalled();
 
         // when
         wrapper.unmount();
 
         // then
-        expect(formStore.inputs.has('test-input-id')).toBe(false);
+        expect(unregister).toHaveBeenCalledTimes(1);
+    });
+
+    it('form의 disabled와 readonly를 반영한다', () => {
+        // given
+        const { context } = createContext();
+        let state!: ReturnType<typeof useInputForm>;
+        mount(
+            createInput(createField('name'), (value) => (state = value)),
+            { global: { provide: { [FORM_CONTEXT_KEY]: context } } },
+        );
+        expect([state.formDisabled.value, state.formReadonly.value]).toEqual([false, false]);
+
+        // when
+        context.disabled.value = true;
+        context.readonly.value = true;
+
+        // then
+        expect([state.formDisabled.value, state.formReadonly.value]).toEqual([true, true]);
+    });
+
+    it('다른 입력 안쪽의 입력은 등록되지 않지만 disabled와 readonly는 이어받는다', () => {
+        // given
+        const { context, register } = createContext();
+        const outer = createField('outer');
+        let innerState!: ReturnType<typeof useInputForm>;
+        const Inner = createInput(createField('inner'), (value) => (innerState = value));
+
+        // when
+        mount(createInput(outer), {
+            slots: { default: () => h(Inner) },
+            global: { provide: { [FORM_CONTEXT_KEY]: context } },
+        });
+        context.disabled.value = true;
+        context.readonly.value = true;
+
+        // then
+        expect(register.mock.calls.map(([field]) => field.id.value)).toEqual(['outer']);
+        expect([innerState.formDisabled.value, innerState.formReadonly.value]).toEqual([true, true]);
+    });
+
+    it('form 밖에서는 disabled와 readonly가 false이다', () => {
+        // given, when
+        let state!: ReturnType<typeof useInputForm>;
+        mount(createInput(createField('name'), (value) => (state = value)));
+
+        // then
+        expect([state.formDisabled.value, state.formReadonly.value]).toEqual([false, false]);
     });
 });

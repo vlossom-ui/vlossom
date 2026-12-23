@@ -45,7 +45,14 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
     );
     const emitStatus = useStatusEmit(emit, valid, changed);
 
-    const { formDisabled, formReadonly } = useInputForm(computedId, valid, changed, validate, clear, reset);
+    const { formDisabled, formReadonly } = useInputForm({
+        id: computedId,
+        valid,
+        changed,
+        validate,
+        clear,
+        reset,
+    });
     const computedDisabled = computed(() => disabled.value || formDisabled.value);
     const computedReadonly = computed(() => readonly.value || formReadonly.value);
 

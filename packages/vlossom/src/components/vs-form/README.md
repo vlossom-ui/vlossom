@@ -8,14 +8,15 @@ A form container component that manages validation state and propagates `disable
 
 ## Feature
 
-- Provides a form store context that all child `Vlossom` form inputs can subscribe to
+- Provides a form context that all child `Vlossom` form inputs register with
 - Centralized `validate()` method to trigger validation across all child inputs
 - Centralized `clear()` method to empty all child inputs
 - Centralized `reset()` method to restore all child inputs to their initial values
-- `valid` and `changed` computed properties for form-level state inspection
+- Form-level `valid` and `changed` state through `v-model:valid` and `v-model:changed`
 - Propagates `disabled` and `readonly` states to all child form components
 - Renders as a `<form>` element using `VsGrid` internally for responsive layout
-- Prevents native browser form submission by default; set `native-submit` to allow it when needed
+- Validates all child inputs on submit and prevents native browser submission by default; set `native-submit` to let the browser submit once validation passes
+- Connects the native `reset` event to `reset()`
 
 ## Basic Usage
 
@@ -65,6 +66,53 @@ const value = ref('');
 </script>
 ```
 
+### Form State, Submit, and Reset
+
+Submitting validates every child input and emits `submit` when it passes. A `type="reset"` button restores the initial values.
+
+```html live
+<template>
+    <vs-form v-model:valid="valid" v-model:changed="changed" :row-gap="8" @submit="onSubmit">
+        <vs-input v-model="name" label="Name" required />
+        <div>
+            <vs-button type="submit">Submit</vs-button>
+            <vs-button type="reset">Reset</vs-button>
+        </div>
+        <p>valid: {{ valid }}, changed: {{ changed }}</p>
+    </vs-form>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const name = ref('');
+const valid = ref(false);
+const changed = ref(false);
+
+function onSubmit() {
+    console.log('Submitted:', name.value);
+}
+</script>
+```
+
+### Native Submit
+
+With `native-submit`, the browser submits the form only after validation passes.
+
+```html
+<template>
+    <vs-form native-submit action="/articles" method="post">
+        <vs-input v-model="title" name="title" label="Title" required />
+        <vs-button type="submit" name="action" value="save">Save</vs-button>
+        <vs-button type="submit" name="action" value="publish" formaction="/articles/publish">Publish</vs-button>
+    </vs-form>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const title = ref('');
+</script>
+```
+
 ### With Grid Layout
 
 ```html live
@@ -78,14 +126,16 @@ const value = ref('');
 
 ## Props
 
-| Prop           | Type               | Default | Required | Description                                                           |
-| -------------- | ------------------ | ------- | -------- | --------------------------------------------------------------------- |
-| `gridSize`     | `number \| string` |         |          | Number of grid columns (default: 12)                                  |
-| `columnGap`    | `number \| string` |         |          | Gap between grid columns                                              |
-| `rowGap`       | `number \| string` |         |          | Gap between grid rows                                                 |
-| `disabled`     | `boolean`          | `false` |          | Disable all child form inputs                                         |
-| `nativeSubmit` | `boolean`          | `false` |          | Allow native browser submission on Enter or submit button when `true` |
-| `readonly`     | `boolean`          | `false` |          | Make all child form inputs read-only                                  |
+| Prop           | Type               | Default | Required | Description                                                                       |
+| -------------- | ------------------ | ------- | -------- | --------------------------------------------------------------------------------- |
+| `gridSize`     | `number \| string` |         |          | Number of grid columns (default: 12)                                              |
+| `columnGap`    | `number \| string` |         |          | Gap between grid columns                                                          |
+| `rowGap`       | `number \| string` |         |          | Gap between grid rows                                                             |
+| `changed`      | `boolean`          | `false` |          | Read-only `v-model:changed` (output only). Externally set values are ignored.     |
+| `disabled`     | `boolean`          | `false` |          | Disable all child form inputs                                                     |
+| `nativeSubmit` | `boolean`          | `false` |          | Let the browser submit the form (Enter or a submit button) once validation passes |
+| `readonly`     | `boolean`          | `false` |          | Make all child form inputs read-only                                              |
+| `valid`        | `boolean`          | `false` |          | Read-only `v-model:valid` (output only). Externally set values are ignored.       |
 
 ## Types
 
@@ -97,9 +147,12 @@ VsForm does not use a `styleSet` prop. Use `VsGrid` props (`gridSize`, `columnGa
 
 ## Events
 
-| Event   | Payload    | Description                                                                                     |
-| ------- | ---------- | ----------------------------------------------------------------------------------------------- |
-| `error` | `string[]` | Emitted after `validate()` when the form is invalid. Payload contains the ids of invalid fields |
+| Event            | Payload       | Description                                                                                            |
+| ---------------- | ------------- | ------------------------------------------------------------------------------------------------------ |
+| `update:changed` | `boolean`     | Emitted when the changed state of the form updates                                                     |
+| `update:valid`   | `boolean`     | Emitted once on mount, then when the valid state of the form updates                                   |
+| `error`          | `string[]`    | Emitted when `validate()` or a submit finds invalid fields. Payload contains the ids of invalid fields |
+| `submit`         | `SubmitEvent` | Emitted when a submit (Enter or a submit button) passes validation                                     |
 
 ## Slots
 
@@ -114,9 +167,11 @@ VsForm does not use a `styleSet` prop. Use `VsGrid` props (`gridSize`, `columnGa
 | `validate` | -          | Triggers validation for all child inputs and waits for their pending async rules. Returns `Promise<boolean>` indicating whether the form is valid |
 | `clear`    | -          | Empties all child inputs                                                                                                                          |
 | `reset`    | -          | Restores all child inputs to the values captured at initialization (so `changed` becomes `false`)                                                 |
-| `valid`    | -          | `boolean` — `true` when all child inputs are valid                                                                                                |
-| `changed`  | -          | `boolean` — `true` when any child input has been changed                                                                                          |
 
 ## Cautions
 
+- With `native-submit`, the browser submission is held until validation finishes and then resumed with the submit button's `name`, `value`, and `formaction` intact. `submit` is emitted right before the browser submits, so calling `preventDefault()` on its payload cancels the submission.
+- `submit` is not emitted when validation fails, or when `validate()` is called directly.
+- Submits triggered while validation is still running are ignored.
+- The native `reset` event is prevented and replaced by `reset()`, so plain HTML inputs placed in the form are not reset.
 - Inputs rendered inside another input component (such as the radios of `VsRadioSet`, the search box of `VsSelect`, or the input of `VsDatePicker`) are not registered separately; the outer input represents them. This also applies to inputs placed in another input's slots.

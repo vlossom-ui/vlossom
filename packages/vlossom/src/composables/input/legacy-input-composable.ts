@@ -173,7 +173,14 @@ export function useLegacyInput<T = unknown>(ctx: any, inputParams: InputComponen
         });
     }
 
-    const { formDisabled, formReadonly } = useInputForm(computedId, valid, changed, validate, clear, reset);
+    const { formDisabled, formReadonly } = useInputForm({
+        id: computedId,
+        valid,
+        changed,
+        validate,
+        clear,
+        reset,
+    });
 
     const computedDisabled = computed(() => disabled.value || formDisabled.value);
 
