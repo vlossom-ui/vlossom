@@ -110,13 +110,13 @@ interface InputParams<T> {
 }
 ```
 
-| Param             | Description                                                                                                                                                               |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `normalize`       | Converts any incoming value into the form the component stores. Must be idempotent and free of side effects other than warning logs; it can run several times per change. |
-| `emptyValue`      | The value `clear()` commits. Pass a getter (`() => []`) for array values.                                                                                                 |
-| `isEqual`         | Comparison used by the pipeline. Defaults to a deep comparison that compares `File` instances by reference.                                                               |
-| `getInitialValue` | Computes the initial value when a prop other than `modelValue` takes part in it. Defaults to `modelValue`.                                                                |
-| `beforeChange`    | Guard called as `beforeChange(from, to, optionValue)` before a user operation is committed. A falsy result (or a promise resolving to one) cancels the change.            |
+| Param             | Description                                                                                                                                                         |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `normalize`       | Converts any incoming value into the form the component stores. Must be idempotent with no side effects except warning logs; it can run several times per change.   |
+| `emptyValue`      | The value `clear()` commits. Pass a getter (`() => []`) for array values.                                                                                           |
+| `isEqual`         | Comparison used by the pipeline. Defaults to a deep comparison that compares `File` instances by reference.                                                         |
+| `getInitialValue` | Computes the initial value when a prop other than `modelValue` takes part in it. Defaults to `modelValue`.                                                          |
+| `beforeChange`    | Guard called as `beforeChange(from, to, optionValue)` before a user operation is committed. A falsy result (or a promise resolving to one) cancels the change.      |
 
 ## Return Refs
 
