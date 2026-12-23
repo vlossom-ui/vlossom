@@ -176,6 +176,27 @@ When there is no option to show — because `options` is empty or the search key
 </template>
 ```
 
+### Before Change Hook
+
+`beforeChange` runs before a user operation changes the value. Return `false`, or a promise that resolves to `false`, to cancel the change.
+
+```html
+<template>
+    <vs-select v-model="selected" :options="options" :before-change="confirmChange" />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+
+const selected = ref('Apple');
+const options = ['Apple', 'Banana', 'Orange'];
+
+function confirmChange(from, to, optionValue) {
+    return window.confirm(`${from} → ${to}`);
+}
+</script>
+```
+
 ## Props
 
 | Prop               | Type                                                                | Default                   | Required | Description                                                                                         |
@@ -190,7 +211,7 @@ When there is no option to show — because `options` is empty or the search key
 | `noMessages`       | `boolean`                                                           | `false`                   | -        | Hides validation messages                                                                           |
 | `required`         | `boolean`                                                           | `false`                   | -        | Marks the field as required                                                                         |
 | `messages`         | `Message[]`                                                         | `[]`                      | -        | Validation messages                                                                                 |
-| `name`             | `string`                                                            | `''`                      | -        | HTML name attribute                                                                                 |
+| `name`             | `string`                                                            | `''`                      | -        | When set, each selected value gets a hidden input with this name for native form submission         |
 | `noDefaultRules`   | `boolean`                                                           | `false`                   | -        | Disables built-in validation rules                                                                  |
 | `placeholder`      | `string`                                                            | `''`                      | -        | Placeholder shown when no option is selected                                                        |
 | `focusPlaceholder` | `string`                                                            | `''`                      | -        | Placeholder shown while the select is focused/open. Falls back to `placeholder` otherwise.          |
@@ -208,6 +229,7 @@ When there is no option to show — because `options` is empty or the search key
 | `min`              | `number \| string`                                                  | `0`                       | -        | Minimum number of selections (multiple mode)                                                        |
 | `max`              | `number \| string`                                                  | `Number.MAX_SAFE_INTEGER` | -        | Maximum number of selections (multiple mode)                                                        |
 | `search`           | `boolean \| SearchOptions`                                          | `false`                   | -        | Enables built-in search                                                                             |
+| `beforeChange`     | `(from, to, optionValue?) => boolean \| Promise<boolean>`           | `null`                    | -        | Hook called before a user operation changes the value. A falsy result cancels it                    |
 | `closableChips`    | `boolean`                                                           | `false`                   | -        | Shows a close button on selected chips (hidden while disabled or readonly)                          |
 | `collapseChips`    | `boolean`                                                           | `false`                   | -        | Collapses selected chips into a count display                                                       |
 | `emptyValue`       | `any`                                                               | -                         | -        | Value used when nothing is selected. Defaults to `null` (`[]` in multiple mode)                     |
@@ -339,3 +361,4 @@ interface SearchOptions {
 - If an option has the same value as `emptyValue`, that value selects the option. `required` passes whenever an option is selected, including options such as `''` or `0`.
 - Clicking anywhere in the trigger toggles the options, including clicks inside the `selection` and `selected-option` slots. Use `@click.stop` on interactive elements in those slots.
 - In the `selection` slot, `selectedOptions` items have the same shape as the `selected-option` slot props. `deselect(id)` and `clear()` do nothing while the select is disabled, readonly, or loading. `clear()` still works with `noClear`, which only hides the clear button.
+- `beforeChange` runs when a user selects or deselects an option, closes a chip, uses select-all, or clicks the clear button (including `deselect` and `clear` of the `selection` slot). `optionValue` is the value of the option for a single option, and `undefined` for select-all and clear. The `clear()`/`reset()` methods and external `modelValue` changes skip it.

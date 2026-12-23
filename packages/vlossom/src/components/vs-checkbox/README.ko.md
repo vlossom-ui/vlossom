@@ -98,36 +98,36 @@ async function confirmChange(from, to) {
 
 ### VsCheckbox Props
 
-| Prop             | Type                                                  | Default  | Required | Description                                                               |
-| ---------------- | ----------------------------------------------------- | -------- | -------- | ------------------------------------------------------------------------- |
-| `colorScheme`    | `ColorScheme`                                         |          |          | 컴포넌트 색상 테마                                                        |
-| `styleSet`       | `string \| VsCheckboxStyleSet`                        |          |          | 커스텀 스타일 세트                                                        |
-| `width`          | `string \| number \| Breakpoints`                     |          |          | 컴포넌트 너비                                                             |
-| `grid`           | `string \| number \| Breakpoints`                     |          |          | 그리드 컬럼 스팬                                                          |
-| `beforeChange`   | `(from, to, optionValue) => Promise<boolean> \| null` | `null`   |          | 값 변경 전 호출되는 비동기 훅                                             |
-| `checked`        | `boolean`                                             | `false`  |          | 초기 체크 상태                                                            |
-| `checkLabel`     | `string`                                              | `''`     |          | 체크박스 옆에 표시되는 라벨                                               |
-| `disabled`       | `boolean`                                             | `false`  |          | 체크박스 비활성화                                                         |
-| `hidden`         | `boolean`                                             | `false`  |          | 컴포넌트 숨김                                                             |
-| `id`             | `string`                                              | `''`     |          | HTML id 속성                                                              |
-| `indeterminate`  | `boolean`                                             | `false`  |          | 불확정 상태 표시                                                          |
-| `label`          | `string`                                              | `''`     |          | 필드 라벨                                                                 |
-| `messages`       | `Message[]`                                           | `[]`     |          | 유효성 검사 메시지                                                        |
-| `modelValue`     | `any`                                                 | `false`  |          | v-model 값                                                                |
-| `multiple`       | `boolean`                                             | `false`  |          | 다중 선택 모드 활성화                                                     |
-| `name`           | `string`                                              | `''`     |          | HTML name 속성                                                            |
-| `noDefaultRules` | `boolean`                                             | `false`  |          | 기본 유효성 검사 규칙 비활성화                                            |
-| `noLabel`        | `boolean`                                             | `false`  |          | 라벨 숨김                                                                 |
-| `noMessages`     | `boolean`                                             | `false`  |          | 유효성 검사 메시지 숨김                                                   |
-| `readonly`       | `boolean`                                             | `false`  |          | 읽기 전용으로 설정                                                        |
-| `required`       | `boolean`                                             | `false`  |          | 필수 항목으로 표시                                                        |
-| `rules`          | `Rule[]`                                              | `[]`     |          | 커스텀 유효성 검사 규칙                                                   |
-| `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                | `'md'`   |          | 체크박스 박스 크기 및 라벨 폰트 크기                                      |
-| `state`          | `UIState`                                             | `'idle'` |          | 유효성 검사 상태                                                          |
-| `trueValue`      | `any`                                                 | `true`   |          | 체크 시 값                                                                |
-| `falseValue`     | `any`                                                 | `false`  |          | 미체크 시 값                                                              |
-| `changed`        | `boolean`                                             | `false`  |          | 읽기 전용 `v-model:changed` (출력 전용). 외부에서 설정한 값은 무시됩니다. |
-| `valid`          | `boolean`                                             | `false`  |          | 읽기 전용 `v-model:valid` (출력 전용). 외부에서 설정한 값은 무시됩니다.   |
+| Prop             | Type                                                                     | Default  | Required | Description                                                               |
+| ---------------- | ------------------------------------------------------------------------ | -------- | -------- | ------------------------------------------------------------------------- |
+| `colorScheme`    | `ColorScheme`                                                            |          |          | 컴포넌트 색상 테마                                                        |
+| `styleSet`       | `string \| VsCheckboxStyleSet`                                           |          |          | 커스텀 스타일 세트                                                        |
+| `width`          | `string \| number \| Breakpoints`                                        |          |          | 컴포넌트 너비                                                             |
+| `grid`           | `string \| number \| Breakpoints`                                        |          |          | 그리드 컬럼 스팬                                                          |
+| `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   |          | 값 변경 전 호출되는 훅. `false`나 `Promise<false>`를 반환하면 취소        |
+| `checked`        | `boolean`                                                                | `false`  |          | 초기 체크 상태                                                            |
+| `checkLabel`     | `string`                                                                 | `''`     |          | 체크박스 옆에 표시되는 라벨                                               |
+| `disabled`       | `boolean`                                                                | `false`  |          | 체크박스 비활성화                                                         |
+| `hidden`         | `boolean`                                                                | `false`  |          | 컴포넌트 숨김                                                             |
+| `id`             | `string`                                                                 | `''`     |          | HTML id 속성                                                              |
+| `indeterminate`  | `boolean`                                                                | `false`  |          | 불확정 상태 표시                                                          |
+| `label`          | `string`                                                                 | `''`     |          | 필드 라벨                                                                 |
+| `messages`       | `Message[]`                                                              | `[]`     |          | 유효성 검사 메시지                                                        |
+| `modelValue`     | `any`                                                                    | `false`  |          | v-model 값                                                                |
+| `multiple`       | `boolean`                                                                | `false`  |          | 다중 선택 모드 활성화                                                     |
+| `name`           | `string`                                                                 | `''`     |          | HTML name 속성                                                            |
+| `noDefaultRules` | `boolean`                                                                | `false`  |          | 기본 유효성 검사 규칙 비활성화                                            |
+| `noLabel`        | `boolean`                                                                | `false`  |          | 라벨 숨김                                                                 |
+| `noMessages`     | `boolean`                                                                | `false`  |          | 유효성 검사 메시지 숨김                                                   |
+| `readonly`       | `boolean`                                                                | `false`  |          | 읽기 전용으로 설정                                                        |
+| `required`       | `boolean`                                                                | `false`  |          | 필수 항목으로 표시                                                        |
+| `rules`          | `Rule[]`                                                                 | `[]`     |          | 커스텀 유효성 검사 규칙                                                   |
+| `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                                   | `'md'`   |          | 체크박스 박스 크기 및 라벨 폰트 크기                                      |
+| `state`          | `UIState`                                                                | `'idle'` |          | 유효성 검사 상태                                                          |
+| `trueValue`      | `any`                                                                    | `true`   |          | 체크 시 값                                                                |
+| `falseValue`     | `any`                                                                    | `false`  |          | 미체크 시 값                                                              |
+| `changed`        | `boolean`                                                                | `false`  |          | 읽기 전용 `v-model:changed` (출력 전용). 외부에서 설정한 값은 무시됩니다. |
+| `valid`          | `boolean`                                                                | `false`  |          | 읽기 전용 `v-model:valid` (출력 전용). 외부에서 설정한 값은 무시됩니다.   |
 
 ### VsCheckboxSet Props
 
@@ -137,7 +137,7 @@ async function confirmChange(from, to) {
 | `styleSet`       | `string \| VsCheckboxSetStyleSet`                                   |           |          | 커스텀 스타일 세트                                                        |
 | `width`          | `string \| number \| Breakpoints`                                   |           |          | 컴포넌트 너비                                                             |
 | `grid`           | `string \| number \| Breakpoints`                                   |           |          | 그리드 컬럼 스팬                                                          |
-| `beforeChange`   | `(from, to, optionValue) => Promise<boolean> \| null`               | `null`    |          | 값 변경 전 호출되는 비동기 훅                                             |
+| `beforeChange` | `(from, to, optionValue?) => boolean \| Promise<boolean>` | `null` | | 사용자 조작으로 값이 바뀌기 전 호출되는 훅. falsy를 반환하면 취소 |
 | `disabled`       | `boolean`                                                           | `false`   |          | 세트 내 모든 체크박스 비활성화                                            |
 | `hidden`         | `boolean`                                                           | `false`   |          | 컴포넌트 숨김                                                             |
 | `id`             | `string`                                                            | `''`      |          | HTML id 속성                                                              |

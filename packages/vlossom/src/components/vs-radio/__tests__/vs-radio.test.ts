@@ -294,6 +294,39 @@ describe('vs-radio', () => {
             expect(updateModelValueEvent).toBeUndefined();
             expect(wrapper.props('modelValue')).toBe('B');
         });
+
+        it('클릭으로 값이 바뀌면 브라우저가 checked를 되돌린 뒤에도 네이티브 checked가 값과 같다', async () => {
+            // given
+            vi.useFakeTimers({ toFake: ['setTimeout'] });
+            const wrapper = mount(VsRadio, { props: { radioValue: 'A', modelValue: null }, attachTo: document.body });
+            const input = wrapper.find('input').element as HTMLInputElement;
+
+            // when
+            input.click();
+            await nextTick();
+            // 실제 브라우저는 마이크로태스크 처리 후 preventDefault된 click의 checked를 되돌린다
+            input.checked = false;
+            vi.runAllTimers();
+
+            // then
+            expect(wrapper.vm.isChecked).toBe(true);
+            expect(input.checked).toBe(true);
+            wrapper.unmount();
+            vi.useRealTimers();
+        });
+
+        it('beforeChange가 boolean을 바로 반환해도 동작한다', async () => {
+            // given
+            const beforeChange = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
+            const wrapper = mount(VsRadio, { props: { radioValue: 'A', beforeChange } });
+
+            // when, then
+            await wrapper.find('input').trigger('click');
+            expect(wrapper.vm.isChecked).toBe(false);
+
+            await wrapper.find('input').trigger('click');
+            expect(wrapper.vm.isChecked).toBe(true);
+        });
     });
 
     describe('focus / blur', () => {
@@ -437,7 +470,8 @@ describe('vs-radio (multiple inputs)', () => {
         const rejectNull = (v: unknown) => (v === null ? 'empty' : '');
 
         function mountRecorded(props: Record<string, unknown>) {
-            const recorder = createEventRecorder((value) => wrapper.setProps({ modelValue: value }));
+            // mount 중에 emit되는 시점에는 wrapper가 아직 없어서 한 tick 미룬다
+            const recorder = createEventRecorder((value) => nextTick(() => wrapper.setProps({ modelValue: value })));
             const wrapper = mount(VsRadio, {
                 props: { radioValue: 'A', rules: [rejectNull], ...props, ...recorder.listeners },
             });
@@ -453,7 +487,7 @@ describe('vs-radio (multiple inputs)', () => {
             expect(recorder.take()).toEqual([['update:valid', true]]);
         });
 
-        it.fails('checked로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+        it('checked로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded({ modelValue: null, checked: true });
             await settle();
@@ -465,7 +499,7 @@ describe('vs-radio (multiple inputs)', () => {
             ]);
         });
 
-        it('사용자가 선택하면 update:modelValue, change, update:changed, update:valid 순으로 emit한다', async () => {
+        it('사용자가 선택하면 update:modelValue, update:valid, update:changed, change 순으로 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded({ modelValue: null });
             await settle();
@@ -478,9 +512,9 @@ describe('vs-radio (multiple inputs)', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', 'A'],
-                ['change', 'A'],
-                ['update:changed', true],
                 ['update:valid', true],
+                ['update:changed', true],
+                ['change', 'A'],
             ]);
         });
 
@@ -496,8 +530,8 @@ describe('vs-radio (multiple inputs)', () => {
 
             // then
             expect(recorder.take()).toEqual([
-                ['change', 'B'],
                 ['update:changed', true],
+                ['change', 'B'],
             ]);
         });
 
@@ -515,9 +549,9 @@ describe('vs-radio (multiple inputs)', () => {
             expect(recorder.take()).toEqual([
                 ['clear', 'A'],
                 ['update:modelValue', null],
-                ['change', null],
-                ['update:changed', true],
                 ['update:valid', false],
+                ['update:changed', true],
+                ['change', null],
             ]);
         });
 
@@ -536,9 +570,9 @@ describe('vs-radio (multiple inputs)', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', null],
-                ['change', null],
-                ['update:changed', false],
                 ['update:valid', false],
+                ['update:changed', false],
+                ['change', null],
             ]);
         });
 

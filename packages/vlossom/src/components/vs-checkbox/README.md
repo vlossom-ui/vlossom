@@ -98,36 +98,36 @@ async function confirmChange(from, to) {
 
 ### VsCheckbox Props
 
-| Prop             | Type                                                  | Default  | Required | Description                                                                   |
-| ---------------- | ----------------------------------------------------- | -------- | -------- | ----------------------------------------------------------------------------- |
-| `colorScheme`    | `ColorScheme`                                         |          |          | Color scheme for the component                                                |
-| `styleSet`       | `string \| VsCheckboxStyleSet`                        |          |          | Custom style set                                                              |
-| `width`          | `string \| number \| Breakpoints`                     |          |          | Width of the component                                                        |
-| `grid`           | `string \| number \| Breakpoints`                     |          |          | Grid column span                                                              |
-| `beforeChange`   | `(from, to, optionValue) => Promise<boolean> \| null` | `null`   |          | Async hook called before value change                                         |
-| `checked`        | `boolean`                                             | `false`  |          | Initial checked state                                                         |
-| `checkLabel`     | `string`                                              | `''`     |          | Label displayed next to the checkbox                                          |
-| `disabled`       | `boolean`                                             | `false`  |          | Disables the checkbox                                                         |
-| `hidden`         | `boolean`                                             | `false`  |          | Hides the component                                                           |
-| `id`             | `string`                                              | `''`     |          | HTML id attribute                                                             |
-| `indeterminate`  | `boolean`                                             | `false`  |          | Shows indeterminate state                                                     |
-| `label`          | `string`                                              | `''`     |          | Field label                                                                   |
-| `messages`       | `Message[]`                                           | `[]`     |          | Validation messages                                                           |
-| `modelValue`     | `any`                                                 | `false`  |          | v-model value                                                                 |
-| `multiple`       | `boolean`                                             | `false`  |          | Enables multiple selection mode                                               |
-| `name`           | `string`                                              | `''`     |          | HTML name attribute                                                           |
-| `noDefaultRules` | `boolean`                                             | `false`  |          | Disables default validation rules                                             |
-| `noLabel`        | `boolean`                                             | `false`  |          | Hides the label                                                               |
-| `noMessages`     | `boolean`                                             | `false`  |          | Hides validation messages                                                     |
-| `readonly`       | `boolean`                                             | `false`  |          | Makes the checkbox read-only                                                  |
-| `required`       | `boolean`                                             | `false`  |          | Marks field as required                                                       |
-| `rules`          | `Rule[]`                                              | `[]`     |          | Custom validation rules                                                       |
-| `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                | `'md'`   |          | Checkbox box size and label font size                                         |
-| `state`          | `UIState`                                             | `'idle'` |          | Validation state                                                              |
-| `trueValue`      | `any`                                                 | `true`   |          | Value when checked                                                            |
-| `falseValue`     | `any`                                                 | `false`  |          | Value when unchecked                                                          |
-| `changed`        | `boolean`                                             | `false`  |          | Read-only `v-model:changed` (output only). Externally set values are ignored. |
-| `valid`          | `boolean`                                             | `false`  |          | Read-only `v-model:valid` (output only). Externally set values are ignored.   |
+| Prop             | Type                                                                     | Default  | Required | Description                                                                        |
+| ---------------- | ------------------------------------------------------------------------ | -------- | -------- | ---------------------------------------------------------------------------------- |
+| `colorScheme`    | `ColorScheme`                                                            |          |          | Color scheme for the component                                                     |
+| `styleSet`       | `string \| VsCheckboxStyleSet`                                           |          |          | Custom style set                                                                   |
+| `width`          | `string \| number \| Breakpoints`                                        |          |          | Width of the component                                                             |
+| `grid`           | `string \| number \| Breakpoints`                                        |          |          | Grid column span                                                                   |
+| `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   |          | Hook called before the value changes. Return `false` or `Promise<false>` to cancel |
+| `checked`        | `boolean`                                                                | `false`  |          | Initial checked state                                                              |
+| `checkLabel`     | `string`                                                                 | `''`     |          | Label displayed next to the checkbox                                               |
+| `disabled`       | `boolean`                                                                | `false`  |          | Disables the checkbox                                                              |
+| `hidden`         | `boolean`                                                                | `false`  |          | Hides the component                                                                |
+| `id`             | `string`                                                                 | `''`     |          | HTML id attribute                                                                  |
+| `indeterminate`  | `boolean`                                                                | `false`  |          | Shows indeterminate state                                                          |
+| `label`          | `string`                                                                 | `''`     |          | Field label                                                                        |
+| `messages`       | `Message[]`                                                              | `[]`     |          | Validation messages                                                                |
+| `modelValue`     | `any`                                                                    | `false`  |          | v-model value                                                                      |
+| `multiple`       | `boolean`                                                                | `false`  |          | Enables multiple selection mode                                                    |
+| `name`           | `string`                                                                 | `''`     |          | HTML name attribute                                                                |
+| `noDefaultRules` | `boolean`                                                                | `false`  |          | Disables default validation rules                                                  |
+| `noLabel`        | `boolean`                                                                | `false`  |          | Hides the label                                                                    |
+| `noMessages`     | `boolean`                                                                | `false`  |          | Hides validation messages                                                          |
+| `readonly`       | `boolean`                                                                | `false`  |          | Makes the checkbox read-only                                                       |
+| `required`       | `boolean`                                                                | `false`  |          | Marks field as required                                                            |
+| `rules`          | `Rule[]`                                                                 | `[]`     |          | Custom validation rules                                                            |
+| `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                                   | `'md'`   |          | Checkbox box size and label font size                                              |
+| `state`          | `UIState`                                                                | `'idle'` |          | Validation state                                                                   |
+| `trueValue`      | `any`                                                                    | `true`   |          | Value when checked                                                                 |
+| `falseValue`     | `any`                                                                    | `false`  |          | Value when unchecked                                                               |
+| `changed`        | `boolean`                                                                | `false`  |          | Read-only `v-model:changed` (output only). Externally set values are ignored.      |
+| `valid`          | `boolean`                                                                | `false`  |          | Read-only `v-model:valid` (output only). Externally set values are ignored.        |
 
 ### VsCheckboxSet Props
 
@@ -137,7 +137,7 @@ async function confirmChange(from, to) {
 | `styleSet`       | `string \| VsCheckboxSetStyleSet`                                   |           |          | Custom style set                                                              |
 | `width`          | `string \| number \| Breakpoints`                                   |           |          | Width of the component                                                        |
 | `grid`           | `string \| number \| Breakpoints`                                   |           |          | Grid column span                                                              |
-| `beforeChange`   | `(from, to, optionValue) => Promise<boolean> \| null`               | `null`    |          | Async hook called before value change                                         |
+| `beforeChange` | `(from, to, optionValue?) => boolean \| Promise<boolean>` | `null` | | Hook called before a user operation changes the value. A falsy result cancels it |
 | `disabled`       | `boolean`                                                           | `false`   |          | Disables all checkboxes in the set                                            |
 | `hidden`         | `boolean`                                                           | `false`   |          | Hides the component                                                           |
 | `id`             | `string`                                                            | `''`      |          | HTML id attribute                                                             |
