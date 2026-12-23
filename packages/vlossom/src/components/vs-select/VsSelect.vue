@@ -429,20 +429,13 @@ export default defineComponent({
             clear,
             reset,
         } = useInput(
-            {
-                // VsForm의 clear()는 컴포넌트를 거치지 않아서, 검색어를 지울 시점을 clear 이벤트로 안다
-                emit: (event: any, ...args: any[]) => {
-                    emit(event, ...args);
-                    if (event === 'clear') {
-                        searchInputRef.value?.clear();
-                    }
-                },
-            },
+            { emit },
             {
                 modelValue,
                 normalize,
                 emptyValue: computedEmptyValue,
                 beforeChange,
+                onClear: () => searchInputRef.value?.clear(),
                 id,
                 disabled,
                 readonly,
