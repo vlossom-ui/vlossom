@@ -153,7 +153,7 @@ interface InputParams<T> {
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `onMounted`       | Runs the first rules/messages evaluation and emits `update:valid` once. Emits `update:modelValue` and `change` when the normalized initial value differs from `modelValue`. |
 | `onBeforeUnmount` | Marks the input as unmounted so that changes still waiting for an async `beforeChange` are dropped.                                                     |
-| `watch`           | Watches `modelValue` (one level deep) and commits external changes, then shows rule messages.                                                           |
+| `watch`           | Watches `modelValue` (one level deep) and commits external changes, then shows rule messages. If normalization leaves the parent with a different value, emits `update:modelValue` even when `inputValue` is unchanged.                                                           |
 
 ## Cautions
 

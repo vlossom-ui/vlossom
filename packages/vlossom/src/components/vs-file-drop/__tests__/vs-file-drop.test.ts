@@ -1483,6 +1483,32 @@ describe('vs-file-drop', () => {
     });
 
     describe('정규화', () => {
+        it('부모가 배열에 파일을 추가해 정규화 결과가 그대로여도 부모의 값을 맞춘다', async () => {
+            // given
+            const file = createFile('a.png');
+            const model = ref<File[]>([file]);
+            const onChange = vi.fn();
+            mount(
+                defineComponent({
+                    setup: () => () =>
+                        h(VsFileDrop, {
+                            modelValue: model.value,
+                            'onUpdate:modelValue': (value: File[]) => (model.value = value),
+                            onChange,
+                        }),
+                }),
+            );
+            await settle();
+
+            // when
+            model.value.push(createFile('b.png'));
+            await settle();
+
+            // then
+            expect(model.value.map(({ name }) => name)).toEqual(['a.png']);
+            expect(onChange).not.toHaveBeenCalled();
+        });
+
         it('multiple이 아니면 외부 값도 첫 파일만 남긴다', async () => {
             // given, when
             const wrapper = mount(VsFileDrop, { props: { modelValue: [createFile('a.png'), createFile('b.png')] } });

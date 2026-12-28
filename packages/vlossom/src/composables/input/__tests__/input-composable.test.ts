@@ -132,6 +132,21 @@ describe('useInput composable', () => {
             expect(wrapper.emitted('update:modelValue')).toBeUndefined();
         });
 
+        it('외부 값을 정규화한 결과가 내부 값과 같으면 change 없이 부모의 값만 맞춘다', async () => {
+            // given
+            const { wrapper, recorder } = mountText({ modelValue: 'A', upper: true });
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.setProps({ modelValue: 'a' });
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([['update:modelValue', 'A']]);
+            expect(wrapper.props('modelValue')).toBe('A');
+        });
+
         it('inputValue는 읽기 전용이다', () => {
             // given
             vi.spyOn(console, 'warn').mockImplementation(() => {});

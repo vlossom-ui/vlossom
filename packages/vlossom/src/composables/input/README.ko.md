@@ -153,7 +153,7 @@ interface InputParams<T> {
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `onMounted`       | rules/messages를 처음 평가하고 `update:valid`를 한 번 emit합니다. 정규화된 초기값이 `modelValue`와 다르면 `update:modelValue`와 `change`를 emit합니다. |
 | `onBeforeUnmount` | 입력을 unmount된 것으로 표시해, async `beforeChange`를 기다리던 변경을 버립니다.                                                             |
-| `watch`           | `modelValue`를 한 단계 깊이로 감시해 외부 변경을 commit하고 규칙 메시지를 표시합니다.                                                        |
+| `watch`           | `modelValue`를 한 단계 깊이로 감시해 외부 변경을 commit하고 규칙 메시지를 표시합니다. 정규화한 값이 부모의 값과 다르면 `inputValue`가 그대로여도 `update:modelValue`를 emit합니다.                                                        |
 
 ## Cautions
 
