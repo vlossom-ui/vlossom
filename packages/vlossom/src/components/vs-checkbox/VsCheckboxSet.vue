@@ -219,7 +219,9 @@ export default defineComponent({
 
         function requestChange(_from: any, _to: any, value: any) {
             const selected = !inputValue.value.some((v: any) => objectUtil.isEqual(v, value));
-            return setValue((current) => toggleOptionValue(current, value, selected), { optionValue: value });
+            setValue((current) => toggleOptionValue(current, value, selected), { optionValue: value });
+            // 자식까지 commit하면 change에서 값을 되돌렸을 때 자식만 선택된 채 남아서, 자식은 내려준 값만 따르게 한다
+            return false;
         }
 
         function onFocus(option: any, e: FocusEvent): void {

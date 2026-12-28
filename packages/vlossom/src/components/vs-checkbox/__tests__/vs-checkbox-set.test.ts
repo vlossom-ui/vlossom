@@ -751,6 +751,32 @@ describe('VsCheckboxSet', () => {
             wrapper.unmount();
         });
 
+        it.each([
+            ['없음', undefined],
+            ['async 승인', () => Promise.resolve(true)],
+        ])('change에서 clear하면 자식도 해제되어 제출되지 않는다 (beforeChange: %s)', async (_, beforeChange) => {
+            // given
+            const wrapper = mount(VsCheckboxSet, {
+                props: {
+                    name: 'fruit',
+                    options: ['A', 'B'],
+                    modelValue: [],
+                    beforeChange,
+                    onChange: () => wrapper.vm.clear(),
+                },
+                attachTo: form,
+            });
+
+            // when
+            await wrapper.find('input').trigger('click');
+            await settle();
+
+            // then
+            expect(wrapper.vm.inputValue).toEqual([]);
+            expect(getFormEntries(form)).toEqual([]);
+            wrapper.unmount();
+        });
+
         it('disabled이면 FormData에서 빠진다', async () => {
             // given, when
             const wrapper = mount(VsCheckboxSet, {
