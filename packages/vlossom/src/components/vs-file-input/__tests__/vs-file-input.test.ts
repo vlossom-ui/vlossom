@@ -584,7 +584,7 @@ describe('vs-file-input', () => {
         });
 
         // jsdom은 DataTransfer가 없고 input.files 대입도 막아서, FormData 대신 input.files에 넣는 값을 확인한다
-        it('선택과 삭제가 native input.files에 반영된다', async () => {
+        it('선택과 삭제가 change 이벤트 전에 native input.files에 반영된다', async () => {
             // given
             vi.stubGlobal(
                 'DataTransfer',
@@ -593,7 +593,14 @@ describe('vs-file-input', () => {
                     items = { add: (file: File) => this.files.push(file) };
                 },
             );
-            const wrapper = mount(VsFileInput, { props: { name: 'files', multiple: true } });
+            const namesOnChange: string[][] = [];
+            const wrapper = mount(VsFileInput, {
+                props: {
+                    name: 'files',
+                    multiple: true,
+                    onChange: () => namesOnChange.push(getNativeFileNames()),
+                },
+            });
             const input = wrapper.find('input').element;
             Object.defineProperty(input, 'files', { value: [], writable: true });
             const getNativeFileNames = () => Array.from(input.files!).map((file) => file.name);
@@ -614,6 +621,7 @@ describe('vs-file-input', () => {
 
                 // then
                 expect(getNativeFileNames()).toEqual(['b.png']);
+                expect(namesOnChange).toEqual([['a.png', 'b.png'], ['b.png']]);
             } finally {
                 vi.unstubAllGlobals();
             }

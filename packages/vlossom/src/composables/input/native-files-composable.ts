@@ -1,4 +1,4 @@
-import { onMounted, watch } from 'vue';
+import { watch } from 'vue';
 
 export function useNativeFiles(getInput: () => HTMLInputElement | null | undefined, getFiles: () => File[]) {
     function syncNativeFiles() {
@@ -17,8 +17,8 @@ export function useNativeFiles(getInput: () => HTMLInputElement | null | undefin
         input.files = transfer.files;
     }
 
-    onMounted(syncNativeFiles);
-    watch(getFiles, syncNativeFiles, { flush: 'post' });
+    // useInput이 값을 쓴 직후 동기로 emit하는 change 안에서도 FormData가 새 값과 맞아야 한다
+    watch([getInput, getFiles], syncNativeFiles, { flush: 'sync', immediate: true });
 
     return { syncNativeFiles };
 }
