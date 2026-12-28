@@ -704,6 +704,35 @@ describe('vs-checkbox', () => {
             vi.useRealTimers();
         });
 
+        it('change 핸들러 안에서 읽은 FormData가 바뀐 값과 같다', async () => {
+            // given
+            const form = document.createElement('form');
+            document.body.appendChild(form);
+            const submitted: FormDataEntryValue[][] = [];
+            const wrapper = mount(VsCheckbox, {
+                props: {
+                    name: 'agree',
+                    trueValue: 'Y',
+                    falseValue: 'N',
+                    beforeChange: () => Promise.resolve(true),
+                    onChange: () => submitted.push(new FormData(form).getAll('agree')),
+                },
+                attachTo: form,
+            });
+            await settle();
+            submitted.length = 0;
+
+            // when
+            await wrapper.find('input').trigger('click');
+            await settle();
+            wrapper.vm.clear();
+
+            // then
+            expect(submitted).toEqual([['Y'], []]);
+            wrapper.unmount();
+            form.remove();
+        });
+
         it('beforeChange가 boolean을 바로 반환해도 동작한다', async () => {
             // given
             const beforeChange = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
