@@ -89,7 +89,7 @@ import {
     useSizeClass,
     useMessages,
 } from '@/composables';
-import { clearNativeValue, syncNativeValue } from '@/composables/input/native-value';
+import { useNativeValue } from '@/composables/input/native-value-composable';
 import { getInputProps, getResponsiveProps, getColorSchemeProps, getStyleSetProps, getMinMaxProps } from '@/props';
 
 import type { VsInputType, VsInputValueType, VsInputStyleSet } from './types';
@@ -213,7 +213,7 @@ export default defineComponent({
                 emptyValue: computedEmptyValue,
                 onClear: () => {
                     hasBadInput.value = false;
-                    clearNativeValue(inputRef.value);
+                    clearNativeValue();
                 },
                 id,
                 disabled,
@@ -227,6 +227,12 @@ export default defineComponent({
         );
 
         const isEmpty = computed(() => isEmptyValue(inputValue.value));
+
+        const { syncNativeValue, clearNativeValue } = useNativeValue(
+            () => inputRef.value,
+            () => (isEmpty.value ? '' : String(inputValue.value)),
+        );
+
         // number input: non-numeric text makes target.value '' while the text stays visible
         const hasBadInput = ref(false);
         const hasContent = computed(() => !isEmpty.value || hasBadInput.value);
@@ -260,7 +266,7 @@ export default defineComponent({
             setValue(target.value);
             // number는 1.0처럼 값이 같은 표기를 덮어쓰면 1.05를 입력할 수 없다
             if (!isNumberInput.value) {
-                syncNativeValue(event, isEmpty.value ? '' : String(inputValue.value));
+                syncNativeValue(event);
             }
         }
 
