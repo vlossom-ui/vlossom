@@ -84,7 +84,7 @@
                 class="vs-file-drop-close-button"
                 :style="componentStyleSet.$closeButton"
                 :aria-label="getMessage('VS_ARIA_FILE_DROP_CLEAR')"
-                @click.prevent.stop="clear"
+                @click.prevent.stop="clearByUser"
             >
                 <XIcon class="vs-file-drop-close-icon" />
             </button>
@@ -109,7 +109,8 @@ import {
     type TemplateRef,
 } from 'vue';
 import { VsComponent, type Breakpoints } from '@/declaration';
-import { useColorScheme, useFileRules, useStyleSet, useLegacyInput, useStateClass, useMessages } from '@/composables';
+import { useColorScheme, useFileRules, useStyleSet, useInput, useStateClass, useMessages } from '@/composables';
+import { useNativeFiles } from '@/composables/input/native-files-composable';
 import { getInputProps, getResponsiveProps, getColorSchemeProps, getStyleSetProps, getMinMaxProps } from '@/props';
 import { stringUtil, objectUtil } from '@/utils';
 
@@ -168,7 +169,6 @@ export default defineComponent({
             focusPlaceholder,
         } = toRefs(props);
 
-        const inputValue: Ref<FileDropValueType> = ref([]);
         const fileDropRef: TemplateRef<HTMLInputElement> = useTemplateRef('fileDropRef');
         const dragging: Ref<boolean> = ref(false);
         const isDialogOpen: Ref<boolean> = ref(false);
@@ -197,6 +197,11 @@ export default defineComponent({
 
         const { defaultRules } = useFileRules(accept, required, max, min);
 
+        function normalizeFiles(files: FileDropValueType | null | undefined): FileDropValueType {
+            const next = files ?? [];
+            return multiple.value || directory.value ? next : next.slice(0, 1);
+        }
+
         const {
             ariaInvalid,
             ariaDescribedby,
@@ -205,15 +210,19 @@ export default defineComponent({
             computedState,
             computedDisabled,
             computedReadonly,
+            inputValue,
             shake,
+            setValue,
+            clearByUser,
             validate,
             clear,
             reset,
-        } = useLegacyInput(
+        } = useInput<FileDropValueType>(
             { emit },
             {
-                inputValue,
                 modelValue,
+                normalize: normalizeFiles,
+                emptyValue: () => [],
                 id,
                 disabled,
                 readonly,
@@ -222,19 +231,12 @@ export default defineComponent({
                 defaultRules,
                 noDefaultRules,
                 state,
-                callbacks: {
-                    onMounted: () => {
-                        inputValue.value = modelValue.value ?? [];
-                    },
-                    onClear: () => {
-                        if (fileDropRef.value) {
-                            fileDropRef.value.value = '';
-                        }
-
-                        inputValue.value = [];
-                    },
-                },
             },
+        );
+
+        const { syncNativeFiles } = useNativeFiles(
+            () => fileDropRef.value,
+            () => inputValue.value,
         );
 
         const classObj = computed(() => ({
@@ -280,26 +282,15 @@ export default defineComponent({
             fileDropRef.value?.click();
         }
 
-        function setInputValue(files: File[]) {
-            if (!files || files.length === 0) {
-                return;
-            }
-
-            const nextFiles = multiple.value || directory.value ? files : files.slice(0, 1);
-            inputValue.value = nextFiles;
-        }
-
         function handleFileDialog(event: Event) {
             const target = event.target as HTMLInputElement;
             const files = Array.from(target.files || []);
 
-            if (files.length === 0) {
-                return;
+            if (files.length > 0) {
+                setValue(files);
             }
-
-            setInputValue(files);
-
-            target.value = '';
+            // 대화상자를 취소하면 브라우저가 files를 비울 수 있고, 값이 그대로면 watcher가 돌지 않는다
+            syncNativeFiles();
         }
 
         function handleFileDrop(event: DragEvent) {
@@ -311,7 +302,9 @@ export default defineComponent({
 
             emit('drop', files);
             setDragging(false);
-            setInputValue(files);
+            if (files.length > 0) {
+                setValue(files);
+            }
         }
 
         function handleFileRemove(target: File): void {
@@ -319,7 +312,7 @@ export default defineComponent({
                 return;
             }
 
-            inputValue.value = inputValue.value.filter((file) => file !== target);
+            setValue((current) => current.filter((file) => file !== target));
         }
 
         function onClick(): void {
@@ -394,6 +387,7 @@ export default defineComponent({
             blur,
             validate,
             clear,
+            clearByUser,
             reset,
         };
     },

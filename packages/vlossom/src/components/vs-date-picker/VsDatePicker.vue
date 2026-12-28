@@ -69,12 +69,11 @@ import {
     watch,
     type Component,
     type PropType,
-    type Ref,
     type TemplateRef,
 } from 'vue';
 import { VsComponent, type Size } from '@/declaration';
 import { logUtil } from '@/utils';
-import { useStyleSet, useLegacyInput } from '@/composables';
+import { useStyleSet, useInput } from '@/composables';
 import type { VsInputRef, VsInputType } from '@/components';
 import { getInputProps, getResponsiveProps, getColorSchemeProps, getStyleSetProps } from '@/props';
 
@@ -182,7 +181,6 @@ export default defineComponent({
 
         const dateInputRef: TemplateRef<VsInputRef> = useTemplateRef('dateInputRef');
 
-        const inputValue: Ref<VsDatePickerValueType> = ref(modelValue.value);
         const pickerOpen = ref(false); // 네이티브 picker는 열기/닫기 API가 없어 상태를 직접 추적
 
         const { componentStyleSet } = useStyleSet<VsDatePickerStyleSet>(componentName, styleSet);
@@ -195,15 +193,19 @@ export default defineComponent({
             computedState,
             computedDisabled,
             computedReadonly,
+            inputValue,
             shake,
+            setValue,
+            clearByUser,
             validate,
             clear,
             reset,
-        } = useLegacyInput<VsDatePickerValueType>(
+        } = useInput<VsDatePickerValueType>(
             { emit },
             {
-                inputValue,
                 modelValue,
+                normalize: (value) => value ?? '',
+                emptyValue: '',
                 id,
                 disabled,
                 readonly,
@@ -212,11 +214,6 @@ export default defineComponent({
                 defaultRules,
                 noDefaultRules,
                 state,
-                callbacks: {
-                    onClear: () => {
-                        inputValue.value = '';
-                    },
-                },
             },
         );
 
@@ -257,7 +254,7 @@ export default defineComponent({
                 if (inputValue.value && !isValidFormat(inputValue.value, type.value)) {
                     return;
                 }
-                clear();
+                clearByUser();
                 return;
             }
 
@@ -266,7 +263,7 @@ export default defineComponent({
                 return;
             }
 
-            inputValue.value = raw;
+            setValue(raw);
         }
 
         function focus(): void {

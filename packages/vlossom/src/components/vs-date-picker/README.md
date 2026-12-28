@@ -119,7 +119,7 @@ Default rules can be turned off via `noDefaultRules`.
 | ---------------- | ------------------------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------- |
 | `colorScheme`    | `string`                                          | -           | -        | Color scheme.                                                                               |
 | `styleSet`       | `string \| VsDatePickerStyleSet`                  | -           | -        | Custom style set.                                                                           |
-| `modelValue`     | `string`                                          | `''`        | -        | v-model — format-validated string.                                                          |
+| `modelValue`     | `string`                                          | `''`        | -        | v-model — format-validated string. `null` is normalized to `''`.                            |
 | `type`           | `'date' \| 'datetime-local' \| 'time' \| 'month'` | `'date'`    | -        | Native input type; also determines the `modelValue` format.                                 |
 | `min`            | `string \| undefined`                             | `undefined` | -        | Earliest valid value (rule-based, string comparison — e.g., `'2026-05-18' < '2026-12-31'`). |
 | `max`            | `string \| undefined`                             | `undefined` | -        | Latest valid value (rule-based, string comparison — e.g., `'2026-05-18' < '2026-12-31'`).   |

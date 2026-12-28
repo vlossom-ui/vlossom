@@ -66,6 +66,7 @@ import {
     useStringModifier,
     useTextRules,
 } from '@/composables';
+import { useNativeValue } from '@/composables/input/native-value-composable';
 
 import type { VsTextareaStyleSet, VsTextareaValueType } from './types';
 
@@ -171,6 +172,11 @@ export default defineComponent({
 
         const isEmpty = computed(() => isEmptyValue(inputValue.value));
 
+        const { syncNativeValue } = useNativeValue(
+            () => textareaRef.value,
+            () => (isEmpty.value ? '' : String(inputValue.value)),
+        );
+
         const { sizeClass } = useSizeClass(size);
 
         const classObj = computed(() => ({
@@ -193,6 +199,7 @@ export default defineComponent({
         function updateValue(event: Event) {
             const target = event.target as HTMLTextAreaElement;
             setValue(target.value);
+            syncNativeValue(event);
         }
 
         function onFocus(e: FocusEvent) {

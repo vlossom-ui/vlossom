@@ -132,6 +132,21 @@ describe('useInput composable', () => {
             expect(wrapper.emitted('update:modelValue')).toBeUndefined();
         });
 
+        it('외부 값을 정규화한 결과가 내부 값과 같으면 change 없이 부모의 값만 맞춘다', async () => {
+            // given
+            const { wrapper, recorder } = mountText({ modelValue: 'A', upper: true });
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.setProps({ modelValue: 'a' });
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([['update:modelValue', 'A']]);
+            expect(wrapper.props('modelValue')).toBe('A');
+        });
+
         it('inputValue는 읽기 전용이다', () => {
             // given
             vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -1043,6 +1058,25 @@ describe('useInput composable', () => {
             ]);
             expect(wrapper.vm.inputValue).toBe('');
             expect(wrapper.props('modelValue')).toBe('');
+        });
+
+        it('값이 이미 비어 있어도 onClear를 호출하고, reset()에서는 호출하지 않는다', () => {
+            // given
+            const onClear = vi.fn();
+            const wrapper = mount(
+                defineComponent({
+                    setup: (_, { emit }) =>
+                        useInput({ emit }, { modelValue: ref(''), normalize: (v) => v, emptyValue: '', onClear }),
+                    render: () => null,
+                }),
+            );
+
+            // when
+            wrapper.vm.reset();
+            wrapper.vm.clear();
+
+            // then
+            expect(onClear).toHaveBeenCalledTimes(1);
         });
 
         it('이미 비어 있어도 clear 이벤트를 emit한다', () => {

@@ -125,6 +125,7 @@ export interface InputParams<T = unknown> {
     isEqual?: (a: T, b: T) => boolean;
     getInitialValue?: () => T;
     beforeChange?: Ref<((from: T, to: T, optionValue?: any) => unknown) | null | undefined>;
+    onClear?: () => void;
     id?: Ref<string>;
     disabled?: Ref<boolean>;
     readonly?: Ref<boolean>;

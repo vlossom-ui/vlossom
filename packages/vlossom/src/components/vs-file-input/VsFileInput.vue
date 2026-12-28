@@ -75,7 +75,7 @@
                 type="button"
                 class="vs-file-input-clear"
                 :aria-label="getMessage('VS_ARIA_FILE_INPUT_CLEAR')"
-                @click.prevent.stop="clear"
+                @click.prevent.stop="clearByUser"
             >
                 <XIcon class="vs-file-input-clear-icon" />
             </button>
@@ -107,17 +107,18 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, ref, toRefs, useTemplateRef, type PropType, type Ref, type TemplateRef } from 'vue';
+import { computed, defineComponent, toRefs, useTemplateRef, type PropType, type TemplateRef } from 'vue';
 import { VsComponent, type Size } from '@/declaration';
 import {
     useColorScheme,
     useFileRules,
     useStyleSet,
-    useLegacyInput,
+    useInput,
     useStateClass,
     useSizeClass,
     useMessages,
 } from '@/composables';
+import { useNativeFiles } from '@/composables/input/native-files-composable';
 import { getInputProps, getResponsiveProps, getColorSchemeProps, getStyleSetProps, getMinMaxProps } from '@/props';
 
 import type { FileInputValueType, VsFileInputStyleSet } from './types';
@@ -157,6 +158,8 @@ export default defineComponent({
             colorScheme,
             styleSet,
             accept,
+            directory,
+            multiple,
             size,
             required,
             min,
@@ -171,7 +174,6 @@ export default defineComponent({
             state,
         } = toRefs(props);
 
-        const inputValue: Ref<FileInputValueType> = ref([]);
         const containerRef: TemplateRef<HTMLDivElement> = useTemplateRef('containerRef');
         const nativeInputRef: TemplateRef<HTMLInputElement> = useTemplateRef('nativeInputRef');
 
@@ -181,6 +183,11 @@ export default defineComponent({
 
         const { defaultRules } = useFileRules(accept, required, max, min);
 
+        function normalizeFiles(files: FileInputValueType | null | undefined): FileInputValueType {
+            const next = files ?? [];
+            return multiple.value || directory.value ? next : next.slice(0, 1);
+        }
+
         const {
             ariaInvalid,
             ariaDescribedby,
@@ -189,15 +196,19 @@ export default defineComponent({
             computedState,
             computedDisabled,
             computedReadonly,
+            inputValue,
             shake,
+            setValue,
+            clearByUser,
             validate,
             clear,
             reset,
-        } = useLegacyInput<FileInputValueType>(
+        } = useInput<FileInputValueType>(
             { emit },
             {
-                inputValue,
                 modelValue,
+                normalize: normalizeFiles,
+                emptyValue: () => [],
                 id,
                 disabled,
                 readonly,
@@ -206,18 +217,12 @@ export default defineComponent({
                 defaultRules,
                 noDefaultRules,
                 state,
-                callbacks: {
-                    onMounted: () => {
-                        inputValue.value = modelValue.value ?? [];
-                    },
-                    onClear: () => {
-                        if (nativeInputRef.value) {
-                            nativeInputRef.value.value = '';
-                        }
-                        inputValue.value = [];
-                    },
-                },
             },
+        );
+
+        const { syncNativeFiles } = useNativeFiles(
+            () => nativeInputRef.value,
+            () => inputValue.value,
         );
 
         const { sizeClass } = useSizeClass(size);
@@ -246,15 +251,15 @@ export default defineComponent({
         function handleFileChange(e: Event): void {
             const target = e.target as HTMLInputElement;
             const files = Array.from(target.files ?? []);
-            if (files.length === 0) {
-                return;
+            if (files.length > 0) {
+                setValue(files);
             }
-            inputValue.value = files;
-            target.value = '';
+            // 대화상자를 취소하면 브라우저가 files를 비울 수 있고, 값이 그대로면 watcher가 돌지 않는다
+            syncNativeFiles();
         }
 
         function handleFileRemove(file: File): void {
-            inputValue.value = inputValue.value.filter((f) => f !== file);
+            setValue((current) => current.filter((f) => f !== file));
         }
 
         function focus(): void {
@@ -310,6 +315,7 @@ export default defineComponent({
             focus,
             blur,
             clear,
+            clearByUser,
             reset,
             validate,
         };
