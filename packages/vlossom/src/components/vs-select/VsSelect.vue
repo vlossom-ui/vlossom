@@ -163,16 +163,7 @@
                     </template>
                 </vs-grouped-list>
             </vs-floating>
-            <template v-if="name">
-                <input
-                    v-for="(value, index) in hiddenInputValues"
-                    :key="`vs-select-hidden-${index}`"
-                    type="hidden"
-                    :name
-                    :disabled="computedDisabled"
-                    :value="convertToString(value)"
-                />
-            </template>
+            <span ref="hiddenInputsRef" hidden></span>
         </div>
 
         <template #messages v-if="!noMessages">
@@ -221,6 +212,7 @@ import {
     useMessages,
     useOptionRules,
 } from '@/composables';
+import { useNativeHiddenInputs } from '@/composables/input/native-hidden-inputs-composable';
 import { useOptionNormalize } from '@/composables/input-option/option-normalize-composable';
 import { objectUtil, stringUtil } from '@/utils';
 import type { VsSelectStyleSet, VsSelectTriggerRef } from './types';
@@ -300,6 +292,7 @@ export default defineComponent({
             disabled,
             search,
             multiple,
+            name,
             min,
             max,
             size,
@@ -473,6 +466,15 @@ export default defineComponent({
             }
             return Array.isArray(value) && multiple.value ? value : [value];
         });
+
+        const hiddenInputsRef: TemplateRef<HTMLSpanElement> = useTemplateRef('hiddenInputsRef');
+
+        useNativeHiddenInputs(
+            () => hiddenInputsRef.value,
+            () => name.value,
+            () => hiddenInputValues.value,
+            () => computedDisabled.value,
+        );
 
         function selectOption(optionId: string) {
             setValue((current: any) => getSelectedValue(current, optionId), {
@@ -739,8 +741,6 @@ export default defineComponent({
             reset,
             isEmpty,
             selectedOptions,
-            hiddenInputValues,
-            convertToString: stringUtil.convertToString,
             deselectOption,
             getOptionStyleSet,
         };

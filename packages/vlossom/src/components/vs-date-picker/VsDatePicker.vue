@@ -72,6 +72,7 @@ import {
     type TemplateRef,
 } from 'vue';
 import { VsComponent, type Size } from '@/declaration';
+import { useNativeValue } from '@/composables/input/native-value-composable';
 import { logUtil } from '@/utils';
 import { useStyleSet, useInput } from '@/composables';
 import type { VsInputRef, VsInputType } from '@/components';
@@ -227,6 +228,11 @@ export default defineComponent({
             }
             return inputValue.value;
         });
+
+        useNativeValue(
+            () => dateInputRef.value?.inputRef,
+            () => displayValue.value,
+        );
 
         const computedIcon = computed<Component>(() => {
             if (type.value === 'time') {

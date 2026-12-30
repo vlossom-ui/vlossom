@@ -79,16 +79,7 @@
                     </span>
                 </label>
             </div>
-            <template v-if="name">
-                <input
-                    v-for="(value, index) in hiddenInputValues"
-                    :key="`vs-select-button-hidden-${index}`"
-                    type="hidden"
-                    :name
-                    :disabled="computedDisabled"
-                    :value="convertToString(value)"
-                />
-            </template>
+            <span ref="hiddenInputsRef" hidden></span>
         </div>
 
         <template #messages v-if="!noMessages">
@@ -98,7 +89,7 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, ref, toRefs, type PropType, type TemplateRef } from 'vue';
+import { computed, defineComponent, ref, toRefs, useTemplateRef, type PropType, type TemplateRef } from 'vue';
 import { VsComponent, type Size } from '@/declaration';
 import {
     getColorSchemeProps,
@@ -118,8 +109,9 @@ import {
     useStyleSet,
 } from '@/composables';
 import { toggleOptionValue, useOptionNormalize } from '@/composables/input-option/option-normalize-composable';
+import { useNativeHiddenInputs } from '@/composables/input/native-hidden-inputs-composable';
 import { useNativeChecked } from '@/composables/input/native-checked-composable';
-import { objectUtil, stringUtil } from '@/utils';
+import { objectUtil } from '@/utils';
 
 import type { VsSelectButtonStyleSet } from './types';
 
@@ -165,6 +157,7 @@ export default defineComponent({
             min,
             modelValue,
             multiple,
+            name,
             noDefaultRules,
             options,
             optionLabel,
@@ -309,6 +302,15 @@ export default defineComponent({
             return inputValue.value === null || inputValue.value === undefined ? [] : [inputValue.value];
         });
 
+        const hiddenInputsRef: TemplateRef<HTMLSpanElement> = useTemplateRef('hiddenInputsRef');
+
+        useNativeHiddenInputs(
+            () => hiddenInputsRef.value,
+            () => name.value,
+            () => hiddenInputValues.value,
+            () => computedDisabled.value,
+        );
+
         const groupRef: TemplateRef<HTMLDivElement> = ref(null);
 
         useNativeChecked(getOptionInputs, () => options.value.map(isOptionSelected));
@@ -435,14 +437,12 @@ export default defineComponent({
             onItemKeydown,
             onOptionFocus,
             onOptionBlur,
-            hiddenInputValues,
             skeletonCount,
             validate,
             clear,
             reset,
             focus,
             blur,
-            convertToString: stringUtil.convertToString,
         };
     },
 });
