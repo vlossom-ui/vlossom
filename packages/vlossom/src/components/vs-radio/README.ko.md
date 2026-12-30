@@ -120,7 +120,6 @@ async function confirmChange(from, to) {
 | `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   | -        | 사용자 조작으로 값이 바뀌기 전 호출되는 훅. falsy를 반환하면 취소        |
 | `checked`        | `boolean`                                                                | `false`  | -        | 마운트 시 이 라디오를 미리 선택                                           |
 | `emptyValue`     | `any`                                                                    | `null`   | -        | clear 시 설정되는 값                                                      |
-| `form`           | `string`                                                                 | -        | -        | HTML form 속성. `''`이면 form 제출에서 빠짐 |
 | `radioLabel`     | `string`                                                                 | `''`     | -        | 라디오 원 옆에 표시되는 레이블                                            |
 | `radioValue`     | `any`                                                                    | -        | Yes      | 이 라디오가 나타내는 값                                                   |
 | `modelValue`     | `any`                                                                    | `null`   | -        | 현재 선택된 값 (v-model)                                                  |

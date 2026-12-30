@@ -83,6 +83,7 @@ export default defineComponent({
         },
         checked: { type: Boolean, default: false },
         emptyValue: { type: null, default: null },
+        // VsRadioSet 내부용: 자동으로 만든 name이 제출되지 않게 ''를 넘긴다. 공개 API가 아니라서 README에 적지 않는다
         form: { type: String, default: undefined },
         radioLabel: { type: String, default: '' },
         radioValue: { type: null, required: true },

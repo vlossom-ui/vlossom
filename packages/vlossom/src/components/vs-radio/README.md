@@ -120,7 +120,6 @@ async function confirmChange(from, to) {
 | `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   | -        | Hook called before a user operation changes the value. A falsy result cancels it   |
 | `checked`        | `boolean`                                                                | `false`  | -        | Pre-selects this radio on mount                                                    |
 | `emptyValue`     | `any`                                                                    | `null`   | -        | Value set when the radio is cleared                                                |
-| `form`           | `string`                                                                 | -        | -        | HTML form attribute. `''` keeps the radio out of form submission |
 | `radioLabel`     | `string`                                                                 | `''`     | -        | Label displayed next to the radio circle                                           |
 | `radioValue`     | `any`                                                                    | -        | Yes      | The value this radio represents                                                    |
 | `modelValue`     | `any`                                                                    | `null`   | -        | Currently selected value (v-model)                                                 |
