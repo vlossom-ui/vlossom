@@ -60,7 +60,7 @@ const text = ref('');
         v-model="value"
         label="필수 입력 필드"
         :required="true"
-        :rules="[v => !!v || '필수 입력 항목입니다']"
+        :rules="[v => (v ? '' : '필수 입력 항목입니다')]"
     />
 </template>
 ```

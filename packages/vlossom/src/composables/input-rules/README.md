@@ -9,7 +9,7 @@ Evaluates an array of synchronous and asynchronous validation rules against the 
 ## Feature
 
 - Combines `defaultRules` and `rules`, with `defaultRules` prepended unless `noDefaultRules` is `true`
-- Supports synchronous rules returning a string error message or falsy value
+- Supports synchronous rules returning an error message, or an empty string when the value passes
 - Supports asynchronous rules returning `Promise<string>`; only the result of the latest check is applied, so late results from outdated checks are ignored
 - Re-runs validation automatically whenever the computed rule list changes
 
@@ -22,7 +22,7 @@ import { useInputRules } from '@/composables';
 
 const inputValue = ref('');
 const rules = ref([
-    (val) => val.length >= 3 || 'Minimum 3 characters required',
+    (val) => (val.length >= 3 ? '' : 'Minimum 3 characters required'),
     async (val) => {
         const taken = await checkIfUsernameTaken(val);
         return taken ? 'Username already taken' : '';
@@ -47,7 +47,7 @@ const { ruleMessages, checkRules, waitRules } = useInputRules(inputValue, rules,
 ## Types
 
 ```typescript
-type Rule<T> = (value: T) => string | false | null | undefined | Promise<string>;
+type Rule<T> = ((value: T) => string) | ((value: T) => PromiseLike<string>);
 
 interface StateMessage {
     state: 'error';
@@ -76,6 +76,6 @@ interface StateMessage {
 
 ## Cautions
 
-- A rule should return a non-empty string to indicate an error. A falsy return value (`false`, `null`, `undefined`, empty string) means the rule passed.
-- Async rules are resolved with `Promise.all` after all synchronous rules are processed.
+- A rule should return a non-empty string to indicate an error and an empty string when it passes. Do not return `true` for a passing value (`v => !!v || 'message'`); any truthy result is treated as an error.
+- Synchronous results are applied immediately. Async results are added once every async rule has settled.
 - A rule that throws or returns a rejected promise is treated as failed: the error message (or the stringified reason) is shown as an error message and logged to the console.

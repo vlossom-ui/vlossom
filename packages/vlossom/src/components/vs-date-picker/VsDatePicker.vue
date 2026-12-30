@@ -304,7 +304,7 @@ export default defineComponent({
 
             pickerOpen.value = true;
 
-            await nextTick();
+            await nextTick(); // pickerOpen에 따라 input type이 text에서 날짜 타입으로 렌더된 뒤에야 picker를 열 수 있다
 
             if (typeof dateInputRef.value?.inputRef?.showPicker !== 'function') {
                 pickerOpen.value = false;

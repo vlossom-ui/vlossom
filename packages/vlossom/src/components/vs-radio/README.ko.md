@@ -117,7 +117,7 @@ async function confirmChange(from, to) {
 | `rules`          | `Rule[]`                                                                 | `[]`     | -        | 커스텀 유효성 검사 규칙                                                   |
 | `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                                   | `'md'`   | -        | 라디오 크기 및 라벨 폰트 크기                                             |
 | `state`          | `'idle' \| 'info' \| 'success' \| 'warning' \| 'error'`                  | `'idle'` | -        | 유효성 검사 상태                                                          |
-| `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   | -        | 값 변경 전 호출되는 훅. `false`나 `Promise<false>`를 반환하면 취소        |
+| `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   | -        | 사용자 조작으로 값이 바뀌기 전 호출되는 훅. falsy를 반환하면 취소        |
 | `checked`        | `boolean`                                                                | `false`  | -        | 마운트 시 이 라디오를 미리 선택                                           |
 | `emptyValue`     | `any`                                                                    | `null`   | -        | clear 시 설정되는 값                                                      |
 | `radioLabel`     | `string`                                                                 | `''`     | -        | 라디오 원 옆에 표시되는 레이블                                            |

@@ -97,27 +97,6 @@ export type EmitsOf<K extends keyof VsComponentRegistry> = InstanceType<VsCompon
 
 export type SlotsOf<K extends keyof VsComponentRegistry> = InstanceType<VsComponentRegistry[K]>['$slots'];
 
-export interface InputComponentParams<T = unknown> {
-    inputValue: Ref<T>;
-    modelValue: Ref<T>;
-    id?: Ref<string>;
-    disabled?: Ref<boolean>;
-    readonly?: Ref<boolean>;
-    messages?: Ref<Message<T>[]>;
-    rules?: Ref<Rule<T>[]>;
-    defaultRules?: Ref<Rule<T>[]>;
-    noDefaultRules?: Ref<boolean>;
-    state?: Ref<UIState>;
-    callbacks?: {
-        onBeforeMount?: () => void;
-        onMounted?: () => void;
-        onChange?: (newValue: T, oldValue: T) => void;
-        onClear?: () => void;
-        onBeforeUnmount?: () => void;
-        onUnmounted?: () => void;
-    };
-}
-
 export interface InputParams<T = unknown> {
     modelValue: Ref<T>;
     normalize?: (value: T) => T;

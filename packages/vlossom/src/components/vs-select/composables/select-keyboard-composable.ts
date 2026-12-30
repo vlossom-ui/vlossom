@@ -90,6 +90,7 @@ export function useSelectKeyboard({
         }
         updateFocusIndex(index);
 
+        // 바뀐 포커스가 렌더된 뒤의 DOM을 기준으로 스크롤하고 실제 포커스를 옮긴다
         nextTick(() => {
             if (isOptionKey(focusedKey.value)) {
                 scrollToOption(focusedKey.value);

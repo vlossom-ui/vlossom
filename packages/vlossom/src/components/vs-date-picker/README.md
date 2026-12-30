@@ -106,7 +106,7 @@ The picker closes when a value is selected or the field loses focus. When `disab
         v-model="date"
         type="date"
         required
-        :rules="[v => (!!v && new Date(v).getUTCDay() !== 0) || 'Sunday is not allowed']"
+        :rules="[v => (v && new Date(v).getUTCDay() === 0 ? 'Sunday is not allowed' : '')]"
     />
 </template>
 ```

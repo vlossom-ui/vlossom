@@ -64,7 +64,7 @@ async function confirmChange(from, to) {
 | ---------------- | ------------------------------------------------------------------------ | -------- | ---- | ------------------------------------------------------------------------- |
 | `colorScheme`    | `string`                                                                 |          |      | 컴포넌트 색상 스키마                                                      |
 | `styleSet`       | `string \| VsSwitchStyleSet`                                             |          |      | 컴포넌트 커스텀 스타일 세트                                               |
-| `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   |      | 값 변경 전 호출되는 훅. `false`나 `Promise<false>`를 반환하면 취소        |
+| `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   |      | 사용자 조작으로 값이 바뀌기 전 호출되는 훅. falsy를 반환하면 취소        |
 | `checked`        | `boolean`                                                                | `false`  |      | 초기 체크 상태                                                            |
 | `disabled`       | `boolean`                                                                | `false`  |      | 스위치 비활성화                                                           |
 | `falseLabel`     | `string`                                                                 | `'OFF'`  |      | 스위치가 OFF일 때 표시되는 레이블                                         |
