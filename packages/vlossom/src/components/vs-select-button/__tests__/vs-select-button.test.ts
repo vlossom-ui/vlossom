@@ -1,10 +1,10 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { mount, type VueWrapper } from '@vue/test-utils';
 import { defineComponent, nextTick, ref } from 'vue';
 
 import VsSelectButton from './../VsSelectButton.vue';
 import VsForm from '@/components/vs-form/VsForm.vue';
-import { createEventRecorder, getFormEntries, settle } from '@/test/input-event-recorder';
+import { getFormEntries, mountWithArrayModel, mountWithRecorder, settle, useTestForm } from '@/test/input-test-util';
 import { DEFAULT_MESSAGES } from '@/declaration';
 
 describe('VsSelectButton', () => {
@@ -26,6 +26,180 @@ describe('VsSelectButton', () => {
             expect(container.find('.vs-skeleton').exists()).toBe(false);
             expect(container.findAll('.vs-select-button-item')).toHaveLength(2);
             expect(container.attributes('aria-busy')).toBeUndefined();
+        });
+    });
+
+    describe('v-model', () => {
+        const maxOne = (v: string[]) => (v.length > 1 ? 'too many' : '');
+        function mountWithParentArray() {
+            return mountWithArrayModel<string>(VsSelectButton, {
+                options: ['A', 'B', 'C'],
+                multiple: true,
+                rules: [maxOne],
+            });
+        }
+
+        it('부모가 배열에 push하면 선택 상태가 바뀐다', async () => {
+            // given
+            const { wrapper, model } = mountWithParentArray();
+            await settle();
+
+            // when
+            model.value.push('B');
+            await settle();
+
+            // then
+            expect(wrapper.findAll('.vs-select-button-item.vs-selected').map((item) => item.text())).toEqual(['B']);
+        });
+
+        it('부모가 배열에 push하면 rules가 다시 돈다', async () => {
+            // given
+            const { wrapper, model } = mountWithParentArray();
+            await settle();
+            model.value.push('A');
+            await settle();
+
+            // when
+            model.value.push('B');
+            await settle();
+
+            // then
+            expect(wrapper.text()).toContain('too many');
+        });
+
+        it('부모가 배열에 push하면 update:modelValue 없이 change를 emit한다', async () => {
+            // given
+            const { recorder, model } = mountWithParentArray();
+            await settle();
+            recorder.take();
+
+            // when
+            model.value.push('A');
+            await settle();
+            model.value.push('B');
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:changed', true],
+                ['change', ['A']],
+                ['update:valid', false],
+                ['change', ['A', 'B']],
+            ]);
+        });
+    });
+
+    describe('값 정규화', () => {
+        it('options에 없는 초기 modelValue가 있으면 경고를 출력하고 null로 정리한다', async () => {
+            // given
+            const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+            // when
+            const wrapper = mount(VsSelectButton, { props: { options: ['A', 'B'], modelValue: 'X' } });
+            await nextTick();
+
+            // then
+            expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('not in options'));
+            expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([null]);
+        });
+
+        it('options가 비어 있으면 초기값을 정리하지 않고, options가 들어오면 없는 값만 제거한다', async () => {
+            // given
+            const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    options: [],
+                    modelValue: 'A',
+                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
+                },
+            });
+            await nextTick();
+            expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+            expect(warnSpy).not.toHaveBeenCalled();
+
+            // when
+            await wrapper.setProps({ options: ['B', 'C'] });
+            await nextTick();
+
+            // then
+            expect(wrapper.props('modelValue')).toBe(null);
+        });
+    });
+
+    describe('options', () => {
+        it('객체 배열 옵션을 optionLabel/optionValue로 설정할 수 있다', () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    options: [
+                        { id: 1, name: 'Apple' },
+                        { id: 2, name: 'Banana' },
+                    ],
+                    optionLabel: 'name',
+                    optionValue: 'id',
+                    modelValue: 1,
+                },
+            });
+
+            // then
+            const items = wrapper.findAll('.vs-select-button-item');
+            expect(items).toHaveLength(2);
+            expect(items[0].text()).toBe('Apple');
+            expect((items[0].find('input').element as HTMLInputElement).checked).toBe(true);
+        });
+    });
+
+    describe('optionDisabled', () => {
+        it('true를 반환한 옵션만 비활성화된다', () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    options: ['A', 'B', 'C'],
+                    modelValue: null,
+                    optionDisabled: (option: string) => option === 'B',
+                },
+            });
+
+            // then
+            const inputs = wrapper.findAll('.vs-select-button-item input');
+            expect(inputs[0].attributes('disabled')).toBeUndefined();
+            expect(inputs[1].attributes('disabled')).toBeDefined();
+            expect(inputs[2].attributes('disabled')).toBeUndefined();
+        });
+
+        it('비활성화된 옵션만 vs-disabled 클래스를 받아 선택되지 않은 옵션과 구분된다', () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    options: ['A', 'B', 'C'],
+                    modelValue: null,
+                    optionDisabled: (option: string) => option === 'B',
+                },
+            });
+
+            // then
+            const items = wrapper.findAll('.vs-select-button-item');
+            expect(items[0].classes()).not.toContain('vs-disabled');
+            expect(items[1].classes()).toContain('vs-disabled');
+            expect(items[2].classes()).not.toContain('vs-disabled');
+        });
+    });
+
+    describe('비동기 options', () => {
+        it('options를 불러오는 중에는 required 검증이 선택 없음으로 처리된다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: { options: [], modelValue: null, required: true },
+            });
+
+            // then
+            expect(await wrapper.vm.validate()).toBe(false);
+
+            // when
+            await wrapper.setProps({ options: ['A', 'B'], modelValue: 'A' });
+
+            // then
+            expect(await wrapper.vm.validate()).toBe(true);
         });
     });
 
@@ -193,42 +367,6 @@ describe('VsSelectButton', () => {
         });
     });
 
-    describe('optionDisabled', () => {
-        it('true를 반환한 옵션만 비활성화된다', () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: {
-                    options: ['A', 'B', 'C'],
-                    modelValue: null,
-                    optionDisabled: (option: string) => option === 'B',
-                },
-            });
-
-            // then
-            const inputs = wrapper.findAll('.vs-select-button-item input');
-            expect(inputs[0].attributes('disabled')).toBeUndefined();
-            expect(inputs[1].attributes('disabled')).toBeDefined();
-            expect(inputs[2].attributes('disabled')).toBeUndefined();
-        });
-
-        it('비활성화된 옵션만 vs-disabled 클래스를 받아 선택되지 않은 옵션과 구분된다', () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: {
-                    options: ['A', 'B', 'C'],
-                    modelValue: null,
-                    optionDisabled: (option: string) => option === 'B',
-                },
-            });
-
-            // then
-            const items = wrapper.findAll('.vs-select-button-item');
-            expect(items[0].classes()).not.toContain('vs-disabled');
-            expect(items[1].classes()).toContain('vs-disabled');
-            expect(items[2].classes()).not.toContain('vs-disabled');
-        });
-    });
-
     describe('max', () => {
         it('multiple에서 선택 개수가 max에 도달하면 선택되지 않은 옵션이 비활성화된다', () => {
             // given
@@ -285,557 +423,6 @@ describe('VsSelectButton', () => {
 
             // then
             expect(wrapper.emitted('update:modelValue')).toBeUndefined();
-        });
-    });
-
-    describe('name (hidden input)', () => {
-        it('single selection은 선택값 하나에 대해 hidden input을 렌더링한다', () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: { options: ['A', 'B'], modelValue: 'A', name: 'answer' },
-            });
-
-            // then
-            const hiddenInputs = wrapper.findAll('input[type="hidden"]');
-            expect(hiddenInputs).toHaveLength(1);
-            expect(hiddenInputs[0].attributes('name')).toBe('answer');
-            expect(hiddenInputs[0].attributes('value')).toBe('A');
-        });
-
-        it('multiple selection은 선택값마다 hidden input을 렌더링한다', () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: { options: ['A', 'B', 'C'], modelValue: ['A', 'C'], multiple: true, name: 'answers' },
-            });
-
-            // then
-            const hiddenInputs = wrapper.findAll('input[type="hidden"]');
-            expect(hiddenInputs).toHaveLength(2);
-        });
-
-        it('name이 없으면 hidden input을 렌더링하지 않는다', () => {
-            // given
-            const wrapper = mount(VsSelectButton, { props: { options: ['A', 'B'], modelValue: 'A' } });
-
-            // then
-            expect(wrapper.findAll('input[type="hidden"]')).toHaveLength(0);
-        });
-    });
-
-    describe('validation', () => {
-        it('required 검증이 single selection에 적용된다', async () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: { options: ['A', 'B'], modelValue: null, required: true },
-            });
-
-            // when
-            await wrapper.vm.validate();
-            await nextTick();
-
-            // then
-            expect(wrapper.html()).toContain(DEFAULT_MESSAGES.VS_VALIDATION_REQUIRED);
-        });
-
-        it('min/max 검증은 multiple selection에서만 동작한다', async () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: { options: ['A', 'B', 'C'], modelValue: ['A'], multiple: true, min: 2 },
-            });
-
-            // when
-            await wrapper.vm.validate();
-            await nextTick();
-
-            // then
-            expect(wrapper.html()).toContain(DEFAULT_MESSAGES.VS_VALIDATION_MIN_ITEMS({ value: 2 }));
-        });
-
-        it('validate 함수는 통과 여부를 boolean으로 반환한다', async () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: { options: ['A', 'B'], modelValue: null, required: true },
-            });
-
-            // then
-            expect(await wrapper.vm.validate()).toBe(false);
-
-            // when
-            await wrapper.setProps({ modelValue: 'A' });
-
-            // then
-            expect(await wrapper.vm.validate()).toBe(true);
-        });
-    });
-
-    describe('clear / reset', () => {
-        it('clear 함수를 호출하면 single selection은 null이 된다', async () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: {
-                    options: ['A', 'B'],
-                    modelValue: 'A',
-                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
-                },
-            });
-
-            // when
-            wrapper.vm.clear();
-            await nextTick();
-
-            // then
-            expect(wrapper.props('modelValue')).toBe(null);
-        });
-
-        it('clear 함수를 호출하면 multiple selection은 빈 배열이 된다', async () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: {
-                    options: ['A', 'B'],
-                    modelValue: ['A'],
-                    multiple: true,
-                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
-                },
-            });
-
-            // when
-            wrapper.vm.clear();
-            await nextTick();
-
-            // then
-            expect(wrapper.props('modelValue')).toEqual([]);
-        });
-
-        it('reset 함수를 호출하면 초기값으로 되돌아간다', async () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: {
-                    options: ['A', 'B'],
-                    modelValue: 'A',
-                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
-                },
-            });
-            await nextTick();
-            const input = wrapper.findAll('.vs-select-button-item input')[1];
-            await input.trigger('click');
-            await nextTick();
-            expect(wrapper.props('modelValue')).toBe('B');
-
-            // when
-            wrapper.vm.reset();
-            await nextTick();
-
-            // then
-            expect(wrapper.props('modelValue')).toBe('A');
-        });
-    });
-
-    describe('focus / blur', () => {
-        it('focus 함수는 선택된 옵션에 포커스를 준다', () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: { options: ['A', 'B', 'C'], modelValue: 'B' },
-                attachTo: document.body,
-            });
-
-            // when
-            wrapper.vm.focus();
-
-            // then
-            expect(document.activeElement).toBe(wrapper.findAll('.vs-select-button-item input')[1].element);
-
-            wrapper.unmount();
-        });
-
-        it('선택된 옵션이 없으면 첫 번째 활성 옵션에 포커스를 준다', () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: { options: ['A', 'B'], modelValue: null },
-                attachTo: document.body,
-            });
-
-            // when
-            wrapper.vm.focus();
-
-            // then
-            expect(document.activeElement).toBe(wrapper.findAll('.vs-select-button-item input')[0].element);
-
-            wrapper.unmount();
-        });
-
-        it('선택된 옵션이 비활성화 상태면 포커스를 건너뛰고 첫 활성 옵션으로 보낸다', () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: {
-                    options: ['A', 'B', 'C'],
-                    modelValue: 'B',
-                    optionDisabled: (option: string) => option === 'B',
-                },
-                attachTo: document.body,
-            });
-
-            // when
-            wrapper.vm.focus();
-
-            // then
-            expect(document.activeElement).toBe(wrapper.findAll('.vs-select-button-item input')[0].element);
-
-            wrapper.unmount();
-        });
-
-        it('blur 함수는 포커스를 제거한다', () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: { options: ['A', 'B'], modelValue: 'A' },
-                attachTo: document.body,
-            });
-            wrapper.vm.focus();
-            expect(document.activeElement).not.toBe(document.body);
-
-            // when
-            wrapper.vm.blur();
-
-            // then
-            expect(document.activeElement).toBe(document.body);
-
-            wrapper.unmount();
-        });
-    });
-
-    describe('keyboard navigation', () => {
-        it('ArrowRight/ArrowLeft로 옵션 사이를 이동하면 다른 단일 선택 컴포넌트처럼 그 옵션이 바로 선택된다 (single)', async () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: {
-                    options: ['A', 'B', 'C'],
-                    modelValue: 'A',
-                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
-                },
-                attachTo: document.body,
-            });
-            const inputs = wrapper.findAll('.vs-select-button-item input');
-            (inputs[0].element as HTMLInputElement).focus();
-
-            // when
-            await inputs[0].trigger('keydown', { key: 'ArrowRight' });
-
-            // then
-            expect(document.activeElement).toBe(inputs[1].element);
-            expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['B']);
-
-            // when
-            await inputs[1].trigger('keydown', { key: 'ArrowLeft' });
-
-            // then
-            expect(document.activeElement).toBe(inputs[0].element);
-            expect(wrapper.emitted('update:modelValue')?.[1]).toEqual(['A']);
-
-            wrapper.unmount();
-        });
-
-        it('multiple이면 화살표로 이동해도 선택은 바뀌지 않는다', async () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: { options: ['A', 'B', 'C'], modelValue: ['A'], multiple: true },
-                attachTo: document.body,
-            });
-            const inputs = wrapper.findAll('.vs-select-button-item input');
-            (inputs[0].element as HTMLInputElement).focus();
-
-            // when
-            await inputs[0].trigger('keydown', { key: 'ArrowRight' });
-
-            // then
-            expect(document.activeElement).toBe(inputs[1].element);
-            expect(wrapper.emitted('update:modelValue')).toBeUndefined();
-
-            wrapper.unmount();
-        });
-
-        it('끝에서 이동하면 처음으로, 처음에서 반대로 이동하면 끝으로 순환한다', async () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: { options: ['A', 'B', 'C'], modelValue: 'A', multiple: true },
-                attachTo: document.body,
-            });
-            const inputs = wrapper.findAll('.vs-select-button-item input');
-            (inputs[2].element as HTMLInputElement).focus();
-
-            // when
-            await inputs[2].trigger('keydown', { key: 'ArrowRight' });
-
-            // then
-            expect(document.activeElement).toBe(inputs[0].element);
-
-            wrapper.unmount();
-        });
-
-        it('disabled 옵션은 건너뛴다', async () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: {
-                    options: ['A', 'B', 'C'],
-                    modelValue: 'A',
-                    optionDisabled: (option: string) => option === 'B',
-                },
-                attachTo: document.body,
-            });
-            const inputs = wrapper.findAll('.vs-select-button-item input');
-            (inputs[0].element as HTMLInputElement).focus();
-
-            // when
-            await inputs[0].trigger('keydown', { key: 'ArrowRight' });
-
-            // then
-            expect(document.activeElement).toBe(inputs[2].element);
-
-            wrapper.unmount();
-        });
-
-        it('vertical이면 ArrowUp/ArrowDown으로 이동한다', async () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: { options: ['A', 'B', 'C'], modelValue: 'A', vertical: true },
-                attachTo: document.body,
-            });
-            const inputs = wrapper.findAll('.vs-select-button-item input');
-            (inputs[0].element as HTMLInputElement).focus();
-
-            // when
-            await inputs[0].trigger('keydown', { key: 'ArrowDown' });
-
-            // then
-            expect(document.activeElement).toBe(inputs[1].element);
-
-            wrapper.unmount();
-        });
-
-        it('Home/End는 첫/마지막 활성 옵션으로 이동한다', async () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: {
-                    options: ['A', 'B', 'C'],
-                    modelValue: 'B',
-                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
-                },
-                attachTo: document.body,
-            });
-            const inputs = wrapper.findAll('.vs-select-button-item input');
-            (inputs[1].element as HTMLInputElement).focus();
-
-            // when
-            await inputs[1].trigger('keydown', { key: 'End' });
-
-            // then
-            expect(document.activeElement).toBe(inputs[2].element);
-            expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['C']);
-
-            // when
-            await inputs[2].trigger('keydown', { key: 'Home' });
-
-            // then
-            expect(document.activeElement).toBe(inputs[0].element);
-            expect(wrapper.emitted('update:modelValue')?.[1]).toEqual(['A']);
-
-            wrapper.unmount();
-        });
-
-        it('포커스가 옮겨가면 그 옵션이 새 roving tabindex 대상이 된다', async () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: { options: ['A', 'B', 'C'], modelValue: 'A' },
-                attachTo: document.body,
-            });
-            const inputs = wrapper.findAll('.vs-select-button-item input');
-            (inputs[0].element as HTMLInputElement).focus();
-
-            // when
-            await inputs[0].trigger('keydown', { key: 'ArrowRight' });
-            await nextTick();
-
-            // then
-            expect(inputs[0].attributes('tabindex')).toBe('-1');
-            expect(inputs[1].attributes('tabindex')).toBe('0');
-
-            wrapper.unmount();
-        });
-
-        it('Space는 가로채지 않고 네이티브 선택 동작에 맡긴다', async () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: { options: ['A', 'B'], modelValue: 'A' },
-                attachTo: document.body,
-            });
-            const input = wrapper.findAll('.vs-select-button-item input')[0];
-            const event = new KeyboardEvent('keydown', { key: ' ', cancelable: true });
-
-            // when
-            input.element.dispatchEvent(event);
-
-            // then
-            expect(event.defaultPrevented).toBe(false);
-
-            wrapper.unmount();
-        });
-    });
-
-    describe('before change', () => {
-        afterEach(() => {
-            vi.restoreAllMocks();
-        });
-
-        it('beforeChange 함수에 from, to, option 인자가 전달된다', async () => {
-            // given
-            const beforeChange = vi.fn().mockResolvedValue(true);
-            const wrapper = mount(VsSelectButton, {
-                props: {
-                    modelValue: 'A',
-                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
-                    options: ['A', 'B', 'C'],
-                    beforeChange,
-                },
-            });
-            const input = wrapper.findAll('.vs-select-button-item input')[1];
-
-            // when
-            await input.trigger('click');
-
-            // then
-            expect(beforeChange).toHaveBeenCalledWith('A', 'B', 'B');
-        });
-
-        it('beforeChange가 false를 반환하면 값이 바뀌지 않는다', async () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: {
-                    modelValue: 'A',
-                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
-                    options: ['A', 'B', 'C'],
-                    beforeChange: () => Promise.resolve(false),
-                },
-            });
-            const input = wrapper.findAll('.vs-select-button-item input')[1];
-
-            // when
-            await input.trigger('click');
-
-            // then
-            expect(wrapper.emitted('update:modelValue')).toBeUndefined();
-        });
-
-        it('multiple에서 beforeChange 처리 중 먼저 확정된 선택을 잃지 않는다', async () => {
-            // given
-            const resolvers: Record<string, (ok: boolean) => void> = {};
-            const beforeChange = (_from: any, _to: any, optionValue: string) =>
-                new Promise<boolean>((resolve) => {
-                    resolvers[optionValue] = resolve;
-                });
-            const wrapper = mount(VsSelectButton, {
-                props: {
-                    modelValue: [],
-                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
-                    options: ['A', 'B'],
-                    multiple: true,
-                    beforeChange,
-                },
-            });
-            const inputs = wrapper.findAll('.vs-select-button-item input');
-
-            // when: A와 B를 연달아 선택하고, A의 beforeChange가 먼저 확정된다
-            const changeA = inputs[0].trigger('click');
-            const changeB = inputs[1].trigger('click');
-
-            resolvers['A']!(true);
-            await changeA;
-            await nextTick();
-
-            resolvers['B']!(true);
-            await changeB;
-            await nextTick();
-
-            // then
-            expect(wrapper.props('modelValue')).toEqual(expect.arrayContaining(['A', 'B']));
-            expect(wrapper.props('modelValue')).toHaveLength(2);
-        });
-    });
-
-    describe('invalid modelValue warning', () => {
-        it('options에 없는 초기 modelValue가 있으면 경고를 출력하고 null로 정리한다', async () => {
-            // given
-            const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-            // when
-            const wrapper = mount(VsSelectButton, { props: { options: ['A', 'B'], modelValue: 'X' } });
-            await nextTick();
-
-            // then
-            expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('not in options'));
-            expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([null]);
-            warnSpy.mockRestore();
-        });
-
-        it('options가 비어 있으면 초기값을 정리하지 않고, options가 들어오면 없는 값만 제거한다', async () => {
-            // given
-            const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-            const wrapper = mount(VsSelectButton, {
-                props: {
-                    options: [],
-                    modelValue: 'A',
-                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
-                },
-            });
-            await nextTick();
-            expect(wrapper.emitted('update:modelValue')).toBeUndefined();
-            expect(warnSpy).not.toHaveBeenCalled();
-
-            // when
-            await wrapper.setProps({ options: ['B', 'C'] });
-            await nextTick();
-
-            // then
-            expect(wrapper.props('modelValue')).toBe(null);
-            warnSpy.mockRestore();
-        });
-    });
-
-    describe('async options', () => {
-        it('options를 불러오는 중에는 required 검증이 선택 없음으로 처리된다', async () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: { options: [], modelValue: null, required: true },
-            });
-
-            // then
-            expect(await wrapper.vm.validate()).toBe(false);
-
-            // when
-            await wrapper.setProps({ options: ['A', 'B'], modelValue: 'A' });
-
-            // then
-            expect(await wrapper.vm.validate()).toBe(true);
-        });
-    });
-
-    describe('options', () => {
-        it('객체 배열 옵션을 optionLabel/optionValue로 설정할 수 있다', () => {
-            // given
-            const wrapper = mount(VsSelectButton, {
-                props: {
-                    options: [
-                        { id: 1, name: 'Apple' },
-                        { id: 2, name: 'Banana' },
-                    ],
-                    optionLabel: 'name',
-                    optionValue: 'id',
-                    modelValue: 1,
-                },
-            });
-
-            // then
-            const items = wrapper.findAll('.vs-select-button-item');
-            expect(items).toHaveLength(2);
-            expect(items[0].text()).toBe('Apple');
-            expect((items[0].find('input').element as HTMLInputElement).checked).toBe(true);
         });
     });
 
@@ -918,23 +505,276 @@ describe('VsSelectButton', () => {
         });
     });
 
-    describe('명세: 이벤트 순서와 횟수', () => {
+    describe('validation', () => {
+        it('required 검증이 single selection에 적용된다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: { options: ['A', 'B'], modelValue: null, required: true },
+            });
+
+            // when
+            await wrapper.vm.validate();
+            await nextTick();
+
+            // then
+            expect(wrapper.html()).toContain(DEFAULT_MESSAGES.VS_VALIDATION_REQUIRED);
+        });
+
+        it('min/max 검증은 multiple selection에서만 동작한다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: { options: ['A', 'B', 'C'], modelValue: ['A'], multiple: true, min: 2 },
+            });
+
+            // when
+            await wrapper.vm.validate();
+            await nextTick();
+
+            // then
+            expect(wrapper.html()).toContain(DEFAULT_MESSAGES.VS_VALIDATION_MIN_ITEMS({ value: 2 }));
+        });
+
+        it('validate 함수는 통과 여부를 boolean으로 반환한다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: { options: ['A', 'B'], modelValue: null, required: true },
+            });
+
+            // then
+            expect(await wrapper.vm.validate()).toBe(false);
+
+            // when
+            await wrapper.setProps({ modelValue: 'A' });
+
+            // then
+            expect(await wrapper.vm.validate()).toBe(true);
+        });
+    });
+
+    describe('beforeChange', () => {
+        it('beforeChange 함수에 from, to, option 인자가 전달된다', async () => {
+            // given
+            const beforeChange = vi.fn().mockResolvedValue(true);
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    modelValue: 'A',
+                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
+                    options: ['A', 'B', 'C'],
+                    beforeChange,
+                },
+            });
+            const input = wrapper.findAll('.vs-select-button-item input')[1];
+
+            // when
+            await input.trigger('click');
+
+            // then
+            expect(beforeChange).toHaveBeenCalledWith('A', 'B', 'B');
+        });
+
+        it('beforeChange가 false를 반환하면 값이 바뀌지 않는다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    modelValue: 'A',
+                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
+                    options: ['A', 'B', 'C'],
+                    beforeChange: () => Promise.resolve(false),
+                },
+            });
+            const input = wrapper.findAll('.vs-select-button-item input')[1];
+
+            // when
+            await input.trigger('click');
+
+            // then
+            expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+        });
+
+        it('multiple에서 beforeChange 처리 중 먼저 확정된 선택을 잃지 않는다', async () => {
+            // given
+            const resolvers: Record<string, (ok: boolean) => void> = {};
+            const beforeChange = (_from: any, _to: any, optionValue: string) =>
+                new Promise<boolean>((resolve) => {
+                    resolvers[optionValue] = resolve;
+                });
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    modelValue: [],
+                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
+                    options: ['A', 'B'],
+                    multiple: true,
+                    beforeChange,
+                },
+            });
+            const inputs = wrapper.findAll('.vs-select-button-item input');
+
+            // when: A와 B를 연달아 선택하고, A의 beforeChange가 먼저 확정된다
+            const changeA = inputs[0].trigger('click');
+            const changeB = inputs[1].trigger('click');
+
+            resolvers['A']!(true);
+            await changeA;
+            await nextTick();
+
+            resolvers['B']!(true);
+            await changeB;
+            await nextTick();
+
+            // then
+            expect(wrapper.props('modelValue')).toEqual(expect.arrayContaining(['A', 'B']));
+            expect(wrapper.props('modelValue')).toHaveLength(2);
+        });
+    });
+
+    describe('clear() / reset()', () => {
+        it('clear 함수를 호출하면 single selection은 null이 된다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    options: ['A', 'B'],
+                    modelValue: 'A',
+                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
+                },
+            });
+
+            // when
+            wrapper.vm.clear();
+            await nextTick();
+
+            // then
+            expect(wrapper.props('modelValue')).toBe(null);
+        });
+
+        it('clear 함수를 호출하면 multiple selection은 빈 배열이 된다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    options: ['A', 'B'],
+                    modelValue: ['A'],
+                    multiple: true,
+                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
+                },
+            });
+
+            // when
+            wrapper.vm.clear();
+            await nextTick();
+
+            // then
+            expect(wrapper.props('modelValue')).toEqual([]);
+        });
+
+        it('reset 함수를 호출하면 초기값으로 되돌아간다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    options: ['A', 'B'],
+                    modelValue: 'A',
+                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
+                },
+            });
+            await nextTick();
+            const input = wrapper.findAll('.vs-select-button-item input')[1];
+            await input.trigger('click');
+            await nextTick();
+            expect(wrapper.props('modelValue')).toBe('B');
+
+            // when
+            wrapper.vm.reset();
+            await nextTick();
+
+            // then
+            expect(wrapper.props('modelValue')).toBe('A');
+        });
+    });
+
+    describe('focus() / blur()', () => {
+        it('focus 함수는 선택된 옵션에 포커스를 준다', () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: { options: ['A', 'B', 'C'], modelValue: 'B' },
+                attachTo: document.body,
+            });
+
+            // when
+            wrapper.vm.focus();
+
+            // then
+            expect(document.activeElement).toBe(wrapper.findAll('.vs-select-button-item input')[1].element);
+
+            wrapper.unmount();
+        });
+
+        it('선택된 옵션이 없으면 첫 번째 활성 옵션에 포커스를 준다', () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: { options: ['A', 'B'], modelValue: null },
+                attachTo: document.body,
+            });
+
+            // when
+            wrapper.vm.focus();
+
+            // then
+            expect(document.activeElement).toBe(wrapper.findAll('.vs-select-button-item input')[0].element);
+
+            wrapper.unmount();
+        });
+
+        it('선택된 옵션이 비활성화 상태면 포커스를 건너뛰고 첫 활성 옵션으로 보낸다', () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    options: ['A', 'B', 'C'],
+                    modelValue: 'B',
+                    optionDisabled: (option: string) => option === 'B',
+                },
+                attachTo: document.body,
+            });
+
+            // when
+            wrapper.vm.focus();
+
+            // then
+            expect(document.activeElement).toBe(wrapper.findAll('.vs-select-button-item input')[0].element);
+
+            wrapper.unmount();
+        });
+
+        it('blur 함수는 포커스를 제거한다', () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: { options: ['A', 'B'], modelValue: 'A' },
+                attachTo: document.body,
+            });
+            wrapper.vm.focus();
+            expect(document.activeElement).not.toBe(document.body);
+
+            // when
+            wrapper.vm.blur();
+
+            // then
+            expect(document.activeElement).toBe(document.body);
+
+            wrapper.unmount();
+        });
+    });
+
+    describe('events', () => {
         const options = ['A', 'B', 'C'];
+
         const rejectC = (v: unknown) => (v === 'C' ? 'bad' : '');
+
         const maxOne = (v: unknown) => (Array.isArray(v) && v.length > 1 ? 'too many' : '');
 
         function mountRecorded(modelValue: unknown, props: Record<string, unknown> = {}) {
-            const recorder = createEventRecorder((value) => nextTick(() => wrapper.setProps({ modelValue: value })));
-            const wrapper = mount(VsSelectButton, {
-                props: {
-                    options,
-                    modelValue,
-                    rules: [props.multiple ? maxOne : rejectC],
-                    ...props,
-                    ...recorder.listeners,
-                },
+            return mountWithRecorder(VsSelectButton, {
+                options,
+                modelValue,
+                rules: [props.multiple ? maxOne : rejectC],
+                ...props,
             });
-            return { wrapper, recorder };
         }
 
         async function check(wrapper: VueWrapper<any>, index: number) {
@@ -1155,16 +995,15 @@ describe('VsSelectButton', () => {
         });
     });
 
-    describe('명세: FormData', () => {
-        let form: HTMLFormElement;
+    describe('FormData', () => {
+        const form = useTestForm();
 
-        beforeEach(() => {
-            form = document.createElement('form');
-            document.body.appendChild(form);
-        });
+        it('name이 없으면 hidden input을 렌더링하지 않는다', () => {
+            // given
+            const wrapper = mount(VsSelectButton, { props: { options: ['A', 'B'], modelValue: 'A' } });
 
-        afterEach(() => {
-            form.remove();
+            // then
+            expect(wrapper.findAll('input[type="hidden"]')).toHaveLength(0);
         });
 
         it('single에서 name이 있으면 선택값 하나만 FormData에 들어간다', () => {
@@ -1219,69 +1058,180 @@ describe('VsSelectButton', () => {
         });
     });
 
-    describe('명세: v-model 배열 in-place 변경', () => {
-        function mountWithArrayModel() {
-            const recorder = createEventRecorder();
-            const model = ref<string[]>([]);
-            const Parent = defineComponent({
-                components: { VsSelectButton },
-                setup() {
-                    const maxOne = (v: string[]) => (v.length > 1 ? 'too many' : '');
-                    return { model, options: ['A', 'B', 'C'], maxOne, listeners: recorder.listeners };
+    describe('keyboard', () => {
+        it('ArrowRight/ArrowLeft로 옵션 사이를 이동하면 다른 단일 선택 컴포넌트처럼 그 옵션이 바로 선택된다 (single)', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    options: ['A', 'B', 'C'],
+                    modelValue: 'A',
+                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
                 },
-                template: '<vs-select-button v-model="model" v-bind="listeners" :options :rules="[maxOne]" multiple />',
+                attachTo: document.body,
             });
-            const wrapper = mount(Parent);
-            return { wrapper, recorder, model };
-        }
-
-        it('부모가 배열에 push하면 선택 상태가 바뀐다', async () => {
-            // given
-            const { wrapper, model } = mountWithArrayModel();
-            await settle();
+            const inputs = wrapper.findAll('.vs-select-button-item input');
+            (inputs[0].element as HTMLInputElement).focus();
 
             // when
-            model.value.push('B');
-            await settle();
+            await inputs[0].trigger('keydown', { key: 'ArrowRight' });
 
             // then
-            expect(wrapper.findAll('.vs-select-button-item.vs-selected').map((item) => item.text())).toEqual(['B']);
+            expect(document.activeElement).toBe(inputs[1].element);
+            expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['B']);
+
+            // when
+            await inputs[1].trigger('keydown', { key: 'ArrowLeft' });
+
+            // then
+            expect(document.activeElement).toBe(inputs[0].element);
+            expect(wrapper.emitted('update:modelValue')?.[1]).toEqual(['A']);
+
+            wrapper.unmount();
         });
 
-        it('부모가 배열에 push하면 rules가 다시 돈다', async () => {
+        it('multiple이면 화살표로 이동해도 선택은 바뀌지 않는다', async () => {
             // given
-            const { wrapper, model } = mountWithArrayModel();
-            await settle();
-            model.value.push('A');
-            await settle();
+            const wrapper = mount(VsSelectButton, {
+                props: { options: ['A', 'B', 'C'], modelValue: ['A'], multiple: true },
+                attachTo: document.body,
+            });
+            const inputs = wrapper.findAll('.vs-select-button-item input');
+            (inputs[0].element as HTMLInputElement).focus();
 
             // when
-            model.value.push('B');
-            await settle();
+            await inputs[0].trigger('keydown', { key: 'ArrowRight' });
 
             // then
-            expect(wrapper.text()).toContain('too many');
+            expect(document.activeElement).toBe(inputs[1].element);
+            expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+
+            wrapper.unmount();
         });
 
-        it('부모가 배열에 push하면 update:modelValue 없이 change를 emit한다', async () => {
+        it('끝에서 이동하면 처음으로, 처음에서 반대로 이동하면 끝으로 순환한다', async () => {
             // given
-            const { recorder, model } = mountWithArrayModel();
-            await settle();
-            recorder.take();
+            const wrapper = mount(VsSelectButton, {
+                props: { options: ['A', 'B', 'C'], modelValue: 'A', multiple: true },
+                attachTo: document.body,
+            });
+            const inputs = wrapper.findAll('.vs-select-button-item input');
+            (inputs[2].element as HTMLInputElement).focus();
 
             // when
-            model.value.push('A');
-            await settle();
-            model.value.push('B');
-            await settle();
+            await inputs[2].trigger('keydown', { key: 'ArrowRight' });
 
             // then
-            expect(recorder.take()).toEqual([
-                ['update:changed', true],
-                ['change', ['A']],
-                ['update:valid', false],
-                ['change', ['A', 'B']],
-            ]);
+            expect(document.activeElement).toBe(inputs[0].element);
+
+            wrapper.unmount();
+        });
+
+        it('disabled 옵션은 건너뛴다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    options: ['A', 'B', 'C'],
+                    modelValue: 'A',
+                    optionDisabled: (option: string) => option === 'B',
+                },
+                attachTo: document.body,
+            });
+            const inputs = wrapper.findAll('.vs-select-button-item input');
+            (inputs[0].element as HTMLInputElement).focus();
+
+            // when
+            await inputs[0].trigger('keydown', { key: 'ArrowRight' });
+
+            // then
+            expect(document.activeElement).toBe(inputs[2].element);
+
+            wrapper.unmount();
+        });
+
+        it('vertical이면 ArrowUp/ArrowDown으로 이동한다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: { options: ['A', 'B', 'C'], modelValue: 'A', vertical: true },
+                attachTo: document.body,
+            });
+            const inputs = wrapper.findAll('.vs-select-button-item input');
+            (inputs[0].element as HTMLInputElement).focus();
+
+            // when
+            await inputs[0].trigger('keydown', { key: 'ArrowDown' });
+
+            // then
+            expect(document.activeElement).toBe(inputs[1].element);
+
+            wrapper.unmount();
+        });
+
+        it('Home/End는 첫/마지막 활성 옵션으로 이동한다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: {
+                    options: ['A', 'B', 'C'],
+                    modelValue: 'B',
+                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
+                },
+                attachTo: document.body,
+            });
+            const inputs = wrapper.findAll('.vs-select-button-item input');
+            (inputs[1].element as HTMLInputElement).focus();
+
+            // when
+            await inputs[1].trigger('keydown', { key: 'End' });
+
+            // then
+            expect(document.activeElement).toBe(inputs[2].element);
+            expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['C']);
+
+            // when
+            await inputs[2].trigger('keydown', { key: 'Home' });
+
+            // then
+            expect(document.activeElement).toBe(inputs[0].element);
+            expect(wrapper.emitted('update:modelValue')?.[1]).toEqual(['A']);
+
+            wrapper.unmount();
+        });
+
+        it('포커스가 옮겨가면 그 옵션이 새 roving tabindex 대상이 된다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: { options: ['A', 'B', 'C'], modelValue: 'A' },
+                attachTo: document.body,
+            });
+            const inputs = wrapper.findAll('.vs-select-button-item input');
+            (inputs[0].element as HTMLInputElement).focus();
+
+            // when
+            await inputs[0].trigger('keydown', { key: 'ArrowRight' });
+            await nextTick();
+
+            // then
+            expect(inputs[0].attributes('tabindex')).toBe('-1');
+            expect(inputs[1].attributes('tabindex')).toBe('0');
+
+            wrapper.unmount();
+        });
+
+        it('Space는 가로채지 않고 네이티브 선택 동작에 맡긴다', async () => {
+            // given
+            const wrapper = mount(VsSelectButton, {
+                props: { options: ['A', 'B'], modelValue: 'A' },
+                attachTo: document.body,
+            });
+            const input = wrapper.findAll('.vs-select-button-item input')[0];
+            const event = new KeyboardEvent('keydown', { key: ' ', cancelable: true });
+
+            // when
+            input.element.dispatchEvent(event);
+
+            // then
+            expect(event.defaultPrevented).toBe(false);
+
+            wrapper.unmount();
         });
     });
 });

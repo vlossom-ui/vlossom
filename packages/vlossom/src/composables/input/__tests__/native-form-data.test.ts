@@ -1,14 +1,16 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { mount, type VueWrapper } from '@vue/test-utils';
 import { defineComponent, ref, type Component } from 'vue';
-import { settle } from '@/test/input-event-recorder';
+import { settle } from '@/test/input-test-util';
+import VsCheckboxSet from '@/components/vs-checkbox/VsCheckboxSet.vue';
 import VsDatePicker from '@/components/vs-date-picker/VsDatePicker.vue';
 import VsInput from '@/components/vs-input/VsInput.vue';
+import VsRadioSet from '@/components/vs-radio/VsRadioSet.vue';
 import VsSelect from '@/components/vs-select/VsSelect.vue';
 import VsSelectButton from '@/components/vs-select-button/VsSelectButton.vue';
 import VsTextarea from '@/components/vs-textarea/VsTextarea.vue';
 
-describe('명세: change 시점의 FormData', () => {
+describe('change 시점의 FormData', () => {
     let wrapper: VueWrapper<any>;
 
     afterEach(() => {
@@ -64,9 +66,13 @@ describe('명세: change 시점의 FormData', () => {
         },
     );
 
-    it('VsSelectButton: 클릭한 선택이 change 핸들러의 FormData에 담겨 있다', async () => {
+    it.each([
+        ['VsSelectButton', VsSelectButton, null, {}],
+        ['VsCheckboxSet(async beforeChange)', VsCheckboxSet, [], { beforeChange: () => Promise.resolve(true) }],
+        ['VsRadioSet(async beforeChange)', VsRadioSet, null, { beforeChange: () => Promise.resolve(true) }],
+    ])('%s: 클릭한 선택이 change 핸들러의 FormData에 담겨 있다', async (_, component, initial, props) => {
         // given
-        const { seen } = await mountInForm(VsSelectButton, null, { options });
+        const { seen } = await mountInForm(component, initial, { options, ...props });
 
         // when
         await wrapper.findAll('input')[1]!.trigger('click');

@@ -13,7 +13,7 @@ describe('VsExpandable', () => {
     });
 
     describe('기본 렌더링', () => {
-        it('open이 false일 때 컨텐츠가 렌더링되지 않아야 한다', () => {
+        it('open이 false일 때 컨텐츠가 렌더링되지 않는다', () => {
             // given, when
             const wrapper = mount(VsExpandable, {
                 props: defaultProps,
@@ -27,7 +27,7 @@ describe('VsExpandable', () => {
             expect(wrapper.find('.test-content').exists()).toBe(false);
         });
 
-        it('open이 true일 때 컨텐츠가 렌더링되어야 한다', () => {
+        it('open이 true일 때 컨텐츠가 렌더링된다', () => {
             // given
             const props = { ...defaultProps, open: true };
 
@@ -48,7 +48,7 @@ describe('VsExpandable', () => {
     });
 
     describe('open 상태 변경', () => {
-        it('open이 false에서 true로 변경되면 컨텐츠가 나타나야 한다', async () => {
+        it('open이 false에서 true로 변경되면 컨텐츠가 나타난다', async () => {
             // given
             const wrapper = mount(VsExpandable, {
                 props: defaultProps,
@@ -70,7 +70,7 @@ describe('VsExpandable', () => {
             expect(wrapper.find('.test-content').exists()).toBe(true);
         });
 
-        it('open이 true에서 false로 변경되면 컨텐츠가 사라져야 한다', async () => {
+        it('open이 true에서 false로 변경되면 컨텐츠가 사라진다', async () => {
             // given
             const wrapper = mount(VsExpandable, {
                 props: { ...defaultProps, open: true },

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import VsLabelValue from './../VsLabelValue.vue';
 
-describe('vs-label-value', () => {
+describe('VsLabelValue', () => {
     it('slot으로 label을 설정할 수 있다', () => {
         const wrapper = mount(VsLabelValue, {
             slots: {

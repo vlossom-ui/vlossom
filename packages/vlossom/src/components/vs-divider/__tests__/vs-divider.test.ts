@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import VsDivider from './../VsDivider.vue';
 
-describe('vs-divider', () => {
+describe('VsDivider', () => {
     describe('horizontal / vertical', () => {
         it('vertical props를 설정하지 않으면 vs-horizontal class를 가진다', () => {
             // given
@@ -28,7 +28,7 @@ describe('vs-divider', () => {
     });
 
     describe('responsive', () => {
-        it('vertical과 responsive props를 설정하면 각각의 class를 가진다.', () => {
+        it('vertical과 responsive props를 설정하면 각각의 class를 가진다', () => {
             //given
             const wrapper = mount(VsDivider, {
                 props: {

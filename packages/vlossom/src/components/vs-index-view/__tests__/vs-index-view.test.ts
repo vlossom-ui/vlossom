@@ -7,7 +7,7 @@ describe('VsIndexView', () => {
     enableAutoUnmount(afterEach);
 
     describe('modelValue prop', () => {
-        it('modelValue가 1이면 두 번째 슬롯 콘텐츠가 표시되어야 한다 (keepAlive: true)', () => {
+        it('modelValue가 1이면 두 번째 슬롯 콘텐츠가 표시된다 (keepAlive: true)', () => {
             // given, when
             const wrapper = mount(VsIndexView, {
                 props: {
@@ -29,7 +29,7 @@ describe('VsIndexView', () => {
             expect(wrapper.find('.item-1').text()).toBe('두 번째');
         });
 
-        it('modelValue가 1이면 두 번째 슬롯 콘텐츠만 렌더링되어야 한다 (keepAlive: false)', () => {
+        it('modelValue가 1이면 두 번째 슬롯 콘텐츠만 렌더링된다 (keepAlive: false)', () => {
             // given, when
             const wrapper = mount(VsIndexView, {
                 props: {
@@ -47,7 +47,7 @@ describe('VsIndexView', () => {
             expect(wrapper.find('.item-1').text()).toBe('두 번째');
         });
 
-        it('modelValue가 슬롯 개수를 초과하면 아무것도 표시되지 않아야 한다', () => {
+        it('modelValue가 슬롯 개수를 초과하면 아무것도 표시되지 않는다', () => {
             // given, when
             const wrapper = mount(VsIndexView, {
                 props: {
@@ -66,7 +66,7 @@ describe('VsIndexView', () => {
     });
 
     describe('keepAlive prop', () => {
-        it('keepAlive가 true이면 KeepAlive 컴포넌트로 래핑되어야 한다', () => {
+        it('keepAlive가 true이면 KeepAlive 컴포넌트로 래핑된다', () => {
             // given, when
             const wrapper = mount(VsIndexView, {
                 props: {
@@ -82,7 +82,7 @@ describe('VsIndexView', () => {
             expect(wrapper.find('.vs-index-view-container').exists()).toBe(true);
         });
 
-        it('keepAlive가 false이면 KeepAlive 컴포넌트가 없어야 한다', () => {
+        it('keepAlive가 false이면 KeepAlive 컴포넌트가 없다', () => {
             // given, when
             const wrapper = mount(VsIndexView, {
                 props: {
@@ -100,7 +100,7 @@ describe('VsIndexView', () => {
     });
 
     describe('반응형 props', () => {
-        it('width prop이 주어지면 vs-responsive에 전달되어야 한다', () => {
+        it('width prop이 주어지면 vs-responsive에 전달된다', () => {
             // given, when
             const wrapper = mount(VsIndexView, {
                 props: {
@@ -117,7 +117,7 @@ describe('VsIndexView', () => {
             expect(responsive.props('width')).toBe('500px');
         });
 
-        it('grid prop이 주어지면 vs-responsive에 전달되어야 한다', () => {
+        it('grid prop이 주어지면 vs-responsive에 전달된다', () => {
             // given, when
             const wrapper = mount(VsIndexView, {
                 props: {
@@ -136,7 +136,7 @@ describe('VsIndexView', () => {
     });
 
     describe('updateIndex 메서드', () => {
-        it('updateIndex 메서드가 노출되어야 한다', () => {
+        it('updateIndex 메서드가 노출된다', () => {
             // given, when
             const wrapper = mount(VsIndexView, {
                 slots: {
@@ -149,7 +149,7 @@ describe('VsIndexView', () => {
             expect(typeof (wrapper.vm as any).updateIndex).toBe('function');
         });
 
-        it('updateIndex 호출 시 update:modelValue 이벤트가 발생해야 한다', async () => {
+        it('updateIndex 호출 시 update:modelValue 이벤트가 발생한다', async () => {
             // given, when
             const wrapper = mount(VsIndexView, {
                 slots: {
@@ -167,7 +167,7 @@ describe('VsIndexView', () => {
     });
 
     describe('Fragment 노드 처리', () => {
-        it('v-for로 생성된 여러 요소들이 각각의 인덱스로 인식되어야 한다 (keepAlive: false)', () => {
+        it('v-for로 생성된 여러 요소들이 각각의 인덱스로 인식된다 (keepAlive: false)', () => {
             // given
             const TestComponent = {
                 template: `
@@ -190,7 +190,7 @@ describe('VsIndexView', () => {
             expect(items[0].text()).toBe('2'); // 두 번째 아이템 (인덱스 1 = "2")
         });
 
-        it('v-for로 생성된 여러 요소들이 모두 렌더링되지만 하나만 표시되어야 한다 (keepAlive: true)', () => {
+        it('v-for로 생성된 여러 요소들이 모두 렌더링되지만 하나만 표시된다 (keepAlive: true)', () => {
             // given
             const TestComponent = {
                 template: `
@@ -219,7 +219,7 @@ describe('VsIndexView', () => {
             expect(items[1].text()).toBe('2'); // 두 번째 아이템 (인덱스 1 = "2")
         });
 
-        it('template 태그로 그룹화된 요소들이 각각의 인덱스로 인식되어야 한다', () => {
+        it('template 태그로 그룹화된 요소들이 각각의 인덱스로 인식된다', () => {
             // given
             const TestComponent = {
                 template: `
@@ -244,7 +244,7 @@ describe('VsIndexView', () => {
             expect(items[0].text()).toBe('3'); // 세 번째 아이템 (인덱스 2 = "3")
         });
 
-        it('조건부 렌더링과 v-for가 혼합된 경우에도 정확히 처리되어야 한다', () => {
+        it('조건부 렌더링과 v-for가 혼합된 경우에도 정확히 처리된다', () => {
             // given
             const TestComponent = {
                 template: `
@@ -277,7 +277,7 @@ describe('VsIndexView', () => {
             expect(forItems[0].text()).toBe('1');
         });
 
-        it('중첩된 Fragment (template + v-for)가 올바르게 평면화되어야 한다', () => {
+        it('중첩된 Fragment (template + v-for)가 올바르게 평면화된다', () => {
             // given
             const TestComponent = {
                 template: `
@@ -323,7 +323,7 @@ describe('VsIndexView', () => {
     });
 
     describe('빈 슬롯 처리', () => {
-        it('슬롯이 비어있으면 아무것도 렌더링되지 않아야 한다', () => {
+        it('슬롯이 비어있으면 아무것도 렌더링되지 않는다', () => {
             // given, when
             const wrapper = mount(VsIndexView);
 
@@ -331,7 +331,7 @@ describe('VsIndexView', () => {
             expect(wrapper.html()).toBe('');
         });
 
-        it('빈 슬롯 배열이 주어지면 아무것도 렌더링되지 않아야 한다', () => {
+        it('빈 슬롯 배열이 주어지면 아무것도 렌더링되지 않는다', () => {
             // given, when
             const wrapper = mount(VsIndexView, {
                 slots: {
@@ -345,7 +345,7 @@ describe('VsIndexView', () => {
     });
 
     describe('조건부 렌더링 (v-if)', () => {
-        it('v-if가 false인 요소는 index 대상에서 제외되어야 한다', () => {
+        it('v-if가 false인 요소는 index 대상에서 제외된다', () => {
             // given
             const TestComponent = {
                 template: `
@@ -380,7 +380,7 @@ describe('VsIndexView', () => {
             expect(items[0].text()).toBe('세 번째');
         });
 
-        it('v-if가 false인 요소가 있을 때 keepAlive: true에서도 올바르게 동작해야 한다', () => {
+        it('v-if가 false인 요소가 있을 때 keepAlive: true에서도 올바르게 동작한다', () => {
             // given
             const TestComponent = {
                 template: `
@@ -416,7 +416,7 @@ describe('VsIndexView', () => {
             expect(allItems[2].text()).toBe('C');
         });
 
-        it('모든 v-if가 false인 경우 아무것도 렌더링되지 않아야 한다', () => {
+        it('모든 v-if가 false인 경우 아무것도 렌더링되지 않는다', () => {
             // given
             const TestComponent = {
                 template: `

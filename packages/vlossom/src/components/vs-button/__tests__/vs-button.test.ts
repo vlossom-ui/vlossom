@@ -4,7 +4,7 @@ import VsButton from './../VsButton.vue';
 
 describe('VsButton', () => {
     describe('props', () => {
-        it('type prop이 주어지면 해당 type 속성이 설정되어야 한다', () => {
+        it('type prop이 주어지면 해당 type 속성이 설정된다', () => {
             // given, when
             const wrapper = mount(VsButton, {
                 props: {
@@ -17,7 +17,7 @@ describe('VsButton', () => {
             expect(button.attributes('type')).toBe('submit');
         });
 
-        it('disabled prop이 true이면 disabled 속성과 vs-disabled 클래스가 적용되어야 한다', () => {
+        it('disabled prop이 true이면 disabled 속성과 vs-disabled 클래스가 적용된다', () => {
             // given, when
             const wrapper = mount(VsButton, {
                 props: {
@@ -31,7 +31,7 @@ describe('VsButton', () => {
             expect(button.classes()).toContain('vs-disabled');
         });
 
-        it('loading prop이 true이면 loading 관련 요소들이 렌더링되어야 한다', () => {
+        it('loading prop이 true이면 loading 관련 요소들이 렌더링된다', () => {
             // given, when
             const wrapper = mount(VsButton, {
                 props: {
@@ -46,7 +46,7 @@ describe('VsButton', () => {
             expect(wrapper.find('.vs-button-content').exists()).toBe(true);
         });
 
-        it('size prop이 주어지면 해당 size 클래스가 적용되어야 한다', () => {
+        it('size prop이 주어지면 해당 size 클래스가 적용된다', () => {
             // given, when
             const wrapper = mount(VsButton, {
                 props: {
@@ -59,7 +59,7 @@ describe('VsButton', () => {
             expect(button.classes()).toContain('vs-lg');
         });
 
-        it('size prop이 sm이면 vs-sm 클래스가 적용되어야 한다', () => {
+        it('size prop이 sm이면 vs-sm 클래스가 적용된다', () => {
             // given, when
             const wrapper = mount(VsButton, {
                 props: {
@@ -74,7 +74,7 @@ describe('VsButton', () => {
     });
 
     describe('tabindex', () => {
-        it('정상 상태일 때 tabindex가 0이어야 한다', () => {
+        it('정상 상태일 때 tabindex가 0이다', () => {
             // given, when
             const wrapper = mount(VsButton);
 
@@ -83,7 +83,7 @@ describe('VsButton', () => {
             expect(button.attributes('tabindex')).toBe('0');
         });
 
-        it('disabled 상태일 때 tabindex가 -1이어야 한다', () => {
+        it('disabled 상태일 때 tabindex가 -1이다', () => {
             // given, when
             const wrapper = mount(VsButton, {
                 props: {
@@ -96,7 +96,7 @@ describe('VsButton', () => {
             expect(button.attributes('tabindex')).toBe('-1');
         });
 
-        it('loading 상태일 때 tabindex가 -1이어야 한다', () => {
+        it('loading 상태일 때 tabindex가 -1이다', () => {
             // given, when
             const wrapper = mount(VsButton, {
                 props: {

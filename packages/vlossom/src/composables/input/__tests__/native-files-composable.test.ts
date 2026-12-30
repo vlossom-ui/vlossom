@@ -1,18 +1,10 @@
 import { computed, defineComponent, h, onMounted, ref, shallowRef } from 'vue';
 import { mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { FakeDataTransfer } from '@/test/input-test-util';
 import { useNativeFiles } from '../native-files-composable';
 
-class FakeDataTransfer {
-    files: File[] = [];
-    items = { add: (file: File) => this.files.push(file) };
-}
-
 describe('useNativeFiles', () => {
-    afterEach(() => {
-        vi.unstubAllGlobals();
-    });
-
     function mountWithFiles(initial: File[]) {
         const files = shallowRef<File[]>(initial);
         const input = { files: [] as File[] } as unknown as HTMLInputElement;

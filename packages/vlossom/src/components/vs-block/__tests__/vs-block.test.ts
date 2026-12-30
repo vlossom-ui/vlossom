@@ -4,7 +4,7 @@ import VsBlock from '@/components/vs-block/VsBlock.vue';
 
 describe('VsBlock', () => {
     describe('기본 렌더링', () => {
-        it('기본 상태에서 올바르게 렌더링되어야 한다', () => {
+        it('기본 상태에서 올바르게 렌더링된다', () => {
             // given, when
             const wrapper = mount(VsBlock);
 
@@ -13,7 +13,7 @@ describe('VsBlock', () => {
             expect(wrapper.find('.vs-block-content').exists()).toBe(true);
         });
 
-        it('vs-responsive 컴포넌트를 사용해야 한다', () => {
+        it('vs-responsive 컴포넌트를 사용한다', () => {
             // given, when
             const wrapper = mount(VsBlock);
 
@@ -23,7 +23,7 @@ describe('VsBlock', () => {
             expect(responsive.classes()).toContain('vs-block');
         });
 
-        it('기본 콘텐츠가 vs-block-content 내부에 렌더링되어야 한다', () => {
+        it('기본 콘텐츠가 vs-block-content 내부에 렌더링된다', () => {
             // given, when
             const wrapper = mount(VsBlock, {
                 slots: {
@@ -39,8 +39,8 @@ describe('VsBlock', () => {
         });
     });
 
-    describe('슬롯', () => {
-        it('title 슬롯이 없으면 vs-block-title이 렌더링되지 않아야 한다', () => {
+    describe('slots', () => {
+        it('title 슬롯이 없으면 vs-block-title이 렌더링되지 않는다', () => {
             // given, when
             const wrapper = mount(VsBlock, {
                 slots: {
@@ -52,7 +52,7 @@ describe('VsBlock', () => {
             expect(wrapper.find('.vs-block-title').exists()).toBe(false);
         });
 
-        it('title 슬롯이 있으면 vs-block-title이 렌더링되어야 한다', () => {
+        it('title 슬롯이 있으면 vs-block-title이 렌더링된다', () => {
             // given, when
             const wrapper = mount(VsBlock, {
                 slots: {

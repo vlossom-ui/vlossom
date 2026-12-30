@@ -1,9 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { defineComponent, nextTick, ref, toRefs, type PropType } from 'vue';
 import { getInputProps } from '@/props';
 import type { Message, StateMessage } from '@/declaration';
-import { createEventRecorder, settle } from '@/test/input-event-recorder';
+import { mountWithRecorder, settle } from '@/test/input-test-util';
 import { useInput } from './../input-composable';
 
 const EMITS = ['update:modelValue', 'update:changed', 'update:valid', 'change', 'clear'];
@@ -69,10 +69,7 @@ const ListInput = defineComponent({
 const required = (v: string) => (v ? '' : 'required');
 
 function mountText(props: Record<string, any> = {}) {
-    // mount 중에 emit되는 시점에는 wrapper가 아직 없어서 한 tick 미룬다
-    const recorder = createEventRecorder((value) => nextTick(() => wrapper.setProps({ modelValue: value as string })));
-    const wrapper = mount(TextInput, { props: { ...recorder.listeners, ...props } });
-    return { wrapper, recorder };
+    return mountWithRecorder(TextInput, props);
 }
 
 function deferred<T>() {
@@ -85,11 +82,7 @@ function deferred<T>() {
     return { promise, resolve, reject };
 }
 
-describe('useInput composable', () => {
-    afterEach(() => {
-        vi.restoreAllMocks();
-    });
-
+describe('useInput', () => {
     describe('value binding (inputValue, modelValue)', () => {
         it('setValue로 값을 바꾸면 modelValue를 업데이트 할 수 있다', async () => {
             // given
@@ -656,7 +649,7 @@ describe('useInput composable', () => {
 
     describe('File[] 값', () => {
         // radash isEqual은 own key가 없는 File을 서로 다른 인스턴스끼리도 동등 판정하므로,
-        // File을 담은 값이 reference 비교 기반으로 동작하는지 회귀를 가드한다.
+        // File을 담은 값은 reference로 비교해야 한다
         function makeFile(name: string) {
             return new File(['x'], name, { type: 'text/plain' });
         }

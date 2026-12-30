@@ -5,7 +5,7 @@ import { markRaw, h } from 'vue';
 
 describe('VsRender', () => {
     describe('문자열 content 렌더링', () => {
-        it('일반 텍스트 문자열이 주어지면 span 태그로 텍스트가 렌더링되어야 한다', () => {
+        it('일반 텍스트 문자열이 주어지면 span 태그로 텍스트가 렌더링된다', () => {
             //given, when
             const wrapper = mount(VsRender, {
                 props: {
@@ -18,7 +18,7 @@ describe('VsRender', () => {
             expect(wrapper.find('span').text()).toBe('안녕하세요');
         });
 
-        it('HTML 태그가 포함된 문자열이 주어지면 파싱된 HTML 요소가 렌더링되어야 한다', () => {
+        it('HTML 태그가 포함된 문자열이 주어지면 파싱된 HTML 요소가 렌더링된다', () => {
             //given, when
             const wrapper = mount(VsRender, {
                 props: {
@@ -32,7 +32,7 @@ describe('VsRender', () => {
             expect(wrapper.find('div').text()).toBe('테스트 내용');
         });
 
-        it('복잡한 HTML 구조가 주어지면 올바른 구조로 렌더링되어야 한다', () => {
+        it('복잡한 HTML 구조가 주어지면 올바른 구조로 렌더링된다', () => {
             //given, when
             const wrapper = mount(VsRender, {
                 props: {
@@ -61,7 +61,7 @@ describe('VsRender', () => {
             expect(wrapper.find('div').text()).toBe('닫히지 않은 div');
         });
 
-        it('이벤트 핸들러 속성이 포함된 HTML이 주어지면 해당 속성이 제거되어야 한다', () => {
+        it('이벤트 핸들러 속성이 포함된 HTML이 주어지면 해당 속성이 제거된다', () => {
             //given, when
             const wrapper = mount(VsRender, {
                 props: {
@@ -75,7 +75,7 @@ describe('VsRender', () => {
             expect(img.attributes('onerror')).toBeUndefined();
         });
 
-        it('javascript: URL이 포함된 HTML이 주어지면 해당 URL이 제거되어야 한다', () => {
+        it('javascript: URL이 포함된 HTML이 주어지면 해당 URL이 제거된다', () => {
             //given, when
             const wrapper = mount(VsRender, {
                 props: {
@@ -90,7 +90,7 @@ describe('VsRender', () => {
             expect(a.text()).toBe('링크');
         });
 
-        it('script 태그가 포함된 HTML이 주어지면 script 요소가 렌더링되지 않아야 한다', () => {
+        it('script 태그가 포함된 HTML이 주어지면 script 요소가 렌더링되지 않는다', () => {
             //given, when
             const wrapper = mount(VsRender, {
                 props: {
@@ -105,7 +105,7 @@ describe('VsRender', () => {
     });
 
     describe('컴포넌트 content 렌더링', () => {
-        it('Vue 컴포넌트가 주어지고, 해당 컴포넌트가 렌더링되어야 한다', () => {
+        it('Vue 컴포넌트가 주어지고, 해당 컴포넌트가 렌더링된다', () => {
             //given
             const TestComponent = markRaw({
                 template: '<div class="test-component">테스트 컴포넌트</div>',
@@ -121,7 +121,7 @@ describe('VsRender', () => {
             expect(wrapper.find('.test-component').text()).toBe('테스트 컴포넌트');
         });
 
-        it('Vue 컴포넌트와 attrs가 주어지고, attrs가 전달되어 렌더링되어야 한다', () => {
+        it('Vue 컴포넌트와 attrs가 주어지고, attrs가 전달되어 렌더링된다', () => {
             //given
             const TestComponent = markRaw({
                 props: ['message'],
@@ -141,7 +141,7 @@ describe('VsRender', () => {
             expect(wrapper.find('.test-component').text()).toBe('attrs로 전달된 메시지');
         });
 
-        it('함수형 컴포넌트가 주어지고, 해당 컴포넌트가 렌더링되어야 한다', () => {
+        it('함수형 컴포넌트가 주어지고, 해당 컴포넌트가 렌더링된다', () => {
             //given
             function TestFunctionalComponent() {
                 return h('div', { class: 'functional-component' }, '함수형 컴포넌트');
@@ -157,7 +157,7 @@ describe('VsRender', () => {
             expect(wrapper.find('.functional-component').text()).toBe('함수형 컴포넌트');
         });
 
-        it('함수형 컴포넌트와 attrs가 주어지고, attrs가 전달되어 렌더링되어야 한다', () => {
+        it('함수형 컴포넌트와 attrs가 주어지고, attrs가 전달되어 렌더링된다', () => {
             //given
             function TestFunctionalComponent(props: any) {
                 return h('div', { class: 'functional-component', id: props.id }, props.message || '기본 메시지');
@@ -180,7 +180,7 @@ describe('VsRender', () => {
     });
 
     describe('componentProps 바인딩', () => {
-        it('컴포넌트 content에 componentProps가 전달되어야 한다', () => {
+        it('컴포넌트 content에 componentProps가 전달된다', () => {
             //given
             const TestComponent = markRaw({
                 props: ['message', 'count'],
@@ -197,7 +197,7 @@ describe('VsRender', () => {
             expect(wrapper.find('.test-component').text()).toBe('안녕 - 3');
         });
 
-        it('componentProps와 attrs가 동시에 주어지면 둘 다 컴포넌트에 전달되어야 한다', () => {
+        it('componentProps와 attrs가 동시에 주어지면 둘 다 컴포넌트에 전달된다', () => {
             //given
             const TestComponent = markRaw({
                 props: ['message'],
@@ -218,7 +218,7 @@ describe('VsRender', () => {
             expect(wrapper.find('.test-component').attributes('id')).toBe('attr-id');
         });
 
-        it('동일한 키가 attrs와 componentProps 모두에 있으면 attrs가 우선되어야 한다 (Vue 기본 동작)', () => {
+        it('동일한 키가 attrs와 componentProps 모두에 있으면 attrs가 우선된다 (Vue 기본 동작)', () => {
             //given
             const TestComponent = markRaw({
                 props: ['message'],
@@ -238,7 +238,7 @@ describe('VsRender', () => {
             expect(wrapper.find('.test-component').text()).toBe('from attrs');
         });
 
-        it('문자열 content가 주어지면 componentProps가 무시되고 attrs만 적용되어야 한다', () => {
+        it('문자열 content가 주어지면 componentProps가 무시되고 attrs만 적용된다', () => {
             //given
             const wrapper = mount(VsRender, {
                 props: {
@@ -257,7 +257,7 @@ describe('VsRender', () => {
             expect(wrapper.find('.text').attributes('data-test')).toBe('value');
         });
 
-        it('HTML 문자열의 class와 부모 attrs의 class가 자동 머지되어야 한다', () => {
+        it('HTML 문자열의 class와 부모 attrs의 class가 자동 머지된다', () => {
             //given
             const wrapper = mount(VsRender, {
                 props: {
@@ -276,7 +276,7 @@ describe('VsRender', () => {
     });
 
     describe('attrs 바인딩', () => {
-        it('문자열 content와 attrs가 주어지고, attrs가 최상위 엘리먼트에 바인딩되어야 한다', () => {
+        it('문자열 content와 attrs가 주어지고, attrs가 최상위 엘리먼트에 바인딩된다', () => {
             //given
             const wrapper = mount(VsRender, {
                 props: {
@@ -294,7 +294,7 @@ describe('VsRender', () => {
             expect(wrapper.find('span').attributes('data-test')).toBe('value');
         });
 
-        it('컴포넌트와 attrs가 주어지고, attrs가 컴포넌트에 전달되어야 한다', () => {
+        it('컴포넌트와 attrs가 주어지고, attrs가 컴포넌트에 전달된다', () => {
             //given
             const TestComponent = markRaw({
                 props: ['message'],
@@ -314,7 +314,7 @@ describe('VsRender', () => {
     });
 
     describe('에러 처리', () => {
-        it('빈 문자열이 주어지고, 빈 span 태그가 렌더링되어야 한다', () => {
+        it('빈 문자열이 주어지고, 빈 span 태그가 렌더링된다', () => {
             //given
             const wrapper = mount(VsRender, {
                 props: {
@@ -326,7 +326,7 @@ describe('VsRender', () => {
             expect(wrapper.find('span').text()).toBe('');
         });
 
-        it('빈 string이 주어지면 빈 span 태그가 렌더링되어야 한다', () => {
+        it('빈 string이 주어지면 빈 span 태그가 렌더링된다', () => {
             //given
             const wrapper = mount(VsRender, {
                 props: {
@@ -340,7 +340,7 @@ describe('VsRender', () => {
     });
 
     describe('HTML 파싱 엣지 케이스', () => {
-        it('자체 닫힌 태그가 주어지고, 올바르게 파싱되어야 한다', () => {
+        it('자체 닫힌 태그가 주어지고, 올바르게 파싱된다', () => {
             //given
             const wrapper = mount(VsRender, {
                 props: {
@@ -354,7 +354,7 @@ describe('VsRender', () => {
             expect(img.attributes('alt')).toBe('테스트');
         });
 
-        it('대문자 태그가 주어지고, 소문자로 변환되어 렌더링되어야 한다', () => {
+        it('대문자 태그가 주어지고, 소문자로 변환되어 렌더링된다', () => {
             //given
             const wrapper = mount(VsRender, {
                 props: {

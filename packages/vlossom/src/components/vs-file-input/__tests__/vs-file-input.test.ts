@@ -1,54 +1,22 @@
-import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { defineComponent, h, nextTick, ref } from 'vue';
+import { describe, expect, it, vi } from 'vitest';
+import { defineComponent, h, ref } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
-import { createEventRecorder, getFormEntries, settle } from '@/test/input-event-recorder';
+import {
+    FakeDataTransfer,
+    getFormEntries,
+    mountWithArrayModel,
+    mountWithRecorder,
+    settle,
+    takeWithFileNames,
+    useTestForm,
+} from '@/test/input-test-util';
 import VsFileInput from './../VsFileInput.vue';
 
 function createFile(name = 'test.png', type = 'image/png') {
     return new File(['dummy'], name, { type });
 }
 
-describe('vs-file-input', () => {
-    describe('v-model', () => {
-        it('초기 modelValue가 없을 때 파일 목록이 비어있다', () => {
-            // given, when
-            const wrapper = mount(VsFileInput, { props: { modelValue: [] } });
-
-            // then
-            expect(wrapper.props('modelValue')).toEqual([]);
-        });
-
-        it('modelValue에 파일이 있을 때 chip으로 표시된다', async () => {
-            // given
-            const file = createFile('report.pdf', 'application/pdf');
-
-            // when
-            const wrapper = mount(VsFileInput, { props: { modelValue: [file] } });
-            await flushPromises();
-
-            // then
-            const chip = wrapper.find('.vs-chip');
-            expect(chip.exists()).toBe(true);
-            expect(chip.text()).toContain('report.pdf');
-        });
-
-        it('파일을 모두 제거하면 update:modelValue가 빈 배열로 emit된다', async () => {
-            // given
-            const file = createFile();
-            const wrapper = mount(VsFileInput, { props: { modelValue: [file] } });
-            await flushPromises();
-
-            // when
-            const clearButton = wrapper.find('.vs-file-input-clear');
-            await clearButton.trigger('click');
-
-            // then
-            const emitted = wrapper.emitted('update:modelValue');
-            expect(emitted).toBeTruthy();
-            expect(emitted?.[emitted.length - 1][0]).toEqual([]);
-        });
-    });
-
+describe('VsFileInput', () => {
     describe('props', () => {
         it('disabled 상태일 때 vs-disabled 클래스가 적용된다', () => {
             // given, when
@@ -152,6 +120,141 @@ describe('vs-file-input', () => {
         });
     });
 
+    describe('v-model', () => {
+        function mountWithParentArray() {
+            return mountWithArrayModel<File>(VsFileInput, { multiple: true, max: 1 });
+        }
+
+        it('초기 modelValue가 없을 때 파일 목록이 비어있다', () => {
+            // given, when
+            const wrapper = mount(VsFileInput, { props: { modelValue: [] } });
+
+            // then
+            expect(wrapper.props('modelValue')).toEqual([]);
+        });
+
+        it('modelValue에 파일이 있을 때 chip으로 표시된다', async () => {
+            // given
+            const file = createFile('report.pdf', 'application/pdf');
+
+            // when
+            const wrapper = mount(VsFileInput, { props: { modelValue: [file] } });
+            await flushPromises();
+
+            // then
+            const chip = wrapper.find('.vs-chip');
+            expect(chip.exists()).toBe(true);
+            expect(chip.text()).toContain('report.pdf');
+        });
+
+        it('파일을 모두 제거하면 update:modelValue가 빈 배열로 emit된다', async () => {
+            // given
+            const file = createFile();
+            const wrapper = mount(VsFileInput, { props: { modelValue: [file] } });
+            await flushPromises();
+
+            // when
+            const clearButton = wrapper.find('.vs-file-input-clear');
+            await clearButton.trigger('click');
+
+            // then
+            const emitted = wrapper.emitted('update:modelValue');
+            expect(emitted).toBeTruthy();
+            expect(emitted?.[emitted.length - 1][0]).toEqual([]);
+        });
+
+        it('부모가 배열에 push하면 화면에 추가된 파일이 보인다', async () => {
+            // given
+            const { wrapper, model } = mountWithParentArray();
+            await settle();
+
+            // when
+            model.value.push(createFile('a.png'), createFile('b.png'));
+            await settle();
+
+            // then
+            expect(wrapper.findAll('.vs-chip').map((chip) => chip.text())).toEqual([
+                expect.stringContaining('a.png'),
+                expect.stringContaining('b.png'),
+            ]);
+        });
+
+        it('부모가 배열에 push하면 rules가 다시 돌아 validate()가 false를 반환한다', async () => {
+            // given
+            const { wrapper, model } = mountWithParentArray();
+            await settle();
+
+            // when
+            model.value.push(createFile('a.png'), createFile('b.png'));
+            await settle();
+
+            // then
+            expect(await wrapper.vm.validate()).toBe(false);
+        });
+
+        it('부모가 배열에 push하면 change를 emit한다', async () => {
+            // given
+            const { model, recorder } = mountWithParentArray();
+            await settle();
+            recorder.take();
+
+            // when
+            model.value.push(createFile('a.png'));
+            await settle();
+
+            // then
+            expect(takeWithFileNames(recorder).filter(([name]) => name === 'change')).toEqual([['change', ['a.png']]]);
+        });
+    });
+
+    describe('값 정규화', () => {
+        it('부모가 배열에 파일을 추가해 정규화 결과가 그대로여도 부모의 값을 맞춘다', async () => {
+            // given
+            const file = createFile('a.png');
+            const model = ref<File[]>([file]);
+            const onChange = vi.fn();
+            mount(
+                defineComponent({
+                    setup: () => () =>
+                        h(VsFileInput, {
+                            modelValue: model.value,
+                            'onUpdate:modelValue': (value: File[]) => (model.value = value),
+                            onChange,
+                        }),
+                }),
+            );
+            await settle();
+
+            // when
+            model.value.push(createFile('b.png'));
+            await settle();
+
+            // then
+            expect(model.value.map(({ name }) => name)).toEqual(['a.png']);
+            expect(onChange).not.toHaveBeenCalled();
+        });
+
+        it('multiple이 아니면 외부 값도 첫 파일만 남긴다', async () => {
+            // given, when
+            const wrapper = mount(VsFileInput, { props: { modelValue: [createFile('a.png'), createFile('b.png')] } });
+            await flushPromises();
+
+            // then
+            expect(wrapper.vm.inputValue.map((file: File) => file.name)).toEqual(['a.png']);
+            expect(wrapper.emitted('update:modelValue')).toHaveLength(1);
+        });
+
+        it('directory이면 모든 파일을 유지한다', () => {
+            // given, when
+            const wrapper = mount(VsFileInput, {
+                props: { directory: true, modelValue: [createFile('a.png'), createFile('b.png')] },
+            });
+
+            // then
+            expect(wrapper.vm.inputValue).toHaveLength(2);
+        });
+    });
+
     describe('chip 파일 제거', () => {
         it('chip의 close 버튼을 클릭하면 해당 파일이 제거된다', async () => {
             // given
@@ -236,7 +339,7 @@ describe('vs-file-input', () => {
         });
     });
 
-    describe('focus', () => {
+    describe('focus()', () => {
         it('disabled 상태에서 focus를 호출해도 포커스되지 않는다', () => {
             // given
             const wrapper = mount(VsFileInput, {
@@ -254,76 +357,11 @@ describe('vs-file-input', () => {
         });
     });
 
-    describe('정규화', () => {
-        it('부모가 배열에 파일을 추가해 정규화 결과가 그대로여도 부모의 값을 맞춘다', async () => {
-            // given
-            const file = createFile('a.png');
-            const model = ref<File[]>([file]);
-            const onChange = vi.fn();
-            mount(
-                defineComponent({
-                    setup: () => () =>
-                        h(VsFileInput, {
-                            modelValue: model.value,
-                            'onUpdate:modelValue': (value: File[]) => (model.value = value),
-                            onChange,
-                        }),
-                }),
-            );
-            await settle();
-
-            // when
-            model.value.push(createFile('b.png'));
-            await settle();
-
-            // then
-            expect(model.value.map(({ name }) => name)).toEqual(['a.png']);
-            expect(onChange).not.toHaveBeenCalled();
-        });
-
-        it('multiple이 아니면 외부 값도 첫 파일만 남긴다', async () => {
-            // given, when
-            const wrapper = mount(VsFileInput, { props: { modelValue: [createFile('a.png'), createFile('b.png')] } });
-            await flushPromises();
-
-            // then
-            expect(wrapper.vm.inputValue.map((file: File) => file.name)).toEqual(['a.png']);
-            expect(wrapper.emitted('update:modelValue')).toHaveLength(1);
-        });
-
-        it('directory이면 모든 파일을 유지한다', () => {
-            // given, when
-            const wrapper = mount(VsFileInput, {
-                props: { directory: true, modelValue: [createFile('a.png'), createFile('b.png')] },
-            });
-
-            // then
-            expect(wrapper.vm.inputValue).toHaveLength(2);
-        });
-    });
-
-    describe('명세: 이벤트 순서와 횟수', () => {
+    describe('events', () => {
         const maxOne = (v: File[]) => (v.length > 1 ? 'max one' : '');
 
         function mountRecorded(modelValue: unknown) {
-            // mount 중에 emit되는 시점에는 wrapper가 아직 없어서 한 tick 미룬다
-            const recorder = createEventRecorder((value) =>
-                nextTick(() => wrapper.setProps({ modelValue: value as File[] })),
-            );
-            const wrapper = mount(VsFileInput, {
-                props: { modelValue: modelValue as File[], multiple: true, rules: [maxOne], ...recorder.listeners },
-            });
-            return { wrapper, recorder };
-        }
-
-        // File은 own key가 없어 toEqual이 서로 다른 파일도 같다고 판정하므로 이름으로 바꿔 비교한다
-        function takeWithFileNames(recorder: ReturnType<typeof createEventRecorder>) {
-            return recorder
-                .take()
-                .map(([name, ...args]) => [
-                    name,
-                    ...args.map((arg) => (Array.isArray(arg) ? arg.map((file: File) => file.name) : arg)),
-                ]);
+            return mountWithRecorder(VsFileInput, { modelValue, multiple: true, rules: [maxOne] });
         }
 
         it('정규화가 필요 없는 초기값으로 mount하면 update:valid만 emit한다', async () => {
@@ -384,27 +422,22 @@ describe('vs-file-input', () => {
 
         it('외부에서 null modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
-            const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-            const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+            vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+            vi.spyOn(console, 'error').mockImplementation(() => undefined);
             const { wrapper, recorder } = mountRecorded([createFile('a.png')]);
             await settle();
             recorder.take();
 
-            try {
-                // when
-                await wrapper.setProps({ modelValue: null as unknown as File[] });
-                await settle();
+            // when
+            await wrapper.setProps({ modelValue: null as unknown as File[] });
+            await settle();
 
-                // then
-                expect(takeWithFileNames(recorder)).toEqual([
-                    ['update:modelValue', []],
-                    ['update:changed', true],
-                    ['change', []],
-                ]);
-            } finally {
-                warn.mockRestore();
-                error.mockRestore();
-            }
+            // then
+            expect(takeWithFileNames(recorder)).toEqual([
+                ['update:modelValue', []],
+                ['update:changed', true],
+                ['change', []],
+            ]);
         });
 
         it('clear()는 clear를 먼저 emit한 뒤 값 변경 이벤트를 emit한다', async () => {
@@ -503,96 +536,15 @@ describe('vs-file-input', () => {
             expect(result).toBe(false);
             expect(takeWithFileNames(recorder)).toEqual([]);
         });
-
-        describe('v-model 배열 in-place 변경', () => {
-            function mountWithParent() {
-                const files = ref<File[]>([]);
-                const recorder = createEventRecorder((value) => {
-                    files.value = value as File[];
-                });
-                const wrapper = mount(
-                    defineComponent({
-                        setup: () => () =>
-                            h(VsFileInput, {
-                                modelValue: files.value,
-                                multiple: true,
-                                rules: [maxOne],
-                                ...recorder.listeners,
-                            }),
-                    }),
-                );
-                return { wrapper, files, recorder };
-            }
-
-            it('부모가 push하면 화면에 추가된 파일이 보인다', async () => {
-                // given
-                const { wrapper, files } = mountWithParent();
-                await settle();
-
-                // when
-                files.value.push(createFile('a.png'), createFile('b.png'));
-                await settle();
-
-                // then
-                expect(wrapper.findAll('.vs-chip').map((chip) => chip.text())).toEqual([
-                    expect.stringContaining('a.png'),
-                    expect.stringContaining('b.png'),
-                ]);
-            });
-
-            it('부모가 push하면 rules가 다시 돌아 validate()가 false를 반환한다', async () => {
-                // given
-                const { wrapper, files } = mountWithParent();
-                await settle();
-
-                // when
-                files.value.push(createFile('a.png'), createFile('b.png'));
-                await settle();
-
-                // then
-                expect(await wrapper.findComponent(VsFileInput).vm.validate()).toBe(false);
-            });
-
-            it('부모가 push하면 change를 emit한다', async () => {
-                // given
-                const { files, recorder } = mountWithParent();
-                await settle();
-                recorder.take();
-
-                // when
-                files.value.push(createFile('a.png'));
-                await settle();
-
-                // then
-                expect(takeWithFileNames(recorder).filter(([name]) => name === 'change')).toEqual([
-                    ['change', ['a.png']],
-                ]);
-            });
-        });
     });
 
-    describe('명세: FormData', () => {
-        let form: HTMLFormElement;
-
-        beforeEach(() => {
-            form = document.createElement('form');
-            document.body.appendChild(form);
-        });
-
-        afterEach(() => {
-            form.remove();
-        });
+    describe('FormData', () => {
+        const form = useTestForm();
 
         // jsdom은 DataTransfer가 없고 input.files 대입도 막아서, FormData 대신 input.files에 넣는 값을 확인한다
         it('선택과 삭제가 change 이벤트 전에 native input.files에 반영된다', async () => {
             // given
-            vi.stubGlobal(
-                'DataTransfer',
-                class {
-                    files: File[] = [];
-                    items = { add: (file: File) => this.files.push(file) };
-                },
-            );
+            vi.stubGlobal('DataTransfer', FakeDataTransfer);
             const namesOnChange: string[][] = [];
             const wrapper = mount(VsFileInput, {
                 props: {
@@ -605,26 +557,22 @@ describe('vs-file-input', () => {
             Object.defineProperty(input, 'files', { value: [], writable: true });
             const getNativeFileNames = () => Array.from(input.files!).map((file) => file.name);
 
-            try {
-                // when
-                wrapper.vm.handleFileChange({
-                    target: { files: [createFile('a.png'), createFile('b.png')] },
-                } as unknown as Event);
-                await settle();
+            // when
+            wrapper.vm.handleFileChange({
+                target: { files: [createFile('a.png'), createFile('b.png')] },
+            } as unknown as Event);
+            await settle();
 
-                // then
-                expect(getNativeFileNames()).toEqual(['a.png', 'b.png']);
+            // then
+            expect(getNativeFileNames()).toEqual(['a.png', 'b.png']);
 
-                // when
-                await wrapper.find('.vs-chip-close-button').trigger('click');
-                await settle();
+            // when
+            await wrapper.find('.vs-chip-close-button').trigger('click');
+            await settle();
 
-                // then
-                expect(getNativeFileNames()).toEqual(['b.png']);
-                expect(namesOnChange).toEqual([['a.png', 'b.png'], ['b.png']]);
-            } finally {
-                vi.unstubAllGlobals();
-            }
+            // then
+            expect(getNativeFileNames()).toEqual(['b.png']);
+            expect(namesOnChange).toEqual([['a.png', 'b.png'], ['b.png']]);
         });
 
         it('disabled이면 FormData에서 빠진다', () => {

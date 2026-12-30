@@ -5,7 +5,7 @@ import { useResponsive } from './../composables/responsive-composable';
 
 describe('useResponsive', () => {
     describe('responsiveClasses', () => {
-        it('width와 grid가 undefined이면 빈 배열을 반환해야 한다', () => {
+        it('width와 grid가 undefined이면 빈 배열을 반환한다', () => {
             // given
             const width: Ref<Breakpoints | undefined> = ref(undefined);
             const grid: Ref<Breakpoints | undefined> = ref(undefined);
@@ -17,7 +17,7 @@ describe('useResponsive', () => {
             expect(responsiveClasses.value).toEqual([]);
         });
 
-        it('width가 객체일 때 각 breakpoint에 대한 클래스를 생성해야 한다', () => {
+        it('width가 객체일 때 각 breakpoint에 대한 클래스를 생성한다', () => {
             // given
             const width: Ref<Breakpoints> = ref({
                 sm: '100px',
@@ -34,7 +34,7 @@ describe('useResponsive', () => {
             expect(responsiveClasses.value).toEqual(['vs-width-sm', 'vs-width-md', 'vs-width-lg', 'vs-width-xl']);
         });
 
-        it('grid가 객체일 때 각 breakpoint에 대한 클래스를 생성해야 한다', () => {
+        it('grid가 객체일 때 각 breakpoint에 대한 클래스를 생성한다', () => {
             // given
             const width: Ref<Breakpoints | undefined> = ref(undefined);
             const grid: Ref<Breakpoints> = ref({
@@ -51,7 +51,7 @@ describe('useResponsive', () => {
             expect(responsiveClasses.value).toEqual(['vs-grid-sm', 'vs-grid-md', 'vs-grid-lg', 'vs-grid-xl']);
         });
 
-        it('width와 grid가 모두 객체일 때 모든 클래스를 생성해야 한다', () => {
+        it('width와 grid가 모두 객체일 때 모든 클래스를 생성한다', () => {
             // given
             const width: Ref<Breakpoints> = ref({
                 sm: '100px',
@@ -69,7 +69,7 @@ describe('useResponsive', () => {
             expect(responsiveClasses.value).toEqual(['vs-width-sm', 'vs-width-lg', 'vs-grid-md', 'vs-grid-xl']);
         });
 
-        it('빈 값(undefined, null, "")은 클래스를 생성하지 않아야 한다', () => {
+        it('빈 값(undefined, null, "")은 클래스를 생성하지 않는다', () => {
             // given
             const width: Ref<Breakpoints> = ref({
                 sm: undefined,
@@ -91,7 +91,7 @@ describe('useResponsive', () => {
             expect(responsiveClasses.value).toEqual(['vs-width-xl', 'vs-grid-sm']);
         });
 
-        it('숫자 0은 유효한 값으로 처리해야 한다', () => {
+        it('숫자 0은 유효한 값으로 처리한다', () => {
             // given
             const width: Ref<Breakpoints> = ref({
                 sm: 0,
@@ -111,7 +111,7 @@ describe('useResponsive', () => {
     });
 
     describe('responsiveStyles', () => {
-        it('width와 grid가 undefined이면 빈 객체를 반환해야 한다', () => {
+        it('width와 grid가 undefined이면 빈 객체를 반환한다', () => {
             // given
             const width: Ref<Breakpoints | undefined> = ref(undefined);
             const grid: Ref<Breakpoints | undefined> = ref(undefined);
@@ -123,7 +123,7 @@ describe('useResponsive', () => {
             expect(responsiveStyles.value).toEqual({});
         });
 
-        it('width가 객체일 때 각 breakpoint에 대한 CSS 변수를 생성해야 한다', () => {
+        it('width가 객체일 때 각 breakpoint에 대한 CSS 변수를 생성한다', () => {
             // given
             const width: Ref<Breakpoints> = ref({
                 xs: '50px',
@@ -147,7 +147,7 @@ describe('useResponsive', () => {
             });
         });
 
-        it('width가 단일 값일 때 width와 min-width 스타일을 생성해야 한다', () => {
+        it('width가 단일 값일 때 width와 min-width 스타일을 생성한다', () => {
             // given
             const width = ref('150px');
             const grid: Ref<Breakpoints | undefined> = ref(undefined);
@@ -162,7 +162,7 @@ describe('useResponsive', () => {
             });
         });
 
-        it('width가 숫자일 때 px 단위를 추가하고 min-width도 함께 생성해야 한다', () => {
+        it('width가 숫자일 때 px 단위를 추가하고 min-width도 함께 생성한다', () => {
             // given
             const width = ref(250);
             const grid: Ref<Breakpoints | undefined> = ref(undefined);
@@ -177,7 +177,7 @@ describe('useResponsive', () => {
             });
         });
 
-        it('grid가 객체일 때 각 breakpoint에 대한 CSS 변수를 생성해야 한다', () => {
+        it('grid가 객체일 때 각 breakpoint에 대한 CSS 변수를 생성한다', () => {
             // given
             const width: Ref<Breakpoints | undefined> = ref(undefined);
             const grid: Ref<Breakpoints> = ref({
@@ -201,7 +201,7 @@ describe('useResponsive', () => {
             });
         });
 
-        it('grid가 단일 값일 때 xs breakpoint에 대한 CSS 변수를 생성해야 한다', () => {
+        it('grid가 단일 값일 때 xs breakpoint에 대한 CSS 변수를 생성한다', () => {
             // given
             const width: Ref<Breakpoints | undefined> = ref(undefined);
             const grid = ref('3');
@@ -215,7 +215,7 @@ describe('useResponsive', () => {
             });
         });
 
-        it('width와 grid가 모두 설정되었을 때 모든 스타일을 병합해야 한다', () => {
+        it('width와 grid가 모두 설정되었을 때 모든 스타일을 병합한다', () => {
             // given
             const width: Ref<Breakpoints> = ref({
                 sm: 100,
@@ -238,7 +238,7 @@ describe('useResponsive', () => {
             });
         });
 
-        it('빈 값(undefined, null, "")은 CSS 변수를 생성하지 않아야 한다', () => {
+        it('빈 값(undefined, null, "")은 CSS 변수를 생성하지 않는다', () => {
             // given
             const width: Ref<Breakpoints> = ref({
                 sm: undefined,
@@ -265,7 +265,7 @@ describe('useResponsive', () => {
             });
         });
 
-        it('숫자 0은 유효한 값으로 처리해야 한다', () => {
+        it('숫자 0은 유효한 값으로 처리한다', () => {
             // given
             const width: Ref<Breakpoints> = ref({
                 sm: 0,
@@ -290,7 +290,7 @@ describe('useResponsive', () => {
     });
 
     describe('통합 테스트', () => {
-        it('복잡한 시나리오에서 올바르게 작동해야 한다', () => {
+        it('복잡한 시나리오에서 올바르게 작동한다', () => {
             // given
             const width: Ref<Breakpoints> = ref({
                 sm: 100,

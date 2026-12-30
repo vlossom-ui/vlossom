@@ -1,9 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { domUtil } from './../dom-util';
 
-describe('dom-util', () => {
+describe('domUtil', () => {
     afterEach(() => {
-        vi.restoreAllMocks();
         document.body.innerHTML = '';
     });
 

@@ -13,7 +13,7 @@ class User {
     }
 }
 
-describe('useInputOption', () => {
+describe('useOptionLabelValue', () => {
     describe('class instance 옵션', () => {
         it('optionLabel, optionValue로 속성과 getter 값을 읽는다', () => {
             // given
@@ -142,7 +142,6 @@ describe('useInputOption', () => {
                 // then
                 expect(label).toBe(expected);
                 expect(errorSpy).not.toHaveBeenCalled();
-                errorSpy.mockRestore();
             });
 
             it('라벨 속성이 없으면 에러를 기록하고 객체를 JSON 문자열로 반환한다', () => {
@@ -156,7 +155,6 @@ describe('useInputOption', () => {
                 // then
                 expect(label).toBe('{"value":"zero"}');
                 expect(errorSpy).toHaveBeenCalledTimes(1);
-                errorSpy.mockRestore();
             });
         });
     });

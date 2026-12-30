@@ -4,7 +4,7 @@ import VsMessage from './../VsMessage.vue';
 
 describe('VsMessage', () => {
     describe('state color', () => {
-        it('state가 idle이면 기본 color scheme을 사용하고 state 클래스가 없어야 한다', () => {
+        it('state가 idle이면 기본 color scheme을 사용하고 state 클래스가 없다', () => {
             // given, when
             const wrapper = mount(VsMessage, { props: { state: 'idle' } });
 
@@ -14,7 +14,7 @@ describe('VsMessage', () => {
         });
 
         it.each(['info', 'success', 'warning', 'error'] as const)(
-            '%s state일 때 state color 클래스가 적용되어야 한다',
+            '%s state일 때 state color 클래스가 적용된다',
             (state) => {
                 // given, when
                 const wrapper = mount(VsMessage, { props: { state } });
@@ -26,7 +26,7 @@ describe('VsMessage', () => {
     });
 
     describe('icon', () => {
-        it('각 state별로 다른 아이콘이 반환되어야 한다', () => {
+        it('각 state별로 다른 아이콘이 반환된다', () => {
             // given
             const states = ['idle', 'info', 'success', 'warning', 'error'] as const;
             const wrappers = states.map((state) => mount(VsMessage, { props: { state } }));
@@ -41,7 +41,7 @@ describe('VsMessage', () => {
     });
 
     describe('role', () => {
-        it('error state일 때 role="alert"이 설정되어야 한다', () => {
+        it('error state일 때 role="alert"이 설정된다', () => {
             // given, when
             const wrapper = mount(VsMessage, { props: { state: 'error' } });
 
@@ -49,7 +49,7 @@ describe('VsMessage', () => {
             expect(wrapper.attributes('role')).toBe('alert');
         });
 
-        it('warning state일 때 role="alert"이 설정되어야 한다', () => {
+        it('warning state일 때 role="alert"이 설정된다', () => {
             // given, when
             const wrapper = mount(VsMessage, { props: { state: 'warning' } });
 
@@ -57,7 +57,7 @@ describe('VsMessage', () => {
             expect(wrapper.attributes('role')).toBe('alert');
         });
 
-        it('info, success, idle state일 때 role="status"가 설정되어야 한다', () => {
+        it('info, success, idle state일 때 role="status"가 설정된다', () => {
             // given, when
             const wrappers = (['info', 'success', 'idle'] as const).map((state) =>
                 mount(VsMessage, { props: { state } }),
@@ -69,7 +69,7 @@ describe('VsMessage', () => {
             });
         });
 
-        it('아이콘은 장식용이므로 aria-hidden 처리되어야 한다', () => {
+        it('아이콘은 장식용이므로 aria-hidden 처리된다', () => {
             // given, when
             const wrapper = mount(VsMessage, { props: { state: 'info' } });
 

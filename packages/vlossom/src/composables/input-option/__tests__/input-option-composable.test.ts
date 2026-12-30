@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref, nextTick } from 'vue';
 import { useInputOption } from './../input-option-composable';
 
@@ -79,7 +79,6 @@ describe('useInputOption', () => {
                 // computed를 평가
                 void computedOptionKeys.value;
                 expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Duplicate option value'));
-                warnSpy.mockRestore();
             });
 
             it('중복이 없으면 경고를 출력하지 않는다', () => {
@@ -88,7 +87,6 @@ describe('useInputOption', () => {
                 const { computedOptionKeys } = useInputOption(options, ref(''), ref(''));
                 void computedOptionKeys.value;
                 expect(warnSpy).not.toHaveBeenCalled();
-                warnSpy.mockRestore();
             });
         });
     });
@@ -121,10 +119,6 @@ describe('useInputOption', () => {
 
         beforeEach(() => {
             warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-        });
-
-        afterEach(() => {
-            vi.restoreAllMocks();
         });
 
         function setup(options: any[], multiple = false, emptyValue?: any) {

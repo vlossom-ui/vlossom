@@ -410,7 +410,7 @@ describe('useValueMatcher', () => {
         });
     });
 
-    describe('reactive updates', () => {
+    describe('반응성', () => {
         it('trueValue가 변경되면 isMatched가 업데이트된다', () => {
             // given
             const multiple = ref(false);

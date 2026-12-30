@@ -4,13 +4,13 @@ import VsThemeButton from './../VsThemeButton.vue';
 import { createVlossom } from '@/framework';
 import { nextTick } from 'vue';
 
-describe('vs-theme-button', () => {
+describe('VsThemeButton', () => {
     beforeEach(() => {
         createVlossom({ components: {}, theme: 'light' });
     });
 
     describe('테마 모드 전환 상태', () => {
-        it('lightMode로 동작할 때 vs-theme-button의 light mode 아이콘이 활성화 되어야 한다', () => {
+        it('lightMode로 동작할 때 vs-theme-button의 light mode 아이콘이 활성화 된다', () => {
             // given
             const wrapper = mount(VsThemeButton);
 
@@ -19,7 +19,7 @@ describe('vs-theme-button', () => {
             expect(wrapper.find('.vs-theme-icon.vs-theme-light').classes()).toContain('vs-on');
         });
 
-        it('darkMode로 동작할 때 vs-theme-button의 dark mode 아이콘이 활성화 되어야 한다', async () => {
+        it('darkMode로 동작할 때 vs-theme-button의 dark mode 아이콘이 활성화 된다', async () => {
             // given & when
             const wrapper = mount(VsThemeButton);
             wrapper.vm.changeTheme(true);
@@ -32,7 +32,7 @@ describe('vs-theme-button', () => {
     });
 
     describe('버튼 prop 전달', () => {
-        it('size prop이 하위 버튼의 size 클래스로 전달되어야 한다', () => {
+        it('size prop이 하위 버튼의 size 클래스로 전달된다', () => {
             // given & when
             const wrapper = mount(VsThemeButton, { props: { size: 'lg' } });
 
@@ -40,7 +40,7 @@ describe('vs-theme-button', () => {
             expect(wrapper.find('.vs-theme-button').classes()).toContain('vs-lg');
         });
 
-        it('ghost prop이 하위 버튼의 ghost 클래스로 전달되어야 한다', () => {
+        it('ghost prop이 하위 버튼의 ghost 클래스로 전달된다', () => {
             // given & when
             const wrapper = mount(VsThemeButton, { props: { ghost: true } });
 
@@ -48,7 +48,7 @@ describe('vs-theme-button', () => {
             expect(wrapper.find('.vs-theme-button').classes()).toContain('vs-ghost');
         });
 
-        it('outline prop이 하위 버튼의 outline 클래스로 전달되어야 한다', () => {
+        it('outline prop이 하위 버튼의 outline 클래스로 전달된다', () => {
             // given & when
             const wrapper = mount(VsThemeButton, { props: { outline: true } });
 

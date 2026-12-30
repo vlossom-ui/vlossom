@@ -3,7 +3,7 @@ import { defineComponent } from 'vue';
 import { mount } from '@vue/test-utils';
 import VsTooltip from './../VsTooltip.vue';
 
-describe('vs-tooltip', () => {
+describe('VsTooltip', () => {
     beforeEach(() => {
         document.body.innerHTML = '';
         vi.useFakeTimers();

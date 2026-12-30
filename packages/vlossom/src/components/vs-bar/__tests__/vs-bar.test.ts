@@ -4,7 +4,7 @@ import VsBar from './../VsBar.vue';
 
 describe('VsBar', () => {
     describe('props', () => {
-        it('primary prop이 true이면 vs-primary 클래스가 적용되어야 한다', () => {
+        it('primary prop이 true이면 vs-primary 클래스가 적용된다', () => {
             // given, when
             const wrapper = mount(VsBar, {
                 props: {

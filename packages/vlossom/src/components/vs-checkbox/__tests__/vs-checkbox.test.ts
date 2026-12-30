@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { defineComponent, h, nextTick, ref } from 'vue';
-import { createEventRecorder, getFormEntries, settle } from '@/test/input-event-recorder';
+import { getFormEntries, mountWithArrayModel, mountWithRecorder, settle, useTestForm } from '@/test/input-test-util';
 import VsCheckbox from './../VsCheckbox.vue';
 
-describe('vs-checkbox', () => {
+describe('VsCheckbox', () => {
     describe('v-model', () => {
         it('modelValue의 초깃값을 설정할 수 있다', async () => {
             // given
@@ -94,82 +94,11 @@ describe('vs-checkbox', () => {
         });
     });
 
-    describe('true / false value', () => {
-        it('trueValue, falseValue를 설정할 수 있다', async () => {
-            // given
-            const wrapper = mount(VsCheckbox, {
-                props: {
-                    modelValue: 'A',
-                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
-                    trueValue: 'A',
-                    falseValue: 'B',
-                },
-            });
+    describe('v-model (multiple)', () => {
+        function mountWithParentArray() {
+            return mountWithArrayModel<string>(VsCheckbox, { multiple: true, trueValue: 'A', required: true });
+        }
 
-            // then
-            expect(wrapper.find('input').element.checked).toBe(true);
-            expect(wrapper.vm.isChecked).toBe(true);
-        });
-
-        it('checkbox를 true로 업데이트하면 modelValue를 trueValue 값으로 업데이트 한다', async () => {
-            // given
-            const wrapper = mount(VsCheckbox, {
-                props: {
-                    modelValue: 'B',
-                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
-                    trueValue: 'A',
-                    falseValue: 'B',
-                },
-            });
-
-            // when
-            await wrapper.find('input').trigger('click');
-
-            // then
-            const updateModelValueEvent = wrapper.emitted('update:modelValue');
-            expect(updateModelValueEvent).toHaveLength(1);
-            expect(updateModelValueEvent?.[0][0]).toEqual('A');
-        });
-
-        it('checkbox를 false로 업데이트하면 modelValue를 falseValue 값으로 업데이트 한다', async () => {
-            // given
-            const wrapper = mount(VsCheckbox, {
-                props: {
-                    modelValue: 'A',
-                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
-                    trueValue: 'A',
-                    falseValue: 'B',
-                },
-            });
-
-            // when
-            await wrapper.find('input').trigger('click');
-
-            // then
-            const updateModelValueEvent = wrapper.emitted('update:modelValue');
-            expect(updateModelValueEvent).toHaveLength(1);
-            expect(updateModelValueEvent?.[0][0]).toEqual('B');
-            expect(wrapper.find('input').element.checked).toBe(false);
-        });
-
-        it('object 타입 trueValue, falseValue를 설정할 수 있다', () => {
-            // given
-            const wrapper = mount(VsCheckbox, {
-                props: {
-                    modelValue: { id: 'A' },
-                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
-                    trueValue: { id: 'A' },
-                    falseValue: { id: 'B' },
-                },
-            });
-
-            // then
-            expect(wrapper.find('input').element.checked).toBe(true);
-            expect(wrapper.vm.isChecked).toBe(true);
-        });
-    });
-
-    describe('v-model (multiple true)', () => {
         it('modelValue 원소 중 하나라도 trueValue와 일치하면 checkbox 값은 true이다', () => {
             // given
             const wrapper = mount(VsCheckbox, {
@@ -319,6 +248,112 @@ describe('vs-checkbox', () => {
             expect(wrapper.find('input').element.checked).toBe(true);
             expect(wrapper.vm.isChecked).toBe(true);
         });
+
+        it('부모가 배열에 push하면 화면이 체크된다', async () => {
+            // given
+            const { wrapper, model } = mountWithParentArray();
+            await settle();
+
+            // when
+            model.value.push('A');
+            await settle();
+
+            // then
+            expect((wrapper.find('input').element as HTMLInputElement).checked).toBe(true);
+        });
+
+        it('부모가 배열에 push하면 rules가 다시 돌고 change를 emit한다', async () => {
+            // given
+            const { model, recorder } = mountWithParentArray();
+            await settle();
+            recorder.take();
+
+            // when
+            model.value.push('A');
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:valid', true],
+                ['update:changed', true],
+                ['change', ['A']],
+            ]);
+        });
+    });
+
+    describe('trueValue / falseValue', () => {
+        it('trueValue, falseValue를 설정할 수 있다', async () => {
+            // given
+            const wrapper = mount(VsCheckbox, {
+                props: {
+                    modelValue: 'A',
+                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
+                    trueValue: 'A',
+                    falseValue: 'B',
+                },
+            });
+
+            // then
+            expect(wrapper.find('input').element.checked).toBe(true);
+            expect(wrapper.vm.isChecked).toBe(true);
+        });
+
+        it('checkbox를 true로 업데이트하면 modelValue를 trueValue 값으로 업데이트한다', async () => {
+            // given
+            const wrapper = mount(VsCheckbox, {
+                props: {
+                    modelValue: 'B',
+                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
+                    trueValue: 'A',
+                    falseValue: 'B',
+                },
+            });
+
+            // when
+            await wrapper.find('input').trigger('click');
+
+            // then
+            const updateModelValueEvent = wrapper.emitted('update:modelValue');
+            expect(updateModelValueEvent).toHaveLength(1);
+            expect(updateModelValueEvent?.[0][0]).toEqual('A');
+        });
+
+        it('checkbox를 false로 업데이트하면 modelValue를 falseValue 값으로 업데이트한다', async () => {
+            // given
+            const wrapper = mount(VsCheckbox, {
+                props: {
+                    modelValue: 'A',
+                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
+                    trueValue: 'A',
+                    falseValue: 'B',
+                },
+            });
+
+            // when
+            await wrapper.find('input').trigger('click');
+
+            // then
+            const updateModelValueEvent = wrapper.emitted('update:modelValue');
+            expect(updateModelValueEvent).toHaveLength(1);
+            expect(updateModelValueEvent?.[0][0]).toEqual('B');
+            expect(wrapper.find('input').element.checked).toBe(false);
+        });
+
+        it('object 타입 trueValue, falseValue를 설정할 수 있다', () => {
+            // given
+            const wrapper = mount(VsCheckbox, {
+                props: {
+                    modelValue: { id: 'A' },
+                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
+                    trueValue: { id: 'A' },
+                    falseValue: { id: 'B' },
+                },
+            });
+
+            // then
+            expect(wrapper.find('input').element.checked).toBe(true);
+            expect(wrapper.vm.isChecked).toBe(true);
+        });
     });
 
     describe('checked', () => {
@@ -391,11 +426,262 @@ describe('vs-checkbox', () => {
         });
     });
 
-    describe('toggle', () => {
-        afterEach(() => {
-            vi.restoreAllMocks();
+    describe('validation', () => {
+        it('required 체크가 가능하다', async () => {
+            // given
+            const wrapper = mount(VsCheckbox, {
+                props: {
+                    modelValue: true,
+                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
+                    required: true,
+                },
+            });
+
+            // when
+            await nextTick();
+            await wrapper.find('input').trigger('click');
+
+            // then
+            expect(wrapper.vm.computedMessages).toHaveLength(1);
+            expect(wrapper.html()).toContain('required');
         });
 
+        it('valid 할 때 validate 함수를 호출하면 true를 반환한다', async () => {
+            // given
+            const wrapper = mount(VsCheckbox, {
+                props: {
+                    modelValue: true,
+                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
+                    required: true,
+                },
+            });
+
+            // then
+            expect(await wrapper.vm.validate()).toBe(true);
+        });
+
+        it('invalid 할 때 validate 함수를 호출하면 false를 반환한다', async () => {
+            // given
+            const wrapper = mount(VsCheckbox, {
+                props: {
+                    modelValue: false,
+                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
+                    required: true,
+                },
+            });
+
+            // then
+            expect(await wrapper.vm.validate()).toBe(false);
+        });
+    });
+
+    describe('beforeChange', () => {
+        function createDeferredBeforeChange() {
+            const resolvers: Record<string, (ok: boolean) => void> = {};
+            const beforeChange = (_from: unknown, _to: unknown, optionValue: string) =>
+                new Promise<boolean>((resolve) => {
+                    resolvers[optionValue] = resolve;
+                });
+            return { resolvers, beforeChange };
+        }
+
+        function mountSharedArray(beforeChange: (from: unknown, to: unknown, optionValue: string) => Promise<boolean>) {
+            const Parent = defineComponent({
+                setup() {
+                    const selected = ref<string[]>([]);
+                    return { selected };
+                },
+                render() {
+                    return ['A', 'B'].map((value) =>
+                        h(VsCheckbox, {
+                            multiple: true,
+                            trueValue: value,
+                            beforeChange,
+                            modelValue: this.selected,
+                            'onUpdate:modelValue': (next: string[]) => {
+                                this.selected = next;
+                            },
+                        }),
+                    );
+                },
+            });
+            return mount(Parent);
+        }
+
+        it('beforeChange 함수에 from, to, optionValue 인자가 전달된다', async () => {
+            // given
+            const beforeChange = vi.fn().mockResolvedValue(true);
+            const wrapper = mount(VsCheckbox, {
+                props: {
+                    trueValue: 'A',
+                    falseValue: 'B',
+                    beforeChange,
+                },
+            });
+
+            // when
+            await wrapper.find('input').trigger('click');
+
+            // then
+            expect(beforeChange).toHaveBeenCalledWith('B', 'A', 'A');
+        });
+
+        it('beforeChange 함수가 Promise<true>를 리턴하면 값이 업데이트된다', async () => {
+            // given
+            const wrapper = mount(VsCheckbox, {
+                props: {
+                    modelValue: false,
+                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
+                    beforeChange: () => Promise.resolve(true),
+                },
+            });
+
+            // when
+            await wrapper.find('input').trigger('click');
+
+            // then
+            const updateModelValueEvent = wrapper.emitted('update:modelValue');
+            expect(updateModelValueEvent).toHaveLength(1);
+            expect(updateModelValueEvent?.[0][0]).toEqual(true);
+        });
+
+        it('beforeChange 함수가 Promise<false>를 리턴하면 값이 업데이트되지 않는다', async () => {
+            // given
+            const wrapper = mount(VsCheckbox, {
+                props: {
+                    modelValue: false,
+                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
+                    beforeChange: () => Promise.resolve(false),
+                },
+            });
+
+            // when
+            await wrapper.find('input').trigger('click');
+
+            // then
+            const updateModelValueEvent = wrapper.emitted('update:modelValue');
+            expect(updateModelValueEvent).toBeUndefined();
+        });
+
+        it('클릭으로 값이 바뀌면 브라우저가 checked를 되돌린 뒤에도 네이티브 checked가 값과 같다', async () => {
+            // given
+            vi.useFakeTimers({ toFake: ['setTimeout'] });
+            const wrapper = mount(VsCheckbox, { props: { modelValue: false }, attachTo: document.body });
+            const input = wrapper.find('input').element as HTMLInputElement;
+
+            // when
+            input.click();
+            await nextTick();
+            // 실제 브라우저는 마이크로태스크 처리 후 preventDefault된 click의 checked를 되돌린다
+            input.checked = false;
+            vi.runAllTimers();
+
+            // then
+            expect(wrapper.vm.isChecked).toBe(true);
+            expect(input.checked).toBe(true);
+            wrapper.unmount();
+            vi.useRealTimers();
+        });
+
+        it('change 핸들러 안에서 읽은 FormData가 바뀐 값과 같다', async () => {
+            // given
+            const form = document.createElement('form');
+            document.body.appendChild(form);
+            const submitted: FormDataEntryValue[][] = [];
+            const wrapper = mount(VsCheckbox, {
+                props: {
+                    name: 'agree',
+                    trueValue: 'Y',
+                    falseValue: 'N',
+                    beforeChange: () => Promise.resolve(true),
+                    onChange: () => submitted.push(new FormData(form).getAll('agree')),
+                },
+                attachTo: form,
+            });
+            await settle();
+            submitted.length = 0;
+
+            // when
+            await wrapper.find('input').trigger('click');
+            await settle();
+            wrapper.vm.clear();
+
+            // then
+            expect(submitted).toEqual([['Y'], []]);
+            wrapper.unmount();
+            form.remove();
+        });
+
+        it('beforeChange가 boolean을 바로 반환해도 동작한다', async () => {
+            // given
+            const beforeChange = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
+            const wrapper = mount(VsCheckbox, { props: { beforeChange } });
+
+            // when, then
+            await wrapper.find('input').trigger('click');
+            expect(wrapper.vm.isChecked).toBe(false);
+
+            await wrapper.find('input').trigger('click');
+            expect(wrapper.vm.isChecked).toBe(true);
+        });
+
+        it('beforeChange를 기다리는 동안 다시 클릭해도 승인된 값이 뒤집히지 않는다', async () => {
+            // given
+            const resolvers: ((ok: boolean) => void)[] = [];
+            const beforeChange = () => new Promise<boolean>((resolve) => resolvers.push(resolve));
+            const wrapper = mount(VsCheckbox, { props: { beforeChange } });
+
+            // when
+            await wrapper.find('input').trigger('click');
+            await wrapper.find('input').trigger('click');
+            resolvers.forEach((resolve) => resolve(true));
+            await settle();
+
+            // then
+            expect(wrapper.vm.isChecked).toBe(true);
+            expect(wrapper.emitted('update:modelValue')).toEqual([[true]]);
+        });
+
+        it('같은 배열을 공유하는 독립 checkbox에서 A, B 순으로 확정되면 둘 다 남는다', async () => {
+            // given
+            const { resolvers, beforeChange } = createDeferredBeforeChange();
+            const wrapper = mountSharedArray(beforeChange);
+            const inputs = wrapper.findAll('input');
+
+            // when
+            await inputs[0].trigger('click');
+            await inputs[1].trigger('click');
+            resolvers['A']!(true);
+            await settle();
+            resolvers['B']!(true);
+            await settle();
+
+            // then
+            expect(wrapper.vm.selected).toEqual(['A', 'B']);
+            expect(inputs.map((input) => (input.element as HTMLInputElement).checked)).toEqual([true, true]);
+        });
+
+        it('같은 배열을 공유하는 독립 checkbox에서 B, A 순으로 확정되면 둘 다 남는다', async () => {
+            // given
+            const { resolvers, beforeChange } = createDeferredBeforeChange();
+            const wrapper = mountSharedArray(beforeChange);
+            const inputs = wrapper.findAll('input');
+
+            // when
+            await inputs[0].trigger('click');
+            await inputs[1].trigger('click');
+            resolvers['B']!(true);
+            await settle();
+            resolvers['A']!(true);
+            await settle();
+
+            // then
+            expect(wrapper.vm.selected).toEqual(['B', 'A']);
+            expect(inputs.map((input) => (input.element as HTMLInputElement).checked)).toEqual([true, true]);
+        });
+    });
+
+    describe('toggle()', () => {
         it('toggle 함수를 호출하면 체크 상태가 전환되고 true를 반환한다', async () => {
             // given
             const wrapper = mount(VsCheckbox, {
@@ -526,7 +812,7 @@ describe('vs-checkbox', () => {
         });
     });
 
-    describe('clear', () => {
+    describe('clear()', () => {
         describe('multiple 이 true인 경우', () => {
             it('clear 함수를 호출하면 빈 배열로 업데이트된다', async () => {
                 // given
@@ -573,198 +859,11 @@ describe('vs-checkbox', () => {
         });
     });
 
-    describe('rules', () => {
-        it('required 체크가 가능하다', async () => {
-            // given
-            const wrapper = mount(VsCheckbox, {
-                props: {
-                    modelValue: true,
-                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
-                    required: true,
-                },
-            });
+    describe('events', () => {
+        function mountRecorded(props: Record<string, unknown>) {
+            return mountWithRecorder(VsCheckbox, { required: true, ...props });
+        }
 
-            // when
-            await nextTick();
-            await wrapper.find('input').trigger('click');
-
-            // then
-            expect(wrapper.vm.computedMessages).toHaveLength(1);
-            expect(wrapper.html()).toContain('required');
-        });
-    });
-
-    describe('validate', () => {
-        it('valid 할 때 validate 함수를 호출하면 true를 반환한다', async () => {
-            // given
-            const wrapper = mount(VsCheckbox, {
-                props: {
-                    modelValue: true,
-                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
-                    required: true,
-                },
-            });
-
-            // then
-            expect(await wrapper.vm.validate()).toBe(true);
-        });
-
-        it('invalid 할 때 validate 함수를 호출하면 false를 반환한다', async () => {
-            // given
-            const wrapper = mount(VsCheckbox, {
-                props: {
-                    modelValue: false,
-                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
-                    required: true,
-                },
-            });
-
-            // then
-            expect(await wrapper.vm.validate()).toBe(false);
-        });
-    });
-
-    describe('before change', () => {
-        afterEach(() => {
-            vi.restoreAllMocks();
-        });
-
-        it('beforeChange 함수에 from, to, optionValue 인자가 전달된다', async () => {
-            // given
-            const beforeChange = vi.fn().mockResolvedValue(true);
-            const wrapper = mount(VsCheckbox, {
-                props: {
-                    trueValue: 'A',
-                    falseValue: 'B',
-                    beforeChange,
-                },
-            });
-
-            // when
-            await wrapper.find('input').trigger('click');
-
-            // then
-            expect(beforeChange).toHaveBeenCalledWith('B', 'A', 'A');
-        });
-
-        it('beforeChange 함수가 Promise<true>를 리턴하면 값이 업데이트 된다', async () => {
-            // given
-            const wrapper = mount(VsCheckbox, {
-                props: {
-                    modelValue: false,
-                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
-                    beforeChange: () => Promise.resolve(true),
-                },
-            });
-
-            // when
-            await wrapper.find('input').trigger('click');
-
-            // then
-            const updateModelValueEvent = wrapper.emitted('update:modelValue');
-            expect(updateModelValueEvent).toHaveLength(1);
-            expect(updateModelValueEvent?.[0][0]).toEqual(true);
-        });
-
-        it('beforeChange 함수가 Promise<false>를 리턴하면 값이 업데이트 되지 않는다', async () => {
-            // given
-            const wrapper = mount(VsCheckbox, {
-                props: {
-                    modelValue: false,
-                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
-                    beforeChange: () => Promise.resolve(false),
-                },
-            });
-
-            // when
-            await wrapper.find('input').trigger('click');
-
-            // then
-            const updateModelValueEvent = wrapper.emitted('update:modelValue');
-            expect(updateModelValueEvent).toBeUndefined();
-        });
-
-        it('클릭으로 값이 바뀌면 브라우저가 checked를 되돌린 뒤에도 네이티브 checked가 값과 같다', async () => {
-            // given
-            vi.useFakeTimers({ toFake: ['setTimeout'] });
-            const wrapper = mount(VsCheckbox, { props: { modelValue: false }, attachTo: document.body });
-            const input = wrapper.find('input').element as HTMLInputElement;
-
-            // when
-            input.click();
-            await nextTick();
-            // 실제 브라우저는 마이크로태스크 처리 후 preventDefault된 click의 checked를 되돌린다
-            input.checked = false;
-            vi.runAllTimers();
-
-            // then
-            expect(wrapper.vm.isChecked).toBe(true);
-            expect(input.checked).toBe(true);
-            wrapper.unmount();
-            vi.useRealTimers();
-        });
-
-        it('change 핸들러 안에서 읽은 FormData가 바뀐 값과 같다', async () => {
-            // given
-            const form = document.createElement('form');
-            document.body.appendChild(form);
-            const submitted: FormDataEntryValue[][] = [];
-            const wrapper = mount(VsCheckbox, {
-                props: {
-                    name: 'agree',
-                    trueValue: 'Y',
-                    falseValue: 'N',
-                    beforeChange: () => Promise.resolve(true),
-                    onChange: () => submitted.push(new FormData(form).getAll('agree')),
-                },
-                attachTo: form,
-            });
-            await settle();
-            submitted.length = 0;
-
-            // when
-            await wrapper.find('input').trigger('click');
-            await settle();
-            wrapper.vm.clear();
-
-            // then
-            expect(submitted).toEqual([['Y'], []]);
-            wrapper.unmount();
-            form.remove();
-        });
-
-        it('beforeChange가 boolean을 바로 반환해도 동작한다', async () => {
-            // given
-            const beforeChange = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
-            const wrapper = mount(VsCheckbox, { props: { beforeChange } });
-
-            // when, then
-            await wrapper.find('input').trigger('click');
-            expect(wrapper.vm.isChecked).toBe(false);
-
-            await wrapper.find('input').trigger('click');
-            expect(wrapper.vm.isChecked).toBe(true);
-        });
-
-        it('beforeChange를 기다리는 동안 다시 클릭해도 승인된 값이 뒤집히지 않는다', async () => {
-            // given
-            const resolvers: ((ok: boolean) => void)[] = [];
-            const beforeChange = () => new Promise<boolean>((resolve) => resolvers.push(resolve));
-            const wrapper = mount(VsCheckbox, { props: { beforeChange } });
-
-            // when
-            await wrapper.find('input').trigger('click');
-            await wrapper.find('input').trigger('click');
-            resolvers.forEach((resolve) => resolve(true));
-            await settle();
-
-            // then
-            expect(wrapper.vm.isChecked).toBe(true);
-            expect(wrapper.emitted('update:modelValue')).toEqual([[true]]);
-        });
-    });
-
-    describe('focus / blur', () => {
         it('focus 이벤트를 발생시킬 수 있다', async () => {
             // given
             const wrapper = mount(VsCheckbox);
@@ -786,17 +885,6 @@ describe('vs-checkbox', () => {
             // then
             expect(wrapper.emitted('blur')).toHaveLength(1);
         });
-    });
-
-    describe('명세: 이벤트 순서와 횟수', () => {
-        function mountRecorded(props: Record<string, unknown>) {
-            // mount 중에 emit되는 시점에는 wrapper가 아직 없어서 한 tick 미룬다
-            const recorder = createEventRecorder((value) => nextTick(() => wrapper.setProps({ modelValue: value })));
-            const wrapper = mount(VsCheckbox, {
-                props: { required: true, ...props, ...recorder.listeners },
-            });
-            return { wrapper, recorder };
-        }
 
         it('정규화가 필요 없는 초기값으로 mount하면 update:valid만 emit한다', async () => {
             // given, when
@@ -1032,89 +1120,8 @@ describe('vs-checkbox', () => {
         });
     });
 
-    describe('명세: beforeChange 동시성', () => {
-        function createDeferredBeforeChange() {
-            const resolvers: Record<string, (ok: boolean) => void> = {};
-            const beforeChange = (_from: unknown, _to: unknown, optionValue: string) =>
-                new Promise<boolean>((resolve) => {
-                    resolvers[optionValue] = resolve;
-                });
-            return { resolvers, beforeChange };
-        }
-
-        function mountSharedArray(beforeChange: (from: unknown, to: unknown, optionValue: string) => Promise<boolean>) {
-            const Parent = defineComponent({
-                setup() {
-                    const selected = ref<string[]>([]);
-                    return { selected };
-                },
-                render() {
-                    return ['A', 'B'].map((value) =>
-                        h(VsCheckbox, {
-                            multiple: true,
-                            trueValue: value,
-                            beforeChange,
-                            modelValue: this.selected,
-                            'onUpdate:modelValue': (next: string[]) => {
-                                this.selected = next;
-                            },
-                        }),
-                    );
-                },
-            });
-            return mount(Parent);
-        }
-
-        it('같은 배열을 공유하는 독립 checkbox에서 A, B 순으로 확정되면 둘 다 남는다', async () => {
-            // given
-            const { resolvers, beforeChange } = createDeferredBeforeChange();
-            const wrapper = mountSharedArray(beforeChange);
-            const inputs = wrapper.findAll('input');
-
-            // when
-            await inputs[0].trigger('click');
-            await inputs[1].trigger('click');
-            resolvers['A']!(true);
-            await settle();
-            resolvers['B']!(true);
-            await settle();
-
-            // then
-            expect(wrapper.vm.selected).toEqual(['A', 'B']);
-            expect(inputs.map((input) => (input.element as HTMLInputElement).checked)).toEqual([true, true]);
-        });
-
-        it('같은 배열을 공유하는 독립 checkbox에서 B, A 순으로 확정되면 둘 다 남는다', async () => {
-            // given
-            const { resolvers, beforeChange } = createDeferredBeforeChange();
-            const wrapper = mountSharedArray(beforeChange);
-            const inputs = wrapper.findAll('input');
-
-            // when
-            await inputs[0].trigger('click');
-            await inputs[1].trigger('click');
-            resolvers['B']!(true);
-            await settle();
-            resolvers['A']!(true);
-            await settle();
-
-            // then
-            expect(wrapper.vm.selected).toEqual(['B', 'A']);
-            expect(inputs.map((input) => (input.element as HTMLInputElement).checked)).toEqual([true, true]);
-        });
-    });
-
-    describe('명세: FormData', () => {
-        let form: HTMLFormElement;
-
-        beforeEach(() => {
-            form = document.createElement('form');
-            document.body.appendChild(form);
-        });
-
-        afterEach(() => {
-            form.remove();
-        });
+    describe('FormData', () => {
+        const form = useTestForm();
 
         it('checked이면 trueValue를 문자열로 바꿔 FormData에 넣는다', async () => {
             // given, when
@@ -1186,63 +1193,6 @@ describe('vs-checkbox', () => {
             // then
             expect(getFormEntries(form)).toEqual([]);
             wrapper.unmount();
-        });
-    });
-
-    describe('명세: v-model 배열 in-place 변경', () => {
-        function mountWithParentArray() {
-            const events: unknown[][] = [];
-            const Parent = defineComponent({
-                setup() {
-                    const selected = ref<string[]>([]);
-                    return { selected };
-                },
-                render() {
-                    return h(VsCheckbox, {
-                        multiple: true,
-                        trueValue: 'A',
-                        rules: [(value: string[]) => (value.length > 0 ? '' : 'empty')],
-                        modelValue: this.selected,
-                        'onUpdate:modelValue': (next: string[]) => {
-                            this.selected = next;
-                        },
-                        onChange: (value: string[]) => events.push(['change', [...value]]),
-                        'onUpdate:valid': (valid: boolean) => events.push(['update:valid', valid]),
-                    });
-                },
-            });
-            const wrapper = mount(Parent);
-            return { wrapper, events };
-        }
-
-        it('multiple에서 부모 배열에 push하면 화면이 체크된다', async () => {
-            // given
-            const { wrapper } = mountWithParentArray();
-            await settle();
-
-            // when
-            wrapper.vm.selected.push('A');
-            await settle();
-
-            // then
-            expect((wrapper.find('input').element as HTMLInputElement).checked).toBe(true);
-        });
-
-        it('multiple에서 부모 배열에 push하면 rules가 다시 돌고 change를 emit한다', async () => {
-            // given
-            const { wrapper, events } = mountWithParentArray();
-            await settle();
-            events.splice(0);
-
-            // when
-            wrapper.vm.selected.push('A');
-            await settle();
-
-            // then
-            expect(events).toEqual([
-                ['update:valid', true],
-                ['change', ['A']],
-            ]);
         });
     });
 });

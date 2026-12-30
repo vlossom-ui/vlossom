@@ -4,7 +4,7 @@ import VsInnerScroll from './../VsInnerScroll.vue';
 
 describe('VsInnerScroll', () => {
     describe('props', () => {
-        it('hideScroll이 true일 때 vs-hide-scroll 클래스가 적용되어야 한다', () => {
+        it('hideScroll이 true일 때 vs-hide-scroll 클래스가 적용된다', () => {
             // given, when
             const wrapper = mount(VsInnerScroll, {
                 props: {

@@ -1,69 +1,48 @@
 import { beforeEach, afterEach, vi } from 'vitest';
+import { useOptionsStore } from '@/stores';
 
-import { OptionsStore } from '@/stores';
-import * as stores from '@/stores';
-
+// 옵션 store는 앱 전역 싱글톤이라 이전 테스트의 설정이 남지 않도록 기본값으로 되돌린다
 beforeEach(() => {
-    // Create a mock OptionsStore instance for all tests
-    const mockOptionsStore = new OptionsStore();
-
-    // Mock the useOptionsStore function to return the same mock instance
-    vi.spyOn(stores, 'useOptionsStore').mockReturnValue(mockOptionsStore);
+    const optionsStore = useOptionsStore();
+    optionsStore.setColorScheme({});
+    optionsStore.setStyleSet({});
+    optionsStore.setTheme('light');
+    optionsStore.setRadiusRatio(1);
+    optionsStore.resetMessages();
+    localStorage.clear();
 });
 
 afterEach(() => {
+    vi.restoreAllMocks();
     vi.clearAllMocks();
+    vi.unstubAllGlobals();
 });
 
-vi.stubGlobal('localStorage', {
-    getItem: vi.fn(),
-    setItem: vi.fn(),
-    removeItem: vi.fn(),
-    clear: vi.fn(),
+// 아래는 jsdom이 구현하지 않는 브라우저 API다
+class ObserverStub {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() {
+        return [];
+    }
+}
+
+Object.assign(globalThis, {
+    ResizeObserver: ObserverStub,
+    IntersectionObserver: ObserverStub,
+    matchMedia: (query: string) => ({
+        matches: false,
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+    }),
 });
 
-const matchMediaMock = vi.fn((query) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addListener: vi.fn(), // deprecated
-    removeListener: vi.fn(), // deprecated
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-}));
-
-vi.stubGlobal('matchMedia', matchMediaMock);
-
-const resizeObserverMock = vi.fn(function () {
-    return {
-        observe: vi.fn(),
-        unobserve: vi.fn(),
-        disconnect: vi.fn(),
-    };
-});
-
-vi.stubGlobal('ResizeObserver', resizeObserverMock);
-
-const intersectionObserverMock = vi.fn(function () {
-    return {
-        observe: vi.fn(),
-        unobserve: vi.fn(),
-        disconnect: vi.fn(),
-    };
-});
-
-vi.stubGlobal('IntersectionObserver', intersectionObserverMock);
-
-// jsdom does not implement element scrolling
 Element.prototype.scrollTo = vi.fn();
+Element.prototype.scrollIntoView = vi.fn();
 
-const clipboardMock = {
-    writeText: vi.fn().mockResolvedValue(undefined),
-    readText: vi.fn().mockResolvedValue(''),
-    read: vi.fn(),
-    write: vi.fn(),
-};
-
-// navigator를 객체 spread로 바꾸면 prototype getter인 userAgent 등이 사라지므로 clipboard만 덮어쓴다
-Object.defineProperty(navigator, 'clipboard', { value: clipboardMock, configurable: true });
+Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: vi.fn(async () => {}) },
+    configurable: true,
+});

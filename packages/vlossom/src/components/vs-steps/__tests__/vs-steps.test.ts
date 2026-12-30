@@ -1,15 +1,11 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import VsSteps from './../VsSteps.vue';
 
 describe('VsSteps', () => {
-    beforeEach(() => {
-        HTMLElement.prototype.focus = () => {};
-    });
-
     describe('responsive wrapper', () => {
-        it('vs-responsive 컴포넌트로 감싸져 있어야 한다', () => {
+        it('vs-responsive 컴포넌트로 감싸져 있다', () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -21,7 +17,7 @@ describe('VsSteps', () => {
             expect(wrapper.findComponent({ name: 'VsResponsive' }).exists()).toBe(true);
         });
 
-        it('width prop이 전달되어야 한다', () => {
+        it('width prop이 전달된다', () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -35,7 +31,7 @@ describe('VsSteps', () => {
             expect(responsive.props('width')).toBe('500px');
         });
 
-        it('grid prop이 전달되어야 한다', () => {
+        it('grid prop이 전달된다', () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -49,7 +45,7 @@ describe('VsSteps', () => {
             expect(responsive.props('grid')).toBe(6);
         });
 
-        it('반응형 width 객체가 전달되어야 한다', () => {
+        it('반응형 width 객체가 전달된다', () => {
             // given
             const responsiveWidth = { xs: '100%', md: '600px' };
 
@@ -68,7 +64,7 @@ describe('VsSteps', () => {
     });
 
     describe('props', () => {
-        it('steps prop이 주어지면 해당 개수만큼 스텝 아이템이 렌더링되어야 한다', () => {
+        it('steps prop이 주어지면 해당 개수만큼 스텝 아이템이 렌더링된다', () => {
             // given
             const steps = ['Step 1', 'Step 2', 'Step 3'];
 
@@ -85,7 +81,7 @@ describe('VsSteps', () => {
             expect(stepItems[2].text()).toContain('Step 3');
         });
 
-        it('modelValue prop이 주어지면 해당 인덱스의 스텝이 선택되어야 한다', async () => {
+        it('modelValue prop이 주어지면 해당 인덱스의 스텝이 선택된다', async () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -101,7 +97,7 @@ describe('VsSteps', () => {
             expect(stepItems[1].classes()).toContain('vs-selected');
         });
 
-        it('선택된 스텝 이전의 스텝들은 vs-previous 클래스가 적용되어야 한다', async () => {
+        it('선택된 스텝 이전의 스텝들은 vs-previous 클래스가 적용된다', async () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -120,7 +116,7 @@ describe('VsSteps', () => {
             expect(stepItems[3].classes()).not.toContain('vs-previous');
         });
 
-        it('vertical prop이 true이면 vs-vertical 클래스가 적용되어야 한다', () => {
+        it('vertical prop이 true이면 vs-vertical 클래스가 적용된다', () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -133,7 +129,7 @@ describe('VsSteps', () => {
             expect(wrapper.find('.vs-steps').classes()).toContain('vs-vertical');
         });
 
-        it('noLabel prop이 true이면 vs-steps-no-label 클래스가 적용되어야 한다', () => {
+        it('noLabel prop이 true이면 vs-steps-no-label 클래스가 적용된다', () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -146,7 +142,7 @@ describe('VsSteps', () => {
             expect(wrapper.find('.vs-steps-list').classes()).toContain('vs-steps-no-label');
         });
 
-        it('noLabel prop이 true이면 레이블이 렌더링되지 않아야 한다', () => {
+        it('noLabel prop이 true이면 레이블이 렌더링되지 않는다', () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -160,7 +156,7 @@ describe('VsSteps', () => {
             expect(labels).toHaveLength(0);
         });
 
-        it('disabled prop에 true가 주어지면 모든 스텝에 vs-step-disabled 클래스가 적용되어야 한다', async () => {
+        it('disabled prop에 true가 주어지면 모든 스텝에 vs-step-disabled 클래스가 적용된다', async () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -178,7 +174,7 @@ describe('VsSteps', () => {
             expect(stepItems[2].classes()).toContain('vs-step-disabled');
         });
 
-        it('disabled prop에 false가 주어지면 모든 스텝에 vs-step-disabled 클래스가 적용되지 않아야 한다', () => {
+        it('disabled prop에 false가 주어지면 모든 스텝에 vs-step-disabled 클래스가 적용되지 않는다', () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -194,7 +190,7 @@ describe('VsSteps', () => {
             expect(stepItems[2].classes()).not.toContain('vs-step-disabled');
         });
 
-        it('disabled prop에 함수가 주어지면 해당 인덱스의 스텝에 vs-step-disabled 클래스가 적용되어야 한다', () => {
+        it('disabled prop에 함수가 주어지면 해당 인덱스의 스텝에 vs-step-disabled 클래스가 적용된다', () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -211,7 +207,7 @@ describe('VsSteps', () => {
             expect(stepItems[3].classes()).toContain('vs-step-disabled');
         });
 
-        it('height prop이 주어지면 component 스타일에 height가 적용되어야 한다', () => {
+        it('height prop이 주어지면 component 스타일에 height가 적용된다', () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -227,7 +223,7 @@ describe('VsSteps', () => {
     });
 
     describe('keydown propagation', () => {
-        it('처리하지 않는 키(Escape)는 상위로 전파되어야 한다', async () => {
+        it('처리하지 않는 키(Escape)는 상위로 전파된다', async () => {
             // given
             const wrapper = mount(VsSteps, {
                 props: { steps: ['Step 1', 'Step 2', 'Step 3'] },
@@ -242,6 +238,7 @@ describe('VsSteps', () => {
             await wrapper.find('.vs-step-item').trigger('keydown', { key: 'ArrowRight' });
 
             // then
+            expect(document.activeElement).toBe(wrapper.findAll('.vs-step-item')[1].element);
             expect(parentKeys).toEqual(['Escape']);
             document.removeEventListener('keydown', onKeydown);
             wrapper.unmount();
@@ -249,7 +246,7 @@ describe('VsSteps', () => {
     });
 
     describe('events', () => {
-        it('스텝을 클릭하면 update:modelValue 이벤트가 발생해야 한다', async () => {
+        it('스텝을 클릭하면 update:modelValue 이벤트가 발생한다', async () => {
             // given
             const wrapper = mount(VsSteps, {
                 props: {
@@ -266,7 +263,7 @@ describe('VsSteps', () => {
             expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([1]);
         });
 
-        it('스텝을 클릭하면 change 이벤트가 발생해야 한다', async () => {
+        it('스텝을 클릭하면 change 이벤트가 발생한다', async () => {
             // given
             const wrapper = mount(VsSteps, {
                 props: {
@@ -283,7 +280,7 @@ describe('VsSteps', () => {
             expect(wrapper.emitted('change')?.[0]).toEqual([2]);
         });
 
-        it('함수를 통해 비활성화된 스텝을 클릭하면 이벤트가 발생하지 않고 현재 선택이 유지되어야 한다', async () => {
+        it('함수를 통해 비활성화된 스텝을 클릭하면 이벤트가 발생하지 않고 현재 선택이 유지된다', async () => {
             // given
             const wrapper = mount(VsSteps, {
                 props: {
@@ -318,8 +315,8 @@ describe('VsSteps', () => {
         });
     });
 
-    describe('slot', () => {
-        it('step slot이 주어지면 커스텀 콘텐츠가 렌더링되어야 한다', () => {
+    describe('slots', () => {
+        it('step slot이 주어지면 커스텀 콘텐츠가 렌더링된다', () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -335,7 +332,7 @@ describe('VsSteps', () => {
             expect(customSteps).toHaveLength(3);
         });
 
-        it('label slot이 주어지면 커스텀 콘텐츠가 렌더링되어야 한다', () => {
+        it('label slot이 주어지면 커스텀 콘텐츠가 렌더링된다', () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -351,7 +348,7 @@ describe('VsSteps', () => {
             expect(customLabels).toHaveLength(3);
         });
 
-        it('step slot은 isSelected, isPrevious, isDisabled props를 받아야 한다', async () => {
+        it('step slot은 isSelected, isPrevious, isDisabled props를 받는다', async () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -386,7 +383,7 @@ describe('VsSteps', () => {
             expect(customSteps[3].attributes('data-disabled')).toBe('true');
         });
 
-        it('label slot은 isSelected, isPrevious, isDisabled props를 받아야 한다', async () => {
+        it('label slot은 isSelected, isPrevious, isDisabled props를 받는다', async () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -422,8 +419,8 @@ describe('VsSteps', () => {
         });
     });
 
-    describe('reactivity', () => {
-        it('modelValue가 외부에서 변경되면 선택된 스텝이 업데이트되어야 한다', async () => {
+    describe('반응성', () => {
+        it('modelValue가 외부에서 변경되면 선택된 스텝이 업데이트된다', async () => {
             // given
             const wrapper = mount(VsSteps, {
                 props: {
@@ -446,7 +443,7 @@ describe('VsSteps', () => {
             expect(stepItems[3].classes()).not.toContain('vs-selected');
         });
 
-        it('steps 길이가 줄어서 현재 선택이 범위를 벗어나면 가장 가까운 스텝을 선택해야 한다', async () => {
+        it('steps 길이가 줄어서 현재 선택이 범위를 벗어나면 가장 가까운 스텝을 선택한다', async () => {
             // given
             const wrapper = mount(VsSteps, {
                 props: {
@@ -483,7 +480,7 @@ describe('VsSteps', () => {
             expect(wrapper.findAll('.vs-step-item')[1].classes()).toContain('vs-selected');
         });
 
-        it('마운트 때 modelValue가 비활성화된 스텝이면 가장 가까운 스텝을 emit해야 한다', async () => {
+        it('마운트 때 modelValue가 비활성화된 스텝이면 가장 가까운 스텝을 emit한다', async () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -499,7 +496,7 @@ describe('VsSteps', () => {
             expect(wrapper.emitted('update:modelValue')).toEqual([[1]]);
         });
 
-        it('steps 길이가 변해도 현재 선택이 여전히 유효 범위에 있으면 유지되어야 한다', async () => {
+        it('steps 길이가 변해도 현재 선택이 여전히 유효 범위에 있으면 유지된다', async () => {
             // given
             const wrapper = mount(VsSteps, {
                 props: {
@@ -522,7 +519,7 @@ describe('VsSteps', () => {
     });
 
     describe('progress bar', () => {
-        it('첫 번째 스텝이 선택되었을 때 진행 바가 0%여야 한다', async () => {
+        it('첫 번째 스텝이 선택되었을 때 진행 바가 0%이다', async () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -538,7 +535,7 @@ describe('VsSteps', () => {
             expect(progress.attributes('style')).toContain('width: 0%');
         });
 
-        it('두 번째 스텝이 선택되었을 때 진행 바가 33.33%여야 한다', async () => {
+        it('두 번째 스텝이 선택되었을 때 진행 바가 33.33%이다', async () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -554,7 +551,7 @@ describe('VsSteps', () => {
             expect(progress.attributes('style')).toMatch(/width:\s*33\.33+%/);
         });
 
-        it('마지막 스텝이 선택되었을 때 진행 바가 100%여야 한다', async () => {
+        it('마지막 스텝이 선택되었을 때 진행 바가 100%이다', async () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -570,7 +567,7 @@ describe('VsSteps', () => {
             expect(progress.attributes('style')).toContain('width: 100%');
         });
 
-        it('전체 비활성화로 범위를 벗어난 modelValue를 유지해도 진행 바는 100%를 넘지 않아야 한다', async () => {
+        it('전체 비활성화로 범위를 벗어난 modelValue를 유지해도 진행 바는 100%를 넘지 않는다', async () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -591,7 +588,7 @@ describe('VsSteps', () => {
             });
         });
 
-        it('steps가 비어 있는 동안 modelValue를 유지해도 진행 바는 0%여야 한다', async () => {
+        it('steps가 비어 있는 동안 modelValue를 유지해도 진행 바는 0%이다', async () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {
@@ -608,7 +605,7 @@ describe('VsSteps', () => {
             expect(progress.attributes('style')).toContain('width: 0%');
         });
 
-        it('vertical이 true일 때 진행 바가 height로 표시되어야 한다', async () => {
+        it('vertical이 true일 때 진행 바가 height로 표시된다', async () => {
             // given, when
             const wrapper = mount(VsSteps, {
                 props: {

@@ -4,7 +4,7 @@ import VsLoading from './../VsLoading.vue';
 
 describe('VsLoading', () => {
     describe('기본 렌더링', () => {
-        it('기본 상태에서 5개의 로딩 막대가 렌더링되어야 한다', () => {
+        it('기본 상태에서 5개의 로딩 막대가 렌더링된다', () => {
             // given, when
             const wrapper = mount(VsLoading);
 
@@ -17,7 +17,7 @@ describe('VsLoading', () => {
             expect(wrapper.find('.vs-loading-rect5').exists()).toBe(true);
         });
 
-        it('기본 상태에서 vs-loading 클래스가 적용되어야 한다', () => {
+        it('기본 상태에서 vs-loading 클래스가 적용된다', () => {
             // given, when
             const wrapper = mount(VsLoading);
 
@@ -27,7 +27,7 @@ describe('VsLoading', () => {
     });
 
     describe('width, height props', () => {
-        it('width와 height props가 문자열로 주어지면 올바르게 적용되어야 한다', () => {
+        it('width와 height props가 문자열로 주어지면 올바르게 적용된다', () => {
             // given
             const width = '200px';
             const height = '150px';
@@ -47,7 +47,7 @@ describe('VsLoading', () => {
             });
         });
 
-        it('width와 height props가 숫자로 주어지면 픽셀 단위로 변환되어야 한다', () => {
+        it('width와 height props가 숫자로 주어지면 픽셀 단위로 변환된다', () => {
             // given
             const width = 300;
             const height = 250;

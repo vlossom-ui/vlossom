@@ -4,7 +4,7 @@ import VsToggle from './../VsToggle.vue';
 
 describe('VsToggle', () => {
     describe('modelValue prop', () => {
-        it('기본값은 false여야 한다', () => {
+        it('기본값은 false이다', () => {
             // given & when
             const wrapper = mount(VsToggle);
 
@@ -12,7 +12,7 @@ describe('VsToggle', () => {
             expect(wrapper.vm.modelValue).toBe(false);
         });
 
-        it('modelValue prop을 통해 초기값을 설정할 수 있어야 한다', () => {
+        it('modelValue prop을 통해 초기값을 설정할 수 있다', () => {
             // given & when
             const wrapper = mount(VsToggle, {
                 props: {
@@ -26,7 +26,7 @@ describe('VsToggle', () => {
     });
 
     describe('토글 기능', () => {
-        it('버튼 클릭 시 update:modelValue 이벤트가 발생해야 한다', async () => {
+        it('버튼 클릭 시 update:modelValue 이벤트가 발생한다', async () => {
             // given
             const wrapper = mount(VsToggle, {
                 props: {
@@ -43,7 +43,7 @@ describe('VsToggle', () => {
             expect(wrapper.emitted('update:modelValue')![0]).toEqual([true]);
         });
 
-        it('버튼 클릭 시 toggle 이벤트가 발생해야 한다', async () => {
+        it('버튼 클릭 시 toggle 이벤트가 발생한다', async () => {
             // given
             const wrapper = mount(VsToggle, {
                 props: {
@@ -60,7 +60,7 @@ describe('VsToggle', () => {
             expect(wrapper.emitted('toggle')![0]).toEqual([true]);
         });
 
-        it('연속으로 클릭하면 값이 번갈아 토글되어야 한다', async () => {
+        it('연속으로 클릭하면 값이 번갈아 토글된다', async () => {
             // given
             const wrapper = mount(VsToggle, {
                 props: {
@@ -86,7 +86,7 @@ describe('VsToggle', () => {
     });
 
     describe('이벤트 동시 발생', () => {
-        it('한 번의 클릭으로 update:modelValue와 toggle 이벤트가 모두 발생해야 한다', async () => {
+        it('한 번의 클릭으로 update:modelValue와 toggle 이벤트가 모두 발생한다', async () => {
             // given
             const wrapper = mount(VsToggle, {
                 props: {

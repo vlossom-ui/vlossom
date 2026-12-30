@@ -8,7 +8,7 @@ describe('VsTextWrap', () => {
     });
 
     describe('props', () => {
-        it('copy prop이 true이면 copy 버튼이 렌더링되어야 한다', () => {
+        it('copy prop이 true이면 copy 버튼이 렌더링된다', () => {
             // given, when
             const wrapper = mount(VsTextWrap, {
                 props: {
@@ -21,7 +21,7 @@ describe('VsTextWrap', () => {
             expect(copyButton.exists()).toBe(true);
         });
 
-        it('link prop이 주어지면 link 버튼이 렌더링되어야 한다', () => {
+        it('link prop이 주어지면 link 버튼이 렌더링된다', () => {
             // given, when
             const wrapper = mount(VsTextWrap, {
                 props: {
@@ -34,7 +34,7 @@ describe('VsTextWrap', () => {
             expect(linkButton.exists()).toBe(true);
         });
 
-        it('width prop으로 너비를 설정할 수 있어야 한다', () => {
+        it('width prop으로 너비를 설정할 수 있다', () => {
             // given, when
             const wrapper = mount(VsTextWrap, {
                 props: {
@@ -48,23 +48,7 @@ describe('VsTextWrap', () => {
     });
 
     describe('copy', () => {
-        let clipboardContents = '';
-
-        beforeEach(() => {
-            clipboardContents = '';
-            // test-setup.ts의 기본 mock을 사용하되, writeText와 readText만 override
-            if (navigator.clipboard) {
-                vi.mocked(navigator.clipboard.writeText).mockImplementation((text) => {
-                    clipboardContents = text as string;
-                    return Promise.resolve();
-                });
-                vi.mocked(navigator.clipboard.readText).mockImplementation(() => {
-                    return Promise.resolve(clipboardContents);
-                });
-            }
-        });
-
-        it('copy 버튼을 클릭하면 innerText가 클립보드에 복사되어야 한다', async () => {
+        it('copy 버튼을 클릭하면 innerText가 클립보드에 복사된다', async () => {
             // given
             const wrapper = mount(VsTextWrap, {
                 slots: {
@@ -93,11 +77,12 @@ describe('VsTextWrap', () => {
             await flushPromises();
 
             // then
-            const clipboardText = await navigator.clipboard.readText();
-            expect(clipboardText).toBe('lorem ipsum dolor sit amet consectetuer adipiscing elit. ');
+            expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+                'lorem ipsum dolor sit amet consectetuer adipiscing elit. ',
+            );
         });
 
-        it('copy 버튼을 클릭하면 copied 이벤트가 발생해야 한다', async () => {
+        it('copy 버튼을 클릭하면 copied 이벤트가 발생한다', async () => {
             // given
             const wrapper = mount(VsTextWrap, {
                 slots: {
@@ -126,7 +111,7 @@ describe('VsTextWrap', () => {
             expect(wrapper.emitted('copied')?.[0]?.[0]).toBe('Test text');
         });
 
-        it('복사 성공 후 2초간 check 아이콘이 표시되어야 한다', async () => {
+        it('복사 성공 후 2초간 check 아이콘이 표시된다', async () => {
             // given
             const wrapper = mount(VsTextWrap, {
                 slots: {
@@ -159,12 +144,10 @@ describe('VsTextWrap', () => {
             expect(wrapper.vm.copied).toBe(false);
         });
 
-        it('클립보드 복사가 실패하면 copied 이벤트가 발생하지 않아야 한다', async () => {
+        it('클립보드 복사가 실패하면 copied 이벤트가 발생하지 않는다', async () => {
             // given
-            const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-            if (navigator.clipboard) {
-                vi.mocked(navigator.clipboard.writeText).mockRejectedValue(new Error('Permission denied'));
-            }
+            vi.spyOn(console, 'error').mockImplementation(() => {});
+            vi.mocked(navigator.clipboard.writeText).mockRejectedValueOnce(new Error('Permission denied'));
 
             const wrapper = mount(VsTextWrap, {
                 slots: {
@@ -191,9 +174,6 @@ describe('VsTextWrap', () => {
             // then
             expect(wrapper.emitted('copied')).toBeFalsy();
             expect(wrapper.vm.copied).toBe(false);
-
-            // cleanup
-            consoleErrorSpy.mockRestore();
         });
     });
 
@@ -208,11 +188,9 @@ describe('VsTextWrap', () => {
             consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
         });
 
-        afterEach(() => {
-            consoleWarnSpy.mockRestore();
-        });
+        afterEach(() => {});
 
-        it('link 버튼을 클릭하면 새 창이 열려야 한다', async () => {
+        it('link 버튼을 클릭하면 새 창이 열린다', async () => {
             // given
             const wrapper = mount(VsTextWrap, {
                 slots: {
@@ -231,7 +209,7 @@ describe('VsTextWrap', () => {
             expect(mockedOpen).toHaveBeenCalledWith('https://google.com', '_blank');
         });
 
-        it('http 프로토콜 URL이 허용되어야 한다', async () => {
+        it('http 프로토콜 URL이 허용된다', async () => {
             // given
             const wrapper = mount(VsTextWrap, {
                 slots: {
@@ -251,7 +229,7 @@ describe('VsTextWrap', () => {
             expect(consoleWarnSpy).not.toHaveBeenCalled();
         });
 
-        it('https 프로토콜 URL이 허용되어야 한다', async () => {
+        it('https 프로토콜 URL이 허용된다', async () => {
             // given
             const wrapper = mount(VsTextWrap, {
                 slots: {
@@ -271,7 +249,7 @@ describe('VsTextWrap', () => {
             expect(consoleWarnSpy).not.toHaveBeenCalled();
         });
 
-        it('javascript: 프로토콜 URL이 차단되어야 한다', async () => {
+        it('javascript: 프로토콜 URL이 차단된다', async () => {
             // given
             const dangerousUrl = 'javascript:alert("XSS")';
             const wrapper = mount(VsTextWrap, {
@@ -292,7 +270,7 @@ describe('VsTextWrap', () => {
             expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('Invalid or unsafe URL'));
         });
 
-        it('data: 프로토콜 URL이 차단되어야 한다', async () => {
+        it('data: 프로토콜 URL이 차단된다', async () => {
             // given
             const dangerousUrl = 'data:text/html,<script>alert("XSS")</script>';
             const wrapper = mount(VsTextWrap, {
@@ -313,7 +291,7 @@ describe('VsTextWrap', () => {
             expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('Invalid or unsafe URL'));
         });
 
-        it('file: 프로토콜 URL이 차단되어야 한다', async () => {
+        it('file: 프로토콜 URL이 차단된다', async () => {
             // given
             const dangerousUrl = 'file:///etc/passwd';
             const wrapper = mount(VsTextWrap, {
@@ -334,7 +312,7 @@ describe('VsTextWrap', () => {
             expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('Invalid or unsafe URL'));
         });
 
-        it('잘못된 URL 형식이 차단되어야 한다', async () => {
+        it('잘못된 URL 형식이 차단된다', async () => {
             // given
             const invalidUrl = 'not-a-valid-url';
             const wrapper = mount(VsTextWrap, {
@@ -355,7 +333,7 @@ describe('VsTextWrap', () => {
             expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('Invalid or unsafe URL'));
         });
 
-        it('빈 문자열 URL은 link 버튼이 렌더링되지 않아야 한다', () => {
+        it('빈 문자열 URL은 link 버튼이 렌더링되지 않는다', () => {
             // given, when
             const wrapper = mount(VsTextWrap, {
                 slots: {
@@ -376,7 +354,7 @@ describe('VsTextWrap', () => {
     });
 
     describe('slots', () => {
-        it('actions slot이 있으면 버튼 영역이 렌더링되어야 한다', () => {
+        it('actions slot이 있으면 버튼 영역이 렌더링된다', () => {
             // given, when
             const wrapper = mount(VsTextWrap, {
                 slots: {

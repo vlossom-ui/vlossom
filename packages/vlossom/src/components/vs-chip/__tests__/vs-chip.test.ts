@@ -22,7 +22,7 @@ describe('VsChip', () => {
     });
 
     describe('props', () => {
-        it('closable prop이 true이면 close 버튼이 렌더링되어야 한다', () => {
+        it('closable prop이 true이면 close 버튼이 렌더링된다', () => {
             // given, when
             const wrapper = mount(VsChip, {
                 props: {
@@ -35,7 +35,7 @@ describe('VsChip', () => {
             expect(closeButton.exists()).toBe(true);
         });
 
-        it('size prop이 주어지면 해당 size 클래스가 적용되어야 한다', () => {
+        it('size prop이 주어지면 해당 size 클래스가 적용된다', () => {
             // given, when
             const wrapper = mount(VsChip, {
                 props: {
@@ -47,7 +47,7 @@ describe('VsChip', () => {
             expect(wrapper.vm.classObj['vs-xs']).toBe(true);
         });
 
-        it('primary prop이 true이면 vs-primary 클래스가 적용되어야 한다', () => {
+        it('primary prop이 true이면 vs-primary 클래스가 적용된다', () => {
             // given, when
             const wrapper = mount(VsChip, {
                 props: {
@@ -61,7 +61,7 @@ describe('VsChip', () => {
     });
 
     describe('events', () => {
-        it('close 버튼을 클릭하면 close 이벤트가 발생해야 한다', async () => {
+        it('close 버튼을 클릭하면 close 이벤트가 발생한다', async () => {
             // given
             const wrapper = mount(VsChip, {
                 props: {

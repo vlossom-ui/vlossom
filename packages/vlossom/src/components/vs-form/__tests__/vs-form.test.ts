@@ -3,7 +3,7 @@ import { defineComponent, h, nextTick, ref } from 'vue';
 import { mount, flushPromises, type VueWrapper } from '@vue/test-utils';
 import { useInputForm } from '@/composables';
 import { FORM_CONTEXT_KEY, type FormField } from '@/declaration';
-import { createEventRecorder, getFormEntries, settle } from '@/test/input-event-recorder';
+import { createEventRecorder, getFormEntries, settle } from '@/test/input-test-util';
 import VsForm from './../VsForm.vue';
 import VsInput from '@/components/vs-input/VsInput.vue';
 import VsTextarea from '@/components/vs-textarea/VsTextarea.vue';
@@ -41,7 +41,7 @@ function lastEmitted(wrapper: VueWrapper<any>, event: string) {
 
 describe('VsForm', () => {
     describe('기본 렌더링', () => {
-        it('form 태그로 렌더링되어야 한다', () => {
+        it('form 태그로 렌더링된다', () => {
             // given, when
             const wrapper = mount(VsForm);
 
@@ -51,472 +51,7 @@ describe('VsForm', () => {
         });
     });
 
-    describe('submit 동작', () => {
-        it('기본적으로 브라우저 submit을 막는다', () => {
-            const wrapper = mount(VsForm);
-            const event = new Event('submit', { cancelable: true });
-            wrapper.find('form').element.dispatchEvent(event);
-            expect(event.defaultPrevented).toBe(true);
-        });
-    });
-
-    describe('disabled', () => {
-        it('disabled이면 자식 input이 disabled가 되고, 바뀌면 따라간다', async () => {
-            // given
-            const wrapper = mount(VsForm, {
-                props: { disabled: true },
-                slots: { default: () => h(VsInput) },
-            });
-            expect(wrapper.find('input').element.disabled).toBe(true);
-
-            // when
-            await wrapper.setProps({ disabled: false });
-
-            // then
-            expect(wrapper.find('input').element.disabled).toBe(false);
-        });
-    });
-
-    describe('readonly', () => {
-        it('readonly이면 자식 input이 readonly가 되고, 바뀌면 따라간다', async () => {
-            // given
-            const wrapper = mount(VsForm, {
-                props: { readonly: true },
-                slots: { default: () => h(VsInput) },
-            });
-            expect(wrapper.find('input').element.readOnly).toBe(true);
-
-            // when
-            await wrapper.setProps({ readonly: false });
-
-            // then
-            expect(wrapper.find('input').element.readOnly).toBe(false);
-        });
-    });
-
-    describe('valid와 changed 상태', () => {
-        it('valid - 모든 input이 valid일 때 valid가 true여야 한다', () => {
-            // given, when
-            const wrapper = mountFields(
-                createField('field1', { valid: ref(true) }),
-                createField('field2', { valid: ref(true) }),
-            );
-
-            // then
-            expect(lastEmitted(wrapper, 'update:valid')).toBe(true);
-        });
-
-        it('valid - input 중 하나라도 invalid이면 valid가 false여야 한다', () => {
-            // given, when
-            const wrapper = mountFields(
-                createField('field1', { valid: ref(true) }),
-                createField('field2', { valid: ref(false) }),
-            );
-
-            // then
-            expect(lastEmitted(wrapper, 'update:valid')).toBe(false);
-        });
-
-        it('valid - 등록된 input이 없을 때 valid가 true여야 한다', () => {
-            // when
-            const wrapper = mount(VsForm);
-
-            // then
-            expect(lastEmitted(wrapper, 'update:valid')).toBe(true);
-        });
-
-        it('valid - input의 valid 변경과 해제가 반영되어야 한다', async () => {
-            // given
-            const valid = ref(true);
-            const shown = ref(true);
-            const Field = createField('field1', { valid });
-            const wrapper = mount(VsForm, { slots: { default: () => (shown.value ? h(Field) : null) } });
-
-            // when
-            valid.value = false;
-            await nextTick();
-
-            // then
-            expect(lastEmitted(wrapper, 'update:valid')).toBe(false);
-
-            // when
-            shown.value = false;
-            await nextTick();
-
-            // then
-            expect(lastEmitted(wrapper, 'update:valid')).toBe(true);
-        });
-
-        it('changed - input 중 하나라도 changed이면 changed가 true여야 한다', () => {
-            // given, when
-            const wrapper = mountFields(
-                createField('field1', { changed: ref(false) }),
-                createField('field2', { changed: ref(true) }),
-            );
-
-            // then
-            expect(lastEmitted(wrapper, 'update:changed')).toBe(true);
-        });
-
-        it('changed - 모든 input이 changed가 아니면 update:changed를 emit하지 않는다', () => {
-            // given, when
-            const wrapper = mountFields(
-                createField('field1', { changed: ref(false) }),
-                createField('field2', { changed: ref(false) }),
-            );
-
-            // then
-            expect(wrapper.emitted('update:changed')).toBeUndefined();
-        });
-
-        it('changed - 등록된 input이 없으면 update:changed를 emit하지 않는다', () => {
-            // when
-            const wrapper = mount(VsForm);
-
-            // then
-            expect(wrapper.emitted('update:changed')).toBeUndefined();
-        });
-    });
-
-    describe('methods', () => {
-        describe('validate', () => {
-            it('모든 필드가 유효할 때 true를 반환해야 한다', async () => {
-                // given
-                const wrapper = mountFields(
-                    createField('field1', { validate: async () => true }),
-                    createField('field2', { validate: async () => true }),
-                );
-
-                // when
-                const result = await wrapper.vm.validate();
-
-                // then
-                expect(result).toBe(true);
-            });
-
-            it('유효하지 않은 필드가 있을 때 false를 반환하고 error 이벤트를 emit해야 한다', async () => {
-                // given
-                const wrapper = mountFields(
-                    createField('field1', { validate: async () => true }),
-                    createField('field2', { validate: async () => false }),
-                    createField('field3', { validate: async () => false }),
-                );
-
-                // when
-                const result = await wrapper.vm.validate();
-
-                // then
-                expect(result).toBe(false);
-                expect(wrapper.emitted('error')).toBeDefined();
-                expect(wrapper.emitted('error')?.[0]).toEqual([['field2', 'field3']]);
-            });
-
-            it('등록된 모든 validator가 끝날 때까지 기다린 뒤 결과를 반환해야 한다', async () => {
-                // given
-                let resolveSlow: (valid: boolean) => void = () => {};
-                const wrapper = mountFields(
-                    createField('fast', { validate: async () => true }),
-                    createField('slow', { validate: () => new Promise<boolean>((resolve) => (resolveSlow = resolve)) }),
-                );
-
-                // when
-                let result: boolean | undefined;
-                wrapper.vm.validate().then((value: boolean) => (result = value));
-                await flushPromises();
-
-                // then
-                expect(result).toBeUndefined();
-                resolveSlow(false);
-                await flushPromises();
-                expect(result).toBe(false);
-                expect(wrapper.emitted('error')?.[0]).toEqual([['slow']]);
-            });
-
-            it('자식 input의 async rule 결과를 기다려서 반영해야 한다 (#764)', async () => {
-                // given
-                let resolveRule: (message: string) => void = () => {};
-                const asyncRule = () => new Promise<string>((resolve) => (resolveRule = resolve));
-                const wrapper = mount(VsForm, {
-                    slots: { default: () => h(VsInput, { id: 'user-id', modelValue: 'admin', rules: [asyncRule] }) },
-                });
-                await flushPromises();
-
-                // when
-                let result: boolean | undefined;
-                wrapper.vm.validate().then((value: boolean) => (result = value));
-                await flushPromises();
-
-                // then
-                expect(result).toBeUndefined();
-                resolveRule('Already taken');
-                await flushPromises();
-                expect(result).toBe(false);
-                expect(wrapper.emitted('error')?.[0]).toEqual([['user-id']]);
-            });
-        });
-
-        describe('clear', () => {
-            it('clear 호출 시 등록된 모든 input의 clear가 호출되어야 한다', () => {
-                // given
-                const clear1 = vi.fn();
-                const clear2 = vi.fn();
-                const wrapper = mountFields(
-                    createField('field1', { clear: clear1 }),
-                    createField('field2', { clear: clear2 }),
-                );
-
-                // when
-                wrapper.vm.clear();
-
-                // then
-                expect(clear1).toHaveBeenCalledTimes(1);
-                expect(clear2).toHaveBeenCalledTimes(1);
-            });
-        });
-
-        describe('reset', () => {
-            it('reset 호출 시 등록된 모든 input의 reset이 호출되어야 한다', () => {
-                // given
-                const reset1 = vi.fn();
-                const reset2 = vi.fn();
-                const wrapper = mountFields(
-                    createField('field1', { reset: reset1 }),
-                    createField('field2', { reset: reset2 }),
-                );
-
-                // when
-                wrapper.vm.reset();
-
-                // then
-                expect(reset1).toHaveBeenCalledTimes(1);
-                expect(reset2).toHaveBeenCalledTimes(1);
-            });
-
-            it('자식 input의 값을 초기값으로 되돌리고 changed를 false로 만들어야 한다', async () => {
-                // given
-                const wrapper = mount(VsForm, {
-                    slots: { default: () => h(VsInput, { id: 'name', modelValue: 'initial' }) },
-                });
-                await flushPromises();
-                await wrapper.find('input').setValue('edited');
-                expect(lastEmitted(wrapper, 'update:changed')).toBe(true);
-
-                // when
-                wrapper.vm.reset();
-                await flushPromises();
-
-                // then
-                expect(lastEmitted(wrapper, 'update:changed')).toBe(false);
-            });
-        });
-    });
-
-    describe('비동기 rule 예외', () => {
-        it('rule이 reject되면 validate가 reject되지 않고 false를 반환하며 error 이벤트를 발생시킨다', async () => {
-            // given
-            vi.spyOn(console, 'error').mockImplementation(() => {});
-            const wrapper = mount(VsForm, {
-                slots: {
-                    default: () =>
-                        h(VsInput, { id: 'async-input', rules: [() => Promise.reject(new Error('network error'))] }),
-                },
-            });
-            await nextTick();
-
-            // when
-            const result = await wrapper.vm.validate();
-
-            // then
-            expect(result).toBe(false);
-            expect(wrapper.emitted('error')).toEqual([[['async-input']]]);
-        });
-    });
-
-    describe('events', () => {
-        it('validate 실패 시 error 이벤트가 잘못된 필드 ID 배열과 함께 emit되어야 한다', async () => {
-            // given
-            const wrapper = mountFields(
-                createField('validField', { validate: async () => true }),
-                createField('invalidField1', { validate: async () => false }),
-                createField('invalidField2', { validate: async () => false }),
-            );
-
-            // when
-            await wrapper.vm.validate();
-
-            // then
-            const errorEvents = wrapper.emitted('error');
-            expect(errorEvents).toBeDefined();
-            expect(errorEvents?.[0]).toEqual([['invalidField1', 'invalidField2']]);
-        });
-
-        it('모든 필드가 유효할 때 error 이벤트가 emit되지 않아야 한다', async () => {
-            // given
-            const wrapper = mountFields(
-                createField('field1', { validate: async () => true }),
-                createField('field2', { validate: async () => true }),
-            );
-
-            // when
-            await wrapper.vm.validate();
-
-            // then
-            expect(wrapper.emitted('error')).toBeUndefined();
-        });
-    });
-
-    describe('복합 입력 컴포넌트의 내부 입력', () => {
-        function createProbe() {
-            const ids: string[] = [];
-            const register = (field: FormField) => {
-                ids.push(field.id.value);
-                return () => {};
-            };
-            const context = { disabled: ref(false), readonly: ref(false), register };
-            return { ids, global: { provide: { [FORM_CONTEXT_KEY]: context } } };
-        }
-
-        it('복합 입력 컴포넌트 자신만 등록되고 내부 구현용 입력은 등록되지 않는다', async () => {
-            // given, when
-            const { ids, global } = createProbe();
-            mount(
-                defineComponent({
-                    components: { VsCheckboxSet, VsRadioSet, VsDatePicker, VsSearchInput },
-                    template: `
-                        <vs-checkbox-set id="checkbox-set" :options="['a', 'b']" />
-                        <vs-radio-set id="radio-set" :options="['a', 'b']" required />
-                        <vs-date-picker id="date-picker" />
-                        <vs-search-input id="search-input" />
-                    `,
-                }),
-                { attachTo: document.body, global },
-            );
-            await nextTick();
-
-            // then
-            expect(ids.sort()).toEqual(['checkbox-set', 'date-picker', 'radio-set', 'search-input'].sort());
-        });
-
-        it('VsSelect의 검색창과 Select All 체크박스는 목록이 열려도 등록되지 않는다', async () => {
-            // given
-            vi.useFakeTimers();
-            const { ids, global } = createProbe();
-            const wrapper = mount(
-                defineComponent({
-                    components: { VsSelect },
-                    template: `
-                        <vs-select ref="selectRef" id="select" :options="['a', 'b']" search multiple select-all />
-                    `,
-                }),
-                { attachTo: document.body, global },
-            );
-
-            // when
-            (wrapper.vm.$refs.selectRef as any).openOptions();
-            await nextTick();
-            vi.advanceTimersByTime(0);
-            await nextTick();
-
-            // then
-            expect(document.querySelector('.vs-select-search input')).not.toBeNull();
-            expect(ids).toEqual(['select']);
-            wrapper.unmount();
-            vi.useRealTimers();
-        });
-    });
-
-    describe('명세: 이벤트 순서와 횟수', () => {
-        const required = (v: unknown) => (v ? '' : 'required');
-
-        async function mountWithInputs() {
-            const firstValue = ref('a');
-            const secondValue = ref('b');
-            const first = createEventRecorder((value) => (firstValue.value = value as string));
-            const second = createEventRecorder((value) => (secondValue.value = value as string));
-            const wrapper = mount(VsForm, {
-                slots: {
-                    default: () => [
-                        h(VsInput, {
-                            id: 'first',
-                            modelValue: firstValue.value,
-                            rules: [required],
-                            ...first.listeners,
-                        }),
-                        h(VsTextarea, { id: 'second', modelValue: secondValue.value, ...second.listeners }),
-                    ],
-                },
-            });
-            await settle();
-            first.take();
-            second.take();
-            return { wrapper, first, second };
-        }
-
-        it('clear()는 각 input에서 clear 다음 값 변경 이벤트를 emit한다', async () => {
-            // given
-            const { wrapper, first, second } = await mountWithInputs();
-
-            // when
-            wrapper.vm.clear();
-            await settle();
-
-            // then
-            expect(first.take()).toEqual([
-                ['clear', 'a'],
-                ['update:modelValue', ''],
-                ['update:valid', false],
-                ['update:changed', true],
-                ['change', ''],
-            ]);
-            expect(second.take()).toEqual([
-                ['clear', 'b'],
-                ['update:modelValue', ''],
-                ['update:changed', true],
-                ['change', ''],
-            ]);
-        });
-
-        it('reset()은 각 input을 초기값으로 되돌리며 change를 emit한다', async () => {
-            // given
-            const { wrapper, first, second } = await mountWithInputs();
-            await wrapper.find('input').setValue('');
-            await settle();
-            first.take();
-
-            // when
-            wrapper.vm.reset();
-            await settle();
-
-            // then
-            expect(first.take()).toEqual([
-                ['update:modelValue', 'a'],
-                ['update:valid', true],
-                ['update:changed', false],
-                ['change', 'a'],
-            ]);
-            expect(second.take()).toEqual([]);
-        });
-
-        it('validate()는 input 이벤트 없이 실패한 id로 error를 emit한다', async () => {
-            // given
-            const { wrapper, first, second } = await mountWithInputs();
-            await wrapper.find('input').setValue('');
-            await settle();
-            first.take();
-
-            // when
-            const result = await wrapper.vm.validate();
-            await settle();
-
-            // then
-            expect(result).toBe(false);
-            expect(wrapper.emitted('error')).toEqual([[['first']]]);
-            expect(first.take()).toEqual([]);
-            expect(second.take()).toEqual([]);
-        });
-    });
-
-    describe('명세: submit', () => {
+    describe('submit', () => {
         function mountForm(options: { nativeSubmit: boolean; onSubmit?: (event: Event) => void; rule?: () => any }) {
             const { nativeSubmit, onSubmit, rule = () => '' } = options;
             const wrapper = mount(VsForm, {
@@ -540,6 +75,13 @@ describe('VsForm', () => {
             form.dispatchEvent(event);
             return event;
         }
+
+        it('기본적으로 브라우저 submit을 막는다', () => {
+            const wrapper = mount(VsForm);
+            const event = new Event('submit', { cancelable: true });
+            wrapper.find('form').element.dispatchEvent(event);
+            expect(event.defaultPrevented).toBe(true);
+        });
 
         it('submit 시 검증하고 실패하면 nativeSubmit이어도 제출을 막는다', async () => {
             // given
@@ -686,28 +228,123 @@ describe('VsForm', () => {
         });
     });
 
-    describe('명세: native reset', () => {
-        it('native reset을 막고 input을 초기값으로 되돌린다', async () => {
+    describe('disabled', () => {
+        it('disabled이면 자식 input이 disabled가 되고, 바뀌면 따라간다', async () => {
             // given
-            const wrapper = mount(VsForm, { slots: { default: () => h(VsInput, { modelValue: 'initial' }) } });
-            await settle();
-            const input = wrapper.find('input');
-            await input.setValue('edited');
-            expect(lastEmitted(wrapper, 'update:changed')).toBe(true);
+            const wrapper = mount(VsForm, {
+                props: { disabled: true },
+                slots: { default: () => h(VsInput) },
+            });
+            expect(wrapper.find('input').element.disabled).toBe(true);
 
             // when
-            const event = new Event('reset', { cancelable: true });
-            wrapper.find('form').element.dispatchEvent(event);
-            await settle();
+            await wrapper.setProps({ disabled: false });
 
             // then
-            expect(event.defaultPrevented).toBe(true);
-            expect(input.element.value).toBe('initial');
-            expect(lastEmitted(wrapper, 'update:changed')).toBe(false);
+            expect(wrapper.find('input').element.disabled).toBe(false);
         });
     });
 
-    describe('명세: update:valid / update:changed', () => {
+    describe('readonly', () => {
+        it('readonly이면 자식 input이 readonly가 되고, 바뀌면 따라간다', async () => {
+            // given
+            const wrapper = mount(VsForm, {
+                props: { readonly: true },
+                slots: { default: () => h(VsInput) },
+            });
+            expect(wrapper.find('input').element.readOnly).toBe(true);
+
+            // when
+            await wrapper.setProps({ readonly: false });
+
+            // then
+            expect(wrapper.find('input').element.readOnly).toBe(false);
+        });
+    });
+
+    describe('valid와 changed 상태', () => {
+        it('valid - 모든 input이 valid일 때 valid가 true이다', () => {
+            // given, when
+            const wrapper = mountFields(
+                createField('field1', { valid: ref(true) }),
+                createField('field2', { valid: ref(true) }),
+            );
+
+            // then
+            expect(lastEmitted(wrapper, 'update:valid')).toBe(true);
+        });
+
+        it('valid - input 중 하나라도 invalid이면 valid가 false이다', () => {
+            // given, when
+            const wrapper = mountFields(
+                createField('field1', { valid: ref(true) }),
+                createField('field2', { valid: ref(false) }),
+            );
+
+            // then
+            expect(lastEmitted(wrapper, 'update:valid')).toBe(false);
+        });
+
+        it('valid - 등록된 input이 없을 때 valid가 true이다', () => {
+            // when
+            const wrapper = mount(VsForm);
+
+            // then
+            expect(lastEmitted(wrapper, 'update:valid')).toBe(true);
+        });
+
+        it('valid - input의 valid 변경과 해제가 반영된다', async () => {
+            // given
+            const valid = ref(true);
+            const shown = ref(true);
+            const Field = createField('field1', { valid });
+            const wrapper = mount(VsForm, { slots: { default: () => (shown.value ? h(Field) : null) } });
+
+            // when
+            valid.value = false;
+            await nextTick();
+
+            // then
+            expect(lastEmitted(wrapper, 'update:valid')).toBe(false);
+
+            // when
+            shown.value = false;
+            await nextTick();
+
+            // then
+            expect(lastEmitted(wrapper, 'update:valid')).toBe(true);
+        });
+
+        it('changed - input 중 하나라도 changed이면 changed가 true이다', () => {
+            // given, when
+            const wrapper = mountFields(
+                createField('field1', { changed: ref(false) }),
+                createField('field2', { changed: ref(true) }),
+            );
+
+            // then
+            expect(lastEmitted(wrapper, 'update:changed')).toBe(true);
+        });
+
+        it('changed - 모든 input이 changed가 아니면 update:changed를 emit하지 않는다', () => {
+            // given, when
+            const wrapper = mountFields(
+                createField('field1', { changed: ref(false) }),
+                createField('field2', { changed: ref(false) }),
+            );
+
+            // then
+            expect(wrapper.emitted('update:changed')).toBeUndefined();
+        });
+
+        it('changed - 등록된 input이 없으면 update:changed를 emit하지 않는다', () => {
+            // when
+            const wrapper = mount(VsForm);
+
+            // then
+            expect(wrapper.emitted('update:changed')).toBeUndefined();
+        });
+
         it('mount 시 valid를 한 번 알리고, 이후에는 바뀔 때만 emit한다', async () => {
             // given
             const wrapper = mount(VsForm, {
@@ -749,7 +386,364 @@ describe('VsForm', () => {
         });
     });
 
-    describe('명세: 같은 id를 가진 input', () => {
+    describe('methods', () => {
+        describe('validate', () => {
+            it('모든 필드가 유효할 때 true를 반환한다', async () => {
+                // given
+                const wrapper = mountFields(
+                    createField('field1', { validate: async () => true }),
+                    createField('field2', { validate: async () => true }),
+                );
+
+                // when
+                const result = await wrapper.vm.validate();
+
+                // then
+                expect(result).toBe(true);
+            });
+
+            it('유효하지 않은 필드가 있을 때 false를 반환하고 error 이벤트를 emit한다', async () => {
+                // given
+                const wrapper = mountFields(
+                    createField('field1', { validate: async () => true }),
+                    createField('field2', { validate: async () => false }),
+                    createField('field3', { validate: async () => false }),
+                );
+
+                // when
+                const result = await wrapper.vm.validate();
+
+                // then
+                expect(result).toBe(false);
+                expect(wrapper.emitted('error')).toBeDefined();
+                expect(wrapper.emitted('error')?.[0]).toEqual([['field2', 'field3']]);
+            });
+
+            it('등록된 모든 validator가 끝날 때까지 기다린 뒤 결과를 반환한다', async () => {
+                // given
+                let resolveSlow: (valid: boolean) => void = () => {};
+                const wrapper = mountFields(
+                    createField('fast', { validate: async () => true }),
+                    createField('slow', { validate: () => new Promise<boolean>((resolve) => (resolveSlow = resolve)) }),
+                );
+
+                // when
+                let result: boolean | undefined;
+                wrapper.vm.validate().then((value: boolean) => (result = value));
+                await flushPromises();
+
+                // then
+                expect(result).toBeUndefined();
+                resolveSlow(false);
+                await flushPromises();
+                expect(result).toBe(false);
+                expect(wrapper.emitted('error')?.[0]).toEqual([['slow']]);
+            });
+
+            it('자식 input의 async rule 결과를 기다려서 반영한다', async () => {
+                // given
+                let resolveRule: (message: string) => void = () => {};
+                const asyncRule = () => new Promise<string>((resolve) => (resolveRule = resolve));
+                const wrapper = mount(VsForm, {
+                    slots: { default: () => h(VsInput, { id: 'user-id', modelValue: 'admin', rules: [asyncRule] }) },
+                });
+                await flushPromises();
+
+                // when
+                let result: boolean | undefined;
+                wrapper.vm.validate().then((value: boolean) => (result = value));
+                await flushPromises();
+
+                // then
+                expect(result).toBeUndefined();
+                resolveRule('Already taken');
+                await flushPromises();
+                expect(result).toBe(false);
+                expect(wrapper.emitted('error')?.[0]).toEqual([['user-id']]);
+            });
+        });
+
+        describe('clear', () => {
+            it('clear 호출 시 등록된 모든 input의 clear가 호출된다', () => {
+                // given
+                const clear1 = vi.fn();
+                const clear2 = vi.fn();
+                const wrapper = mountFields(
+                    createField('field1', { clear: clear1 }),
+                    createField('field2', { clear: clear2 }),
+                );
+
+                // when
+                wrapper.vm.clear();
+
+                // then
+                expect(clear1).toHaveBeenCalledTimes(1);
+                expect(clear2).toHaveBeenCalledTimes(1);
+            });
+        });
+
+        describe('reset', () => {
+            it('reset 호출 시 등록된 모든 input의 reset이 호출된다', () => {
+                // given
+                const reset1 = vi.fn();
+                const reset2 = vi.fn();
+                const wrapper = mountFields(
+                    createField('field1', { reset: reset1 }),
+                    createField('field2', { reset: reset2 }),
+                );
+
+                // when
+                wrapper.vm.reset();
+
+                // then
+                expect(reset1).toHaveBeenCalledTimes(1);
+                expect(reset2).toHaveBeenCalledTimes(1);
+            });
+
+            it('자식 input의 값을 초기값으로 되돌리고 changed를 false로 만든다', async () => {
+                // given
+                const wrapper = mount(VsForm, {
+                    slots: { default: () => h(VsInput, { id: 'name', modelValue: 'initial' }) },
+                });
+                await flushPromises();
+                await wrapper.find('input').setValue('edited');
+                expect(lastEmitted(wrapper, 'update:changed')).toBe(true);
+
+                // when
+                wrapper.vm.reset();
+                await flushPromises();
+
+                // then
+                expect(lastEmitted(wrapper, 'update:changed')).toBe(false);
+            });
+        });
+    });
+
+    describe('비동기 rule 예외', () => {
+        it('rule이 reject되면 validate가 reject되지 않고 false를 반환하며 error 이벤트를 발생시킨다', async () => {
+            // given
+            vi.spyOn(console, 'error').mockImplementation(() => {});
+            const wrapper = mount(VsForm, {
+                slots: {
+                    default: () =>
+                        h(VsInput, { id: 'async-input', rules: [() => Promise.reject(new Error('network error'))] }),
+                },
+            });
+            await nextTick();
+
+            // when
+            const result = await wrapper.vm.validate();
+
+            // then
+            expect(result).toBe(false);
+            expect(wrapper.emitted('error')).toEqual([[['async-input']]]);
+        });
+    });
+
+    describe('events', () => {
+        const required = (v: unknown) => (v ? '' : 'required');
+
+        async function mountWithInputs() {
+            const firstValue = ref('a');
+            const secondValue = ref('b');
+            const first = createEventRecorder((value) => (firstValue.value = value as string));
+            const second = createEventRecorder((value) => (secondValue.value = value as string));
+            const wrapper = mount(VsForm, {
+                slots: {
+                    default: () => [
+                        h(VsInput, {
+                            id: 'first',
+                            modelValue: firstValue.value,
+                            rules: [required],
+                            ...first.listeners,
+                        }),
+                        h(VsTextarea, { id: 'second', modelValue: secondValue.value, ...second.listeners }),
+                    ],
+                },
+            });
+            await settle();
+            first.take();
+            second.take();
+            return { wrapper, first, second };
+        }
+
+        it('validate 실패 시 error 이벤트가 잘못된 필드 ID 배열과 함께 emit된다', async () => {
+            // given
+            const wrapper = mountFields(
+                createField('validField', { validate: async () => true }),
+                createField('invalidField1', { validate: async () => false }),
+                createField('invalidField2', { validate: async () => false }),
+            );
+
+            // when
+            await wrapper.vm.validate();
+
+            // then
+            const errorEvents = wrapper.emitted('error');
+            expect(errorEvents).toBeDefined();
+            expect(errorEvents?.[0]).toEqual([['invalidField1', 'invalidField2']]);
+        });
+
+        it('모든 필드가 유효할 때 error 이벤트가 emit되지 않는다', async () => {
+            // given
+            const wrapper = mountFields(
+                createField('field1', { validate: async () => true }),
+                createField('field2', { validate: async () => true }),
+            );
+
+            // when
+            await wrapper.vm.validate();
+
+            // then
+            expect(wrapper.emitted('error')).toBeUndefined();
+        });
+
+        it('clear()는 각 input에서 clear 다음 값 변경 이벤트를 emit한다', async () => {
+            // given
+            const { wrapper, first, second } = await mountWithInputs();
+
+            // when
+            wrapper.vm.clear();
+            await settle();
+
+            // then
+            expect(first.take()).toEqual([
+                ['clear', 'a'],
+                ['update:modelValue', ''],
+                ['update:valid', false],
+                ['update:changed', true],
+                ['change', ''],
+            ]);
+            expect(second.take()).toEqual([
+                ['clear', 'b'],
+                ['update:modelValue', ''],
+                ['update:changed', true],
+                ['change', ''],
+            ]);
+        });
+
+        it('reset()은 각 input을 초기값으로 되돌리며 change를 emit한다', async () => {
+            // given
+            const { wrapper, first, second } = await mountWithInputs();
+            await wrapper.find('input').setValue('');
+            await settle();
+            first.take();
+
+            // when
+            wrapper.vm.reset();
+            await settle();
+
+            // then
+            expect(first.take()).toEqual([
+                ['update:modelValue', 'a'],
+                ['update:valid', true],
+                ['update:changed', false],
+                ['change', 'a'],
+            ]);
+            expect(second.take()).toEqual([]);
+        });
+
+        it('validate()는 input 이벤트 없이 실패한 id로 error를 emit한다', async () => {
+            // given
+            const { wrapper, first, second } = await mountWithInputs();
+            await wrapper.find('input').setValue('');
+            await settle();
+            first.take();
+
+            // when
+            const result = await wrapper.vm.validate();
+            await settle();
+
+            // then
+            expect(result).toBe(false);
+            expect(wrapper.emitted('error')).toEqual([[['first']]]);
+            expect(first.take()).toEqual([]);
+            expect(second.take()).toEqual([]);
+        });
+    });
+
+    describe('복합 입력 컴포넌트의 내부 입력', () => {
+        function createProbe() {
+            const ids: string[] = [];
+            const register = (field: FormField) => {
+                ids.push(field.id.value);
+                return () => {};
+            };
+            const context = { disabled: ref(false), readonly: ref(false), register };
+            return { ids, global: { provide: { [FORM_CONTEXT_KEY]: context } } };
+        }
+
+        it('복합 입력 컴포넌트 자신만 등록되고 내부 구현용 입력은 등록되지 않는다', async () => {
+            // given, when
+            const { ids, global } = createProbe();
+            mount(
+                defineComponent({
+                    components: { VsCheckboxSet, VsRadioSet, VsDatePicker, VsSearchInput },
+                    template: `
+                        <vs-checkbox-set id="checkbox-set" :options="['a', 'b']" />
+                        <vs-radio-set id="radio-set" :options="['a', 'b']" required />
+                        <vs-date-picker id="date-picker" />
+                        <vs-search-input id="search-input" />
+                    `,
+                }),
+                { attachTo: document.body, global },
+            );
+            await nextTick();
+
+            // then
+            expect(ids.sort()).toEqual(['checkbox-set', 'date-picker', 'radio-set', 'search-input'].sort());
+        });
+
+        it('VsSelect의 검색창과 Select All 체크박스는 목록이 열려도 등록되지 않는다', async () => {
+            // given
+            vi.useFakeTimers();
+            const { ids, global } = createProbe();
+            const wrapper = mount(
+                defineComponent({
+                    components: { VsSelect },
+                    template: `
+                        <vs-select ref="selectRef" id="select" :options="['a', 'b']" search multiple select-all />
+                    `,
+                }),
+                { attachTo: document.body, global },
+            );
+
+            // when
+            (wrapper.vm.$refs.selectRef as any).openOptions();
+            await nextTick();
+            vi.advanceTimersByTime(0);
+            await nextTick();
+
+            // then
+            expect(document.querySelector('.vs-select-search input')).not.toBeNull();
+            expect(ids).toEqual(['select']);
+            wrapper.unmount();
+            vi.useRealTimers();
+        });
+    });
+
+    describe('native reset', () => {
+        it('native reset을 막고 input을 초기값으로 되돌린다', async () => {
+            // given
+            const wrapper = mount(VsForm, { slots: { default: () => h(VsInput, { modelValue: 'initial' }) } });
+            await settle();
+            const input = wrapper.find('input');
+            await input.setValue('edited');
+            expect(lastEmitted(wrapper, 'update:changed')).toBe(true);
+
+            // when
+            const event = new Event('reset', { cancelable: true });
+            wrapper.find('form').element.dispatchEvent(event);
+            await settle();
+
+            // then
+            expect(event.defaultPrevented).toBe(true);
+            expect(input.element.value).toBe('initial');
+            expect(lastEmitted(wrapper, 'update:changed')).toBe(false);
+        });
+    });
+
+    describe('input id', () => {
         function mountDuplicatedIds() {
             return mount(VsForm, {
                 slots: {
@@ -794,24 +788,24 @@ describe('VsForm', () => {
             // then
             expect(await wrapper.vm.validate()).toBe(false);
         });
+
+        it('id가 바뀌면 error에 새 id가 담긴다', async () => {
+            // given
+            const id = ref('old');
+            const wrapper = mount(VsForm, { slots: { default: () => h(VsInput, { id: id.value, required: true }) } });
+            await settle();
+
+            // when
+            id.value = 'new';
+            await settle();
+            await wrapper.vm.validate();
+
+            // then
+            expect(wrapper.emitted('error')).toEqual([[['new']]]);
+        });
     });
 
-    it('id가 바뀌면 error에 새 id가 담긴다', async () => {
-        // given
-        const id = ref('old');
-        const wrapper = mount(VsForm, { slots: { default: () => h(VsInput, { id: id.value, required: true }) } });
-        await settle();
-
-        // when
-        id.value = 'new';
-        await settle();
-        await wrapper.vm.validate();
-
-        // then
-        expect(wrapper.emitted('error')).toEqual([[['new']]]);
-    });
-
-    describe('명세: FormData', () => {
+    describe('FormData', () => {
         function mountNamedInputs(disabled: boolean) {
             return mount(VsForm, {
                 props: { disabled },

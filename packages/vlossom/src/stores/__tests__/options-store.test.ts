@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { OptionsStore } from './../options-store';
 
-describe('options-store', () => {
+describe('OptionsStore', () => {
     let store: OptionsStore;
 
     beforeEach(() => {
@@ -9,29 +9,29 @@ describe('options-store', () => {
     });
 
     describe('초기 상태', () => {
-        it('colorScheme이 빈 객체여야 한다', () => {
+        it('colorScheme이 빈 객체이다', () => {
             // then
             expect(store.colorScheme.value).toEqual({});
         });
 
-        it('styleSet이 빈 객체여야 한다', () => {
+        it('styleSet이 빈 객체이다', () => {
             // then
             expect(store.styleSet.value).toEqual({});
         });
 
-        it('theme이 light여야 한다', () => {
+        it('theme이 light이다', () => {
             // then
             expect(store.theme.value).toBe('light');
         });
 
-        it('radiusRatio가 1이어야 한다', () => {
+        it('radiusRatio가 1이다', () => {
             // then
             expect(store.radiusRatio.value).toBe(1);
         });
     });
 
     describe('setColorScheme', () => {
-        it('colorScheme을 설정할 수 있어야 한다', () => {
+        it('colorScheme을 설정할 수 있다', () => {
             // given
             const colorScheme = { VsButton: 'red' } as const;
 
@@ -44,11 +44,11 @@ describe('options-store', () => {
     });
 
     describe('messages', () => {
-        it('기본 메시지를 제공해야 한다', () => {
+        it('기본 메시지를 제공한다', () => {
             expect(store.messages.value.VS_TABLE_NO_DATA).toBe('No data');
         });
 
-        it('메시지를 설정하면 새로운 설정 객체로 교체해야 한다', () => {
+        it('메시지를 설정하면 새로운 설정 객체로 교체한다', () => {
             const currentMessages = store.messages.value;
 
             store.setMessages({ VS_TABLE_NO_DATA: '데이터가 없습니다' });
@@ -57,14 +57,14 @@ describe('options-store', () => {
             expect(store.messages.value.VS_TABLE_NO_DATA).toBe('데이터가 없습니다');
         });
 
-        it('새 설정에 없는 메시지는 기본값으로 되돌려야 한다', () => {
+        it('새 설정에 없는 메시지는 기본값으로 되돌린다', () => {
             store.setMessages({ VS_TABLE_NO_DATA: '데이터가 없습니다' });
             store.resetMessages();
 
             expect(store.messages.value.VS_TABLE_NO_DATA).toBe('No data');
         });
 
-        it('메시지를 부분적으로 설정해도 기존 설정을 유지해야 한다', () => {
+        it('메시지를 부분적으로 설정해도 기존 설정을 유지한다', () => {
             store.setMessages({ VS_TABLE_NO_DATA: '데이터가 없습니다' });
             store.setMessages({ VS_SELECT_NO_OPTIONS: '선택 가능한 항목이 없습니다' });
 
@@ -74,7 +74,7 @@ describe('options-store', () => {
     });
 
     describe('setStyleSet', () => {
-        it('styleSet을 설정할 수 있어야 한다', () => {
+        it('styleSet을 설정할 수 있다', () => {
             // given
             const styleSet = { myStyle: { VsButton: { backgroundColor: 'red' } } };
 
@@ -87,7 +87,7 @@ describe('options-store', () => {
     });
 
     describe('setTheme', () => {
-        it('theme을 설정할 수 있어야 한다', () => {
+        it('theme을 설정할 수 있다', () => {
             // when
             store.setTheme('dark');
 
@@ -97,7 +97,7 @@ describe('options-store', () => {
     });
 
     describe('setRadiusRatio', () => {
-        it('0과 1 사이의 값을 설정할 수 있어야 한다', () => {
+        it('0과 1 사이의 값을 설정할 수 있다', () => {
             // when
             store.setRadiusRatio(0.5);
 
@@ -105,7 +105,7 @@ describe('options-store', () => {
             expect(store.radiusRatio.value).toBe(0.5);
         });
 
-        it('0을 설정할 수 있어야 한다', () => {
+        it('0을 설정할 수 있다', () => {
             // when
             store.setRadiusRatio(0);
 
@@ -113,7 +113,7 @@ describe('options-store', () => {
             expect(store.radiusRatio.value).toBe(0);
         });
 
-        it('1을 설정할 수 있어야 한다', () => {
+        it('1을 설정할 수 있다', () => {
             // when
             store.setRadiusRatio(1);
 
@@ -121,7 +121,7 @@ describe('options-store', () => {
             expect(store.radiusRatio.value).toBe(1);
         });
 
-        it('1보다 큰 값은 1로 clamp되어야 한다', () => {
+        it('1보다 큰 값은 1로 clamp된다', () => {
             // when
             store.setRadiusRatio(1.5);
 
@@ -129,7 +129,7 @@ describe('options-store', () => {
             expect(store.radiusRatio.value).toBe(1);
         });
 
-        it('0보다 작은 값은 0으로 clamp되어야 한다', () => {
+        it('0보다 작은 값은 0으로 clamp된다', () => {
             // when
             store.setRadiusRatio(-0.5);
 
@@ -139,7 +139,7 @@ describe('options-store', () => {
     });
 
     describe('getComponentStyleSet', () => {
-        it('존재하는 styleSet의 컴포넌트 스타일을 반환해야 한다', () => {
+        it('존재하는 styleSet의 컴포넌트 스타일을 반환한다', () => {
             // given
             const componentStyle = { backgroundColor: 'red' };
             const styleSet = { myStyle: { VsButton: componentStyle } };
@@ -152,7 +152,7 @@ describe('options-store', () => {
             expect(result).toEqual(componentStyle);
         });
 
-        it('존재하지 않는 styleSet은 빈 객체를 반환해야 한다', () => {
+        it('존재하지 않는 styleSet은 빈 객체를 반환한다', () => {
             // when
             const result = store.getComponentStyleSet('nonexistent', 'VsButton');
 
@@ -160,7 +160,7 @@ describe('options-store', () => {
             expect(result).toEqual({});
         });
 
-        it('존재하지 않는 컴포넌트는 빈 객체를 반환해야 한다', () => {
+        it('존재하지 않는 컴포넌트는 빈 객체를 반환한다', () => {
             // given
             const styleSet = { myStyle: { VsButton: { backgroundColor: 'red' } } };
             store.setStyleSet(styleSet);
