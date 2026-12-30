@@ -162,11 +162,11 @@ VsForm does not use a `styleSet` prop. Use `VsGrid` props (`gridSize`, `columnGa
 
 ## Methods
 
-| Method     | Parameters | Description                                                                                                                                       |
-| ---------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `validate` | -          | Triggers validation for all child inputs and waits for their pending async rules. Returns `Promise<boolean>` indicating whether the form is valid |
-| `clear`    | -          | Empties all child inputs                                                                                                                          |
-| `reset`    | -          | Restores all child inputs to the values captured at initialization (so `changed` becomes `false`)                                                 |
+| Method     | Parameters | Description                                                                                                                                                           |
+| ---------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `validate` | -          | Triggers validation for all child inputs and waits for their pending async rules. Returns `Promise<boolean>` indicating whether the form is valid                     |
+| `clear`    | -          | Empties all child inputs                                                                                                                                              |
+| `reset`    | -          | Restores all child inputs to the values captured at initialization (so `changed` becomes `false`). Returns `Promise<void>` that resolves when all inputs are restored |
 
 ## Cautions
 
@@ -175,4 +175,5 @@ VsForm does not use a `styleSet` prop. Use `VsGrid` props (`gridSize`, `columnGa
 - `submit` is not emitted when validation fails, or when `validate()` is called directly.
 - Submits triggered while validation is still running are ignored.
 - The native `reset` event is prevented and replaced by `reset()`, so plain HTML inputs placed in the form are not reset.
+- `reset()` restores inputs one by one in the order they were mounted. If an input's `options` depend on another input's value (such as country → city), place it after the input it depends on; otherwise its initial value may be missing from the current `options` and is removed.
 - Inputs rendered inside another input component (such as the radios of `VsRadioSet`, the search box of `VsSelect`, or the input of `VsDatePicker`) are not registered separately; the outer input represents them. This also applies to inputs placed in another input's slots.

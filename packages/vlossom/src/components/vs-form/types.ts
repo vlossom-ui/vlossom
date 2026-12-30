@@ -11,6 +11,6 @@ export type { VsForm };
 
 export interface VsFormRef extends ComponentPublicInstance<typeof VsForm> {
     clear: () => void;
-    reset: () => void;
+    reset: () => Promise<void>;
     validate: () => Promise<boolean>;
 }
