@@ -27,12 +27,12 @@ describe('VsSwitch', () => {
             const wrapper = mount(VsSwitch, {
                 props: {
                     modelValue: null,
-                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
+                    'onUpdate:modelValue': (e) => nextTick(() => wrapper.setProps({ modelValue: e })),
                 },
             });
 
             // when
-            await nextTick();
+            await settle();
 
             // then
             expect(wrapper.vm.isChecked).toBe(false);
@@ -193,7 +193,7 @@ describe('VsSwitch', () => {
                 props: {
                     multiple: true,
                     modelValue: null,
-                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
+                    'onUpdate:modelValue': (e) => nextTick(() => wrapper.setProps({ modelValue: e })),
                     trueValue: 'A',
                 },
             });
@@ -317,7 +317,7 @@ describe('VsSwitch', () => {
                     multiple: true,
                     checked: true,
                     modelValue: [],
-                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
+                    'onUpdate:modelValue': (e) => nextTick(() => wrapper.setProps({ modelValue: e })),
                 },
             });
 
@@ -447,7 +447,7 @@ describe('VsSwitch', () => {
             vi.useRealTimers();
         });
 
-        it('beforeChange 함수에 from, to 인자가 전달된다', async () => {
+        it('beforeChange 함수에 from, to, optionValue 인자가 전달된다', async () => {
             // given
             const beforeChange = vi.fn().mockResolvedValue(true);
             const wrapper = mount(VsSwitch, {
@@ -464,7 +464,7 @@ describe('VsSwitch', () => {
             await wrapper.find('input').trigger('click');
 
             // then
-            expect(beforeChange).toHaveBeenCalledWith('B', 'A');
+            expect(beforeChange).toHaveBeenCalledWith('B', 'A', 'A');
         });
 
         it('beforeChange 함수가 Promise<true>를 리턴하면 값이 업데이트된다', async () => {
@@ -547,13 +547,44 @@ describe('VsSwitch', () => {
             const updateModelValueEvent = wrapper.emitted('update:modelValue');
             expect(updateModelValueEvent).toBeUndefined();
         });
+
+        it('beforeChange가 boolean을 바로 반환해도 동작한다', async () => {
+            // given
+            const beforeChange = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
+            const wrapper = mount(VsSwitch, { props: { beforeChange } });
+
+            // when, then
+            await wrapper.find('input').trigger('click');
+            expect(wrapper.vm.isChecked).toBe(false);
+
+            await wrapper.find('input').trigger('click');
+            expect(wrapper.vm.isChecked).toBe(true);
+        });
+
+        it('beforeChange를 기다리는 동안 다시 클릭해도 승인된 값이 뒤집히지 않는다', async () => {
+            // given
+            const resolvers: ((ok: boolean) => void)[] = [];
+            const beforeChange = () => new Promise<boolean>((resolve) => resolvers.push(resolve));
+            const wrapper = mount(VsSwitch, { props: { beforeChange } });
+
+            // when
+            await wrapper.find('input').trigger('click');
+            await wrapper.find('input').trigger('click');
+            resolvers.forEach((resolve) => resolve(true));
+            await settle();
+
+            // then
+            expect(wrapper.vm.isChecked).toBe(true);
+            expect(wrapper.emitted('update:modelValue')).toEqual([[true]]);
+        });
     });
 
     describe('명세: 이벤트 순서와 횟수', () => {
         const rejectFalse = (v: unknown) => (v === false ? 'off' : '');
 
         function mountRecorded(props: Record<string, unknown>) {
-            const recorder = createEventRecorder((value) => wrapper.setProps({ modelValue: value }));
+            // mount 중에 emit되는 시점에는 wrapper가 아직 없어서 한 tick 미룬다
+            const recorder = createEventRecorder((value) => nextTick(() => wrapper.setProps({ modelValue: value })));
             const wrapper = mount(VsSwitch, { props: { rules: [rejectFalse], ...props, ...recorder.listeners } });
             return { wrapper, recorder };
         }
@@ -567,7 +598,7 @@ describe('VsSwitch', () => {
             expect(recorder.take()).toEqual([['update:valid', true]]);
         });
 
-        it.fails('null로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+        it('null로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded({ modelValue: null });
             await settle();
@@ -579,7 +610,7 @@ describe('VsSwitch', () => {
             ]);
         });
 
-        it.fails('trueValue도 falseValue도 아닌 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+        it('trueValue도 falseValue도 아닌 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded({ modelValue: 'x' });
             await settle();
@@ -591,7 +622,7 @@ describe('VsSwitch', () => {
             ]);
         });
 
-        it.fails('checked로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+        it('checked로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded({ modelValue: false, checked: true });
             await settle();
@@ -603,7 +634,7 @@ describe('VsSwitch', () => {
             ]);
         });
 
-        it.fails('multiple에서 null로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+        it('multiple에서 null로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded({ modelValue: null, multiple: true, trueValue: 'A' });
             await settle();
@@ -615,7 +646,7 @@ describe('VsSwitch', () => {
             ]);
         });
 
-        it('사용자가 켜면 update:modelValue, change, update:changed, update:valid 순으로 emit한다', async () => {
+        it('사용자가 켜면 update:modelValue, update:valid, update:changed, change 순으로 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded({ modelValue: false });
             await settle();
@@ -628,9 +659,9 @@ describe('VsSwitch', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', true],
-                ['change', true],
-                ['update:changed', true],
                 ['update:valid', true],
+                ['update:changed', true],
+                ['change', true],
             ]);
         });
 
@@ -646,13 +677,13 @@ describe('VsSwitch', () => {
 
             // then
             expect(recorder.take()).toEqual([
-                ['change', true],
-                ['update:changed', true],
                 ['update:valid', true],
+                ['update:changed', true],
+                ['change', true],
             ]);
         });
 
-        it.fails('외부에서 trueValue도 falseValue도 아닌 modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
+        it('외부에서 trueValue도 falseValue도 아닌 modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded({ modelValue: true });
             await settle();
@@ -671,7 +702,7 @@ describe('VsSwitch', () => {
             ]);
         });
 
-        it.fails('외부에서 null이 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
+        it('외부에서 null이 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded({ modelValue: true });
             await settle();
@@ -704,9 +735,9 @@ describe('VsSwitch', () => {
             expect(recorder.take()).toEqual([
                 ['clear', true],
                 ['update:modelValue', false],
-                ['change', false],
-                ['update:changed', true],
                 ['update:valid', false],
+                ['update:changed', true],
+                ['change', false],
             ]);
         });
 
@@ -725,9 +756,9 @@ describe('VsSwitch', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', true],
-                ['change', true],
-                ['update:changed', false],
                 ['update:valid', true],
+                ['update:changed', false],
+                ['change', true],
             ]);
         });
 
@@ -783,7 +814,7 @@ describe('VsSwitch', () => {
             wrapper.unmount();
         });
 
-        it('문자열이 아닌 trueValue는 String()으로 바꿔 제출해 객체는 [object Object]가 된다', () => {
+        it('문자열이 아닌 trueValue는 convertToString으로 바꿔 제출한다', () => {
             // given, when
             const numberSwitch = mount(VsSwitch, {
                 props: { name: 'num', modelValue: 1, trueValue: 1, falseValue: 0 },
@@ -797,7 +828,7 @@ describe('VsSwitch', () => {
             // then
             expect(getFormEntries(form)).toEqual([
                 ['num', '1'],
-                ['obj', '[object Object]'],
+                ['obj', '{"a":1}'],
             ]);
             numberSwitch.unmount();
             objectSwitch.unmount();
@@ -856,7 +887,7 @@ describe('VsSwitch', () => {
             expect(wrapper.find('.vs-switch').classes()).toContain('vs-checked');
         });
 
-        it.fails('부모가 배열에 push하면 rules가 다시 돈다', async () => {
+        it('부모가 배열에 push하면 rules가 다시 돈다', async () => {
             // given
             const { model, switchWrapper } = mountWithArrayModel();
             await settle();
@@ -869,7 +900,7 @@ describe('VsSwitch', () => {
             expect(await switchWrapper.vm.validate()).toBe(true);
         });
 
-        it.fails('부모가 배열에 push하면 change를 emit한다', async () => {
+        it('부모가 배열에 push하면 change를 emit한다', async () => {
             // given
             const { model, switchWrapper } = mountWithArrayModel();
             await settle();

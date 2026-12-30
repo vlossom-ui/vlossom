@@ -94,7 +94,7 @@ defineExpose({ validate, clear, reset });
 ```typescript
 interface InputParams<T> {
     modelValue: Ref<T>;
-    normalize: (value: T) => T;
+    normalize?: (value: T) => T;
     emptyValue: MaybeRefOrGetter<T>;
     isEqual?: (a: T, b: T) => boolean;
     getInitialValue?: () => T;
@@ -113,7 +113,7 @@ interface InputParams<T> {
 
 | 파라미터          | 설명                                                                                                                                              |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `normalize`       | 들어온 값을 컴포넌트가 저장하는 형태로 바꿉니다. 멱등이어야 하고 경고 로그 외의 부작용이 없어야 합니다. 한 번의 변경에서 여러 번 실행될 수 있습니다. |
+| `normalize`       | 들어온 값을 컴포넌트가 저장하는 형태로 바꿉니다. 멱등이어야 하고 경고 로그 외의 부작용이 없어야 합니다. 한 번의 변경에서 여러 번 실행될 수 있습니다. 생략하면 값을 그대로 씁니다. |
 | `emptyValue`      | `clear()`가 commit하는 값입니다. 배열 값은 getter(`() => []`)로 넘깁니다.                                                                         |
 | `isEqual`         | 파이프라인이 쓰는 비교 함수입니다. 기본은 깊은 비교이며 `File` 인스턴스는 참조로 비교합니다.                                                      |
 | `getInitialValue` | `modelValue` 외의 prop이 초기값에 관여할 때 초기값을 계산합니다. 기본은 `modelValue`입니다.                                                       |

@@ -113,7 +113,7 @@ export default defineComponent({
         ...getOptionsProps(),
         ...getMinMaxProps(componentName),
         beforeChange: {
-            type: Function as PropType<(from: any, to: any, optionValue: any) => Promise<boolean> | null>,
+            type: Function as PropType<(from: any, to: any, optionValue?: any) => boolean | Promise<boolean>>,
             default: null,
         },
         loading: { type: Boolean, default: false },

@@ -120,7 +120,7 @@ export interface InputComponentParams<T = unknown> {
 
 export interface InputParams<T = unknown> {
     modelValue: Ref<T>;
-    normalize: (value: T) => T;
+    normalize?: (value: T) => T;
     emptyValue: MaybeRefOrGetter<T>;
     isEqual?: (a: T, b: T) => boolean;
     getInitialValue?: () => T;

@@ -1,89 +1,47 @@
-import { type ComputedRef, type Ref, computed } from 'vue';
-import { logUtil, objectUtil } from '@/utils';
+import type { Ref } from 'vue';
+import { objectUtil } from '@/utils';
 
-export function useValueMatcher(
-    multiple: Ref<boolean>,
-    inputValue: Ref<any>,
-    trueValue: Ref<any>,
-    falseValue: Ref<any>,
-) {
-    const isNotArrayValue = computed(() => !Array.isArray(inputValue.value));
-
-    function getArrayValue() {
-        return isNotArrayValue.value ? [] : inputValue.value;
+export function useValueMatcher(multiple: Ref<boolean>, trueValue: Ref<any>, falseValue: Ref<any>) {
+    function isTrueValue(value: any): boolean {
+        return objectUtil.isEqual(value, trueValue.value);
     }
 
-    function isValueEqual(a: any, b: any) {
-        return objectUtil.isEqual(a, b);
-    }
-
-    function isValueExistAtArray(arrayValue: any[]) {
-        return arrayValue.some((v: any) => isValueEqual(v, trueValue.value));
-    }
-
-    const isMatched: ComputedRef<boolean> = computed(() => {
+    function isMatched(value: any): boolean {
         if (multiple.value) {
-            if (isNotArrayValue.value) {
-                return false;
-            }
-            return isValueExistAtArray(inputValue.value);
+            return Array.isArray(value) && value.some(isTrueValue);
         }
 
-        return isValueEqual(inputValue.value, trueValue.value);
-    });
-
-    function getInitialValue() {
-        if (multiple.value) {
-            return getArrayValue();
-        }
-
-        return isValueEqual(inputValue.value, trueValue.value) ? trueValue.value : falseValue.value;
+        return isTrueValue(value);
     }
 
-    function addTrueValue() {
+    function getNormalizedValue(value: any) {
+        if (multiple.value) {
+            return Array.isArray(value) ? value : [];
+        }
+
+        return isTrueValue(value) ? trueValue.value : falseValue.value;
+    }
+
+    function getUpdatedValue(value: any, isTruthy: boolean) {
         if (!multiple.value) {
-            return;
+            return isTruthy ? trueValue.value : falseValue.value;
         }
 
-        if (isNotArrayValue.value) {
-            logUtil.warning('vaalue-matcher', 'modelValue is not array');
-            return;
+        const arrayValue = Array.isArray(value) ? value : [];
+        if (isTruthy) {
+            return isMatched(arrayValue) ? arrayValue : [...arrayValue, trueValue.value];
         }
-
-        if (isValueExistAtArray(inputValue.value)) {
-            return;
-        }
-        inputValue.value = [...inputValue.value, trueValue.value];
-    }
-
-    function getUpdatedValue(isTruthy: boolean) {
-        if (multiple.value) {
-            const arrayValue = getArrayValue();
-            if (isTruthy) {
-                if (isValueExistAtArray(arrayValue)) {
-                    return arrayValue;
-                }
-                return [...arrayValue, trueValue.value];
-            }
-            return arrayValue.filter((v: any) => !isValueEqual(v, trueValue.value));
-        }
-
-        return isTruthy ? trueValue.value : falseValue.value;
+        return arrayValue.filter((v: any) => !isTrueValue(v));
     }
 
     function getClearedValue() {
-        if (multiple.value) {
-            return [];
-        }
-
-        return falseValue.value;
+        return multiple.value ? [] : falseValue.value;
     }
 
     return {
         isMatched,
-        getInitialValue,
+        getNormalizedValue,
         getUpdatedValue,
         getClearedValue,
-        addTrueValue,
     };
 }

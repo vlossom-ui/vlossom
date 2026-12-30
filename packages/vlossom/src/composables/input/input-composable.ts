@@ -14,7 +14,7 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
     const { emit } = ctx;
     const {
         modelValue,
-        normalize,
+        normalize = (value: T) => value,
         emptyValue,
         isEqual = objectUtil.isEqualWithFileRef,
         getInitialValue = () => modelValue.value,

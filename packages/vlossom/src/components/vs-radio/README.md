@@ -99,68 +99,68 @@ async function confirmChange(from, to) {
 
 ### VsRadio
 
-| Prop             | Type                                                                 | Default  | Required | Description                                                                   |
-| ---------------- | -------------------------------------------------------------------- | -------- | -------- | ----------------------------------------------------------------------------- |
-| `colorScheme`    | `string`                                                             | -        | -        | Color scheme for the component                                                |
-| `styleSet`       | `string \| VsRadioStyleSet`                                          | -        | -        | Custom style set for the component                                            |
-| `disabled`       | `boolean`                                                            | `false`  | -        | Disables the radio input                                                      |
-| `hidden`         | `boolean`                                                            | `false`  | -        | Hides the component                                                           |
-| `id`             | `string`                                                             | `''`     | -        | HTML id attribute                                                             |
-| `label`          | `string`                                                             | `''`     | -        | Label text for the input wrapper                                              |
-| `noLabel`        | `boolean`                                                            | `false`  | -        | Hides the label                                                               |
-| `noMessages`     | `boolean`                                                            | `false`  | -        | Hides validation messages                                                     |
-| `required`       | `boolean`                                                            | `false`  | -        | Marks the field as required                                                   |
-| `messages`       | `Message[]`                                                          | `[]`     | -        | Validation messages                                                           |
-| `name`           | `string`                                                             | `''`     | -        | HTML name attribute for grouping radio buttons                                |
-| `noDefaultRules` | `boolean`                                                            | `false`  | -        | Disables built-in validation rules                                            |
-| `readonly`       | `boolean`                                                            | `false`  | -        | Makes the radio read-only                                                     |
-| `rules`          | `Rule[]`                                                             | `[]`     | -        | Custom validation rules                                                       |
-| `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                               | `'md'`   | -        | Radio size and label font size                                                |
-| `state`          | `'idle' \| 'info' \| 'success' \| 'warning' \| 'error'`              | `'idle'` | -        | Validation state                                                              |
-| `beforeChange`   | `(from: any, to: any, optionValue: any) => Promise<boolean> \| null` | `null`   | -        | Async callback called before value changes                                    |
-| `checked`        | `boolean`                                                            | `false`  | -        | Pre-selects this radio on mount                                               |
-| `emptyValue`     | `any`                                                                | `null`   | -        | Value set when the radio is cleared                                           |
-| `radioLabel`     | `string`                                                             | `''`     | -        | Label displayed next to the radio circle                                      |
-| `radioValue`     | `any`                                                                | -        | Yes      | The value this radio represents                                               |
-| `modelValue`     | `any`                                                                | `null`   | -        | Currently selected value (v-model)                                            |
-| `width`          | `string \| number \| Breakpoints`                                    | -        | -        | Width of the component                                                        |
-| `grid`           | `string \| number \| Breakpoints`                                    | -        | -        | Grid column span                                                              |
-| `changed`        | `boolean`                                                            | `false`  | -        | Read-only `v-model:changed` (output only). Externally set values are ignored. |
-| `valid`          | `boolean`                                                            | `false`  | -        | Read-only `v-model:valid` (output only). Externally set values are ignored.   |
+| Prop             | Type                                                                     | Default  | Required | Description                                                                        |
+| ---------------- | ------------------------------------------------------------------------ | -------- | -------- | ---------------------------------------------------------------------------------- |
+| `colorScheme`    | `string`                                                                 | -        | -        | Color scheme for the component                                                     |
+| `styleSet`       | `string \| VsRadioStyleSet`                                              | -        | -        | Custom style set for the component                                                 |
+| `disabled`       | `boolean`                                                                | `false`  | -        | Disables the radio input                                                           |
+| `hidden`         | `boolean`                                                                | `false`  | -        | Hides the component                                                                |
+| `id`             | `string`                                                                 | `''`     | -        | HTML id attribute                                                                  |
+| `label`          | `string`                                                                 | `''`     | -        | Label text for the input wrapper                                                   |
+| `noLabel`        | `boolean`                                                                | `false`  | -        | Hides the label                                                                    |
+| `noMessages`     | `boolean`                                                                | `false`  | -        | Hides validation messages                                                          |
+| `required`       | `boolean`                                                                | `false`  | -        | Marks the field as required                                                        |
+| `messages`       | `Message[]`                                                              | `[]`     | -        | Validation messages                                                                |
+| `name`           | `string`                                                                 | `''`     | -        | HTML name attribute for grouping radio buttons                                     |
+| `noDefaultRules` | `boolean`                                                                | `false`  | -        | Disables built-in validation rules                                                 |
+| `readonly`       | `boolean`                                                                | `false`  | -        | Makes the radio read-only                                                          |
+| `rules`          | `Rule[]`                                                                 | `[]`     | -        | Custom validation rules                                                            |
+| `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                                   | `'md'`   | -        | Radio size and label font size                                                     |
+| `state`          | `'idle' \| 'info' \| 'success' \| 'warning' \| 'error'`                  | `'idle'` | -        | Validation state                                                                   |
+| `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   | -        | Hook called before the value changes. Return `false` or `Promise<false>` to cancel |
+| `checked`        | `boolean`                                                                | `false`  | -        | Pre-selects this radio on mount                                                    |
+| `emptyValue`     | `any`                                                                    | `null`   | -        | Value set when the radio is cleared                                                |
+| `radioLabel`     | `string`                                                                 | `''`     | -        | Label displayed next to the radio circle                                           |
+| `radioValue`     | `any`                                                                    | -        | Yes      | The value this radio represents                                                    |
+| `modelValue`     | `any`                                                                    | `null`   | -        | Currently selected value (v-model)                                                 |
+| `width`          | `string \| number \| Breakpoints`                                        | -        | -        | Width of the component                                                             |
+| `grid`           | `string \| number \| Breakpoints`                                        | -        | -        | Grid column span                                                                   |
+| `changed`        | `boolean`                                                                | `false`  | -        | Read-only `v-model:changed` (output only). Externally set values are ignored.      |
+| `valid`          | `boolean`                                                                | `false`  | -        | Read-only `v-model:valid` (output only). Externally set values are ignored.        |
 
 ### VsRadioSet
 
-| Prop             | Type                                                                 | Default  | Required | Description                                                                   |
-| ---------------- | -------------------------------------------------------------------- | -------- | -------- | ----------------------------------------------------------------------------- |
-| `colorScheme`    | `string`                                                             | -        | -        | Color scheme for the component                                                |
-| `styleSet`       | `string \| VsRadioSetStyleSet`                                       | -        | -        | Custom style set for the component                                            |
-| `disabled`       | `boolean`                                                            | `false`  | -        | Disables all radio buttons                                                    |
-| `hidden`         | `boolean`                                                            | `false`  | -        | Hides the component                                                           |
-| `id`             | `string`                                                             | `''`     | -        | HTML id attribute                                                             |
-| `label`          | `string`                                                             | `''`     | -        | Label text for the group                                                      |
-| `noLabel`        | `boolean`                                                            | `false`  | -        | Hides the label                                                               |
-| `noMessages`     | `boolean`                                                            | `false`  | -        | Hides validation messages                                                     |
-| `required`       | `boolean`                                                            | `false`  | -        | Marks the field as required                                                   |
-| `messages`       | `Message[]`                                                          | `[]`     | -        | Validation messages                                                           |
-| `name`           | `string`                                                             | `''`     | -        | HTML name attribute shared by all radios                                      |
-| `noDefaultRules` | `boolean`                                                            | `false`  | -        | Disables built-in validation rules                                            |
-| `readonly`       | `boolean`                                                            | `false`  | -        | Makes all radios read-only                                                    |
-| `rules`          | `Rule[]`                                                             | `[]`     | -        | Custom validation rules                                                       |
-| `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                               | `'md'`   | -        | Size propagated to each `VsRadio`                                             |
-| `state`          | `'idle' \| 'info' \| 'success' \| 'warning' \| 'error'`              | `'idle'` | -        | Validation state                                                              |
-| `options`        | `any[]`                                                              | `[]`     | -        | Array of option values or objects                                             |
-| `optionDisabled` | `((option: any, index: number, options: any[]) => boolean) \| null`  | `null`   | -        | Function that returns whether each option is disabled                         |
-| `optionLabel`    | `string`                                                             | -        | -        | Key name for the label when options are objects                               |
-| `optionValue`    | `string`                                                             | -        | -        | Key name for the value when options are objects                               |
-| `beforeChange`   | `(from: any, to: any, optionValue: any) => Promise<boolean> \| null` | `null`   | -        | Async callback called before value changes                                    |
-| `emptyValue`     | `any`                                                                | `null`   | -        | Value used when nothing is selected                                           |
-| `loading`        | `boolean`                                                            | `false`  | -        | Shows a skeleton instead of radio buttons                                     |
-| `vertical`       | `boolean`                                                            | `false`  | -        | Displays radio buttons in a vertical layout                                   |
-| `modelValue`     | `any`                                                                | `null`   | -        | Currently selected value (v-model)                                            |
-| `width`          | `string \| number \| Breakpoints`                                    | -        | -        | Width of the component                                                        |
-| `grid`           | `string \| number \| Breakpoints`                                    | -        | -        | Grid column span                                                              |
-| `changed`        | `boolean`                                                            | `false`  | -        | Read-only `v-model:changed` (output only). Externally set values are ignored. |
-| `valid`          | `boolean`                                                            | `false`  | -        | Read-only `v-model:valid` (output only). Externally set values are ignored.   |
+| Prop             | Type                                                                     | Default  | Required | Description                                                                        |
+| ---------------- | ------------------------------------------------------------------------ | -------- | -------- | ---------------------------------------------------------------------------------- |
+| `colorScheme`    | `string`                                                                 | -        | -        | Color scheme for the component                                                     |
+| `styleSet`       | `string \| VsRadioSetStyleSet`                                           | -        | -        | Custom style set for the component                                                 |
+| `disabled`       | `boolean`                                                                | `false`  | -        | Disables all radio buttons                                                         |
+| `hidden`         | `boolean`                                                                | `false`  | -        | Hides the component                                                                |
+| `id`             | `string`                                                                 | `''`     | -        | HTML id attribute                                                                  |
+| `label`          | `string`                                                                 | `''`     | -        | Label text for the group                                                           |
+| `noLabel`        | `boolean`                                                                | `false`  | -        | Hides the label                                                                    |
+| `noMessages`     | `boolean`                                                                | `false`  | -        | Hides validation messages                                                          |
+| `required`       | `boolean`                                                                | `false`  | -        | Marks the field as required                                                        |
+| `messages`       | `Message[]`                                                              | `[]`     | -        | Validation messages                                                                |
+| `name`           | `string`                                                                 | `''`     | -        | HTML name attribute shared by all radios                                           |
+| `noDefaultRules` | `boolean`                                                                | `false`  | -        | Disables built-in validation rules                                                 |
+| `readonly`       | `boolean`                                                                | `false`  | -        | Makes all radios read-only                                                         |
+| `rules`          | `Rule[]`                                                                 | `[]`     | -        | Custom validation rules                                                            |
+| `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                                   | `'md'`   | -        | Size propagated to each `VsRadio`                                                  |
+| `state`          | `'idle' \| 'info' \| 'success' \| 'warning' \| 'error'`                  | `'idle'` | -        | Validation state                                                                   |
+| `options`        | `any[]`                                                                  | `[]`     | -        | Array of option values or objects                                                  |
+| `optionDisabled` | `((option: any, index: number, options: any[]) => boolean) \| null`      | `null`   | -        | Function that returns whether each option is disabled                              |
+| `optionLabel`    | `string`                                                                 | -        | -        | Key name for the label when options are objects                                    |
+| `optionValue`    | `string`                                                                 | -        | -        | Key name for the value when options are objects                                    |
+| `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   | -        | Hook called before the value changes. Return `false` or `Promise<false>` to cancel |
+| `emptyValue`     | `any`                                                                    | `null`   | -        | Value used when nothing is selected                                                |
+| `loading`        | `boolean`                                                                | `false`  | -        | Shows a skeleton instead of radio buttons                                          |
+| `vertical`       | `boolean`                                                                | `false`  | -        | Displays radio buttons in a vertical layout                                        |
+| `modelValue`     | `any`                                                                    | `null`   | -        | Currently selected value (v-model)                                                 |
+| `width`          | `string \| number \| Breakpoints`                                        | -        | -        | Width of the component                                                             |
+| `grid`           | `string \| number \| Breakpoints`                                        | -        | -        | Grid column span                                                                   |
+| `changed`        | `boolean`                                                                | `false`  | -        | Read-only `v-model:changed` (output only). Externally set values are ignored.      |
+| `valid`          | `boolean`                                                                | `false`  | -        | Read-only `v-model:valid` (output only). Externally set values are ignored.        |
 
 ## Types
 

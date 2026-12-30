@@ -94,7 +94,7 @@ defineExpose({ validate, clear, reset });
 ```typescript
 interface InputParams<T> {
     modelValue: Ref<T>;
-    normalize: (value: T) => T;
+    normalize?: (value: T) => T;
     emptyValue: MaybeRefOrGetter<T>;
     isEqual?: (a: T, b: T) => boolean;
     getInitialValue?: () => T;
@@ -113,7 +113,7 @@ interface InputParams<T> {
 
 | Param             | Description                                                                                                                                                         |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `normalize`       | Converts any incoming value into the form the component stores. Must be idempotent and free of side effects other than warning logs; it can run several times per change. |
+| `normalize`       | Converts any incoming value into the form the component stores. Must be idempotent and free of side effects other than warning logs; it can run several times per change. Defaults to returning the value as is. |
 | `emptyValue`      | The value `clear()` commits. Pass a getter (`() => []`) for array values.                                                                                           |
 | `isEqual`         | Comparison used by the pipeline. Defaults to a deep comparison that compares `File` instances by reference.                                                         |
 | `getInitialValue` | Computes the initial value when a prop other than `modelValue` takes part in it. Defaults to `modelValue`.                                                          |
