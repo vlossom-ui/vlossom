@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reactive } from 'vue';
-import { mount, type DOMWrapper } from '@vue/test-utils';
+import { flushPromises, mount, type DOMWrapper } from '@vue/test-utils';
 import { useOptionsStore, type GlobalColorSchemes, type GlobalStyleSets } from 'vlossom';
 import { createVsTableViewer, ValueElement, VsTableViewer, type VsTableViewerOption } from '@/index';
 
@@ -411,6 +411,59 @@ describe('VsTableViewer', () => {
             await wrapper.setProps({ options: [{ path: '', zeroCharacter: '-' }] });
 
             expect(wrapper.text()).toBe('-');
+        });
+    });
+
+    describe('복사', () => {
+        const writeText = vi.fn<(text: string) => Promise<void>>();
+
+        beforeEach(() => {
+            writeText.mockReset().mockResolvedValue(undefined);
+            vi.stubGlobal('navigator', { clipboard: { writeText } });
+        });
+
+        afterEach(() => {
+            vi.unstubAllGlobals();
+        });
+
+        it('copy를 지정한 값과 표에만 버튼을 보여준다', () => {
+            const value = { a: 1, b: 2, empty: '', nothing: null };
+
+            expect(mount(VsTableViewer, { props: { value } }).find('.vs-table-viewer-copy').exists()).toBe(false);
+            expect(
+                mount(VsTableViewer, {
+                    props: { value, options: [{ path: '|b|empty|nothing', copy: true }] },
+                }).findAll('.vs-table-viewer-copy'),
+            ).toHaveLength(2);
+        });
+
+        it('화면에 표시한 텍스트가 아니라 원래 값을 복사하고, 표는 JSON으로 복사한다', async () => {
+            const value = { price: 1234.567 };
+            const options = [
+                { path: '|price', copy: true },
+                { path: 'price', decimal: 0 },
+            ];
+            const buttons = mount(VsTableViewer, { props: { value, options } }).findAll('.vs-table-viewer-copy');
+
+            await buttons[0]!.trigger('click');
+            await buttons[1]!.trigger('click');
+
+            expect(writeText.mock.calls).toEqual([[JSON.stringify(value, null, 2)], ['1234.567']]);
+        });
+
+        it('복사에 성공했을 때만 완료로 표시하고, 표를 접지 않는다', async () => {
+            const wrapper = mount(VsTableViewer, { props: { value: { a: 1 }, options: [{ path: '', copy: true }] } });
+            const button = wrapper.find('.vs-table-viewer-copy');
+
+            writeText.mockRejectedValueOnce(new Error('denied'));
+            await button.trigger('click');
+            await flushPromises();
+            expect(button.attributes('aria-label')).toBe('Copy');
+
+            await button.trigger('click');
+            await flushPromises();
+            expect(button.attributes('aria-label')).toBe('Copied');
+            expect(wrapper.find('.vs-table-viewer-toggle').attributes('aria-expanded')).toBe('true');
         });
     });
 

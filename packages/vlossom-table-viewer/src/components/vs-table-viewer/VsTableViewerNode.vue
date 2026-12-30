@@ -3,10 +3,15 @@
 
     <span
         v-else-if="!isTable"
-        :class="['vs-table-viewer-value', `vs-${type}`, { 'vs-true': value === true, 'vs-muted': isMuted }]"
+        :class="[
+            'vs-table-viewer-value',
+            `vs-${type}`,
+            { 'vs-true': value === true, 'vs-muted': isMuted, 'vs-copyable': isCopyable },
+        ]"
         :style="option.style"
     >
         {{ text }}
+        <vs-table-viewer-copy-button v-if="isCopyable" :value />
     </span>
 
     <table v-else class="vs-table-viewer-table" :style="option.style">
@@ -17,18 +22,21 @@
                     :colspan="model?.colspan"
                     :style="{ ...context.styleSet.$header, ...getStickyStyle(0) }"
                 >
-                    <button
-                        type="button"
-                        class="vs-table-viewer-toggle"
-                        :aria-expanded="isOpen"
-                        @click="isOpen = !isOpen"
-                    >
-                        <ChevronDown
-                            :class="['vs-table-viewer-toggle-icon', { 'vs-closed': !isOpen }]"
-                            aria-hidden="true"
-                        />
-                        {{ summary }}
-                    </button>
+                    <div class="vs-table-viewer-header-content">
+                        <button
+                            type="button"
+                            class="vs-table-viewer-toggle"
+                            :aria-expanded="isOpen"
+                            @click="isOpen = !isOpen"
+                        >
+                            <ChevronDown
+                                :class="['vs-table-viewer-toggle-icon', { 'vs-closed': !isOpen }]"
+                                aria-hidden="true"
+                            />
+                            {{ summary }}
+                        </button>
+                        <vs-table-viewer-copy-button v-if="isCopyable" :value />
+                    </div>
                 </th>
             </tr>
             <tr v-if="model?.columns.length">
@@ -85,13 +93,14 @@ import { ChevronDown } from '@lucide/vue';
 import { formatValue } from '@/utils/format-value-util';
 import { createTableModel, getItemCount, isTableType, resolveType } from '@/utils/table-model-util';
 import { TABLE_VIEWER_CONTEXT } from './constants';
+import VsTableViewerCopyButton from './VsTableViewerCopyButton.vue';
 
 // 고정된 헤더가 쌓여 내용을 가리지 않도록 이 깊이부터는 고정하지 않는다
 const STICKY_DEPTH = 3;
 
 export default defineComponent({
     name: 'VsTableViewerNode',
-    components: { ChevronDown },
+    components: { ChevronDown, VsTableViewerCopyButton },
     props: {
         value: { required: true },
         path: { type: Array as PropType<string[]>, default: () => [''] },
@@ -112,6 +121,9 @@ export default defineComponent({
         const isTable = computed(() => isTableType(type.value));
         const isCircular = computed(() => isTable.value && ancestors.value.includes(toRaw(value.value)));
         const isMuted = computed(() => !option.value.formatter && (value.value === null || value.value === ''));
+        const isCopyable = computed(
+            () => !!option.value.copy && value.value !== null && value.value !== undefined && value.value !== '',
+        );
         const text = computed(() => formatValue(value.value, type.value, option.value));
 
         // 펼침 상태와 표시 개수는 사용자가 바꾸는 상태라 옵션은 처음 값으로만 쓴다
@@ -170,6 +182,7 @@ export default defineComponent({
             isTable,
             isCircular,
             isMuted,
+            isCopyable,
             isOpen,
             limit,
             childAncestors,

@@ -25,8 +25,16 @@
     color: var(--vs-cs-text-primary);
 }
 
+.vs-table-viewer-header-content {
+    @apply flex items-center;
+}
+
 .vs-table-viewer-toggle {
-    @apply flex w-full cursor-pointer items-center gap-1 px-2 py-0.5 whitespace-nowrap;
+    @apply flex cursor-pointer items-center gap-1 px-2 py-0.5 whitespace-nowrap;
+
+    &:only-child {
+        @apply flex-1;
+    }
 }
 
 .vs-table-viewer-toggle-icon {
@@ -88,8 +96,36 @@
         }
     }
 
+    /* 버튼이 나타나도 값을 가리거나 밀지 않도록 자리를 비워 둔다 */
+    &.vs-copyable {
+        @apply relative pr-6;
+    }
+
     &.vs-muted {
         @apply italic opacity-50 select-none;
+    }
+}
+
+.vs-table-viewer-copy {
+    @apply cursor-pointer p-0.5;
+
+    svg {
+        @apply size-3.5;
+    }
+
+    .vs-table-viewer-value > & {
+        @apply absolute top-0 right-0 opacity-0 focus-visible:opacity-100;
+    }
+
+    .vs-table-viewer-value:hover > & {
+        @apply opacity-100;
+    }
+
+    /* 터치 화면에는 hover가 없다 */
+    @media (hover: none) {
+        .vs-table-viewer-value > & {
+            @apply opacity-100;
+        }
     }
 }
 

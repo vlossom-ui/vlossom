@@ -30,6 +30,7 @@ export interface VsTableViewerOption<T = any> {
     path: string | ((args: VsTableViewerPathArgs<T>) => boolean);
     type?: VsTableViewerValueType;
     style?: ValueOrFunction<CSSProperties, T>;
+    copy?: ValueOrFunction<boolean, T>;
 
     // 표
     title?: ValueOrFunction<string, T>;

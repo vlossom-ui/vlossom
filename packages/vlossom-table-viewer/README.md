@@ -80,6 +80,7 @@ Each field except `path`, `type` and `formatter` also accepts a function that re
 | --------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `type`          | All                       | Type to use instead of the detected type, for example `'date'` for a timestamp. Ignored for `null` and `undefined` |
 | `style`         | All                       | CSS properties for the value or the table                                                                          |
+| `copy`          | All                       | Whether to show a copy button. It copies the original value, and a table as JSON                                   |
 | `title`         | Tables                    | Title in the table header                                                                                          |
 | `open`          | Tables                    | Whether the table starts open                                                                                      |
 | `showMore`      | Tables                    | Same as the `showMore` prop, for this table                                                                        |

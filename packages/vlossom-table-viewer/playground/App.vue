@@ -38,9 +38,10 @@ export default defineComponent({
         ];
 
         const resultSetOptions = [
-            { path: '', title: 'Result Set', keys: ['Key', '15', '16', '17', '18'] },
+            { path: '', title: 'Result Set', copy: true, keys: ['Key', '15', '16', '17', '18'] },
             { path: '[].15', style: (value: number) => ({ color: value > 0 ? 'red' : undefined }) },
             { path: '[].16', zeroCharacter: '-' },
+            { path: '[].Key|[].18', copy: true },
         ];
 
         const mixed = {
