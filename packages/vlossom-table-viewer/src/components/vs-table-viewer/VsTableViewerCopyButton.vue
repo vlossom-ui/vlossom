@@ -1,5 +1,5 @@
 <template>
-    <button type="button" class="vs-table-viewer-copy" :aria-label="isCopied ? 'Copied' : 'Copy'" @click="copy">
+    <button type="button" class="vs-tv-copy" :aria-label="isCopied ? 'Copied' : 'Copy'" @click="copy">
         <Check v-if="isCopied" aria-hidden="true" />
         <Copy v-else aria-hidden="true" />
     </button>

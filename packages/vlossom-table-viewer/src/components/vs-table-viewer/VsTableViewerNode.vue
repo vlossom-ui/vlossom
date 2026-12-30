@@ -1,48 +1,40 @@
 <template>
-    <span v-if="isCircular" class="vs-table-viewer-value vs-muted">[Circular]</span>
+    <span v-if="isCircular" class="vs-tv-value vs-muted">[Circular]</span>
 
     <span
         v-else-if="!isTable"
         :class="[
-            'vs-table-viewer-value',
+            'vs-tv-value',
             `vs-${type}`,
             { 'vs-true': value === true, 'vs-muted': isMuted, 'vs-copyable': isCopyable },
         ]"
         :style="option.style"
     >
-        <a v-if="link" class="vs-table-viewer-link" :href="link" target="_blank" rel="noopener noreferrer">
+        <a v-if="link" class="vs-tv-link" :href="link" target="_blank" rel="noopener noreferrer">
             {{ option.linkText || text }}
         </a>
         <template v-else>{{ text }}</template>
         <vs-table-viewer-copy-button v-if="isCopyable" :value />
     </span>
 
-    <table v-else class="vs-table-viewer-table" :style="option.style">
+    <table v-else class="vs-tv-table" :style="option.style">
         <thead>
             <tr>
                 <th
-                    class="vs-table-viewer-header"
+                    class="vs-tv-header"
                     :colspan="model?.colspan"
                     :style="{ ...context.styleSet.$header, ...getStickyStyle(0) }"
                 >
-                    <div class="vs-table-viewer-header-content">
-                        <button
-                            type="button"
-                            class="vs-table-viewer-toggle"
-                            :aria-expanded="isOpen"
-                            @click="isOpen = !isOpen"
-                        >
-                            <ChevronDown
-                                :class="['vs-table-viewer-toggle-icon', { 'vs-closed': !isOpen }]"
-                                aria-hidden="true"
-                            />
+                    <div class="vs-tv-header-content">
+                        <button type="button" class="vs-tv-toggle" :aria-expanded="isOpen" @click="isOpen = !isOpen">
+                            <ChevronDown :class="['vs-tv-toggle-icon', { 'vs-closed': !isOpen }]" aria-hidden="true" />
                             {{ summary }}
                         </button>
                         <vs-table-viewer-copy-button v-if="isCopyable" :value />
                         <vs-search-input
                             v-if="option.search"
                             ref="searchInput"
-                            class="vs-table-viewer-search"
+                            class="vs-tv-search"
                             :color-scheme="context.colorScheme"
                             size="xs"
                             use-case-sensitive
@@ -55,7 +47,7 @@
                 <th
                     v-for="column in model.columns"
                     :key="column"
-                    class="vs-table-viewer-key"
+                    class="vs-tv-key"
                     scope="col"
                     :style="{ ...context.styleSet.$key, ...getStickyStyle(1) }"
                 >
@@ -67,7 +59,7 @@
             <tr v-for="row in model.rows" :key="row.index">
                 <th
                     v-if="row.label !== undefined"
-                    class="vs-table-viewer-key vs-table-viewer-label"
+                    class="vs-tv-key vs-tv-label"
                     scope="row"
                     :style="{ ...context.styleSet.$key, ...labelStyle }"
                 >
@@ -76,7 +68,7 @@
                 <td
                     v-for="(cell, cellIndex) in row.cells"
                     :key="cellIndex"
-                    class="vs-table-viewer-cell"
+                    class="vs-tv-cell"
                     :style="context.styleSet.$cell"
                     :colspan="row.label === undefined && row.cells.length === 1 ? model.colspan : undefined"
                 >
@@ -89,13 +81,13 @@
                 </td>
             </tr>
             <tr v-if="matchedRows?.length === 0">
-                <td class="vs-table-viewer-cell" :style="context.styleSet.$cell" :colspan="model.colspan">
-                    <span class="vs-table-viewer-value vs-muted">No results</span>
+                <td class="vs-tv-cell" :style="context.styleSet.$cell" :colspan="model.colspan">
+                    <span class="vs-tv-value vs-muted">No results</span>
                 </td>
             </tr>
             <tr v-if="rowCount > model.rows.length">
-                <td class="vs-table-viewer-cell" :style="context.styleSet.$cell" :colspan="model.colspan">
-                    <button type="button" class="vs-table-viewer-more" @click="limit += moreStep">
+                <td class="vs-tv-cell" :style="context.styleSet.$cell" :colspan="model.colspan">
+                    <button type="button" class="vs-tv-more" @click="limit += moreStep">
                         Show more ({{ rowCount - model.rows.length }})
                     </button>
                 </td>
@@ -218,7 +210,7 @@ export default defineComponent({
             }
             return {
                 position: 'sticky',
-                top: `calc(var(--vs-table-viewer-header-height) * ${stickyOffset.value + rowIndex})`,
+                top: `calc(var(--vs-tv-header-height) * ${stickyOffset.value + rowIndex})`,
                 zIndex: zIndex.value,
             };
         }

@@ -1,7 +1,7 @@
 @reference 'tailwindcss';
 
 .vs-table-viewer {
-    --vs-table-viewer-header-height: 1.8rem;
+    --vs-tv-header-height: 1.8rem;
 
     @apply isolate w-full overflow-auto;
 
@@ -10,26 +10,26 @@
 }
 
 /* border-collapse: collapse는 고정된 헤더의 테두리가 함께 움직이지 않아 쓸 수 없다 */
-.vs-table-viewer-table {
+.vs-tv-table {
     @apply w-full border-separate border-spacing-0 text-left;
 
     border: 1px solid var(--vs-cs-primary);
     background-color: var(--vs-cs-surface);
 }
 
-.vs-table-viewer-header {
+.vs-tv-header {
     @apply p-0 font-semibold;
 
     background-color: var(--vs-cs-primary);
-    height: var(--vs-table-viewer-header-height);
+    height: var(--vs-tv-header-height);
     color: var(--vs-cs-text-primary);
 }
 
-.vs-table-viewer-header-content {
+.vs-tv-header-content {
     @apply flex items-center;
 }
 
-.vs-table-viewer-toggle {
+.vs-tv-toggle {
     @apply flex cursor-pointer items-center gap-1 px-2 py-0.5 whitespace-nowrap;
 
     &:only-child {
@@ -37,7 +37,7 @@
     }
 }
 
-.vs-table-viewer-toggle-icon {
+.vs-tv-toggle-icon {
     @apply size-4 shrink-0 transition-transform;
 
     &.vs-closed {
@@ -45,8 +45,8 @@
     }
 }
 
-.vs-table-viewer-key,
-.vs-table-viewer-cell {
+.vs-tv-key,
+.vs-tv-cell {
     @apply px-2 py-0.5 align-top;
 
     border-right: 1px solid var(--vs-cs-border);
@@ -61,23 +61,23 @@
     }
 }
 
-.vs-table-viewer-key {
+.vs-tv-key {
     @apply font-semibold whitespace-nowrap;
 
     background-color: var(--vs-cs-bg-tinted);
-    height: var(--vs-table-viewer-header-height);
+    height: var(--vs-tv-header-height);
 }
 
 /* 남는 너비를 값이 쓰도록 행 이름은 글자 너비만 차지한다 */
-.vs-table-viewer-label {
+.vs-tv-label {
     @apply w-px;
 }
 
-.vs-table-viewer-cell:has(> .vs-table-viewer-table) {
+.vs-tv-cell:has(> .vs-tv-table) {
     @apply p-1;
 }
 
-.vs-table-viewer-value {
+.vs-tv-value {
     @apply block whitespace-nowrap;
 
     &.vs-string,
@@ -107,38 +107,38 @@
     }
 }
 
-.vs-table-viewer-search {
+.vs-tv-search {
     /* 표가 넓어 가로로 스크롤해도 오른쪽 끝에 보이게 한다 */
     @apply sticky right-0.5 mr-0.5 ml-auto w-60 font-normal;
 }
 
-.vs-table-viewer-link {
+.vs-tv-link {
     @apply underline;
 }
 
-.vs-table-viewer-copy {
+.vs-tv-copy {
     @apply cursor-pointer p-0.5;
 
     svg {
         @apply size-3.5;
     }
 
-    .vs-table-viewer-value > & {
+    .vs-tv-value > & {
         @apply absolute top-0 right-0 opacity-0 focus-visible:opacity-100;
     }
 
-    .vs-table-viewer-value:hover > & {
+    .vs-tv-value:hover > & {
         @apply opacity-100;
     }
 
     /* 터치 화면에는 hover가 없다 */
     @media (hover: none) {
-        .vs-table-viewer-value > & {
+        .vs-tv-value > & {
             @apply opacity-100;
         }
     }
 }
 
-.vs-table-viewer-more {
+.vs-tv-more {
     @apply cursor-pointer underline;
 }

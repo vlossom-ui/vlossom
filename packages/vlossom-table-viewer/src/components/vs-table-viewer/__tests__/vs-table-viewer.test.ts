@@ -208,29 +208,29 @@ describe('VsTableViewer', () => {
 
         it('300개까지 보여주고, 더 보기를 누르면 나머지를 보여준다', async () => {
             const wrapper = render(Array.from({ length: 301 }, (_, index) => index));
-            const more = wrapper.find('.vs-table-viewer-more');
+            const more = wrapper.find('.vs-tv-more');
             expect(more.text()).toBe('Show more (1)');
-            expect(wrapper.findAll('.vs-table-viewer-value')).toHaveLength(300);
+            expect(wrapper.findAll('.vs-tv-value')).toHaveLength(300);
 
             await more.trigger('click');
-            expect(wrapper.findAll('.vs-table-viewer-value')).toHaveLength(301);
-            expect(wrapper.find('.vs-table-viewer-more').exists()).toBe(false);
+            expect(wrapper.findAll('.vs-tv-value')).toHaveLength(301);
+            expect(wrapper.find('.vs-tv-more').exists()).toBe(false);
         });
 
         it('중첩된 목록은 10개까지 보여주고, 더 보기를 누르면 나머지를 보여준다', async () => {
             const wrapper = render({ list: Array.from({ length: 12 }, (_, index) => index) });
-            const more = wrapper.find('.vs-table-viewer-more');
+            const more = wrapper.find('.vs-tv-more');
             expect(more.text()).toBe('Show more (2)');
-            expect(wrapper.findAll('.vs-table-viewer-value')).toHaveLength(10);
+            expect(wrapper.findAll('.vs-tv-value')).toHaveLength(10);
 
             await more.trigger('click');
-            expect(wrapper.findAll('.vs-table-viewer-value')).toHaveLength(12);
+            expect(wrapper.findAll('.vs-tv-value')).toHaveLength(12);
         });
 
         it('중첩된 객체의 필드는 10개가 넘어도 모두 보여준다', () => {
             const fields = Object.fromEntries(Array.from({ length: 12 }, (_, index) => [`key${index}`, index]));
 
-            expect(render({ fields }).findAll('.vs-table-viewer-value')).toHaveLength(12);
+            expect(render({ fields }).findAll('.vs-tv-value')).toHaveLength(12);
         });
     });
 
@@ -408,15 +408,15 @@ describe('VsTableViewer', () => {
                 { path: 'list', showMore: 1 },
                 { path: 'closed', open: false },
             );
-            const toggles = wrapper.findAll('.vs-table-viewer-toggle');
+            const toggles = wrapper.findAll('.vs-tv-toggle');
             expect(toggles.map((toggle) => [toggle.text(), toggle.attributes('aria-expanded')])).toEqual([
                 ['Root (2 keys)', 'true'],
                 ['3 items', 'true'],
                 ['1 item', 'false'],
             ]);
 
-            await wrapper.find('.vs-table-viewer-more').trigger('click');
-            expect(wrapper.find('.vs-table-viewer-more').text()).toBe('Show more (1)');
+            await wrapper.find('.vs-tv-more').trigger('click');
+            expect(wrapper.find('.vs-tv-more').text()).toBe('Show more (1)');
         });
 
         it('options가 바뀌면 다시 표시한다', async () => {
@@ -476,11 +476,11 @@ describe('VsTableViewer', () => {
         it('copy를 지정한 값과 표에만 버튼을 보여준다', () => {
             const value = { a: 1, b: 2, empty: '', nothing: null };
 
-            expect(mount(VsTableViewer, { props: { value } }).find('.vs-table-viewer-copy').exists()).toBe(false);
+            expect(mount(VsTableViewer, { props: { value } }).find('.vs-tv-copy').exists()).toBe(false);
             expect(
                 mount(VsTableViewer, {
                     props: { value, options: [{ path: '|b|empty|nothing', copy: true }] },
-                }).findAll('.vs-table-viewer-copy'),
+                }).findAll('.vs-tv-copy'),
             ).toHaveLength(2);
         });
 
@@ -490,7 +490,7 @@ describe('VsTableViewer', () => {
                 { path: '|price', copy: true },
                 { path: 'price', decimal: 0 },
             ];
-            const buttons = mount(VsTableViewer, { props: { value, options } }).findAll('.vs-table-viewer-copy');
+            const buttons = mount(VsTableViewer, { props: { value, options } }).findAll('.vs-tv-copy');
 
             await buttons[0]!.trigger('click');
             await buttons[1]!.trigger('click');
@@ -500,7 +500,7 @@ describe('VsTableViewer', () => {
 
         it('복사에 성공했을 때만 완료로 표시하고, 표를 접지 않는다', async () => {
             const wrapper = mount(VsTableViewer, { props: { value: { a: 1 }, options: [{ path: '', copy: true }] } });
-            const button = wrapper.find('.vs-table-viewer-copy');
+            const button = wrapper.find('.vs-tv-copy');
 
             writeText.mockRejectedValueOnce(new Error('denied'));
             await button.trigger('click');
@@ -510,7 +510,7 @@ describe('VsTableViewer', () => {
             await button.trigger('click');
             await flushPromises();
             expect(button.attributes('aria-label')).toBe('Copied');
-            expect(wrapper.find('.vs-table-viewer-toggle').attributes('aria-expanded')).toBe('true');
+            expect(wrapper.find('.vs-tv-toggle').attributes('aria-expanded')).toBe('true');
         });
     });
 
@@ -530,17 +530,17 @@ describe('VsTableViewer', () => {
         async function search(wrapper: ReturnType<typeof renderSearch>, text: string) {
             // 마운트한 직후의 입력은 VsInput이 초기화로 보고 무시한다
             await nextTick();
-            await wrapper.find('.vs-table-viewer-search input').setValue(text);
+            await wrapper.find('.vs-tv-search input').setValue(text);
             await vi.advanceTimersByTimeAsync(500);
         }
 
         it('search를 지정한 표에만 검색창을 보여준다', () => {
             expect(
                 render([{ a: [1] }])
-                    .find('.vs-table-viewer-search')
+                    .find('.vs-tv-search')
                     .exists(),
             ).toBe(false);
-            expect(renderSearch([{ a: [1] }]).findAll('.vs-table-viewer-search')).toHaveLength(1);
+            expect(renderSearch([{ a: [1] }]).findAll('.vs-tv-search')).toHaveLength(1);
         });
 
         it('검색창에 colorScheme을 전달한다', () => {
@@ -548,7 +548,7 @@ describe('VsTableViewer', () => {
                 props: { value: [1], colorScheme: 'purple', options: [{ path: '', search: true }] },
             });
 
-            expect(wrapper.find('.vs-table-viewer-search .vs-input').classes()).toContain('vs-cs-purple');
+            expect(wrapper.find('.vs-tv-search .vs-input').classes()).toContain('vs-cs-purple');
         });
 
         it('맞는 행만 보여주고, 검색어를 지우면 모두 보여준다', async () => {
@@ -556,7 +556,7 @@ describe('VsTableViewer', () => {
 
             await search(wrapper, 'mar');
             expect(readRows(wrapper.find('table'))).toEqual([['Mary']]);
-            expect(wrapper.find('.vs-table-viewer-toggle').text()).toBe('1 / 2 items');
+            expect(wrapper.find('.vs-tv-toggle').text()).toBe('1 / 2 items');
 
             await search(wrapper, 'x');
             expect(readRows(wrapper.find('table'))).toEqual([['No results']]);
@@ -597,7 +597,7 @@ describe('VsTableViewer', () => {
 
         it('검색하면 접힌 표를 펼치고, 데이터가 바뀌는 것만으로는 다시 펼치지 않는다', async () => {
             const wrapper = renderSearch(['a'], [{ path: '', open: false }]);
-            const toggle = wrapper.find('.vs-table-viewer-toggle');
+            const toggle = wrapper.find('.vs-tv-toggle');
 
             await search(wrapper, 'a');
             expect(toggle.attributes('aria-expanded')).toBe('true');
@@ -610,10 +610,10 @@ describe('VsTableViewer', () => {
         it('걸러진 뒤에도 행마다 중첩 표의 접힘 상태를 유지한다', async () => {
             const wrapper = renderSearch([{ v: ['a'] }, { v: ['b'] }]);
 
-            await wrapper.findAll('.vs-table-viewer-toggle')[2]!.trigger('click');
+            await wrapper.findAll('.vs-tv-toggle')[2]!.trigger('click');
             await search(wrapper, 'b');
 
-            expect(wrapper.findAll('.vs-table-viewer-toggle')[1]!.attributes('aria-expanded')).toBe('false');
+            expect(wrapper.findAll('.vs-tv-toggle')[1]!.attributes('aria-expanded')).toBe('false');
         });
     });
 
@@ -621,25 +621,22 @@ describe('VsTableViewer', () => {
         const value = [[1, 2, 3], [[1]], [1]];
         const wrapper = mount(VsTableViewer, { props: { value, openDepth: 2, showMore: 2, nestedShowMore: 1 } });
 
-        expect(wrapper.findAll('.vs-table-viewer-toggle').map((el) => el.attributes('aria-expanded'))).toEqual([
+        expect(wrapper.findAll('.vs-tv-toggle').map((el) => el.attributes('aria-expanded'))).toEqual([
             'true',
             'true',
             'true',
             'false',
         ]);
-        expect(wrapper.findAll('.vs-table-viewer-more').map((el) => el.text())).toEqual([
-            'Show more (2)',
-            'Show more (1)',
-        ]);
+        expect(wrapper.findAll('.vs-tv-more').map((el) => el.text())).toEqual(['Show more (2)', 'Show more (1)']);
     });
 
     it('styleSet의 $header, $key, $cell을 적용한다', () => {
         const styleSet = { $header: { color: 'red' }, $key: { color: 'green' }, $cell: { color: 'blue' } };
         const wrapper = mount(VsTableViewer, { props: { value: [{ a: { b: 1 } }], styleSet } });
 
-        wrapper.findAll('.vs-table-viewer-header').forEach((el) => expect(el.attributes('style')).toContain('red'));
-        wrapper.findAll('.vs-table-viewer-key').forEach((el) => expect(el.attributes('style')).toContain('green'));
-        wrapper.findAll('.vs-table-viewer-cell').forEach((el) => expect(el.attributes('style')).toContain('blue'));
+        wrapper.findAll('.vs-tv-header').forEach((el) => expect(el.attributes('style')).toContain('red'));
+        wrapper.findAll('.vs-tv-key').forEach((el) => expect(el.attributes('style')).toContain('green'));
+        wrapper.findAll('.vs-tv-cell').forEach((el) => expect(el.attributes('style')).toContain('blue'));
     });
 
     it('createVsTableViewer로 전역 등록한다', () => {
