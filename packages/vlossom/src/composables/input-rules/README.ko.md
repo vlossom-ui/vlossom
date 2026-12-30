@@ -9,7 +9,7 @@
 ## Feature
 
 - `defaultRules`와 `rules`를 결합하며, `noDefaultRules`가 `true`가 아닌 한 `defaultRules`가 앞에 추가됩니다
-- 문자열 오류 메시지 또는 falsy 값을 반환하는 동기 규칙을 지원합니다
+- 오류 메시지를 반환하고 통과하면 빈 문자열을 반환하는 동기 규칙을 지원합니다
 - `Promise<string>`을 반환하는 비동기 규칙을 지원하며, 가장 마지막 검사 결과만 반영되어 이전 검사의 늦은 결과는 무시됩니다
 - 계산된 규칙 목록이 변경될 때마다 유효성 검사를 자동으로 재실행합니다
 
@@ -22,7 +22,7 @@ import { useInputRules } from '@/composables';
 
 const inputValue = ref('');
 const rules = ref([
-    (val) => val.length >= 3 || '최소 3자 이상 입력해야 합니다',
+    (val) => (val.length >= 3 ? '' : '최소 3자 이상 입력해야 합니다'),
     async (val) => {
         const taken = await checkIfUsernameTaken(val);
         return taken ? '이미 사용 중인 사용자 이름입니다' : '';
@@ -47,7 +47,7 @@ const { ruleMessages, checkRules, waitRules } = useInputRules(inputValue, rules,
 ## Types
 
 ```typescript
-type Rule<T> = (value: T) => string | false | null | undefined | Promise<string>;
+type Rule<T> = ((value: T) => string) | ((value: T) => PromiseLike<string>);
 
 interface StateMessage {
     state: 'error';
@@ -76,6 +76,6 @@ interface StateMessage {
 
 ## Cautions
 
-- 규칙은 오류를 나타내기 위해 비어있지 않은 문자열을 반환해야 합니다. falsy 반환값 (`false`, `null`, `undefined`, 빈 문자열)은 규칙이 통과했음을 의미합니다.
-- 비동기 규칙은 모든 동기 규칙이 처리된 후 `Promise.all`로 해결됩니다.
+- 규칙은 오류일 때 비어있지 않은 문자열을, 통과했을 때 빈 문자열을 반환해야 합니다. truthy 값은 모두 오류로 처리되므로 통과할 때 `true`를 반환하지 않습니다(`v => !!v || '메시지'`).
+- 동기 규칙의 결과는 즉시 반영되고, 비동기 규칙의 결과는 모든 비동기 규칙이 끝난 뒤 추가됩니다.
 - 예외를 던지거나 reject된 Promise를 반환하는 규칙은 실패로 처리됩니다. 에러 메시지(없으면 사유를 문자열로 바꾼 값)가 오류 메시지로 표시되고 콘솔에도 기록됩니다.

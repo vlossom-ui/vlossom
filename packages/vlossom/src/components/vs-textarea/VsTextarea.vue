@@ -172,10 +172,9 @@ export default defineComponent({
 
         const isEmpty = computed(() => isEmptyValue(inputValue.value));
 
-        const { syncNativeValue } = useNativeValue(
-            () => textareaRef.value,
-            () => (isEmpty.value ? '' : String(inputValue.value)),
-        );
+        const nativeText = computed(() => (isEmpty.value ? '' : String(inputValue.value)));
+
+        const { syncNativeValue } = useNativeValue(textareaRef, nativeText);
 
         const { sizeClass } = useSizeClass(size);
 

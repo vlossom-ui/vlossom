@@ -220,10 +220,7 @@ export default defineComponent({
             },
         );
 
-        const { syncNativeFiles } = useNativeFiles(
-            () => nativeInputRef.value,
-            () => inputValue.value,
-        );
+        const { syncNativeFiles } = useNativeFiles(nativeInputRef, inputValue);
 
         const { sizeClass } = useSizeClass(size);
         const { stateBoxClasses } = useStateClass(computedState);

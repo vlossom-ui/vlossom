@@ -117,7 +117,7 @@ async function confirmChange(from, to) {
 | `rules`          | `Rule[]`                                                                 | `[]`     | -        | Custom validation rules                                                            |
 | `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                                   | `'md'`   | -        | Radio size and label font size                                                     |
 | `state`          | `'idle' \| 'info' \| 'success' \| 'warning' \| 'error'`                  | `'idle'` | -        | Validation state                                                                   |
-| `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   | -        | Hook called before the value changes. Return `false` or `Promise<false>` to cancel |
+| `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   | -        | Hook called before a user operation changes the value. A falsy result cancels it   |
 | `checked`        | `boolean`                                                                | `false`  | -        | Pre-selects this radio on mount                                                    |
 | `emptyValue`     | `any`                                                                    | `null`   | -        | Value set when the radio is cleared                                                |
 | `radioLabel`     | `string`                                                                 | `''`     | -        | Label displayed next to the radio circle                                           |

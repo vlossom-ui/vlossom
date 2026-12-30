@@ -60,7 +60,7 @@ const text = ref('');
         v-model="value"
         label="Required Field"
         :required="true"
-        :rules="[v => !!v || 'This field is required']"
+        :rules="[v => (v ? '' : 'This field is required')]"
     />
 </template>
 ```

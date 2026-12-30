@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { ref } from 'vue';
 import { useOptionList } from './../option-list-composable';
 
-describe('option-list-composable', () => {
+describe('useOptionList', () => {
     describe('id', () => {
         it('같은 객체 옵션은 순서가 바뀌어도 동일한 id를 유지한다', () => {
             // given

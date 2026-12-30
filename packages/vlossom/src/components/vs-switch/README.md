@@ -64,7 +64,7 @@ async function confirmChange(from, to) {
 | ---------------- | ------------------------------------------------------------------------ | -------- | -------- | ---------------------------------------------------------------------------------- |
 | `colorScheme`    | `string`                                                                 |          |          | Color scheme for the component                                                     |
 | `styleSet`       | `string \| VsSwitchStyleSet`                                             |          |          | Custom style set for the component                                                 |
-| `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   |          | Hook called before the value changes. Return `false` or `Promise<false>` to cancel |
+| `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   |          | Hook called before a user operation changes the value. A falsy result cancels it   |
 | `checked`        | `boolean`                                                                | `false`  |          | Initial checked state                                                              |
 | `disabled`       | `boolean`                                                                | `false`  |          | Disables the switch                                                                |
 | `falseLabel`     | `string`                                                                 | `'OFF'`  |          | Label displayed when the switch is OFF                                             |

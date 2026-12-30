@@ -26,6 +26,5 @@ describe('createVlossom', () => {
         // when, then
         expect(() => app.use(createVlossom({} as any))).not.toThrow();
         expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('components option is missing'));
-        warnSpy.mockRestore();
     });
 });

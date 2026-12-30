@@ -5,7 +5,7 @@ import { useFocusable } from './../focusable-composable';
 
 describe('useFocusable', () => {
     describe('초기 상태', () => {
-        it('focusIndex가 -1로 초기화되어야 한다', () => {
+        it('focusIndex가 -1로 초기화된다', () => {
             // given & when
             const wrapper = mount(
                 defineComponent({
@@ -22,7 +22,7 @@ describe('useFocusable', () => {
             expect(wrapper.vm.focusIndex).toBe(-1);
         });
 
-        it('currentFocusableElement가 null로 초기화되어야 한다', () => {
+        it('currentFocusableElement가 null로 초기화된다', () => {
             // given & when
             const wrapper = mount(
                 defineComponent({
@@ -41,7 +41,7 @@ describe('useFocusable', () => {
     });
 
     describe('updateFocusIndex', () => {
-        it('focusIndex를 업데이트할 수 있어야 한다', async () => {
+        it('focusIndex를 업데이트할 수 있다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -68,7 +68,7 @@ describe('useFocusable', () => {
             expect(wrapper.vm.focusIndex).toBe(1);
         });
 
-        it('focusIndex를 0으로 업데이트할 수 있어야 한다', async () => {
+        it('focusIndex를 0으로 업데이트할 수 있다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -94,7 +94,7 @@ describe('useFocusable', () => {
             expect(wrapper.vm.focusIndex).toBe(0);
         });
 
-        it('focusIndex를 -1로 업데이트할 수 있어야 한다', async () => {
+        it('focusIndex를 -1로 업데이트할 수 있다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -122,7 +122,7 @@ describe('useFocusable', () => {
             expect(wrapper.vm.focusIndex).toBe(-1);
         });
 
-        it('focusIndex를 음수로 업데이트하면 -1로 설정되어야 한다', async () => {
+        it('focusIndex를 음수로 업데이트하면 -1로 설정된다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -143,7 +143,7 @@ describe('useFocusable', () => {
             expect(wrapper.vm.focusIndex).toBe(-1);
         });
 
-        it('focusIndex가 범위를 벗어나면 마지막 요소의 인덱스로 설정되어야 한다', async () => {
+        it('focusIndex가 범위를 벗어나면 마지막 요소의 인덱스로 설정된다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -172,7 +172,7 @@ describe('useFocusable', () => {
     });
 
     describe('focusIndex watch', () => {
-        it('focusIndex가 변경되면 해당 엘리먼트에 vs-focusable-active 클래스가 추가되어야 한다', async () => {
+        it('focusIndex가 변경되면 해당 엘리먼트에 vs-focusable-active 클래스가 추가된다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -200,7 +200,7 @@ describe('useFocusable', () => {
             expect(focusableElements[0].classList.contains('vs-focusable-active')).toBe(true);
         });
 
-        it('focusIndex가 변경되면 이전 엘리먼트에서 vs-focusable-active 클래스가 제거되어야 한다', async () => {
+        it('focusIndex가 변경되면 이전 엘리먼트에서 vs-focusable-active 클래스가 제거된다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -232,7 +232,7 @@ describe('useFocusable', () => {
             expect(focusableElements[1].classList.contains('vs-focusable-active')).toBe(true);
         });
 
-        it('focusIndex가 -1이면 모든 엘리먼트에서 vs-focusable-active 클래스가 제거되어야 한다', async () => {
+        it('focusIndex가 -1이면 모든 엘리먼트에서 vs-focusable-active 클래스가 제거된다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -265,7 +265,7 @@ describe('useFocusable', () => {
             });
         });
 
-        it('focusIndex가 -1이면 currentFocusableElement가 null이 되어야 한다', async () => {
+        it('focusIndex가 -1이면 currentFocusableElement가 null이 된다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -293,7 +293,7 @@ describe('useFocusable', () => {
             expect(wrapper.vm.currentFocusableElement).toBe(null);
         });
 
-        it('focusIndex가 유효한 값이면 currentFocusableElement가 해당 엘리먼트를 가리켜야 한다', async () => {
+        it('focusIndex가 유효한 값이면 currentFocusableElement가 해당 엘리먼트를 가리킨다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -321,7 +321,7 @@ describe('useFocusable', () => {
             expect(wrapper.vm.currentFocusableElement).toBe(focusableElements[1]);
         });
 
-        it('wrapperElement가 null이면 아무것도 하지 않아야 한다', async () => {
+        it('wrapperElement가 null이면 아무것도 하지 않는다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -342,7 +342,7 @@ describe('useFocusable', () => {
             expect(wrapper.vm.currentFocusableElement).toBe(null);
         });
 
-        it('focusableElements가 없으면 아무것도 하지 않아야 한다', async () => {
+        it('focusableElements가 없으면 아무것도 하지 않는다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -369,7 +369,7 @@ describe('useFocusable', () => {
     });
 
     describe('addMouseMoveListener', () => {
-        it('이벤트 리스너를 등록할 수 있어야 한다', async () => {
+        it('이벤트 리스너를 등록할 수 있다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -400,7 +400,7 @@ describe('useFocusable', () => {
             expect(wrapper.vm.focusIndex).toBe(1);
         });
 
-        it('data-focusable 엘리먼트에 마우스를 올리면 focusIndex가 업데이트되어야 한다', async () => {
+        it('data-focusable 엘리먼트에 마우스를 올리면 focusIndex가 업데이트된다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -431,7 +431,7 @@ describe('useFocusable', () => {
             expect(wrapper.vm.focusIndex).toBe(1);
         });
 
-        it('data-focusable의 자식 엘리먼트에 마우스를 올려도 focusIndex가 업데이트되어야 한다', async () => {
+        it('data-focusable의 자식 엘리먼트에 마우스를 올려도 focusIndex가 업데이트된다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -465,7 +465,7 @@ describe('useFocusable', () => {
             expect(wrapper.vm.focusIndex).toBe(0);
         });
 
-        it('data-focusable이 없는 엘리먼트에 마우스를 올리면 focusIndex가 업데이트되지 않아야 한다', async () => {
+        it('data-focusable이 없는 엘리먼트에 마우스를 올리면 focusIndex가 업데이트되지 않는다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -496,7 +496,7 @@ describe('useFocusable', () => {
             expect(wrapper.vm.focusIndex).toBe(-1);
         });
 
-        it('현재 focusable 엘리먼트와 동일한 엘리먼트에 마우스를 올리면 focusIndex가 업데이트되지 않아야 한다', async () => {
+        it('현재 focusable 엘리먼트와 동일한 엘리먼트에 마우스를 올리면 focusIndex가 업데이트되지 않는다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -532,7 +532,7 @@ describe('useFocusable', () => {
     });
 
     describe('removeMouseMoveListener', () => {
-        it('이벤트 리스너를 제거할 수 있어야 한다', async () => {
+        it('이벤트 리스너를 제거할 수 있다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -563,7 +563,7 @@ describe('useFocusable', () => {
             expect(wrapper.vm.focusIndex).toBe(-1);
         });
 
-        it('이벤트 리스너 제거 후 다시 등록할 수 있어야 한다', async () => {
+        it('이벤트 리스너 제거 후 다시 등록할 수 있다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -595,7 +595,7 @@ describe('useFocusable', () => {
             expect(wrapper.vm.focusIndex).toBe(1);
         });
 
-        it('컴포넌트 언마운트 시 에러가 발생하지 않아야 한다', async () => {
+        it('컴포넌트 언마운트 시 에러가 발생하지 않는다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -622,7 +622,7 @@ describe('useFocusable', () => {
     });
 
     describe('getFocusableElements', () => {
-        it('data-focusable 속성을 가진 엘리먼트들을 반환해야 한다', async () => {
+        it('data-focusable 속성을 가진 엘리먼트들을 반환한다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -652,7 +652,7 @@ describe('useFocusable', () => {
             expect(focusableElements[2].textContent).toBe('Item 4');
         });
 
-        it('data-focusable 속성을 가진 엘리먼트가 없으면 빈 배열을 반환해야 한다', async () => {
+        it('data-focusable 속성을 가진 엘리먼트가 없으면 빈 배열을 반환한다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -677,7 +677,7 @@ describe('useFocusable', () => {
             expect(focusableElements).toHaveLength(0);
         });
 
-        it('wrapperElement가 null이면 빈 배열을 반환해야 한다', () => {
+        it('wrapperElement가 null이면 빈 배열을 반환한다', () => {
             // given
             const wrapper = mount(
                 defineComponent({
@@ -718,7 +718,7 @@ describe('useFocusable', () => {
             );
         }
 
-        it('focusIndex 범위는 DOM이 아닌 key 개수 기준이어야 한다', async () => {
+        it('focusIndex 범위는 DOM이 아닌 key 개수 기준이다', async () => {
             // given
             const wrapper = mountKeyed();
             await nextTick();
@@ -731,7 +731,7 @@ describe('useFocusable', () => {
             expect(wrapper.vm.focusedKey).toBe('d');
         });
 
-        it('isFocused는 현재 포커스된 key와 일치하는지 반환해야 한다', async () => {
+        it('isFocused는 현재 포커스된 key와 일치하는지 반환한다', async () => {
             // given
             const wrapper = mountKeyed();
             await nextTick();
@@ -744,7 +744,7 @@ describe('useFocusable', () => {
             expect(wrapper.vm.isFocused('c')).toBe(false);
         });
 
-        it('마우스를 올린 요소의 data-focusable 값으로 key 기준 focusIndex를 찾아야 한다', async () => {
+        it('마우스를 올린 요소의 data-focusable 값으로 key 기준 focusIndex를 찾는다', async () => {
             // given
             const wrapper = mountKeyed();
             await nextTick();
@@ -759,7 +759,7 @@ describe('useFocusable', () => {
             expect(wrapper.vm.focusedKey).toBe('d');
         });
 
-        it('vs-focusable-active 클래스를 직접 붙이지 않아야 한다', async () => {
+        it('vs-focusable-active 클래스를 직접 붙이지 않는다', async () => {
             // given
             const wrapper = mountKeyed();
             await nextTick();
@@ -773,7 +773,7 @@ describe('useFocusable', () => {
             expect(wrapper.vm.currentFocusableElement).toBe(null);
         });
 
-        it('key 목록이 없으면 focusedKey는 null이어야 한다', async () => {
+        it('key 목록이 없으면 focusedKey는 null이다', async () => {
             // given
             const wrapper = mount(
                 defineComponent({

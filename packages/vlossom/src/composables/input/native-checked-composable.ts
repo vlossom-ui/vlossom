@@ -1,21 +1,25 @@
-import { watch } from 'vue';
+import { toValue, watch } from 'vue';
+import type { MaybeRefOrGetter, Ref } from 'vue';
+
+type CheckableInput = HTMLInputElement | null | undefined;
 
 export function useNativeChecked(
-    getInputs: () => (HTMLInputElement | null | undefined)[],
-    getCheckedStates: () => boolean[],
+    // 옵션 목록의 input은 렌더마다 달라질 수 있어서, 맞추는 시점에 다시 찾도록 getter도 받는다
+    inputs: MaybeRefOrGetter<CheckableInput | CheckableInput[]>,
+    checked: Readonly<Ref<boolean | boolean[]>>,
 ) {
     function syncNativeChecked() {
-        const inputs = getInputs();
-        getCheckedStates().forEach((checked, index) => {
-            const input = inputs[index];
-            if (input) {
-                input.checked = checked;
+        const elements = [toValue(inputs)].flat();
+        [checked.value].flat().forEach((isChecked, index) => {
+            const element = elements[index];
+            if (element) {
+                element.checked = isChecked;
             }
         });
     }
 
     watch(
-        getCheckedStates,
+        checked,
         () => {
             // useInput이 값을 쓴 직후 동기로 emit하는 change 안에서도 FormData가 새 값과 맞아야 한다
             syncNativeChecked();

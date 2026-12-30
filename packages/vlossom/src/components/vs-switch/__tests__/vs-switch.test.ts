@@ -1,7 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
-import { defineComponent, nextTick, ref } from 'vue';
-import { createEventRecorder, getFormEntries, settle } from '@/test/input-event-recorder';
+import { nextTick } from 'vue';
+import { getFormEntries, mountWithArrayModel, mountWithRecorder, settle, useTestForm } from '@/test/input-test-util';
 import VsSwitch from './../VsSwitch.vue';
 
 describe('VsSwitch', () => {
@@ -59,99 +59,11 @@ describe('VsSwitch', () => {
         });
     });
 
-    describe('true / false value', () => {
-        it('스위치를 true로 업데이트하면 modelValue를 trueValue로 업데이트한다', async () => {
-            // given
-            const wrapper = mount(VsSwitch, {
-                props: {
-                    modelValue: 'B',
-                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
-                    trueValue: 'A',
-                    falseValue: 'B',
-                },
-            });
+    describe('v-model (multiple)', () => {
+        function mountWithParentArray() {
+            return mountWithArrayModel<string>(VsSwitch, { multiple: true, trueValue: 'A', required: true });
+        }
 
-            // when
-            await wrapper.find('input').trigger('click');
-
-            // then
-            const updateModelValueEvent = wrapper.emitted('update:modelValue');
-            expect(updateModelValueEvent).toHaveLength(1);
-            expect(updateModelValueEvent?.[0][0]).toEqual('A');
-        });
-
-        it('스위치를 false로 업데이트하면 modelValue를 falseValue로 업데이트한다', async () => {
-            // given
-            const wrapper = mount(VsSwitch, {
-                props: {
-                    modelValue: 'A',
-                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
-                    trueValue: 'A',
-                    falseValue: 'B',
-                },
-            });
-
-            // when
-            await wrapper.find('input').trigger('click');
-
-            // then
-            const updateModelValueEvent = wrapper.emitted('update:modelValue');
-            expect(updateModelValueEvent).toHaveLength(1);
-            expect(updateModelValueEvent?.[0][0]).toEqual('B');
-        });
-
-        it('object 타입 trueValue, falseValue를 설정할 수 있다', () => {
-            // given
-            const wrapper = mount(VsSwitch, {
-                props: {
-                    modelValue: { id: 'A' },
-                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
-                    trueValue: { id: 'A' },
-                    falseValue: { id: 'B' },
-                },
-            });
-
-            // then
-            expect(wrapper.vm.isChecked).toBe(true);
-        });
-    });
-
-    describe('true / false label', () => {
-        it('false-label을 설정할 수 있다', () => {
-            // given
-            const wrapper = mount(VsSwitch, {
-                props: {
-                    falseLabel: 'Rejected',
-                    modelValue: false,
-                },
-            });
-
-            // then
-            const label = wrapper.find('.vs-status-label[data-value=false]');
-            expect(label.isVisible()).toBe(true);
-            expect(label.text()).toBe('Rejected');
-        });
-        it('true-label을 설정할 수 있다', async () => {
-            // given
-            const wrapper = mount(VsSwitch, {
-                props: {
-                    trueLabel: 'Approved',
-                    modelValue: false,
-                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
-                },
-            });
-
-            const target = wrapper.find('input.vs-switch-input');
-            await target.trigger('click');
-
-            // then
-            const label = wrapper.find('.vs-status-label[data-value=true]');
-            expect(label.isVisible()).toBe(true);
-            expect(label.text()).toBe('Approved');
-        });
-    });
-
-    describe('v-model (multiple true)', () => {
         it('modelValue 원소 중 하나라도 trueValue와 일치하면 스위치 값은 true이다', () => {
             // given
             const wrapper = mount(VsSwitch, {
@@ -292,6 +204,138 @@ describe('VsSwitch', () => {
             // then
             expect(wrapper.vm.isChecked).toBe(true);
         });
+
+        it('부모가 배열에 push하면 화면이 켜진 상태로 바뀐다', async () => {
+            // given
+            const { model, wrapper } = mountWithParentArray();
+            await settle();
+
+            // when
+            model.value.push('A');
+            await settle();
+
+            // then
+            expect(wrapper.find('.vs-switch').classes()).toContain('vs-checked');
+        });
+
+        it('부모가 배열에 push하면 rules가 다시 돈다', async () => {
+            // given
+            const { model, wrapper } = mountWithParentArray();
+            await settle();
+
+            // when
+            model.value.push('A');
+            await settle();
+
+            // then
+            expect(await wrapper.vm.validate()).toBe(true);
+        });
+
+        it('부모가 배열에 push하면 change를 emit한다', async () => {
+            // given
+            const { model, wrapper } = mountWithParentArray();
+            await settle();
+
+            // when
+            model.value.push('A');
+            await settle();
+
+            // then
+            expect(wrapper.emitted('change')).toEqual([[['A']]]);
+        });
+    });
+
+    describe('trueValue / falseValue', () => {
+        it('스위치를 true로 업데이트하면 modelValue를 trueValue로 업데이트한다', async () => {
+            // given
+            const wrapper = mount(VsSwitch, {
+                props: {
+                    modelValue: 'B',
+                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
+                    trueValue: 'A',
+                    falseValue: 'B',
+                },
+            });
+
+            // when
+            await wrapper.find('input').trigger('click');
+
+            // then
+            const updateModelValueEvent = wrapper.emitted('update:modelValue');
+            expect(updateModelValueEvent).toHaveLength(1);
+            expect(updateModelValueEvent?.[0][0]).toEqual('A');
+        });
+
+        it('스위치를 false로 업데이트하면 modelValue를 falseValue로 업데이트한다', async () => {
+            // given
+            const wrapper = mount(VsSwitch, {
+                props: {
+                    modelValue: 'A',
+                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
+                    trueValue: 'A',
+                    falseValue: 'B',
+                },
+            });
+
+            // when
+            await wrapper.find('input').trigger('click');
+
+            // then
+            const updateModelValueEvent = wrapper.emitted('update:modelValue');
+            expect(updateModelValueEvent).toHaveLength(1);
+            expect(updateModelValueEvent?.[0][0]).toEqual('B');
+        });
+
+        it('object 타입 trueValue, falseValue를 설정할 수 있다', () => {
+            // given
+            const wrapper = mount(VsSwitch, {
+                props: {
+                    modelValue: { id: 'A' },
+                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
+                    trueValue: { id: 'A' },
+                    falseValue: { id: 'B' },
+                },
+            });
+
+            // then
+            expect(wrapper.vm.isChecked).toBe(true);
+        });
+    });
+
+    describe('trueLabel / falseLabel', () => {
+        it('false-label을 설정할 수 있다', () => {
+            // given
+            const wrapper = mount(VsSwitch, {
+                props: {
+                    falseLabel: 'Rejected',
+                    modelValue: false,
+                },
+            });
+
+            // then
+            const label = wrapper.find('.vs-status-label[data-value=false]');
+            expect(label.isVisible()).toBe(true);
+            expect(label.text()).toBe('Rejected');
+        });
+
+        it('true-label을 설정할 수 있다', async () => {
+            // given
+            const wrapper = mount(VsSwitch, {
+                props: {
+                    trueLabel: 'Approved',
+                    modelValue: false,
+                    'onUpdate:modelValue': (e: any) => wrapper.setProps({ modelValue: e }),
+                },
+            });
+
+            const target = wrapper.find('input.vs-switch-input');
+            await target.trigger('click');
+
+            // then
+            const label = wrapper.find('.vs-status-label[data-value=true]');
+            expect(label.isVisible()).toBe(true);
+            expect(label.text()).toBe('Approved');
+        });
     });
 
     describe('checked', () => {
@@ -344,53 +388,7 @@ describe('VsSwitch', () => {
         });
     });
 
-    describe('clear', () => {
-        describe('multiple이 true인 경우', () => {
-            it('clear 함수를 호출하면 빈 배열로 업데이트된다', async () => {
-                // given
-                const wrapper = mount(VsSwitch, {
-                    props: {
-                        multiple: true,
-                        modelValue: ['A', 'B'],
-                        'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
-                        trueValue: 'A',
-                    },
-                });
-
-                // when
-                wrapper.vm.clear();
-                await nextTick();
-
-                // then
-                expect(wrapper.vm.isChecked).toBe(false);
-                expect(wrapper.props('modelValue')).toEqual([]);
-                expect(wrapper.emitted('clear')?.[0]).toEqual([['A', 'B']]);
-            });
-        });
-
-        describe('multiple이 false이거나 v-model이 array 타입이 아닌 경우', () => {
-            it('clear 함수를 호출하면 falseValue로 업데이트된다', async () => {
-                // given
-                const wrapper = mount(VsSwitch, {
-                    props: {
-                        modelValue: true,
-                        'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
-                    },
-                });
-
-                // when
-                wrapper.vm.clear();
-                await nextTick();
-
-                // then
-                expect(wrapper.vm.isChecked).toBe(false);
-                expect(wrapper.props('modelValue')).toBe(false);
-                expect(wrapper.emitted('clear')?.[0]).toEqual([true]);
-            });
-        });
-    });
-
-    describe('rules', () => {
+    describe('validation', () => {
         it('required 체크가 가능하다', async () => {
             // given
             const wrapper = mount(VsSwitch, {
@@ -409,9 +407,7 @@ describe('VsSwitch', () => {
             expect(wrapper.vm.computedMessages).toHaveLength(1);
             expect(wrapper.html()).toContain('required');
         });
-    });
 
-    describe('validate', () => {
         it('valid할 때 validate 함수를 호출하면 true를 반환한다', async () => {
             // given
             const wrapper = mount(VsSwitch, {
@@ -441,9 +437,8 @@ describe('VsSwitch', () => {
         });
     });
 
-    describe('before change', () => {
+    describe('beforeChange', () => {
         afterEach(() => {
-            vi.restoreAllMocks();
             vi.useRealTimers();
         });
 
@@ -579,14 +574,57 @@ describe('VsSwitch', () => {
         });
     });
 
-    describe('명세: 이벤트 순서와 횟수', () => {
+    describe('clear()', () => {
+        describe('multiple이 true인 경우', () => {
+            it('clear 함수를 호출하면 빈 배열로 업데이트된다', async () => {
+                // given
+                const wrapper = mount(VsSwitch, {
+                    props: {
+                        multiple: true,
+                        modelValue: ['A', 'B'],
+                        'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
+                        trueValue: 'A',
+                    },
+                });
+
+                // when
+                wrapper.vm.clear();
+                await nextTick();
+
+                // then
+                expect(wrapper.vm.isChecked).toBe(false);
+                expect(wrapper.props('modelValue')).toEqual([]);
+                expect(wrapper.emitted('clear')?.[0]).toEqual([['A', 'B']]);
+            });
+        });
+
+        describe('multiple이 false이거나 v-model이 array 타입이 아닌 경우', () => {
+            it('clear 함수를 호출하면 falseValue로 업데이트된다', async () => {
+                // given
+                const wrapper = mount(VsSwitch, {
+                    props: {
+                        modelValue: true,
+                        'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
+                    },
+                });
+
+                // when
+                wrapper.vm.clear();
+                await nextTick();
+
+                // then
+                expect(wrapper.vm.isChecked).toBe(false);
+                expect(wrapper.props('modelValue')).toBe(false);
+                expect(wrapper.emitted('clear')?.[0]).toEqual([true]);
+            });
+        });
+    });
+
+    describe('events', () => {
         const rejectFalse = (v: unknown) => (v === false ? 'off' : '');
 
         function mountRecorded(props: Record<string, unknown>) {
-            // mount 중에 emit되는 시점에는 wrapper가 아직 없어서 한 tick 미룬다
-            const recorder = createEventRecorder((value) => nextTick(() => wrapper.setProps({ modelValue: value })));
-            const wrapper = mount(VsSwitch, { props: { rules: [rejectFalse], ...props, ...recorder.listeners } });
-            return { wrapper, recorder };
+            return mountWithRecorder(VsSwitch, { rules: [rejectFalse], ...props });
         }
 
         it('정규화가 필요 없는 초기값으로 mount하면 update:valid만 emit한다', async () => {
@@ -778,17 +816,8 @@ describe('VsSwitch', () => {
         });
     });
 
-    describe('명세: FormData', () => {
-        let form: HTMLFormElement;
-
-        beforeEach(() => {
-            form = document.createElement('form');
-            document.body.appendChild(form);
-        });
-
-        afterEach(() => {
-            form.remove();
-        });
+    describe('FormData', () => {
+        const form = useTestForm();
 
         it('켜면 String(trueValue)가 FormData에 들어간다', async () => {
             // given
@@ -856,61 +885,6 @@ describe('VsSwitch', () => {
             // then
             expect(getFormEntries(form)).toEqual([]);
             wrapper.unmount();
-        });
-    });
-
-    describe('명세: v-model 배열 in-place 변경', () => {
-        function mountWithArrayModel() {
-            const model = ref<string[]>([]);
-            const notEmpty = (v: string[]) => (v.length > 0 ? '' : 'empty');
-            const Parent = defineComponent({
-                components: { VsSwitch },
-                setup() {
-                    return { model, rules: [notEmpty] };
-                },
-                template: '<vs-switch v-model="model" multiple true-value="A" :rules />',
-            });
-            const wrapper = mount(Parent);
-            return { model, wrapper, switchWrapper: wrapper.findComponent(VsSwitch) };
-        }
-
-        it('부모가 배열에 push하면 화면은 켜진 상태로 바뀐다', async () => {
-            // given
-            const { model, wrapper } = mountWithArrayModel();
-            await settle();
-
-            // when
-            model.value.push('A');
-            await settle();
-
-            // then
-            expect(wrapper.find('.vs-switch').classes()).toContain('vs-checked');
-        });
-
-        it('부모가 배열에 push하면 rules가 다시 돈다', async () => {
-            // given
-            const { model, switchWrapper } = mountWithArrayModel();
-            await settle();
-
-            // when
-            model.value.push('A');
-            await settle();
-
-            // then
-            expect(await switchWrapper.vm.validate()).toBe(true);
-        });
-
-        it('부모가 배열에 push하면 change를 emit한다', async () => {
-            // given
-            const { model, switchWrapper } = mountWithArrayModel();
-            await settle();
-
-            // when
-            model.value.push('A');
-            await settle();
-
-            // then
-            expect(switchWrapper.emitted('change')).toEqual([[['A']]]);
         });
     });
 });

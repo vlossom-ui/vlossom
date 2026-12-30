@@ -23,7 +23,7 @@ import { useInputMessages } from '@/composables';
 const inputValue = ref('');
 const messages = ref([
     { state: 'info', text: '사용자 이름을 입력하세요.' },
-    (val) => val.length > 10 ? { state: 'warning', text: '너무 깁니다' } : null,
+    (val) => (val.length > 10 ? { state: 'warning', text: '너무 깁니다' } : { state: 'success', text: '좋습니다' }),
 ]);
 const ruleMessages = ref([]);
 

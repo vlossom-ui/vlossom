@@ -104,7 +104,7 @@ async function confirmChange(from, to) {
 | `styleSet`       | `string \| VsCheckboxStyleSet`                                           |          |          | Custom style set                                                                   |
 | `width`          | `string \| number \| Breakpoints`                                        |          |          | Width of the component                                                             |
 | `grid`           | `string \| number \| Breakpoints`                                        |          |          | Grid column span                                                                   |
-| `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   |          | Hook called before the value changes. Return `false` or `Promise<false>` to cancel |
+| `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   |          | Hook called before a user operation changes the value. A falsy result cancels it   |
 | `checked`        | `boolean`                                                                | `false`  |          | Initial checked state                                                              |
 | `checkLabel`     | `string`                                                                 | `''`     |          | Label displayed next to the checkbox                                               |
 | `disabled`       | `boolean`                                                                | `false`  |          | Disables the checkbox                                                              |

@@ -229,10 +229,9 @@ export default defineComponent({
             return inputValue.value;
         });
 
-        useNativeValue(
-            () => dateInputRef.value?.inputRef,
-            () => displayValue.value,
-        );
+        const nativeInputRef = computed(() => dateInputRef.value?.inputRef);
+
+        useNativeValue(nativeInputRef, displayValue);
 
         const computedIcon = computed<Component>(() => {
             if (type.value === 'time') {
@@ -304,7 +303,7 @@ export default defineComponent({
 
             pickerOpen.value = true;
 
-            await nextTick();
+            await nextTick(); // pickerOpen에 따라 input type이 text에서 날짜 타입으로 렌더된 뒤에야 picker를 열 수 있다
 
             if (typeof dateInputRef.value?.inputRef?.showPicker !== 'function') {
                 pickerOpen.value = false;

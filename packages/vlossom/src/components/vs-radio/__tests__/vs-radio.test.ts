@@ -1,29 +1,10 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { type VueWrapper, mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import { createEventRecorder, getFormEntries, settle } from '@/test/input-event-recorder';
+import { getFormEntries, mountWithRecorder, settle, useTestForm } from '@/test/input-test-util';
 import VsRadio from './../VsRadio.vue';
 
-describe('vs-radio', () => {
-    describe('checked', () => {
-        it('checked 속성을 전달해서 처음부터 선택 상태로 만들 수 있다', async () => {
-            // given
-            const wrapper = mount(VsRadio, {
-                props: {
-                    name: 'radio',
-                    radioValue: 'test',
-                    checked: true,
-                },
-            });
-
-            await nextTick();
-
-            // then
-            expect(wrapper.vm.isChecked).toBe(true);
-            expect(wrapper.find('input').element.checked).toBe(true);
-        });
-    });
-
+describe('VsRadio', () => {
     describe('v-model', () => {
         it('modelValue를 변경해서 선택할 수 있다', async () => {
             // given
@@ -64,31 +45,111 @@ describe('vs-radio', () => {
         });
     });
 
-    describe('clear', () => {
-        it('clear 함수를 호출하면 null 값으로 업데이트 된다', async () => {
+    describe('checked', () => {
+        it('checked 속성을 전달해서 처음부터 선택 상태로 만들 수 있다', async () => {
             // given
-            const wrapper: VueWrapper<InstanceType<typeof VsRadio>> = mount(VsRadio, {
+            const wrapper = mount(VsRadio, {
                 props: {
                     name: 'radio',
                     radioValue: 'test',
-                    modelValue: 'test',
-                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
+                    checked: true,
                 },
             });
 
-            // when
-            wrapper.vm.clear();
             await nextTick();
 
             // then
-            expect(wrapper.props('modelValue')).toBe(null);
-            expect(wrapper.vm.isChecked).toBe(false);
-            expect(wrapper.find('input').element.checked).toBe(false);
-            expect(wrapper.emitted('clear')?.[0]).toEqual(['test']);
+            expect(wrapper.vm.isChecked).toBe(true);
+            expect(wrapper.find('input').element.checked).toBe(true);
         });
     });
 
-    describe('validate', () => {
+    describe('같은 name을 쓰는 여러 radio', () => {
+        let radio1: VueWrapper<any>;
+        let radio2: VueWrapper<any>;
+
+        beforeEach(() => {
+            radio1 = mount(VsRadio, {
+                props: {
+                    name: 'radio',
+                    radioValue: 'A',
+                    modelValue: null,
+                    'onUpdate:modelValue': (e) => radio1.setProps({ modelValue: e }),
+                },
+            });
+
+            radio2 = mount(VsRadio, {
+                props: {
+                    name: 'radio',
+                    radioValue: 'B',
+                    modelValue: null,
+                    'onUpdate:modelValue': (e) => radio2.setProps({ modelValue: e }),
+                },
+            });
+        });
+
+        it('처음에는 아무 radio도 선택되어 있지 않다', () => {
+            // then
+            expect(radio1.vm.isChecked).toBe(false);
+            expect(radio1.find('input').element.checked).toBe(false);
+            expect(radio2.vm.isChecked).toBe(false);
+            expect(radio2.find('input').element.checked).toBe(false);
+        });
+
+        it('초깃값을 설정하면 해당 radio는 선택되어 있다', () => {
+            // given
+            const radio3: VueWrapper<InstanceType<typeof VsRadio>> = mount(VsRadio, {
+                props: {
+                    name: 'radio',
+                    radioValue: 'C',
+                    modelValue: 'C',
+                    'onUpdate:modelValue': (e) => radio3.setProps({ modelValue: e }),
+                },
+            });
+
+            // then
+            expect(radio3.vm.isChecked).toBe(true);
+            expect(radio3.find('input').element.checked).toBe(true);
+            expect(radio1.vm.isChecked).toBe(false);
+            expect(radio1.find('input').element.checked).toBe(false);
+            expect(radio2.vm.isChecked).toBe(false);
+            expect(radio2.find('input').element.checked).toBe(false);
+        });
+
+        it('modelValue가 변경되면 해당 radio가 선택된다', async () => {
+            // when
+            await radio1.setProps({ modelValue: 'A' });
+            await radio2.setProps({ modelValue: 'A' });
+
+            // then
+            expect(radio1.vm.isChecked).toBe(true);
+            expect(radio1.find('input').element.checked).toBe(true);
+            expect(radio2.vm.isChecked).toBe(false);
+            expect(radio2.find('input').element.checked).toBe(false);
+        });
+
+        it('required인데 아무것도 선택하지 않으면 validate가 false를 반환하고 각 radio에 메시지를 표시한다', async () => {
+            // given
+            await radio1.setProps({ required: true });
+            await radio2.setProps({ required: true });
+            await radio1.setProps({ modelValue: 'A' });
+            await radio2.setProps({ modelValue: 'A' });
+            await radio1.setProps({ modelValue: null });
+            await radio2.setProps({ modelValue: null });
+
+            // when
+            const result = await radio1.vm.validate();
+
+            // then
+            expect(result).toBe(false);
+            expect(radio1.vm.computedMessages).toHaveLength(1);
+            expect(radio1.html()).toContain('required');
+            expect(radio2.vm.computedMessages).toHaveLength(1);
+            expect(radio2.html()).toContain('required');
+        });
+    });
+
+    describe('validation', () => {
         it('valid 할 때 validate 함수를 호출하면 true를 반환한다', async () => {
             // given
             const wrapper = mount(VsRadio, {
@@ -128,14 +189,14 @@ describe('vs-radio', () => {
             expect(wrapper.html()).toContain('error');
         });
 
-        describe('required check', () => {
-            let wrapper = mount(VsRadio, { props: { name: 'radio', radioValue: 'test' } });
+        describe('required', () => {
+            let wrapper: VueWrapper<any>;
 
             afterEach(() => {
                 wrapper.unmount();
             });
 
-            it('required 상태에서 checked이면 validation true', async () => {
+            it('checked이면 통과한다', async () => {
                 // given
                 wrapper = mount(VsRadio, {
                     props: {
@@ -156,7 +217,7 @@ describe('vs-radio', () => {
                 expect(wrapper.vm.computedMessages).toHaveLength(0);
             });
 
-            it('required 상태에서 unchecked이면 validation false', async () => {
+            it('unchecked이면 실패한다', async () => {
                 // given
                 wrapper = mount(VsRadio, {
                     props: {
@@ -216,11 +277,7 @@ describe('vs-radio', () => {
         });
     });
 
-    describe('before change', () => {
-        afterEach(() => {
-            vi.restoreAllMocks();
-        });
-
+    describe('beforeChange', () => {
         it('beforeChange 함수에 from, to, radioValue 인자가 전달된다', async () => {
             // given
             const beforeChange = vi.fn().mockResolvedValue(true);
@@ -244,7 +301,7 @@ describe('vs-radio', () => {
             expect(beforeChange).toHaveBeenCalledWith('B', 'A', 'A');
         });
 
-        it('beforeChange가 Promise<true>를 반환하면 값이 업데이트 된다', async () => {
+        it('beforeChange가 Promise<true>를 반환하면 값이 업데이트된다', async () => {
             // given
             const wrapper: VueWrapper<InstanceType<typeof VsRadio>> = mount(VsRadio, {
                 props: {
@@ -270,7 +327,7 @@ describe('vs-radio', () => {
             expect(wrapper.props('modelValue')).toBe('A');
         });
 
-        it('beforeChange가 Promise<false>를 반환하면 값이 업데이트 되지 않는다', async () => {
+        it('beforeChange가 Promise<false>를 반환하면 값이 업데이트되지 않는다', async () => {
             // given
             const wrapper: VueWrapper<InstanceType<typeof VsRadio>> = mount(VsRadio, {
                 props: {
@@ -329,7 +386,37 @@ describe('vs-radio', () => {
         });
     });
 
-    describe('focus / blur', () => {
+    describe('clear()', () => {
+        it('clear 함수를 호출하면 null 값으로 업데이트된다', async () => {
+            // given
+            const wrapper: VueWrapper<InstanceType<typeof VsRadio>> = mount(VsRadio, {
+                props: {
+                    name: 'radio',
+                    radioValue: 'test',
+                    modelValue: 'test',
+                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
+                },
+            });
+
+            // when
+            wrapper.vm.clear();
+            await nextTick();
+
+            // then
+            expect(wrapper.props('modelValue')).toBe(null);
+            expect(wrapper.vm.isChecked).toBe(false);
+            expect(wrapper.find('input').element.checked).toBe(false);
+            expect(wrapper.emitted('clear')?.[0]).toEqual(['test']);
+        });
+    });
+
+    describe('events', () => {
+        const rejectNull = (v: unknown) => (v === null ? 'empty' : '');
+
+        function mountRecorded(props: Record<string, unknown>) {
+            return mountWithRecorder(VsRadio, { radioValue: 'A', rules: [rejectNull], ...props });
+        }
+
         it('focus 이벤트를 발생시킬 수 있다', async () => {
             // given
             const wrapper = mount(VsRadio, {
@@ -361,122 +448,19 @@ describe('vs-radio', () => {
             // then
             expect(wrapper.emitted('blur')).toHaveLength(1);
         });
-    });
-});
 
-describe('vs-radio (multiple inputs)', () => {
-    let radio1 = mount(VsRadio, { props: { name: 'radio', radioValue: 'test' } });
-    let radio2 = mount(VsRadio, { props: { name: 'radio', radioValue: 'test' } });
+        it('부모가 값을 내려 주지 않아도 선택하면 change 이벤트를 값과 함께 한 번만 emit한다', async () => {
+            // given
+            const wrapper = mount(VsRadio, { props: { radioValue: 'A', modelValue: null } });
+            await nextTick();
 
-    beforeEach(() => {
-        radio1 = mount(VsRadio, {
-            props: {
-                name: 'radio',
-                radioValue: 'A',
-                modelValue: null,
-                'onUpdate:modelValue': (e) => radio1.setProps({ modelValue: e }),
-            },
+            // when
+            await wrapper.find('input').trigger('click');
+            await nextTick();
+
+            // then
+            expect(wrapper.emitted('change')).toEqual([['A']]);
         });
-
-        radio2 = mount(VsRadio, {
-            props: {
-                name: 'radio',
-                radioValue: 'B',
-                modelValue: null,
-                'onUpdate:modelValue': (e) => radio2.setProps({ modelValue: e }),
-            },
-        });
-    });
-
-    afterEach(() => {
-        vi.restoreAllMocks();
-    });
-
-    it('처음에는 아무 radio도 선택되어 있지 않다', () => {
-        // then
-        expect(radio1.vm.isChecked).toBe(false);
-        expect(radio1.find('input').element.checked).toBe(false);
-        expect(radio2.vm.isChecked).toBe(false);
-        expect(radio2.find('input').element.checked).toBe(false);
-    });
-
-    it('초깃값을 설정하면 해당 radio는 선택되어 있다', () => {
-        // given
-        const radio3: VueWrapper<InstanceType<typeof VsRadio>> = mount(VsRadio, {
-            props: {
-                name: 'radio',
-                radioValue: 'C',
-                modelValue: 'C',
-                'onUpdate:modelValue': (e) => radio3.setProps({ modelValue: e }),
-            },
-        });
-
-        // then
-        expect(radio3.vm.isChecked).toBe(true);
-        expect(radio3.find('input').element.checked).toBe(true);
-        expect(radio1.vm.isChecked).toBe(false);
-        expect(radio1.find('input').element.checked).toBe(false);
-        expect(radio2.vm.isChecked).toBe(false);
-        expect(radio2.find('input').element.checked).toBe(false);
-    });
-
-    it('modelValue가 변경되면 해당 radio가 선택된다', async () => {
-        // when
-        // change modelValue to 'A'
-        await radio1.setProps({ modelValue: 'A' });
-        await radio2.setProps({ modelValue: 'A' });
-
-        // then
-        expect(radio1.vm.isChecked).toBe(true);
-        expect(radio1.find('input').element.checked).toBe(true);
-        expect(radio2.vm.isChecked).toBe(false);
-        expect(radio2.find('input').element.checked).toBe(false);
-    });
-
-    it('required를 설정하고 validate 해볼 수 있다', async () => {
-        // given
-        await radio1.setProps({ required: true });
-        await radio2.setProps({ required: true });
-        await radio1.setProps({ modelValue: 'A' });
-        await radio2.setProps({ modelValue: 'A' });
-        await radio1.setProps({ modelValue: null });
-        await radio2.setProps({ modelValue: null });
-
-        // when
-        const result = await radio1.vm.validate();
-
-        // then
-        expect(result).toBe(false);
-        expect(radio1.vm.computedMessages).toHaveLength(1);
-        expect(radio1.html()).toContain('required');
-        expect(radio2.vm.computedMessages).toHaveLength(1);
-        expect(radio2.html()).toContain('required');
-    });
-
-    it('선택하면 change 이벤트를 값과 함께 한 번만 emit한다', async () => {
-        // given
-        const wrapper = mount(VsRadio, { props: { radioValue: 'A', modelValue: null } });
-        await nextTick();
-
-        // when
-        await wrapper.find('input').trigger('click');
-        await nextTick();
-
-        // then
-        expect(wrapper.emitted('change')).toEqual([['A']]);
-    });
-
-    describe('명세: 이벤트 순서와 횟수', () => {
-        const rejectNull = (v: unknown) => (v === null ? 'empty' : '');
-
-        function mountRecorded(props: Record<string, unknown>) {
-            // mount 중에 emit되는 시점에는 wrapper가 아직 없어서 한 tick 미룬다
-            const recorder = createEventRecorder((value) => nextTick(() => wrapper.setProps({ modelValue: value })));
-            const wrapper = mount(VsRadio, {
-                props: { radioValue: 'A', rules: [rejectNull], ...props, ...recorder.listeners },
-            });
-            return { wrapper, recorder };
-        }
 
         it('radioValue와 같은 초기값으로 mount하면 update:valid만 emit한다', async () => {
             // given, when
@@ -592,17 +576,8 @@ describe('vs-radio (multiple inputs)', () => {
         });
     });
 
-    describe('명세: FormData', () => {
-        let form: HTMLFormElement;
-
-        beforeEach(() => {
-            form = document.createElement('form');
-            document.body.appendChild(form);
-        });
-
-        afterEach(() => {
-            form.remove();
-        });
+    describe('FormData', () => {
+        const form = useTestForm();
 
         it('선택되면 radioValue가 FormData에 들어간다', async () => {
             // given

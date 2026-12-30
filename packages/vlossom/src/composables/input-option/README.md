@@ -8,7 +8,7 @@ Provides option calculations for selection-based inputs. It extracts labels, val
 
 ## Feature
 
-- Calculates the cleaned value and the removed values with `sanitize`
+- Cleans a value up against the current options with `normalize`, and warns about the values it removes
 - Supports both single-value and multiple-value selection via the `multiple` flag
 - Delegates label/value extraction to `useOptionLabelValue`
 - Compares values with deep equality
@@ -24,10 +24,10 @@ const options = ref([{ label: 'Apple', value: 'apple' }, { label: 'Banana', valu
 const optionLabel = ref('label');
 const optionValue = ref('value');
 
-const { getOptionLabel, getOptionValue, sanitize } = useInputOption(options, optionLabel, optionValue);
+const { getOptionLabel, getOptionValue, normalize } = useInputOption(options, optionLabel, optionValue);
 
-sanitize('apple'); // { value: 'apple', removed: [] }
-sanitize('cherry'); // { value: null, removed: ['cherry'] }
+normalize('apple'); // 'apple'
+normalize('cherry'); // null (not in options, prints a warning)
 </script>
 ```
 
@@ -40,15 +40,6 @@ sanitize('cherry'); // { value: null, removed: ['cherry'] }
 | `optionValue` | `Ref<string>`  | —             | Yes      | Key path to extract the value from an option object.                                             |
 | `multiple`    | `Ref<boolean>` | `ref(false)`  | No       | When `true`, values are treated as arrays.                                                       |
 | `emptyValue`  | `Ref<any>`     | `null` / `[]` | No       | The value used when no selected value is in options. Defaults to `[]` when `multiple` is `true`. |
-
-## Types
-
-```typescript
-interface SanitizedOptionValue {
-    value: any;
-    removed: any[];
-}
-```
 
 ## Return Refs
 
@@ -63,11 +54,12 @@ interface SanitizedOptionValue {
 | `getOptionLabel`        | `option: any`   | Returns the display label string for a given option.                                    |
 | `getOptionValue`        | `option: any`   | Returns the value for a given option using `optionValue` key path.                      |
 | `isOptionValue`         | `value: any`    | Returns whether the value exists in the current options.                                |
-| `sanitize`       | `value: any`  | Returns `{ value, removed }`: `value` cleaned up against the current options, and the values that were dropped. Pure; prints no warning. |
+| `normalize`             | `value: any`    | Returns `value` cleaned up against the current options. Warns when values are removed. |
+| `toggleOptionValue`     | `values: any[], value: any, selected: boolean` | Returns a new array with `value` added (without duplicates) or removed. |
 
 ## Cautions
 
-- Values are not cleaned up automatically when options change. Watch the options and pass the result of `sanitize` to `renormalize` of `useInput`.
-- `null`, `undefined`, and `emptyValue` become `emptyValue` and are not reported as removed.
+- Values are not cleaned up automatically when options change. Pass `normalize` and `normalizeDeps: options` to `useInput` to normalize again whenever the options change.
+- `null`, `undefined`, and `emptyValue` become `emptyValue` without a warning.
 - When `multiple` is `true`, only values in options are kept. If none remain, the result is `emptyValue`.
 - When `options` is empty, no value is removed because options may still be loading.

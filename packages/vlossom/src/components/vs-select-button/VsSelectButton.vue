@@ -108,7 +108,6 @@ import {
     useStateClass,
     useStyleSet,
 } from '@/composables';
-import { toggleOptionValue, useOptionNormalize } from '@/composables/input-option/option-normalize-composable';
 import { useNativeHiddenInputs } from '@/composables/input/native-hidden-inputs-composable';
 import { useNativeChecked } from '@/composables/input/native-checked-composable';
 import { objectUtil } from '@/utils';
@@ -179,7 +178,7 @@ export default defineComponent({
             styleSet,
         );
 
-        const { getOptionLabel, getOptionValue, isOptionValue, sanitize } = useInputOption(
+        const { getOptionLabel, getOptionValue, isOptionValue, normalize, toggleOptionValue } = useInputOption(
             options,
             optionLabel,
             optionValue,
@@ -187,13 +186,6 @@ export default defineComponent({
         );
 
         const { defaultRules } = useOptionRules(required, isOptionValue, multiple, max, min);
-
-        const { normalize, renormalizeOnOptionsChange } = useOptionNormalize(
-            componentName,
-            options,
-            multiple,
-            sanitize,
-        );
 
         const {
             computedId,
@@ -205,7 +197,6 @@ export default defineComponent({
             shake,
             setValue,
             clearByUser,
-            renormalize,
             validate,
             clear,
             reset,
@@ -214,6 +205,7 @@ export default defineComponent({
             {
                 modelValue,
                 normalize: (value) => normalize(multiple.value && !Array.isArray(value) ? [] : value),
+                normalizeDeps: options,
                 emptyValue: () => (multiple.value ? [] : null),
                 beforeChange,
                 id,
@@ -226,8 +218,6 @@ export default defineComponent({
                 state,
             },
         );
-
-        renormalizeOnOptionsChange(inputValue, renormalize);
 
         function isOptionDisabled(option: any, index: number): boolean {
             return !!optionDisabled.value?.(option, index, options.value);
@@ -304,16 +294,13 @@ export default defineComponent({
 
         const hiddenInputsRef: TemplateRef<HTMLSpanElement> = useTemplateRef('hiddenInputsRef');
 
-        useNativeHiddenInputs(
-            () => hiddenInputsRef.value,
-            () => name.value,
-            () => hiddenInputValues.value,
-            () => computedDisabled.value,
-        );
+        useNativeHiddenInputs(hiddenInputsRef, name, hiddenInputValues, computedDisabled);
 
         const groupRef: TemplateRef<HTMLDivElement> = ref(null);
 
-        useNativeChecked(getOptionInputs, () => options.value.map(isOptionSelected));
+        const optionCheckedStates = computed(() => options.value.map(isOptionSelected));
+
+        useNativeChecked(getOptionInputs, optionCheckedStates);
 
         const groupName = computed(() => `${computedId.value}-group`);
 

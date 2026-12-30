@@ -6,7 +6,7 @@ import type { ModalPlugin } from './../types';
 
 const PANEL_SELECTOR = '#panel';
 
-describe('modal-plugin', () => {
+describe('modalPlugin', () => {
     const modalStore = useModalContainerStore();
     const overlayCallbackStore = useOverlayCallbackStore();
     let modal: ModalPlugin;

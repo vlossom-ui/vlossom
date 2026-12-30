@@ -17,12 +17,7 @@ describe('useNativeChecked', () => {
         const inputs = [document.createElement('input'), document.createElement('input')];
         inputs.forEach((input) => (input.type = 'checkbox'));
         const states = ref([true, false]);
-        scope.run(() =>
-            useNativeChecked(
-                () => inputs,
-                () => states.value,
-            ),
-        );
+        scope.run(() => useNativeChecked(() => inputs, states));
         expect(inputs.map((input) => input.checked)).toEqual([true, false]);
 
         states.value = [false, true];
@@ -35,12 +30,7 @@ describe('useNativeChecked', () => {
     });
 
     it('아직 없는 요소는 건너뛴다', () => {
-        scope.run(() =>
-            useNativeChecked(
-                () => [null],
-                () => [true],
-            ),
-        );
+        scope.run(() => useNativeChecked(ref(null), ref(true)));
         expect(() => vi.runAllTimers()).not.toThrow();
     });
 });

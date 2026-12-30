@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { objectUtil } from './../object-util';
 
-// objectUtil은 radash를 다시 내보내므로, Vlossom이 기대하는 동작만 계약으로 고정한다
-describe('object-util', () => {
+// objectUtil은 radash를 다시 내보내므로, Vlossom이 기대하는 동작만 검증한다
+describe('objectUtil', () => {
     it('isEqual은 객체와 배열을 깊게 비교한다', () => {
         expect(objectUtil.isEqual({ a: [1, { b: 2 }] }, { a: [1, { b: 2 }] })).toBe(true);
         expect(objectUtil.isEqual({ a: 1 }, { a: 2 })).toBe(false);

@@ -27,6 +27,7 @@ export function useValidation<T>(
         await waitRules();
         if (!valid.value) {
             shake.value = false;
+            // 연속으로 실패해도 false가 한 번 렌더돼야 애니메이션이 다시 시작한다
             nextTick(() => {
                 shake.value = true;
             });

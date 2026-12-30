@@ -1,24 +1,13 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { createApp, defineComponent, h, nextTick, type App } from 'vue';
-import { createVlossom, useVlossom } from '@/framework';
-import * as components from '@/components';
-import { useModalContainerStore } from '@/stores';
+import { describe, expect, it } from 'vitest';
+import { h } from 'vue';
+import { useVlossom } from '@/framework';
+import { flushOverlay, getOpenedModals, pressEscape, useVlossomApp } from '@/test/overlay-test-util';
 import { DIALOG_KEEP_OPEN, dialogUtils } from './../dialog-utils';
 
 describe('dialogUtils.createDialog', () => {
-    let app: App;
+    useVlossomApp();
+
     const content = () => h('div', 'dialog');
-
-    async function flush() {
-        for (let i = 0; i < 5; i++) {
-            await nextTick();
-            await new Promise((r) => setTimeout(r, 0));
-        }
-    }
-
-    function openModalCount() {
-        return useModalContainerStore().get('body').length;
-    }
 
     function track<T>(promise: Promise<T>) {
         const state = { settled: false };
@@ -27,24 +16,6 @@ describe('dialogUtils.createDialog', () => {
         });
         return state;
     }
-
-    function pressEscape() {
-        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
-    }
-
-    beforeEach(async () => {
-        const root = document.createElement('div');
-        document.body.appendChild(root);
-        app = createApp(defineComponent({ render: () => h('div') }));
-        app.use(createVlossom({ components: components as any }));
-        app.mount(root);
-        await flush();
-    });
-
-    afterEach(() => {
-        useVlossom().modal.clear();
-        app.unmount();
-    });
 
     it('action이 DIALOG_KEEP_OPEN을 돌려주면 resolve하지도 닫지도 않는다', async () => {
         // given
@@ -59,15 +30,15 @@ describe('dialogUtils.createDialog', () => {
             },
         );
         const state = track(promise);
-        await flush();
+        await flushOverlay();
 
         // when
         dialog.trigger('ok');
-        await flush();
+        await flushOverlay();
 
         // then
         expect(state.settled).toBe(false);
-        expect(openModalCount()).toBe(1);
+        expect(getOpenedModals()).toHaveLength(1);
 
         // when
         allow = true;
@@ -75,15 +46,15 @@ describe('dialogUtils.createDialog', () => {
 
         // then
         await expect(promise).resolves.toBe('done');
-        await flush();
-        expect(openModalCount()).toBe(0);
+        await flushOverlay();
+        expect(getOpenedModals()).toHaveLength(0);
     });
 
     it('모달이 바깥에서 닫히면 dismissValue로 resolve한다', async () => {
         // given
         const dialog = dialogUtils.createDialog<string>(useVlossom().modal);
         const promise = dialog.open(content, {}, { actions: {}, dismissValue: 'dismissed' });
-        await flush();
+        await flushOverlay();
 
         // when
         await useVlossom().modal.close();
@@ -103,15 +74,15 @@ describe('dialogUtils.createDialog', () => {
                 dismissValue: 'dismissed',
             },
         );
-        await flush();
+        await flushOverlay();
 
         // when
         pressEscape();
 
         // then
         await expect(promise).resolves.toBe('escaped');
-        await flush();
-        expect(openModalCount()).toBe(0);
+        await flushOverlay();
+        expect(getOpenedModals()).toHaveLength(0);
     });
 
     it('key-Escape action이 없으면 모달 자체의 escClose와 무관하게 Escape 키로 닫히지 않는다', async () => {
@@ -119,14 +90,14 @@ describe('dialogUtils.createDialog', () => {
         const dialog = dialogUtils.createDialog<string>(useVlossom().modal);
         const promise = dialog.open(content, { escClose: true }, { actions: {}, dismissValue: 'dismissed' });
         const state = track(promise);
-        await flush();
+        await flushOverlay();
 
         // when
         pressEscape();
-        await flush();
+        await flushOverlay();
 
         // then
         expect(state.settled).toBe(false);
-        expect(openModalCount()).toBe(1);
+        expect(getOpenedModals()).toHaveLength(1);
     });
 });

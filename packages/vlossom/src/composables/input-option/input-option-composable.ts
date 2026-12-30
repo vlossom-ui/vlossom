@@ -2,11 +2,6 @@ import { computed, ref, type Ref } from 'vue';
 import { logUtil, objectUtil } from '@/utils';
 import { useOptionLabelValue } from '@/composables/option-label-value/option-label-value-composable';
 
-export interface SanitizedOptionValue {
-    value: any;
-    removed: any[];
-}
-
 export function useInputOption(
     options: Ref<any[]>,
     optionLabel: Ref<string>,
@@ -20,29 +15,43 @@ export function useInputOption(
         return options.value.some((option) => objectUtil.isEqual(getOptionValue(option), value));
     }
 
-    function sanitize(value: any): SanitizedOptionValue {
+    function normalize(value: any): any {
         if (value === null || value === undefined) {
             // 값이 null인 option을 emptyValue로 바꾸면 그 option을 선택할 수 없다
-            const isNullOption = !multiple.value && isOptionValue(value);
-            return { value: isNullOption ? value : emptyValue.value, removed: [] };
+            return !multiple.value && isOptionValue(value) ? value : emptyValue.value;
         }
 
         const values = multiple.value && Array.isArray(value) ? value : [value];
         const kept = values.filter(isOptionValue);
         if (kept.length === 0 && objectUtil.isEqual(value, emptyValue.value)) {
-            return { value: emptyValue.value, removed: [] };
+            return emptyValue.value;
         }
 
         // options를 비동기로 불러오는 중일 수 있어 정리를 미룬다. options가 들어오면 다시 정규화한다
         if (options.value.length === 0) {
-            return { value: multiple.value ? values : value, removed: [] };
+            return multiple.value ? values : value;
         }
 
         const removed = values.filter((v) => !isOptionValue(v));
-        if (kept.length === 0) {
-            return { value: emptyValue.value, removed };
+        if (removed.length > 0) {
+            logUtil.warning(
+                'option',
+                `Values not in options were removed: ${JSON.stringify(removed)}. ` +
+                    'Check that the bound value exists in options.',
+            );
         }
-        return { value: multiple.value ? kept : value, removed };
+        if (kept.length === 0) {
+            return emptyValue.value;
+        }
+        return multiple.value ? kept : value;
+    }
+
+    function toggleOptionValue(values: any[], value: any, selected: boolean): any[] {
+        const others = values.filter((v) => !objectUtil.isEqual(v, value));
+        if (!selected) {
+            return others;
+        }
+        return others.length === values.length ? [...values, value] : values;
     }
 
     /**
@@ -87,6 +96,7 @@ export function useInputOption(
         getOptionKey,
         computedOptionKeys,
         isOptionValue,
-        sanitize,
+        normalize,
+        toggleOptionValue,
     };
 }

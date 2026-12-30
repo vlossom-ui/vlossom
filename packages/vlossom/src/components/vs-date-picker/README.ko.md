@@ -106,7 +106,7 @@ value = '2026-05';
         v-model="date"
         type="date"
         required
-        :rules="[v => (!!v && new Date(v).getUTCDay() !== 0) || '일요일은 선택할 수 없습니다']"
+        :rules="[v => (v && new Date(v).getUTCDay() === 0 ? '일요일은 선택할 수 없습니다' : '')]"
     />
 </template>
 ```

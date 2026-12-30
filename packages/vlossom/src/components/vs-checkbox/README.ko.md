@@ -104,7 +104,7 @@ async function confirmChange(from, to) {
 | `styleSet`       | `string \| VsCheckboxStyleSet`                                           |          |          | 커스텀 스타일 세트                                                        |
 | `width`          | `string \| number \| Breakpoints`                                        |          |          | 컴포넌트 너비                                                             |
 | `grid`           | `string \| number \| Breakpoints`                                        |          |          | 그리드 컬럼 스팬                                                          |
-| `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   |          | 값 변경 전 호출되는 훅. `false`나 `Promise<false>`를 반환하면 취소        |
+| `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   |          | 사용자 조작으로 값이 바뀌기 전 호출되는 훅. falsy를 반환하면 취소        |
 | `checked`        | `boolean`                                                                | `false`  |          | 초기 체크 상태                                                            |
 | `checkLabel`     | `string`                                                                 | `''`     |          | 체크박스 옆에 표시되는 라벨                                               |
 | `disabled`       | `boolean`                                                                | `false`  |          | 체크박스 비활성화                                                         |

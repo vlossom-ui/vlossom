@@ -23,7 +23,7 @@ import { useInputMessages } from '@/composables';
 const inputValue = ref('');
 const messages = ref([
     { state: 'info', text: 'Enter your username.' },
-    (val) => val.length > 10 ? { state: 'warning', text: 'Too long' } : null,
+    (val) => (val.length > 10 ? { state: 'warning', text: 'Too long' } : { state: 'success', text: 'Looks good' }),
 ]);
 const ruleMessages = ref([]);
 

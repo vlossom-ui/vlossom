@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { computed, ref } from 'vue';
+import { useInputOption } from '@/composables';
 import type { OptionItem } from '@/declaration';
-import { objectUtil } from '@/utils';
 import { useSelectValue } from './../select-value-composable';
 
 function createOption(id: string, disabled = false): OptionItem {
@@ -13,12 +13,14 @@ function createOption(id: string, disabled = false): OptionItem {
 function setup(initialValue: any, { multiple = false, filteredIds = ['1', '2', '3', '4'] } = {}) {
     const inputValue = ref(initialValue);
     const options = ref([createOption('1'), createOption('2'), createOption('3', true), createOption('4')]);
+    const { isOptionValue, toggleOptionValue } = useInputOption(options, ref('label'), ref('value'), ref(multiple));
     const select = useSelectValue({
         inputValue,
         computedOptions: options,
         filteredOptions: computed(() => options.value.filter(({ id }) => filteredIds.includes(id))),
         multiple: ref(multiple),
-        isOptionValue: (value) => options.value.some((option) => objectUtil.isEqual(option.value, value)),
+        isOptionValue,
+        toggleOptionValue,
     });
     return { inputValue, options, select };
 }
