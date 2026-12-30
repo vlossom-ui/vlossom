@@ -58,11 +58,11 @@ interface SanitizedOptionValue {
 
 ## Return Methods
 
-| Method           | Parameters    | Description                                                                                                                              |
-| ---------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `getOptionLabel` | `option: any` | Returns the display label string for a given option.                                                                                     |
-| `getOptionValue` | `option: any` | Returns the value for a given option using `optionValue` key path.                                                                       |
-| `isOptionValue`  | `value: any`  | Returns whether the value exists in the current options.                                                                                 |
+| Method                  | Parameters      | Description                                                                             |
+| ----------------------- | --------------- | --------------------------------------------------------------------------------------- |
+| `getOptionLabel`        | `option: any`   | Returns the display label string for a given option.                                    |
+| `getOptionValue`        | `option: any`   | Returns the value for a given option using `optionValue` key path.                      |
+| `isOptionValue`         | `value: any`    | Returns whether the value exists in the current options.                                |
 | `sanitize`       | `value: any`  | Returns `{ value, removed }`: `value` cleaned up against the current options, and the values that were dropped. Pure; prints no warning. |
 
 ## Cautions
