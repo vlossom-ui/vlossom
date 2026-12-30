@@ -344,6 +344,19 @@ describe('VsTableViewer', () => {
             expect(renderWith('1.55', { path: '', type: 'number', decimal: 1, locales: 'en' }).text()).toBe('1.6');
         });
 
+        it('MultiLine 타입으로 지정한 값만 <br>을 줄바꿈으로 보여준다', () => {
+            const text = 'a<br>b<BR />c\nd <b>e</b>';
+            const wrapper = mount(VsTableViewer, {
+                props: {
+                    value: { plain: text, multi: text },
+                    options: [{ path: 'multi', type: ValueElement.MultiLine }],
+                },
+            });
+
+            expect(wrapper.find('.vs-string').text()).toBe(text);
+            expect(wrapper.find('.vs-multi-line').text()).toBe('a\nb\nc\nd <b>e</b>');
+        });
+
         it('그릴 수 없는 표 타입은 무시한다', () => {
             expect(renderWith(1, { path: '', type: 'object' }).text()).toBe('1');
             expect(renderWith({ a: 1 }, { path: '', type: 'array' }).find('button').text()).toBe('1 key');

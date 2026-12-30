@@ -7,6 +7,7 @@ export const ValueElement = {
     Boolean: 'boolean',
     DateTime: 'date',
     Map: 'map',
+    MultiLine: 'multi-line',
     Null: 'null',
     Number: 'number',
     Object: 'object',

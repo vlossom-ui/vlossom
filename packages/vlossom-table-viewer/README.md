@@ -112,6 +112,7 @@ Each field except `path`, `type` and `formatter` also accepts a function that re
 
 - The table fills the width of its container.
 - Table headers stay in view while you scroll inside the component, up to the third level. Limit the height to use this: `:style-set="{ maxHeight: '30rem' }"`.
+- Text keeps its line breaks. Set `type` to `'multi-line'` (`ValueElement.MultiLine`) to show `<br>` as a line break too. Other HTML is shown as text.
 - Links accept only `http`, `https`, `ftp`, `mailto` and `tel` addresses. A value with another address, such as `javascript:`, is shown as text.
 - Click a table header to fold or unfold it.
 

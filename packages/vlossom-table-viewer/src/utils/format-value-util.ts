@@ -50,6 +50,9 @@ export function formatValue(value: unknown, type: ValueType, option: ResolvedOpt
         const number = typeof value === 'bigint' ? value : Number(value);
         return typeof number === 'number' && Number.isNaN(number) ? String(value) : formatNumber(number, option);
     }
+    if (type === 'multi-line') {
+        return toText(value).replace(/<br\s*\/?>/gi, '\n');
+    }
     if (typeof value === 'function') {
         // String(함수)는 소스 코드 전체를 돌려준다
         return `[Function ${value.name || 'anonymous'}]`;

@@ -3,6 +3,7 @@ export type ValueType =
     | 'boolean'
     | 'date'
     | 'map'
+    | 'multi-line'
     | 'null'
     | 'number'
     | 'object'

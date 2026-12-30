@@ -2,7 +2,7 @@
     <div :style="{ display: 'grid', gap: '1rem', padding: '1rem' }">
         <vs-theme-button />
         <vs-table-viewer :value="resultSet" :options="resultSetOptions" color-scheme="blue" />
-        <vs-table-viewer :value="mixed" />
+        <vs-table-viewer :value="mixed" :options="mixedOptions" />
         <vs-table-viewer :value="nested" color-scheme="purple" :style-set="{ maxHeight: '20rem' }" />
         <vs-table-viewer :value="largeArray" color-scheme="green" :style-set="{ maxHeight: '20rem' }" />
     </div>
@@ -10,7 +10,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue';
-import { VsTableViewer } from '@/index';
+import { ValueElement, VsTableViewer } from '@/index';
 
 class User {
     children: User[] = [];
@@ -46,6 +46,7 @@ export default defineComponent({
 
         const mixed = {
             text: 'hello\nworld',
+            multiLine: 'hello<br>world',
             emptyText: '',
             title: 'User 1',
             site: 'https://github.com/vlossom-ui/vlossom',
@@ -67,6 +68,8 @@ export default defineComponent({
             emptyArray: [],
         };
 
+        const mixedOptions = [{ path: 'multiLine', type: ValueElement.MultiLine }];
+
         const nested = {
             teams: Array.from({ length: 3 }, (_, team) => ({
                 team: `Team ${team + 1}`,
@@ -76,7 +79,7 @@ export default defineComponent({
 
         const largeArray = Array.from({ length: 700 }, (_, index) => ({ id: index + 1, name: `User ${index + 1}` }));
 
-        return { resultSet, resultSetOptions, mixed, nested, largeArray };
+        return { resultSet, resultSetOptions, mixed, mixedOptions, nested, largeArray };
     },
 });
 </script>

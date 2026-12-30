@@ -80,7 +80,8 @@
 .vs-table-viewer-value {
     @apply block whitespace-nowrap;
 
-    &.vs-string {
+    &.vs-string,
+    &.vs-multi-line {
         @apply break-words whitespace-pre-wrap;
     }
 
