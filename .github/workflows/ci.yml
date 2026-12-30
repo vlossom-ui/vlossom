@@ -168,3 +168,30 @@ jobs:
             - name: Run tests
               working-directory: ./packages/vlossom-mcp
               run: pnpm test
+
+    vlossom-table-viewer:
+        timeout-minutes: 10
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - name: Install pnpm
+              uses: pnpm/action-setup@v6
+              with:
+                  version: 10
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: '.nvmrc'
+                  cache: 'pnpm'
+                  cache-dependency-path: ./packages/vlossom-table-viewer/pnpm-lock.yaml
+            - name: Install dependencies
+              working-directory: ./packages/vlossom-table-viewer
+              run: pnpm install --frozen-lockfile
+            - name: Run lint
+              working-directory: ./packages/vlossom-table-viewer
+              run: pnpm lint
+            - name: Run tests
+              working-directory: ./packages/vlossom-table-viewer
+              run: pnpm test
+            - name: Build vlossom-table-viewer
+              working-directory: ./packages/vlossom-table-viewer
+              run: pnpm build

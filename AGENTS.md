@@ -12,6 +12,7 @@ Do not add temporary notes or version-specific cleanup history.
 - `packages/vlossom` is the main UI library package.
 - `packages/vlossom-docs` is the VitePress documentation site.
 - `packages/vlossom-mcp` is a separate MCP server for Vlossom reference data.
+- `packages/vlossom-table-viewer` is a separately published Vue component that renders any data as nested tables.
 - `CLAUDE.md` imports this file for Claude Code; keep shared guidance here.
 - Source code and package docs are the source of truth when this file is stale.
 
@@ -20,6 +21,7 @@ Do not add temporary notes or version-specific cleanup history.
 Run Vlossom commands from `packages/vlossom`.
 Run docs site commands from `packages/vlossom-docs`. Build `packages/vlossom` first with `pnpm build-only`, because the docs site uses that build.
 Run MCP commands from `packages/vlossom-mcp`.
+Run table viewer commands from `packages/vlossom-table-viewer`.
 
 Each package's `package.json` scripts are the source of truth for what is available.
 

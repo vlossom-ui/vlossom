@@ -11,7 +11,7 @@ for package in "$@"; do
   cd "/work/packages/$package"
   pnpm install --frozen-lockfile
   pnpm test
-  if [[ "$package" == vlossom ]]; then
+  if [[ "$package" == vlossom || "$package" == vlossom-table-viewer ]]; then
     pnpm lint
     pnpm build
   elif [[ "$package" == vlossom-docs ]]; then

@@ -1,0 +1,86 @@
+{
+    "name": "vlossom-table-viewer",
+    "description": "Vue component that renders any data as nested tables",
+    "version": "0.0.0",
+    "author": "vlossom",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/vlossom-ui/vlossom.git",
+        "directory": "packages/vlossom-table-viewer"
+    },
+    "bugs": {
+        "url": "https://github.com/vlossom-ui/vlossom/issues"
+    },
+    "license": "MIT",
+    "keywords": [
+        "vlossom",
+        "vue",
+        "table",
+        "table viewer",
+        "data viewer"
+    ],
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "type-check": "vue-tsc --build",
+        "build": "run-p type-check build-only",
+        "build-only": "vite build",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "lint": "oxlint . && eslint .",
+        "lint:fix": "oxlint . --fix && eslint . --fix",
+        "format": "prettier --write src/ playground/"
+    },
+    "files": [
+        "dist"
+    ],
+    "sideEffects": [
+        "**/*.css"
+    ],
+    "main": "./dist/vlossom-table-viewer.umd.cjs",
+    "module": "./dist/vlossom-table-viewer.es.js",
+    "unpkg": "./dist/vlossom-table-viewer.umd.cjs",
+    "jsdelivr": "./dist/vlossom-table-viewer.umd.cjs",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/vlossom-table-viewer.es.js",
+            "require": "./dist/vlossom-table-viewer.umd.cjs"
+        },
+        "./styles": {
+            "types": "./dist/vlossom-table-viewer-styles.d.ts",
+            "default": "./dist/vlossom-table-viewer.css"
+        }
+    },
+    "peerDependencies": {
+        "vue": "^3.5.0"
+    },
+    "devDependencies": {
+        "@tsconfig/node24": "^24.0.6",
+        "@types/jsdom": "^30.0.0",
+        "@types/node": "^24.19.5",
+        "@vitejs/plugin-vue": "^6.1.1",
+        "@vitest/eslint-plugin": "^1.6.28",
+        "@vue/eslint-config-typescript": "^14.9.0",
+        "@vue/language-core": "^3.4.1",
+        "@vue/test-utils": "^2.6.0",
+        "@vue/tsconfig": "^0.9.1",
+        "eslint": "^10.16.0",
+        "eslint-config-prettier": "^10.2.0",
+        "eslint-plugin-oxlint": "~1.97.0",
+        "eslint-plugin-vue": "~10.13.0",
+        "jiti": "^2.7.0",
+        "jsdom": "^31.0.1",
+        "npm-run-all2": "^9.1.0",
+        "oxlint": "~1.97.0",
+        "prettier": "3.10.2",
+        "typescript": "~6.0.0",
+        "unplugin-dts": "^1.1.2",
+        "vite": "^8.4.2",
+        "vite-plugin-vue-devtools": "^8.2.1",
+        "vitest": "^5.1.2",
+        "vue": "^3.5.47",
+        "vue-tsc": "^3.4.1"
+    }
+}
