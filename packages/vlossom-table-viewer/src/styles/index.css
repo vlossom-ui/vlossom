@@ -1,0 +1,8 @@
+/*
+ * 사용처의 전역 스타일을 건드리지 않도록 preflight(reset)는 넣지 않는다.
+ * theme(reference)는 테마 변수를 :root에 만들지 않고, 사용처에 변수가 없으면 기본값을 쓰게 한다.
+ */
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme) theme(reference);
+@import 'tailwindcss/utilities.css' layer(utilities) source('../');

@@ -1,4 +1,5 @@
+@reference 'tailwindcss';
+
 .vs-table-viewer {
-    width: 100%;
-    overflow: auto;
+    @apply w-full overflow-auto;
 }

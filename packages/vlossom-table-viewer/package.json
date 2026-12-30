@@ -57,6 +57,7 @@
         "vue": "^3.5.0"
     },
     "devDependencies": {
+        "@tailwindcss/vite": "^4.3.5",
         "@tsconfig/node24": "^24.0.6",
         "@types/jsdom": "^30.0.0",
         "@types/node": "^24.19.5",
@@ -75,6 +76,11 @@
         "npm-run-all2": "^9.1.0",
         "oxlint": "~1.97.0",
         "prettier": "3.10.2",
+        "prettier-plugin-classnames": "^0.10.5",
+        "prettier-plugin-css-order": "^2.2.0",
+        "prettier-plugin-merge": "^0.10.2",
+        "prettier-plugin-tailwindcss": "^0.8.1",
+        "tailwindcss": "^4.3.5",
         "typescript": "~6.0.0",
         "unplugin-dts": "^1.1.2",
         "vite": "^8.4.2",
