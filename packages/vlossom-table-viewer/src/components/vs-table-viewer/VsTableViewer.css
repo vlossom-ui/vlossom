@@ -70,14 +70,14 @@
 }
 
 .vs-table-viewer-value {
-    @apply inline-block whitespace-nowrap;
+    @apply block whitespace-nowrap;
 
     &.vs-string {
         @apply break-words whitespace-pre-wrap;
     }
 
     &.vs-number {
-        @apply block text-right tabular-nums;
+        @apply text-right tabular-nums;
     }
 
     &.vs-muted {

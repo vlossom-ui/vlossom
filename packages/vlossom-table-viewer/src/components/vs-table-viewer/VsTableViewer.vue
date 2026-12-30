@@ -5,10 +5,12 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, toRefs } from 'vue';
+import { computed, defineComponent, provide, toRefs, type PropType } from 'vue';
 import { getColorSchemeProps, getStyleSetProps, useColorScheme, useStyleSet } from 'vlossom';
 
-import type { VsTableViewerStyleSet } from './types';
+import { createOptionResolver } from '@/utils/option-util';
+import { TABLE_VIEWER_CONTEXT } from './constants';
+import type { VsTableViewerOption, VsTableViewerStyleSet } from './types';
 import VsTableViewerNode from './VsTableViewerNode.vue';
 
 const componentName = 'VsTableViewer';
@@ -19,14 +21,33 @@ export default defineComponent({
     props: {
         ...getColorSchemeProps(),
         ...getStyleSetProps<VsTableViewerStyleSet>(),
+        nestedShowMore: { type: Number, default: 10 },
+        openDepth: { type: Number, default: 5 },
+        options: { type: Array as PropType<VsTableViewerOption[]>, default: () => [] },
+        showMore: { type: Number, default: 300 },
         value: { required: true },
     },
     setup(props) {
-        const { colorScheme, styleSet } = toRefs(props);
+        const { colorScheme, styleSet, nestedShowMore, openDepth, options, showMore } = toRefs(props);
 
         const { colorSchemeClass } = useColorScheme(componentName, colorScheme);
 
-        const { styleSetVariables, componentInlineStyle } = useStyleSet<VsTableViewerStyleSet>(componentName, styleSet);
+        const { componentStyleSet, styleSetVariables, componentInlineStyle } = useStyleSet<VsTableViewerStyleSet>(
+            componentName,
+            styleSet,
+        );
+
+        const resolveOption = computed(() => createOptionResolver(options.value));
+        provide(
+            TABLE_VIEWER_CONTEXT,
+            computed(() => ({
+                resolveOption: resolveOption.value,
+                openDepth: openDepth.value,
+                showMore: showMore.value,
+                nestedShowMore: nestedShowMore.value,
+                styleSet: componentStyleSet.value,
+            })),
+        );
 
         return { colorSchemeClass, styleSetVariables, componentInlineStyle };
     },

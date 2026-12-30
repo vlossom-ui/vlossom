@@ -1,4 +1,5 @@
 import type { ComponentPublicInstance, CSSProperties } from 'vue';
+import type { ValueType } from '@/utils/value-type-util';
 import type VsTableViewer from './VsTableViewer.vue';
 
 declare module 'vue' {
@@ -9,4 +10,38 @@ declare module 'vue' {
 
 export interface VsTableViewerRef extends ComponentPublicInstance<typeof VsTableViewer> {}
 
-export interface VsTableViewerStyleSet extends CSSProperties {}
+export interface VsTableViewerStyleSet extends CSSProperties {
+    $header?: CSSProperties;
+    $key?: CSSProperties;
+    $cell?: CSSProperties;
+}
+
+export type VsTableViewerValueType = ValueType;
+
+export interface VsTableViewerPathArgs<T = any> {
+    path: string[];
+    value: T;
+    depth: number;
+}
+
+type ValueOrFunction<R, T> = R | ((value: T) => R);
+
+export interface VsTableViewerOption<T = any> {
+    path: string | ((args: VsTableViewerPathArgs<T>) => boolean);
+    type?: VsTableViewerValueType;
+    style?: ValueOrFunction<CSSProperties, T>;
+
+    // 표
+    title?: ValueOrFunction<string, T>;
+    open?: ValueOrFunction<boolean, T>;
+    showMore?: ValueOrFunction<number, T>;
+    keys?: ValueOrFunction<string[], T>;
+
+    // 값
+    formatter?: (value: T) => string;
+    format?: ValueOrFunction<string, T>;
+    timezone?: ValueOrFunction<string, T>;
+    decimal?: ValueOrFunction<number, T>;
+    locales?: ValueOrFunction<string, T>;
+    zeroCharacter?: ValueOrFunction<string, T>;
+}

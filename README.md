@@ -22,12 +22,12 @@ This repository is the top-level home for Vlossom packages. The root README is i
 
 ## Package Index
 
-| Package                                                 | Purpose                                                                                                                                   | Docs                                              | Registry                                         |
-| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------ |
-| [`vlossom`](packages/vlossom)                           | Vue 3 UI component library with components, composables, directives, overlay plugins, theming, and validation utilities.                  | [README](packages/vlossom/README.md)              | [npm](https://www.npmjs.com/package/vlossom)     |
-| [`vlossom-docs`](packages/vlossom-docs)                 | VitePress documentation site for Vlossom.                                                                                                 | [README](packages/vlossom-docs/README.md)         | Not published                                    |
-| [`vlossom-mcp`](packages/vlossom-mcp)                   | Model Context Protocol server that helps AI agents discover, reference, scaffold, and validate Vlossom usage from source-backed metadata. | [README](packages/vlossom-mcp/README.md)          | [npm](https://www.npmjs.com/package/vlossom-mcp) |
-| [`vlossom-table-viewer`](packages/vlossom-table-viewer) | Vue 3 component that renders any data as nested tables. Under development.                                                                | [README](packages/vlossom-table-viewer/README.md) | Not published yet                                |
+| Package                                                 | Purpose                                                                                                                                   | Docs                                              | Registry                                                   |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------- |
+| [`vlossom`](packages/vlossom)                           | Vue 3 UI component library with components, composables, directives, overlay plugins, theming, and validation utilities.                  | [README](packages/vlossom/README.md)              | [npm](https://www.npmjs.com/package/vlossom)               |
+| [`vlossom-docs`](packages/vlossom-docs)                 | VitePress documentation site for Vlossom.                                                                                                 | [README](packages/vlossom-docs/README.md)         | Not published                                              |
+| [`vlossom-mcp`](packages/vlossom-mcp)                   | Model Context Protocol server that helps AI agents discover, reference, scaffold, and validate Vlossom usage from source-backed metadata. | [README](packages/vlossom-mcp/README.md)          | [npm](https://www.npmjs.com/package/vlossom-mcp)           |
+| [`vlossom-table-viewer`](packages/vlossom-table-viewer) | Vue 3 component that renders any data as nested tables. Under development.                                                                | [README](packages/vlossom-table-viewer/README.md) | [npm](https://www.npmjs.com/package/@vlossom/table-viewer) |
 
 ## Documentation Model
 
@@ -87,7 +87,7 @@ Current release targets:
 
 - `packages/vlossom` publishes [`vlossom`](https://www.npmjs.com/package/vlossom)
 - `packages/vlossom-mcp` publishes [`vlossom-mcp`](https://www.npmjs.com/package/vlossom-mcp)
-- `packages/vlossom-table-viewer` publishes `vlossom-table-viewer` (not released yet)
+- `packages/vlossom-table-viewer` publishes [`@vlossom/table-viewer`](https://www.npmjs.com/package/@vlossom/table-viewer)
 
 `packages/vlossom-docs` is not a release target. Pushes to `main` deploy it to GitHub Pages with [docs.yml](.github/workflows/docs.yml), separately from package releases.
 

@@ -1,9 +1,6 @@
-# vlossom-table-viewer
+# @vlossom/table-viewer
 
 A Vue 3 component that renders any data as nested tables.
-
-> [!WARNING]
-> This package is under development. Options for formatting and selecting values are not available yet.
 
 ## Requirements
 
@@ -12,32 +9,105 @@ The package uses these peer dependencies. The app must also load `vlossom/styles
 - `vlossom` 2.4.1 or later
 - `vue` 3.5 or later
 
+## Usage
+
+```ts
+import { createApp } from 'vue';
+import { createVlossom } from 'vlossom';
+import { createVsTableViewer } from '@vlossom/table-viewer';
+import 'vlossom/styles';
+import '@vlossom/table-viewer/styles';
+
+createApp(App)
+    .use(createVlossom({ components: {} }))
+    .use(createVsTableViewer())
+    .mount('#app');
+```
+
+`createVsTableViewer()` registers `VsTableViewer` globally. You can also import `VsTableViewer` and register it locally.
+
+```html
+<template>
+    <vs-table-viewer
+        :value="users"
+        :options="[
+            { path: '', title: 'Users', keys: ['name', 'createdAt', 'orders'] },
+            { path: '[].createdAt', format: 'YYYY-MM-DD', timezone: 'Asia/Seoul' },
+            { path: '[].orders', open: false },
+            { path: '[].orders.[].price', decimal: 2, locales: 'en-US' },
+        ]"
+    />
+</template>
+```
+
 ## Props
 
-| Prop          | Type                              | Default | Required | Description                                           |
-| ------------- | --------------------------------- | ------- | -------- | ----------------------------------------------------- |
-| `value`       | `unknown`                         | -       | Yes      | Data to show                                          |
-| `colorScheme` | `ColorScheme`                     | -       | -        | Vlossom color scheme                                  |
-| `styleSet`    | `string \| VsTableViewerStyleSet` | -       | -        | Name of a registered style set, or a style set object |
+| Prop             | Type                              | Default | Required | Description                                           |
+| ---------------- | --------------------------------- | ------- | -------- | ----------------------------------------------------- |
+| `value`          | `unknown`                         | -       | Yes      | Data to show                                          |
+| `options`        | `VsTableViewerOption[]`           | `[]`    | -        | Options for the values at a path                      |
+| `openDepth`      | `number`                          | `5`     | -        | Number of table levels that start open                |
+| `showMore`       | `number`                          | `300`   | -        | Rows to show first, and to add with "Show more"       |
+| `nestedShowMore` | `number`                          | `10`    | -        | Rows that a nested array, `Set` or `Map` shows first  |
+| `colorScheme`    | `ColorScheme`                     | -       | -        | Vlossom color scheme                                  |
+| `styleSet`       | `string \| VsTableViewerStyleSet` | -       | -        | Name of a registered style set, or a style set object |
 
-`VsTableViewerStyleSet` accepts CSS properties for the root element.
+`VsTableViewerStyleSet` accepts CSS properties for the root element, and `$header` (table title rows), `$key` (column and row names) and `$cell` (value cells).
+
+## Options
+
+When more than one option matches a value, the later option wins.
+
+### Path
+
+| Path                                  | Matches                                           |
+| ------------------------------------- | ------------------------------------------------- |
+| `''`                                  | The whole value                                   |
+| `'user.name'`                         | `name` of `user`                                  |
+| `'[].name'`                           | `name` of every item                              |
+| `'[0,2].name'`                        | `name` of items 0 and 2                           |
+| `'[2].children.[1].age'`              | Nested path. Put a dot before each bracket        |
+| `'id\|name'`                          | Several paths                                     |
+| `({ path, value, depth }) => boolean` | Every value for which the function returns `true` |
+
+Use a function for a key that contains `.` or `|`. `path` starts with `''`, for example `['', '[0]', 'name']`.
+
+### Fields
+
+Each field except `path`, `type` and `formatter` also accepts a function that receives the value and returns the field value.
+
+| Field           | Applies to                | Description                                                                                                        |
+| --------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `type`          | All                       | Type to use instead of the detected type, for example `'date'` for a timestamp. Ignored for `null` and `undefined` |
+| `style`         | All                       | CSS properties for the value or the table                                                                          |
+| `title`         | Tables                    | Title in the table header                                                                                          |
+| `open`          | Tables                    | Whether the table starts open                                                                                      |
+| `showMore`      | Tables                    | Same as the `showMore` prop, for this table                                                                        |
+| `keys`          | Objects and object arrays | Fields to show, in this order. Can include getters                                                                 |
+| `formatter`     | Values                    | Function that receives the value and returns the text                                                              |
+| `format`        | Dates                     | [Day.js format](https://day.js.org/docs/en/display/format)                                                         |
+| `timezone`      | Dates                     | Time zone name, for example `'Asia/Seoul'`                                                                         |
+| `decimal`       | Numbers                   | Maximum number of decimal places                                                                                   |
+| `locales`       | Numbers                   | Locale for the number format                                                                                       |
+| `zeroCharacter` | Numbers                   | Text to show for `0`                                                                                               |
+
+`open` and `showMore` set the initial state. A later change does not affect tables that are already on the screen.
 
 ## Rendering
 
-| Value                               | Shown as                                                     |
-| ----------------------------------- | ------------------------------------------------------------ |
-| Object, class instance              | Table with one row for each own field. Getters are not shown |
-| Array of objects or class instances | Table with one column for each field                         |
-| Other array, `Set`                  | Table with one row for each item                             |
-| `Map`                               | Table with `Key` and `Value` columns                         |
-| `Date`                              | `YYYY-MM-DD HH:mm:ss` in local time                          |
-| Value that contains itself          | `[Circular]`                                                 |
-| Other values                        | Text                                                         |
+| Value                               | Shown as                                                          |
+| ----------------------------------- | ----------------------------------------------------------------- |
+| Object, class instance              | Table with one row for each own field. Use `keys` to show getters |
+| Array of objects or class instances | Table with one column for each field                              |
+| Other array, `Set`                  | Table with one row for each item                                  |
+| `Map`                               | Table with `Key` and `Value` columns                              |
+| `Date`                              | `YYYY-MM-DD HH:mm:ss` in local time                               |
+| Value that contains itself          | `[Circular]`                                                      |
+| Other values                        | Text                                                              |
 
 - The table fills the width of its container.
 - Table headers stay in view while you scroll inside the component, up to the third level. Limit the height to use this: `:style-set="{ maxHeight: '30rem' }"`.
-- Click a table header to fold or unfold it. Tables from the sixth level start folded.
-- A table shows 300 rows at first. A nested array, `Set` or `Map` shows 10. "Show more" adds 300 rows.
+- Click a table header to fold or unfold it.
 
 ## Local Development
 

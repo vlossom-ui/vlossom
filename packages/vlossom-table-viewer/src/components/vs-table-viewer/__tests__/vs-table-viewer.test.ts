@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { reactive } from 'vue';
 import { mount, type DOMWrapper } from '@vue/test-utils';
 import { useOptionsStore, type GlobalColorSchemes, type GlobalStyleSets } from 'vlossom';
-import { VsTableViewer } from '@/index';
+import { createVsTableViewer, ValueElement, VsTableViewer, type VsTableViewerOption } from '@/index';
 
 function render(value: unknown) {
     return mount(VsTableViewer, { props: { value } });
@@ -253,5 +253,193 @@ describe('VsTableViewer', () => {
         it('네 번째 깊이의 표부터는 고정하지 않는다', () => {
             expect(getTops({ a: { a: { a: { a: 1 } } } })).toEqual(['0', '1', '2', undefined]);
         });
+    });
+
+    describe('options', () => {
+        function renderWith(value: unknown, ...options: VsTableViewerOption[]) {
+            return mount(VsTableViewer, { props: { value, options } });
+        }
+        const rows = (wrapper: ReturnType<typeof renderWith>) => readRows(wrapper.find('table'));
+
+        it('경로가 맞는 값에만 적용한다', () => {
+            const value = [
+                { a: 0, b: 0 },
+                { a: 0, b: 0 },
+                { a: 0, b: 0 },
+            ];
+
+            expect(rows(renderWith(value, { path: '[].a', zeroCharacter: '-' }))).toEqual(Array(3).fill(['-', '0']));
+            expect(rows(renderWith(value, { path: '[0, 2].b', zeroCharacter: '-' }))).toEqual([
+                ['0', '-'],
+                ['0', '0'],
+                ['0', '-'],
+            ]);
+            expect(rows(renderWith(value, { path: '[0].a|[1].b', zeroCharacter: '-' }))).toEqual([
+                ['-', '0'],
+                ['0', '-'],
+                ['0', '0'],
+            ]);
+        });
+
+        it('중첩 경로를 점과 대괄호로 지정한다', () => {
+            const value = [{ Children: [{ Age: 1 }, { Age: 2 }] }];
+            const wrapper = renderWith(value, { path: '[0].Children.[1].Age', formatter: (age) => `${age}살` });
+
+            expect(readRows(wrapper.find('td table'))).toEqual([['1'], ['2살']]);
+        });
+
+        it('path 함수는 최상위부터의 경로, 값, 깊이를 받는다', () => {
+            const calls: unknown[] = [];
+            const path: VsTableViewerOption['path'] = ({ path: valuePath, value, depth }) => {
+                calls.push([valuePath, value, depth]);
+                return value === 5;
+            };
+
+            expect(rows(renderWith([{ 'a.b': 5 }], { path, formatter: () => 'five' }))).toEqual([['five']]);
+            expect(calls).toContainEqual([['', '[0]', 'a.b'], 5, 1]);
+        });
+
+        it('여러 옵션이 맞으면 뒤에 적은 옵션이 우선하고, 다른 필드는 합친다', () => {
+            const wrapper = renderWith(
+                { price: 1.234 },
+                { path: 'price', decimal: 1, style: { color: 'red' } },
+                { path: 'price', decimal: 2 },
+            );
+
+            expect(rows(wrapper)).toEqual([['price', '1.23']]);
+            expect(wrapper.find('.vs-number').attributes('style')).toContain('color: red');
+        });
+
+        it('함수로 지정한 필드는 값을 받아 계산한다', () => {
+            const wrapper = renderWith([1, -1], {
+                path: '[]',
+                style: (value) => ({ color: value < 0 ? 'red' : 'blue' }),
+            });
+
+            expect(wrapper.findAll('.vs-number').map((value) => value.attributes('style'))).toEqual([
+                'color: blue;',
+                'color: red;',
+            ]);
+        });
+
+        it('날짜를 format과 timezone으로 표시한다', () => {
+            const date = new Date('2021-09-01T00:00:00Z');
+            const option = { path: '', format: 'YYYY-MM-DD HH:mm', timezone: 'Asia/Seoul' };
+
+            expect(renderWith(date, option).text()).toBe('2021-09-01 09:00');
+            expect(renderWith('2021-09-01T00:00:00Z', option).text()).toBe('2021-09-01 09:00');
+            expect(renderWith(new Date('invalid'), option).text()).toBe('Invalid Date');
+        });
+
+        it('type으로 타입을 바꾸고, null과 undefined에는 적용하지 않는다', () => {
+            const option = { path: '[]', type: ValueElement.DateTime, format: 'YYYY', timezone: 'UTC' };
+
+            expect(rows(renderWith([1630454400000, null, undefined], option))).toEqual([['2021'], ['null'], ['']]);
+            expect(renderWith({ a: 1 }, { path: '', type: 'string' }).text()).toBe('{"a":1}');
+            expect(renderWith('1.55', { path: '', type: 'number', decimal: 1, locales: 'en' }).text()).toBe('1.6');
+        });
+
+        it('그릴 수 없는 표 타입은 무시한다', () => {
+            expect(renderWith(1, { path: '', type: 'object' }).text()).toBe('1');
+            expect(renderWith({ a: 1 }, { path: '', type: 'array' }).find('button').text()).toBe('1 key');
+        });
+
+        it('숫자를 decimal, locales, zeroCharacter로 표시한다', () => {
+            expect(renderWith(1234.5678, { path: '', locales: 'en-US' }).text()).toBe('1,234.5678');
+            expect(renderWith(1234.5678, { path: '', locales: 'en-US', decimal: 0 }).text()).toBe('1,235');
+            expect(renderWith(0, { path: '', zeroCharacter: '-' }).text()).toBe('-');
+        });
+
+        it('keys는 보여줄 필드와 순서를 정한다', () => {
+            const wrapper = renderWith([{ 15: 1, Key: 'US', hidden: true }], { path: '', keys: ['Key', '15'] });
+            expect(readColumns(wrapper.find('table'))).toEqual(['Key', '15']);
+            expect(rows(wrapper)).toEqual([['US', '1']]);
+
+            const object = renderWith({ a: 1, b: 2, c: 3 }, { path: '', keys: ['c', 'a'] });
+            expect(object.find('button').text()).toBe('2 keys');
+            expect(rows(object)).toEqual([
+                ['c', '3'],
+                ['a', '1'],
+            ]);
+        });
+
+        it('keys에 적은 getter를 보여주고, 에러가 나면 에러를 보여준다', () => {
+            class User {
+                #first = 'Tom';
+                get label() {
+                    return `User ${this.#first}`;
+                }
+                get broken() {
+                    throw new Error('fail');
+                }
+            }
+            const option = { path: '', keys: ['label', 'broken'] };
+            const expected = [
+                ['label', 'User Tom'],
+                ['broken', 'Error: fail'],
+            ];
+
+            expect(rows(renderWith(new User(), option))).toEqual(expected);
+            expect(rows(renderWith(reactive(new User()), option))).toEqual(expected);
+        });
+
+        it('title, open, showMore를 표마다 지정한다', async () => {
+            const wrapper = renderWith(
+                { list: [1, 2, 3], closed: [1] },
+                { path: '', title: 'Root' },
+                { path: 'list', showMore: 1 },
+                { path: 'closed', open: false },
+            );
+            const toggles = wrapper.findAll('.vs-table-viewer-toggle');
+            expect(toggles.map((toggle) => [toggle.text(), toggle.attributes('aria-expanded')])).toEqual([
+                ['Root (2 keys)', 'true'],
+                ['3 items', 'true'],
+                ['1 item', 'false'],
+            ]);
+
+            await wrapper.find('.vs-table-viewer-more').trigger('click');
+            expect(wrapper.find('.vs-table-viewer-more').text()).toBe('Show more (1)');
+        });
+
+        it('options가 바뀌면 다시 표시한다', async () => {
+            const wrapper = renderWith(0);
+            await wrapper.setProps({ options: [{ path: '', zeroCharacter: '-' }] });
+
+            expect(wrapper.text()).toBe('-');
+        });
+    });
+
+    it('openDepth, showMore, nestedShowMore prop을 적용한다', () => {
+        const value = [[1, 2, 3], [[1]], [1]];
+        const wrapper = mount(VsTableViewer, { props: { value, openDepth: 2, showMore: 2, nestedShowMore: 1 } });
+
+        expect(wrapper.findAll('.vs-table-viewer-toggle').map((el) => el.attributes('aria-expanded'))).toEqual([
+            'true',
+            'true',
+            'true',
+            'false',
+        ]);
+        expect(wrapper.findAll('.vs-table-viewer-more').map((el) => el.text())).toEqual([
+            'Show more (2)',
+            'Show more (1)',
+        ]);
+    });
+
+    it('styleSet의 $header, $key, $cell을 적용한다', () => {
+        const styleSet = { $header: { color: 'red' }, $key: { color: 'green' }, $cell: { color: 'blue' } };
+        const wrapper = mount(VsTableViewer, { props: { value: [{ a: { b: 1 } }], styleSet } });
+
+        wrapper.findAll('.vs-table-viewer-header').forEach((el) => expect(el.attributes('style')).toContain('red'));
+        wrapper.findAll('.vs-table-viewer-key').forEach((el) => expect(el.attributes('style')).toContain('green'));
+        wrapper.findAll('.vs-table-viewer-cell').forEach((el) => expect(el.attributes('style')).toContain('blue'));
+    });
+
+    it('createVsTableViewer로 전역 등록한다', () => {
+        const wrapper = mount(
+            { template: '<vs-table-viewer :value="1" />' },
+            { global: { plugins: [createVsTableViewer()] } },
+        );
+
+        expect(wrapper.find('.vs-table-viewer').text()).toBe('1');
     });
 });

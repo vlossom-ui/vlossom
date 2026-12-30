@@ -14,7 +14,8 @@
         },
         "packages/vlossom-table-viewer": {
             "release-type": "node",
-            "package-name": "vlossom-table-viewer",
+            "package-name": "@vlossom/table-viewer",
+            "component": "vlossom-table-viewer",
             "initial-version": "1.0.0"
         }
     },

@@ -1,0 +1,27 @@
+import type { ComputedRef, InjectionKey } from 'vue';
+import type { OptionResolver } from '@/utils/option-util';
+import type { VsTableViewerStyleSet } from './types';
+
+export const ValueElement = {
+    Array: 'array',
+    Boolean: 'boolean',
+    DateTime: 'date',
+    Map: 'map',
+    Null: 'null',
+    Number: 'number',
+    Object: 'object',
+    ObjectArray: 'object-array',
+    Set: 'set',
+    String: 'string',
+    Unknown: 'unknown',
+} as const;
+
+export interface TableViewerContext {
+    resolveOption: OptionResolver;
+    openDepth: number;
+    showMore: number;
+    nestedShowMore: number;
+    styleSet: Pick<VsTableViewerStyleSet, '$header' | '$key' | '$cell'>;
+}
+
+export const TABLE_VIEWER_CONTEXT: InjectionKey<ComputedRef<TableViewerContext>> = Symbol('vs-table-viewer');

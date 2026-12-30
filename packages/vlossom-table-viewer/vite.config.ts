@@ -13,7 +13,7 @@ const esExternals: string[] = [...Object.keys(pkg.dependencies), ...Object.keys(
 const esPlugins: PluginOption[] = [
     dts({ tsconfigPath: './tsconfig.app.json', entryRoot: 'src' }),
     {
-        // TypeScript가 'vlossom-table-viewer/styles' import를 해석하려면 타입 파일이 필요하다
+        // TypeScript가 '@vlossom/table-viewer/styles' import를 해석하려면 타입 파일이 필요하다
         name: 'generate-styles-dts',
         apply: 'build',
         closeBundle() {

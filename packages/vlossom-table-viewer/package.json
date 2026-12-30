@@ -1,5 +1,5 @@
 {
-    "name": "vlossom-table-viewer",
+    "name": "@vlossom/table-viewer",
     "description": "Vue component that renders any data as nested tables",
     "version": "0.0.0",
     "author": "vlossom",
@@ -47,6 +47,10 @@
             "types": "./dist/index.d.ts",
             "import": "./dist/vlossom-table-viewer.es.js",
             "require": "./dist/vlossom-table-viewer.umd.cjs"
+        },
+        "./style": {
+            "types": "./dist/vlossom-table-viewer-styles.d.ts",
+            "default": "./dist/vlossom-table-viewer.css"
         },
         "./styles": {
             "types": "./dist/vlossom-table-viewer-styles.d.ts",

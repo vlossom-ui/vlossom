@@ -1,7 +1,7 @@
 <template>
     <div :style="{ display: 'grid', gap: '1rem', padding: '1rem' }">
         <vs-theme-button />
-        <vs-table-viewer :value="resultSet" color-scheme="blue" />
+        <vs-table-viewer :value="resultSet" :options="resultSetOptions" color-scheme="blue" />
         <vs-table-viewer :value="mixed" />
         <vs-table-viewer :value="nested" color-scheme="purple" :style-set="{ maxHeight: '20rem' }" />
         <vs-table-viewer :value="largeArray" color-scheme="green" :style-set="{ maxHeight: '20rem' }" />
@@ -37,6 +37,12 @@ export default defineComponent({
             { Key: 'RU', 15: 0, 16: 2, 17: 0, 18: 0 },
         ];
 
+        const resultSetOptions = [
+            { path: '', title: 'Result Set', keys: ['Key', '15', '16', '17', '18'] },
+            { path: '[].15', style: (value: number) => ({ color: value > 0 ? 'red' : undefined }) },
+            { path: '[].16', zeroCharacter: '-' },
+        ];
+
         const mixed = {
             text: 'hello\nworld',
             emptyText: '',
@@ -67,7 +73,7 @@ export default defineComponent({
 
         const largeArray = Array.from({ length: 700 }, (_, index) => ({ id: index + 1, name: `User ${index + 1}` }));
 
-        return { resultSet, mixed, nested, largeArray };
+        return { resultSet, resultSetOptions, mixed, nested, largeArray };
     },
 });
 </script>

@@ -1,14 +1,22 @@
 <template>
     <span v-if="isCircular" class="vs-table-viewer-value vs-muted">[Circular]</span>
 
-    <span v-else-if="!isTable" :class="['vs-table-viewer-value', `vs-${type}`, { 'vs-muted': isMuted }]">
-        {{ formatValue(value) }}
+    <span
+        v-else-if="!isTable"
+        :class="['vs-table-viewer-value', `vs-${type}`, { 'vs-muted': isMuted }]"
+        :style="option.style"
+    >
+        {{ text }}
     </span>
 
-    <table v-else class="vs-table-viewer-table">
+    <table v-else class="vs-table-viewer-table" :style="option.style">
         <thead>
             <tr>
-                <th class="vs-table-viewer-header" :colspan="model?.colspan" :style="getHeaderStyle(0)">
+                <th
+                    class="vs-table-viewer-header"
+                    :colspan="model?.colspan"
+                    :style="{ ...context.styleSet.$header, ...getStickyStyle(0) }"
+                >
                     <button
                         type="button"
                         class="vs-table-viewer-toggle"
@@ -29,7 +37,7 @@
                     :key="column"
                     class="vs-table-viewer-key"
                     scope="col"
-                    :style="getHeaderStyle(1)"
+                    :style="{ ...context.styleSet.$key, ...getStickyStyle(1) }"
                 >
                     {{ column }}
                 </th>
@@ -41,7 +49,7 @@
                     v-if="row.label !== undefined"
                     class="vs-table-viewer-key vs-table-viewer-label"
                     scope="row"
-                    :style="labelStyle"
+                    :style="{ ...context.styleSet.$key, ...labelStyle }"
                 >
                     {{ row.label }}
                 </th>
@@ -49,6 +57,7 @@
                     v-for="(cell, cellIndex) in row.cells"
                     :key="cellIndex"
                     class="vs-table-viewer-cell"
+                    :style="context.styleSet.$cell"
                     :colspan="row.label === undefined && row.cells.length === 1 ? model.colspan : undefined"
                 >
                     <vs-table-viewer-node
@@ -60,8 +69,8 @@
                 </td>
             </tr>
             <tr v-if="itemCount > model.rows.length">
-                <td class="vs-table-viewer-cell" :colspan="model.colspan">
-                    <button type="button" class="vs-table-viewer-more" @click="limit += ROW_LIMIT">
+                <td class="vs-table-viewer-cell" :style="context.styleSet.$cell" :colspan="model.colspan">
+                    <button type="button" class="vs-table-viewer-more" @click="limit += moreStep">
                         Show more ({{ itemCount - model.rows.length }})
                     </button>
                 </td>
@@ -71,17 +80,12 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, ref, toRaw, toRefs, type CSSProperties, type PropType } from 'vue';
+import { computed, defineComponent, inject, ref, toRaw, toRefs, type CSSProperties, type PropType } from 'vue';
 import { ChevronDown } from '@lucide/vue';
 import { formatValue } from '@/utils/format-value-util';
-import { createTableModel, getItemCount, isTableType } from '@/utils/table-model-util';
-import { getValueType } from '@/utils/value-type-util';
+import { createTableModel, getItemCount, isTableType, resolveType } from '@/utils/table-model-util';
+import { TABLE_VIEWER_CONTEXT } from './constants';
 
-const ROW_LIMIT = 300;
-// 바깥 행마다 중첩 목록이 반복되어 행 수가 곱으로 늘어나므로 처음에는 조금만 보여준다
-const NESTED_ROW_LIMIT = 10;
-// 깊게 얽힌 객체를 한 번에 모두 그리지 않도록 이 깊이부터는 접어 둔다
-const OPEN_DEPTH = 5;
 // 고정된 헤더가 쌓여 내용을 가리지 않도록 이 깊이부터는 고정하지 않는다
 const STICKY_DEPTH = 3;
 
@@ -90,7 +94,7 @@ export default defineComponent({
     components: { ChevronDown },
     props: {
         value: { required: true },
-        path: { type: Array as PropType<string[]>, default: () => [] },
+        path: { type: Array as PropType<string[]>, default: () => [''] },
         ancestors: { type: Array as PropType<unknown[]>, default: () => [] },
         // 위에 이미 고정된 바깥 표의 헤더 행 수
         stickyOffset: { type: Number, default: 0 },
@@ -98,26 +102,43 @@ export default defineComponent({
     setup(props) {
         const { value, path, ancestors, stickyOffset } = toRefs(props);
 
+        const context = inject(TABLE_VIEWER_CONTEXT)!;
+
         const depth = computed(() => ancestors.value.length);
-        const type = computed(() => getValueType(value.value));
+        const option = computed(() =>
+            context.value.resolveOption({ path: path.value, value: value.value, depth: depth.value }),
+        );
+        const type = computed(() => resolveType(value.value, option.value.type));
         const isTable = computed(() => isTableType(type.value));
         const isCircular = computed(() => isTable.value && ancestors.value.includes(toRaw(value.value)));
-        const isMuted = computed(() => type.value === 'null' || value.value === '');
+        const isMuted = computed(() => !option.value.formatter && (value.value === null || value.value === ''));
+        const text = computed(() => formatValue(value.value, type.value, option.value));
 
-        const isOpen = ref(depth.value < OPEN_DEPTH);
-        const limit = ref(depth.value > 0 && type.value !== 'object' ? NESTED_ROW_LIMIT : ROW_LIMIT);
+        // 펼침 상태와 표시 개수는 사용자가 바꾸는 상태라 옵션은 처음 값으로만 쓴다
+        const isOpen = ref(option.value.open ?? depth.value < context.value.openDepth);
+        const moreStep = computed(() => Math.max(1, option.value.showMore ?? context.value.showMore));
+        const isNestedList = depth.value > 0 && type.value !== 'object';
+        const limit = ref(
+            option.value.showMore === undefined && isNestedList
+                ? Math.max(1, context.value.nestedShowMore)
+                : moreStep.value,
+        );
 
         const childAncestors = computed(() => [...ancestors.value, toRaw(value.value)]);
-        const itemCount = computed(() => getItemCount(value.value));
+        const itemCount = computed(() =>
+            type.value === 'object' && option.value.keys ? option.value.keys.length : getItemCount(value.value),
+        );
         const model = computed(() =>
-            isOpen.value ? createTableModel(value.value, path.value, limit.value) : undefined,
+            isOpen.value
+                ? createTableModel(value.value, type.value, path.value, limit.value, option.value.keys)
+                : undefined,
         );
 
         const childStickyOffset = computed(() => stickyOffset.value + (model.value?.columns.length ? 2 : 1));
         // 바깥 표가 안쪽 표를 덮고, 같은 표에서는 헤더가 행 이름을 덮는 순서로 쌓는다
         const zIndex = computed(() => (STICKY_DEPTH - depth.value) * 2);
 
-        function getHeaderStyle(rowIndex: number): CSSProperties {
+        function getStickyStyle(rowIndex: number): CSSProperties {
             if (depth.value >= STICKY_DEPTH) {
                 return {};
             }
@@ -136,14 +157,15 @@ export default defineComponent({
         const summary = computed(() => {
             const unit = type.value === 'object' ? 'key' : 'item';
             const count = `${itemCount.value} ${unit}${itemCount.value === 1 ? '' : 's'}`;
-            if (type.value === 'map') {
-                return `Map (${count})`;
-            }
-            return type.value === 'set' ? `Set (${count})` : count;
+            const title = option.value.title || { map: 'Map', set: 'Set' }[type.value as string];
+            return title ? `${title} (${count})` : count;
         });
 
         return {
-            ROW_LIMIT,
+            context,
+            option,
+            text,
+            moreStep,
             type,
             isTable,
             isCircular,
@@ -152,12 +174,11 @@ export default defineComponent({
             limit,
             childAncestors,
             childStickyOffset,
-            getHeaderStyle,
+            getStickyStyle,
             labelStyle,
             itemCount,
             model,
             summary,
-            formatValue,
         };
     },
 });
