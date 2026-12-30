@@ -2,4 +2,8 @@
 
 .vs-table-viewer {
     @apply w-full overflow-auto;
+
+    border: 1px solid var(--vs-cs-border);
+    background-color: var(--vs-cs-surface);
+    color: var(--vs-cs-text);
 }

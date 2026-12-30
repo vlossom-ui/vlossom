@@ -31,6 +31,7 @@ export default defineConfigWithVueTs(
             curly: 'error',
             'no-else-return': 'error',
             '@typescript-eslint/no-explicit-any': 'off',
+            '@typescript-eslint/no-empty-object-type': 'off',
             '@typescript-eslint/consistent-type-imports': ['error', { prefer: 'type-imports' }],
             'vue/block-order': ['error', { order: ['template', 'script', 'style'] }],
             'vue/v-bind-style': ['error', 'shorthand', { sameNameShorthand: 'always' }],

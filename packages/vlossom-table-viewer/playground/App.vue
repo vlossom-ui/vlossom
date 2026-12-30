@@ -1,5 +1,5 @@
 <template>
-    <vs-table-viewer :value />
+    <vs-table-viewer :value color-scheme="blue" :style-set="{ padding: '1rem' }" />
 </template>
 
 <script lang="ts">
