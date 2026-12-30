@@ -414,6 +414,40 @@ describe('VsTableViewer', () => {
         });
     });
 
+    describe('링크', () => {
+        it('주소인 문자열은 새 탭에서 여는 링크로 보여준다', () => {
+            const link = render('https://vlossom.io').find('a');
+
+            expect(link.text()).toBe('https://vlossom.io');
+            expect(link.attributes()).toMatchObject({
+                href: 'https://vlossom.io',
+                target: '_blank',
+                rel: 'noopener noreferrer',
+            });
+        });
+
+        it('url과 linkText를 적용하고, 링크가 없으면 linkText를 쓰지 않는다', () => {
+            const options: VsTableViewerOption[] = [
+                { path: 'id', url: (id: number) => `/users/${id}` },
+                { path: 'site', linkText: 'Open' },
+                { path: 'name|unsafe|empty', linkText: 'Open' },
+                { path: 'unsafe|empty', url: (value) => value || '/empty' },
+            ];
+            const value = { id: 1, site: 'www.a.com', name: 'Tom', unsafe: 'javascript:alert(1)', empty: null };
+            const wrapper = mount(VsTableViewer, { props: { value, options } });
+
+            expect(wrapper.findAll('a').map((el) => [el.attributes('href'), el.text()])).toEqual([
+                ['/users/1', '1'],
+                ['https://www.a.com', 'Open'],
+            ]);
+            expect(readRows(wrapper.find('table')).slice(2)).toEqual([
+                ['name', 'Tom'],
+                ['unsafe', 'javascript:alert(1)'],
+                ['empty', 'null'],
+            ]);
+        });
+    });
+
     describe('복사', () => {
         const writeText = vi.fn<(text: string) => Promise<void>>();
 

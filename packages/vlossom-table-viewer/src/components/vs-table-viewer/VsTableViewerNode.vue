@@ -10,7 +10,10 @@
         ]"
         :style="option.style"
     >
-        {{ text }}
+        <a v-if="link" class="vs-table-viewer-link" :href="link" target="_blank" rel="noopener noreferrer">
+            {{ option.linkText || text }}
+        </a>
+        <template v-else>{{ text }}</template>
         <vs-table-viewer-copy-button v-if="isCopyable" :value />
     </span>
 
@@ -91,6 +94,7 @@
 import { computed, defineComponent, inject, ref, toRaw, toRefs, type CSSProperties, type PropType } from 'vue';
 import { ChevronDown } from '@lucide/vue';
 import { formatValue } from '@/utils/format-value-util';
+import { getLink } from '@/utils/link-util';
 import { createTableModel, getItemCount, isTableType, resolveType } from '@/utils/table-model-util';
 import { TABLE_VIEWER_CONTEXT } from './constants';
 import VsTableViewerCopyButton from './VsTableViewerCopyButton.vue';
@@ -121,9 +125,9 @@ export default defineComponent({
         const isTable = computed(() => isTableType(type.value));
         const isCircular = computed(() => isTable.value && ancestors.value.includes(toRaw(value.value)));
         const isMuted = computed(() => !option.value.formatter && (value.value === null || value.value === ''));
-        const isCopyable = computed(
-            () => !!option.value.copy && value.value !== null && value.value !== undefined && value.value !== '',
-        );
+        const isEmpty = computed(() => value.value === null || value.value === undefined || value.value === '');
+        const isCopyable = computed(() => !!option.value.copy && !isEmpty.value);
+        const link = computed(() => (isEmpty.value ? undefined : getLink(value.value, option.value.url)));
         const text = computed(() => formatValue(value.value, type.value, option.value));
 
         // 펼침 상태와 표시 개수는 사용자가 바꾸는 상태라 옵션은 처음 값으로만 쓴다
@@ -183,6 +187,7 @@ export default defineComponent({
             isCircular,
             isMuted,
             isCopyable,
+            link,
             isOpen,
             limit,
             childAncestors,

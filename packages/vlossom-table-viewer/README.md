@@ -91,24 +91,28 @@ Each field except `path`, `type` and `formatter` also accepts a function that re
 | `decimal`       | Numbers                   | Maximum number of decimal places                                                                                   |
 | `locales`       | Numbers                   | Locale for the number format                                                                                       |
 | `zeroCharacter` | Numbers                   | Text to show for `0`                                                                                               |
+| `url`           | Values                    | Address to open when the value is clicked. Can be a relative path                                                  |
+| `linkText`      | Values                    | Text to show instead of the value when the value is a link                                                         |
 
 `open` and `showMore` set the initial state. A later change does not affect tables that are already on the screen.
 
 ## Rendering
 
-| Value                               | Shown as                                                          |
-| ----------------------------------- | ----------------------------------------------------------------- |
-| Object, class instance              | Table with one row for each own field. Use `keys` to show getters |
-| Array of objects or class instances | Table with one column for each field                              |
-| Other array, `Set`                  | Table with one row for each item                                  |
-| `Map`                               | Table with `Key` and `Value` columns                              |
-| Boolean                             | `true` in green, `false` in red                                   |
-| `Date`                              | `YYYY-MM-DD HH:mm:ss` in local time                               |
-| Value that contains itself          | `[Circular]`                                                      |
-| Other values                        | Text                                                              |
+| Value                                     | Shown as                                                          |
+| ----------------------------------------- | ----------------------------------------------------------------- |
+| Object, class instance                    | Table with one row for each own field. Use `keys` to show getters |
+| Array of objects or class instances       | Table with one column for each field                              |
+| Other array, `Set`                        | Table with one row for each item                                  |
+| `Map`                                     | Table with `Key` and `Value` columns                              |
+| Boolean                                   | `true` in green, `false` in red                                   |
+| `Date`                                    | `YYYY-MM-DD HH:mm:ss` in local time                               |
+| String that is a web or `mailto:` address | Link that opens in a new tab                                      |
+| Value that contains itself                | `[Circular]`                                                      |
+| Other values                              | Text                                                              |
 
 - The table fills the width of its container.
 - Table headers stay in view while you scroll inside the component, up to the third level. Limit the height to use this: `:style-set="{ maxHeight: '30rem' }"`.
+- Links accept only `http`, `https`, `ftp`, `mailto` and `tel` addresses. A value with another address, such as `javascript:`, is shown as text.
 - Click a table header to fold or unfold it.
 
 ## Local Development

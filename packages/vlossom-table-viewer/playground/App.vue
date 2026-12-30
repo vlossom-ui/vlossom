@@ -48,6 +48,7 @@ export default defineComponent({
             text: 'hello\nworld',
             emptyText: '',
             title: 'User 1',
+            site: 'https://github.com/vlossom-ui/vlossom',
             isoDate: '2021-09-01',
             nothing: null,
             missing: undefined,

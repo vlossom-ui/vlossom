@@ -106,6 +106,10 @@
     }
 }
 
+.vs-table-viewer-link {
+    @apply underline;
+}
+
 .vs-table-viewer-copy {
     @apply cursor-pointer p-0.5;
 

@@ -45,4 +45,6 @@ export interface VsTableViewerOption<T = any> {
     decimal?: ValueOrFunction<number, T>;
     locales?: ValueOrFunction<string, T>;
     zeroCharacter?: ValueOrFunction<string, T>;
+    url?: ValueOrFunction<string, T>;
+    linkText?: ValueOrFunction<string, T>;
 }
