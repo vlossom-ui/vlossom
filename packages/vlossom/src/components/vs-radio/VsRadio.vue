@@ -137,7 +137,6 @@ export default defineComponent({
             { emit },
             {
                 modelValue,
-                normalize: (value) => value,
                 emptyValue,
                 getInitialValue: () => (checked.value ? radioValue.value : modelValue.value),
                 beforeChange,
