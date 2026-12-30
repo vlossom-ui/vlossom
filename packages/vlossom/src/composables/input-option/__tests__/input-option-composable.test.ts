@@ -146,6 +146,10 @@ describe('useInputOption', () => {
             expect(sanitize('A')).toEqual({ value: ['A'], removed: [] });
         });
 
+        it('값이 null인 option이 있으면 single에서 null을 emptyValue로 바꾸지 않는다', () => {
+            expect(setup([null, 'A'], false, '').sanitize(null)).toEqual({ value: null, removed: [] });
+        });
+
         it.each([null, undefined])('%s는 제거된 값 없이 emptyValue가 된다', (value) => {
             expect(setup(['A']).sanitize(value)).toEqual({ value: null, removed: [] });
             expect(setup(['A'], true).sanitize(value)).toEqual({ value: [], removed: [] });

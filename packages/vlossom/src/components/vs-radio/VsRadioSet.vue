@@ -19,6 +19,7 @@
         </template>
 
         <div
+            ref="radioSetRef"
             :class="['vs-radio-set', colorSchemeClass, sizeClass, classObj]"
             :style="componentInlineStyle"
             :aria-busy="loading || undefined"
@@ -79,6 +80,8 @@ import { useColorScheme, useInput, useInputOption, useOptionRules, useSizeClass,
 import { getColorSchemeProps, getOptionsProps, getInputProps, getResponsiveProps, getStyleSetProps } from '@/props';
 import { VsComponent, type Size } from '@/declaration';
 import { useOptionNormalize } from '@/composables/input-option/option-normalize-composable';
+import { useNativeChecked } from '@/composables/input/native-checked-composable';
+import { objectUtil } from '@/utils';
 import type { VsRadioSetStyleSet } from './types';
 
 import VsInputWrapper from '@/components/vs-input-wrapper/VsInputWrapper.vue';
@@ -196,6 +199,14 @@ export default defineComponent({
         );
 
         renormalizeOnOptionsChange(inputValue, renormalize);
+
+        const radioSetRef: TemplateRef<HTMLDivElement> = useTemplateRef('radioSetRef');
+
+        // 자식의 checked는 다음 렌더에야 따라와서, Set의 change 안에서 읽는 FormData가 맞도록 여기서도 맞춘다
+        useNativeChecked(
+            () => Array.from(radioSetRef.value?.querySelectorAll<HTMLInputElement>('.vs-radio-input') ?? []),
+            () => options.value.map((option) => objectUtil.isEqual(inputValue.value, getOptionValue(option))),
+        );
 
         const classObj = computed(() => ({
             'vs-vertical': vertical.value,

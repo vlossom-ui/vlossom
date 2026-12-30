@@ -667,6 +667,39 @@ describe('VsCheckboxSet', () => {
         });
     });
 
+    describe('change 시점의 FormData', () => {
+        it('async beforeChange를 통과한 선택이 change 핸들러의 FormData에 담겨 있다', async () => {
+            // given
+            const seen: FormDataEntryValue[][] = [];
+            const wrapper = mount(
+                defineComponent({
+                    components: { VsCheckboxSet },
+                    setup() {
+                        const value = ref<any>([]);
+                        const beforeChange = () => Promise.resolve(true);
+                        const onChange = () => seen.push(new FormData(document.querySelector('form')!).getAll('f'));
+                        return { value, beforeChange, onChange };
+                    },
+                    template: `
+                        <form>
+                            <VsCheckboxSet v-model="value" name="f" :options="['A', 'B']" :before-change="beforeChange" @change="onChange" />
+                        </form>
+                    `,
+                }),
+                { attachTo: document.body },
+            );
+            await settle();
+
+            // when
+            await wrapper.findAll('input')[1]!.trigger('click');
+            await settle();
+
+            // then
+            expect(seen).toEqual([['B']]);
+            wrapper.unmount();
+        });
+    });
+
     describe('명세: beforeChange 동시성', () => {
         function mountWithDeferredBeforeChange() {
             const resolvers: Record<string, (ok: boolean) => void> = {};

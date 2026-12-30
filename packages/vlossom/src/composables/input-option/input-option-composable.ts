@@ -22,7 +22,9 @@ export function useInputOption(
 
     function sanitize(value: any): SanitizedOptionValue {
         if (value === null || value === undefined) {
-            return { value: emptyValue.value, removed: [] };
+            // 값이 null인 option을 emptyValue로 바꾸면 그 option을 선택할 수 없다
+            const isNullOption = !multiple.value && isOptionValue(value);
+            return { value: isNullOption ? value : emptyValue.value, removed: [] };
         }
 
         const values = multiple.value && Array.isArray(value) ? value : [value];

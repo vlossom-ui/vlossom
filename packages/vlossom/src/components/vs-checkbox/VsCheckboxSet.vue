@@ -19,6 +19,7 @@
         </template>
 
         <div
+            ref="checkboxSetRef"
             :class="['vs-checkbox-set', colorSchemeClass, sizeClass, classObj]"
             :style="componentInlineStyle"
             :aria-busy="loading || undefined"
@@ -73,7 +74,7 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, ref, toRefs, type PropType, type TemplateRef } from 'vue';
+import { computed, defineComponent, ref, toRefs, type PropType, type TemplateRef, useTemplateRef } from 'vue';
 import { VsComponent, type Size } from '@/declaration';
 import {
     getColorSchemeProps,
@@ -85,6 +86,7 @@ import {
 } from '@/props';
 import { useColorScheme, useInput, useSizeClass, useStyleSet, useInputOption, useOptionRules } from '@/composables';
 import { toggleOptionValue, useOptionNormalize } from '@/composables/input-option/option-normalize-composable';
+import { useNativeChecked } from '@/composables/input/native-checked-composable';
 import { objectUtil } from '@/utils';
 
 import type { VsCheckboxSetStyleSet } from './types';
@@ -202,6 +204,17 @@ export default defineComponent({
         );
 
         renormalizeOnOptionsChange(inputValue, renormalize);
+
+        const checkboxSetRef: TemplateRef<HTMLDivElement> = useTemplateRef('checkboxSetRef');
+
+        // 자식의 checked는 다음 렌더에야 따라와서, Set의 change 안에서 읽는 FormData가 맞도록 여기서도 맞춘다
+        useNativeChecked(
+            () => Array.from(checkboxSetRef.value?.querySelectorAll<HTMLInputElement>('.vs-checkbox-input') ?? []),
+            () =>
+                options.value.map((option) =>
+                    inputValue.value.some((v: any) => objectUtil.isEqual(v, getOptionValue(option))),
+                ),
+        );
 
         const classObj = computed(() => ({
             'vs-vertical': vertical.value,
