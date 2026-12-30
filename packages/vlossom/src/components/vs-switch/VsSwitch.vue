@@ -198,10 +198,7 @@ export default defineComponent({
 
         const isChecked = computed(() => isMatched(inputValue.value));
 
-        useNativeChecked(
-            () => [switchRef.value],
-            () => [isChecked.value],
-        );
+        useNativeChecked(switchRef, isChecked);
 
         const { stateBoxClasses } = useStateClass(computedState);
 

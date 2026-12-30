@@ -229,10 +229,9 @@ export default defineComponent({
             return inputValue.value;
         });
 
-        useNativeValue(
-            () => dateInputRef.value?.inputRef,
-            () => displayValue.value,
-        );
+        const nativeInputRef = computed(() => dateInputRef.value?.inputRef);
+
+        useNativeValue(nativeInputRef, displayValue);
 
         const computedIcon = computed<Component>(() => {
             if (type.value === 'time') {

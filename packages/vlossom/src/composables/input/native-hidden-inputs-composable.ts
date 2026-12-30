@@ -1,26 +1,26 @@
 import { onMounted, watch } from 'vue';
+import type { Ref } from 'vue';
 import { stringUtil } from '@/utils';
 
 export function useNativeHiddenInputs(
-    getContainer: () => HTMLElement | null | undefined,
-    getName: () => string,
-    getValues: () => unknown[],
-    getDisabled: () => boolean,
+    containerRef: Readonly<Ref<HTMLElement | null | undefined>>,
+    name: Readonly<Ref<string>>,
+    submitValues: Readonly<Ref<unknown[]>>,
+    disabled: Readonly<Ref<boolean>>,
 ) {
     // 값의 개수가 바뀌는 input은 렌더로 만들면 change 안에서 읽는 FormData에 늦어서 직접 만든다
     function syncHiddenInputs() {
-        const name = getName();
-        const inputs = (name ? getValues() : []).map((value) =>
+        const inputs = (name.value ? submitValues.value : []).map((value) =>
             Object.assign(document.createElement('input'), {
                 type: 'hidden',
-                name,
+                name: name.value,
                 value: stringUtil.convertToString(value),
-                disabled: getDisabled(),
+                disabled: disabled.value,
             }),
         );
-        getContainer()?.replaceChildren(...inputs);
+        containerRef.value?.replaceChildren(...inputs);
     }
 
-    watch([getName, getValues, getDisabled], syncHiddenInputs, { flush: 'sync' });
+    watch([name, submitValues, disabled], syncHiddenInputs, { flush: 'sync' });
     onMounted(syncHiddenInputs);
 }

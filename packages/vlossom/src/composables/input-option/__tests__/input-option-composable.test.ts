@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref, nextTick } from 'vue';
 import { useInputOption } from './../input-option-composable';
 
@@ -116,7 +116,17 @@ describe('useInputOption', () => {
         });
     });
 
-    describe('sanitize', () => {
+    describe('normalize', () => {
+        let warnSpy: ReturnType<typeof vi.spyOn>;
+
+        beforeEach(() => {
+            warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        });
+
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
         function setup(options: any[], multiple = false, emptyValue?: any) {
             return useInputOption(
                 ref(options),
@@ -127,43 +137,59 @@ describe('useInputOption', () => {
             );
         }
 
-        it('single에서 options에 있으면 그대로, 없으면 emptyValue로 정리한다', () => {
+        it('single에서 options에 있으면 그대로, 없으면 경고하고 emptyValue로 정리한다', () => {
             // given
-            const { sanitize } = setup([{ id: 1, name: 'A' }]);
+            const { normalize } = setup([{ id: 1, name: 'A' }]);
 
             // then
-            expect(sanitize(1)).toEqual({ value: 1, removed: [] });
-            expect(sanitize(2)).toEqual({ value: null, removed: [2] });
+            expect(normalize(1)).toBe(1);
+            expect(warnSpy).not.toHaveBeenCalled();
+            expect(normalize(2)).toBeNull();
+            expect(warnSpy).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('were removed: [2]'));
         });
 
-        it('multiple에서 순서를 유지하며 options에 없는 값만 제거한다', () => {
+        it('multiple에서 순서를 유지하며 options에 없는 값만 경고하고 제거한다', () => {
             // given
-            const { sanitize } = setup(['A', 'B'], true);
+            const { normalize } = setup(['A', 'B'], true);
 
             // then
-            expect(sanitize(['B', 'X', 'A', 'Y'])).toEqual({ value: ['B', 'A'], removed: ['X', 'Y'] });
-            expect(sanitize(['X'])).toEqual({ value: [], removed: ['X'] });
-            expect(sanitize('A')).toEqual({ value: ['A'], removed: [] });
+            expect(normalize(['B', 'X', 'A', 'Y'])).toEqual(['B', 'A']);
+            expect(warnSpy).toHaveBeenLastCalledWith(expect.stringContaining('were removed: ["X","Y"]'));
+            expect(normalize(['X'])).toEqual([]);
+            expect(normalize('A')).toEqual(['A']);
         });
 
         it('값이 null인 option이 있으면 single에서 null을 emptyValue로 바꾸지 않는다', () => {
-            expect(setup([null, 'A'], false, '').sanitize(null)).toEqual({ value: null, removed: [] });
+            expect(setup([null, 'A'], false, '').normalize(null)).toBeNull();
         });
 
-        it.each([null, undefined])('%s는 제거된 값 없이 emptyValue가 된다', (value) => {
-            expect(setup(['A']).sanitize(value)).toEqual({ value: null, removed: [] });
-            expect(setup(['A'], true).sanitize(value)).toEqual({ value: [], removed: [] });
-            expect(setup(['A'], false, 'none').sanitize(value)).toEqual({ value: 'none', removed: [] });
+        it.each([null, undefined])('%s는 경고 없이 emptyValue가 된다', (value) => {
+            expect(setup(['A']).normalize(value)).toBeNull();
+            expect(setup(['A'], true).normalize(value)).toEqual([]);
+            expect(setup(['A'], false, 'none').normalize(value)).toBe('none');
+            expect(warnSpy).not.toHaveBeenCalled();
         });
 
-        it('emptyValue는 options에 없어도 제거된 값으로 보지 않는다', () => {
-            expect(setup(['A'], false, '').sanitize('')).toEqual({ value: '', removed: [] });
-            expect(setup(['A'], true, ['none']).sanitize(['none'])).toEqual({ value: ['none'], removed: [] });
+        it('emptyValue는 options에 없어도 경고하지 않는다', () => {
+            expect(setup(['A'], false, '').normalize('')).toBe('');
+            expect(setup(['A'], true, ['none']).normalize(['none'])).toEqual(['none']);
+            expect(warnSpy).not.toHaveBeenCalled();
         });
 
         it('options가 비어 있으면 불러오는 중일 수 있어 정리하지 않는다', () => {
-            expect(setup([]).sanitize('A')).toEqual({ value: 'A', removed: [] });
-            expect(setup([], true).sanitize('A')).toEqual({ value: ['A'], removed: [] });
+            expect(setup([]).normalize('A')).toBe('A');
+            expect(setup([], true).normalize('A')).toEqual(['A']);
+            expect(warnSpy).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('toggleOptionValue', () => {
+        it('선택은 중복 없이 뒤에 추가하고, 해제는 같은 값을 제거한다', () => {
+            const { toggleOptionValue } = useInputOption(ref([]), ref(''), ref(''), ref(true));
+
+            expect(toggleOptionValue([{ id: 1 }], { id: 2 }, true)).toEqual([{ id: 1 }, { id: 2 }]);
+            expect(toggleOptionValue([{ id: 1 }], { id: 1 }, true)).toEqual([{ id: 1 }]);
+            expect(toggleOptionValue([{ id: 1 }, { id: 2 }], { id: 1 }, false)).toEqual([{ id: 2 }]);
         });
     });
 });

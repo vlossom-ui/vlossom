@@ -213,7 +213,6 @@ import {
     useOptionRules,
 } from '@/composables';
 import { useNativeHiddenInputs } from '@/composables/input/native-hidden-inputs-composable';
-import { useOptionNormalize } from '@/composables/input-option/option-normalize-composable';
 import { objectUtil, stringUtil } from '@/utils';
 import type { VsSelectStyleSet, VsSelectTriggerRef } from './types';
 import { useSelectValue, useSelectSearch, useSelectKeyboard } from './composables';
@@ -388,19 +387,12 @@ export default defineComponent({
             }
         }
 
-        const { isOptionValue, sanitize } = useInputOption(
+        const { isOptionValue, normalize, toggleOptionValue } = useInputOption(
             options,
             optionLabel,
             optionValue,
             multiple,
             computedEmptyValue,
-        );
-
-        const { normalize, renormalizeOnOptionsChange } = useOptionNormalize(
-            componentName,
-            options,
-            multiple,
-            sanitize,
         );
 
         const { defaultRules } = useOptionRules(required, isOptionValue, multiple, max, min);
@@ -417,7 +409,6 @@ export default defineComponent({
             shake,
             setValue,
             clearByUser,
-            renormalize,
             validate,
             clear,
             reset,
@@ -426,6 +417,7 @@ export default defineComponent({
             {
                 modelValue,
                 normalize,
+                normalizeDeps: options,
                 emptyValue: computedEmptyValue,
                 beforeChange,
                 onClear: () => searchInputRef.value?.clear(),
@@ -439,8 +431,6 @@ export default defineComponent({
                 state,
             },
         );
-
-        renormalizeOnOptionsChange(inputValue, renormalize);
 
         const isSelectUnavailable = computed(() => {
             return computedDisabled.value || computedReadonly.value || loading.value;
@@ -456,7 +446,14 @@ export default defineComponent({
             getDeselectedValue,
             getAllSelectedValue,
             getAllDeselectedValue,
-        } = useSelectValue({ inputValue, computedOptions, filteredOptions, multiple, isOptionValue });
+        } = useSelectValue({
+            inputValue,
+            computedOptions,
+            filteredOptions,
+            multiple,
+            isOptionValue,
+            toggleOptionValue,
+        });
 
         const hiddenInputValues = computed(() => {
             const value = inputValue.value;
@@ -469,12 +466,7 @@ export default defineComponent({
 
         const hiddenInputsRef: TemplateRef<HTMLSpanElement> = useTemplateRef('hiddenInputsRef');
 
-        useNativeHiddenInputs(
-            () => hiddenInputsRef.value,
-            () => name.value,
-            () => hiddenInputValues.value,
-            () => computedDisabled.value,
-        );
+        useNativeHiddenInputs(hiddenInputsRef, name, hiddenInputValues, computedDisabled);
 
         function selectOption(optionId: string) {
             setValue((current: any) => getSelectedValue(current, optionId), {

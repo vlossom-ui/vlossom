@@ -153,10 +153,7 @@ export default defineComponent({
 
         const isChecked = computed(() => objectUtil.isEqual(inputValue.value, radioValue.value));
 
-        useNativeChecked(
-            () => [radioRef.value],
-            () => [isChecked.value],
-        );
+        useNativeChecked(radioRef, isChecked);
 
         const { stateBoxClasses } = useStateClass(computedState);
 

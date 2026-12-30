@@ -100,6 +100,7 @@ export type SlotsOf<K extends keyof VsComponentRegistry> = InstanceType<VsCompon
 export interface InputParams<T = unknown> {
     modelValue: Ref<T>;
     normalize?: (value: T) => T;
+    normalizeDeps?: Ref<unknown>;
     emptyValue: MaybeRefOrGetter<T>;
     isEqual?: (a: T, b: T) => boolean;
     getInitialValue?: () => T;

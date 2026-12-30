@@ -85,7 +85,6 @@ import {
     getMinMaxProps,
 } from '@/props';
 import { useColorScheme, useInput, useSizeClass, useStyleSet, useInputOption, useOptionRules } from '@/composables';
-import { toggleOptionValue, useOptionNormalize } from '@/composables/input-option/option-normalize-composable';
 import { useNativeChecked } from '@/composables/input/native-checked-composable';
 import { objectUtil } from '@/utils';
 
@@ -156,21 +155,10 @@ export default defineComponent({
 
         const multiple = ref(true);
 
-        const { getOptionLabel, getOptionValue, computedOptionKeys, isOptionValue, sanitize } = useInputOption(
-            options,
-            optionLabel,
-            optionValue,
-            multiple,
-        );
+        const { getOptionLabel, getOptionValue, computedOptionKeys, isOptionValue, normalize, toggleOptionValue } =
+            useInputOption(options, optionLabel, optionValue, multiple);
 
         const { defaultRules } = useOptionRules(required, isOptionValue, multiple, max, min);
-
-        const { normalize, renormalizeOnOptionsChange } = useOptionNormalize(
-            componentName,
-            options,
-            multiple,
-            sanitize,
-        );
 
         const {
             computedId,
@@ -181,7 +169,6 @@ export default defineComponent({
             inputValue,
             shake,
             setValue,
-            renormalize,
             validate,
             clear,
             reset,
@@ -190,6 +177,7 @@ export default defineComponent({
             {
                 modelValue,
                 normalize: (value) => normalize(Array.isArray(value) ? value : []),
+                normalizeDeps: options,
                 emptyValue: () => [],
                 beforeChange,
                 id,
@@ -203,17 +191,18 @@ export default defineComponent({
             },
         );
 
-        renormalizeOnOptionsChange(inputValue, renormalize);
-
         const checkboxSetRef: TemplateRef<HTMLDivElement> = useTemplateRef('checkboxSetRef');
+
+        const optionCheckedStates = computed(() =>
+            options.value.map((option) =>
+                inputValue.value.some((v: any) => objectUtil.isEqual(v, getOptionValue(option))),
+            ),
+        );
 
         // 자식의 checked는 다음 렌더에야 따라와서, Set의 change 안에서 읽는 FormData가 맞도록 여기서도 맞춘다
         useNativeChecked(
             () => Array.from(checkboxSetRef.value?.querySelectorAll<HTMLInputElement>('.vs-checkbox-input') ?? []),
-            () =>
-                options.value.map((option) =>
-                    inputValue.value.some((v: any) => objectUtil.isEqual(v, getOptionValue(option))),
-                ),
+            optionCheckedStates,
         );
 
         const classObj = computed(() => ({

@@ -234,10 +234,7 @@ export default defineComponent({
             },
         );
 
-        const { syncNativeFiles } = useNativeFiles(
-            () => fileDropRef.value,
-            () => inputValue.value,
-        );
+        const { syncNativeFiles } = useNativeFiles(fileDropRef, inputValue);
 
         const classObj = computed(() => ({
             'vs-focus-visible': !computedDisabled.value && !computedReadonly.value,

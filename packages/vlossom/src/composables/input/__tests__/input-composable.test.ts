@@ -30,6 +30,7 @@ const TextInput = defineComponent({
         return useInput<string>(ctx, {
             modelValue,
             normalize,
+            normalizeDeps: upper,
             emptyValue: '',
             getInitialValue: () => initial.value ?? modelValue.value,
             beforeChange,
@@ -1145,17 +1146,16 @@ describe('useInput composable', () => {
         });
     });
 
-    describe('renormalize', () => {
-        it('normalize가 의존하는 값이 바뀐 뒤 부르면 beforeChange 없이 현재 값을 다시 정규화하고 메시지를 켠다', async () => {
+    describe('normalizeDeps', () => {
+        it('내용이 바뀌면 beforeChange 없이 현재 값을 다시 정규화하고 메시지를 켠다', async () => {
             // given
             const beforeChange = vi.fn(() => false);
             const { wrapper, recorder } = mountText({ modelValue: 'test', beforeChange });
             await settle();
             recorder.take();
-            await wrapper.setProps({ upper: true });
 
             // when
-            wrapper.vm.renormalize();
+            await wrapper.setProps({ upper: true });
 
             // then
             expect(beforeChange).not.toHaveBeenCalled();
@@ -1171,7 +1171,7 @@ describe('useInput composable', () => {
             // given
             let allowed = false;
             const { wrapper, recorder } = mountText({
-                modelValue: 'test',
+                modelValue: 'TEST',
                 rules: [() => (allowed ? '' : 'not allowed')],
             });
             await settle();
@@ -1179,11 +1179,43 @@ describe('useInput composable', () => {
             allowed = true;
 
             // when
-            wrapper.vm.renormalize();
+            await wrapper.setProps({ upper: true });
 
             // then
             expect(wrapper.vm.showRuleMessages).toBe(false);
             expect(recorder.take()).toEqual([['update:valid', true]]);
+        });
+
+        it('참조만 바뀌고 내용이 같으면 다시 평가하지 않는다', async () => {
+            // given
+            const rule = vi.fn(() => '');
+            const deps = ref(['a']);
+            mount(
+                defineComponent({
+                    render: () => null,
+                    setup: () =>
+                        useInput(
+                            { emit: () => {} },
+                            {
+                                modelValue: ref(''),
+                                emptyValue: '',
+                                normalizeDeps: deps,
+                                rules: ref([rule]),
+                            },
+                        ),
+                }),
+            );
+            rule.mockClear();
+
+            // when
+            deps.value = ['a'];
+            await nextTick();
+            expect(rule).not.toHaveBeenCalled();
+            deps.value = ['a', 'b'];
+            await nextTick();
+
+            // then
+            expect(rule).toHaveBeenCalledOnce();
         });
     });
 

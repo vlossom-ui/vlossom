@@ -228,10 +228,9 @@ export default defineComponent({
 
         const isEmpty = computed(() => isEmptyValue(inputValue.value));
 
-        const { syncNativeValue, clearNativeValue } = useNativeValue(
-            () => inputRef.value,
-            () => (isEmpty.value ? '' : String(inputValue.value)),
-        );
+        const nativeText = computed(() => (isEmpty.value ? '' : String(inputValue.value)));
+
+        const { syncNativeValue, clearNativeValue } = useNativeValue(inputRef, nativeText);
 
         // number input: non-numeric text makes target.value '' while the text stays visible
         const hasBadInput = ref(false);

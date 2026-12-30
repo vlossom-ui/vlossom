@@ -15,6 +15,7 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
     const {
         modelValue,
         normalize = (value: T) => value,
+        normalizeDeps = ref(),
         emptyValue,
         isEqual = objectUtil.isEqualWithFileRef,
         getInitialValue = () => modelValue.value,
@@ -104,6 +105,13 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
         { deep: 1 },
     );
 
+    watch(normalizeDeps, (deps, oldDeps) => {
+        // 템플릿에 인라인으로 쓴 options는 렌더마다 새 배열이라 내용으로 비교한다
+        if (!objectUtil.isEqual(deps, oldDeps)) {
+            renormalize();
+        }
+    });
+
     onMounted(() => {
         // 초기값은 commit을 거치지 않으므로, 정규화로 modelValue와 달라진 경우에만 여기서 값 이벤트를 낸다.
         // rule이 DOM이나 부모의 mount 이후 상태를 볼 수 있어서 첫 평가를 setup으로 당기지 않는다.
@@ -169,8 +177,8 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
         });
     }
 
-    function renormalize(next: T = inputValue.value) {
-        if (commit(next)) {
+    function renormalize() {
+        if (commit(inputValue.value)) {
             showRuleMessages.value = true;
             return;
         }
@@ -202,7 +210,6 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
         showRuleMessages,
         setValue,
         clearByUser,
-        renormalize,
         validate,
         clear,
         reset,

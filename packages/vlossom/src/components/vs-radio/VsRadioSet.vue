@@ -79,7 +79,6 @@ import { computed, defineComponent, ref, toRefs, type TemplateRef, useTemplateRe
 import { useColorScheme, useInput, useInputOption, useOptionRules, useSizeClass, useStyleSet } from '@/composables';
 import { getColorSchemeProps, getOptionsProps, getInputProps, getResponsiveProps, getStyleSetProps } from '@/props';
 import { VsComponent, type Size } from '@/declaration';
-import { useOptionNormalize } from '@/composables/input-option/option-normalize-composable';
 import { useNativeChecked } from '@/composables/input/native-checked-composable';
 import { objectUtil } from '@/utils';
 import type { VsRadioSetStyleSet } from './types';
@@ -150,19 +149,12 @@ export default defineComponent({
 
         const { componentStyleSet, componentInlineStyle } = useStyleSet<VsRadioSetStyleSet>(componentName, styleSet);
 
-        const { getOptionLabel, getOptionValue, computedOptionKeys, isOptionValue, sanitize } = useInputOption(
+        const { getOptionLabel, getOptionValue, computedOptionKeys, isOptionValue, normalize } = useInputOption(
             options,
             optionLabel,
             optionValue,
             multiple,
             emptyValue,
-        );
-
-        const { normalize, renormalizeOnOptionsChange } = useOptionNormalize(
-            componentName,
-            options,
-            multiple,
-            sanitize,
         );
 
         const { defaultRules } = useOptionRules(required, isOptionValue);
@@ -176,7 +168,6 @@ export default defineComponent({
             inputValue,
             shake,
             setValue,
-            renormalize,
             validate,
             clear,
             reset,
@@ -185,6 +176,7 @@ export default defineComponent({
             {
                 modelValue,
                 normalize,
+                normalizeDeps: options,
                 emptyValue,
                 beforeChange,
                 id,
@@ -198,14 +190,16 @@ export default defineComponent({
             },
         );
 
-        renormalizeOnOptionsChange(inputValue, renormalize);
-
         const radioSetRef: TemplateRef<HTMLDivElement> = useTemplateRef('radioSetRef');
+
+        const optionCheckedStates = computed(() =>
+            options.value.map((option) => objectUtil.isEqual(inputValue.value, getOptionValue(option))),
+        );
 
         // 자식의 checked는 다음 렌더에야 따라와서, Set의 change 안에서 읽는 FormData가 맞도록 여기서도 맞춘다
         useNativeChecked(
             () => Array.from(radioSetRef.value?.querySelectorAll<HTMLInputElement>('.vs-radio-input') ?? []),
-            () => options.value.map((option) => objectUtil.isEqual(inputValue.value, getOptionValue(option))),
+            optionCheckedStates,
         );
 
         const classObj = computed(() => ({

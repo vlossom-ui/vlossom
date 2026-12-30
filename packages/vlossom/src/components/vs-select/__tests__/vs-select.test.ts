@@ -1736,7 +1736,9 @@ describe('VsSelect', () => {
             await nextTick();
 
             // then
-            expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Tried to set "invalid"'));
+            expect(warnSpy).toHaveBeenCalledWith(
+                expect.stringContaining('Values not in options were removed: ["invalid"]'),
+            );
             warnSpy.mockRestore();
         });
 
@@ -1793,7 +1795,9 @@ describe('VsSelect', () => {
             await nextTick();
 
             // then
-            expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Tried to set "invalid"'));
+            expect(warnSpy).toHaveBeenCalledWith(
+                expect.stringContaining('Values not in options were removed: ["invalid"]'),
+            );
             warnSpy.mockRestore();
         });
     });

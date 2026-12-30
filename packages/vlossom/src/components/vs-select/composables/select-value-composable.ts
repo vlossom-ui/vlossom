@@ -1,5 +1,4 @@
 import { computed, type Ref } from 'vue';
-import { toggleOptionValue } from '@/composables/input-option/option-normalize-composable';
 import { objectUtil } from '@/utils';
 import type { OptionItem } from '@/declaration';
 
@@ -9,12 +8,14 @@ export function useSelectValue({
     filteredOptions,
     multiple,
     isOptionValue,
+    toggleOptionValue,
 }: {
     inputValue: Readonly<Ref<any>>;
     computedOptions: Ref<OptionItem[]>;
     filteredOptions: Ref<OptionItem[]>;
     multiple: Ref<boolean>;
     isOptionValue: (value: any) => boolean;
+    toggleOptionValue: (values: any[], value: any, selected: boolean) => any[];
 }) {
     const selectedOptions = computed(() => {
         const value = inputValue.value;
