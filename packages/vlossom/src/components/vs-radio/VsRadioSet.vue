@@ -19,6 +19,7 @@
         </template>
 
         <div
+            ref="radioSetRef"
             :class="['vs-radio-set', colorSchemeClass, sizeClass, classObj]"
             :style="componentInlineStyle"
             :aria-busy="loading || undefined"
@@ -48,11 +49,10 @@
                     :name="resolvedName"
                     no-label
                     no-messages
-                    :before-change
+                    :before-change="requestChange"
                     :color-scheme
                     :required
                     :size
-                    @update:modelValue="onRadioUpdate"
                     @focus="onFocus(option, $event)"
                     @blur="onBlur(option, $event)"
                 >
@@ -76,17 +76,12 @@
 
 <script lang="ts">
 import { computed, defineComponent, ref, toRefs, type TemplateRef, useTemplateRef, type PropType } from 'vue';
-import {
-    useColorScheme,
-    useLegacyInput,
-    useInputOption,
-    useOptionRules,
-    useSizeClass,
-    useStyleSet,
-} from '@/composables';
+import { useColorScheme, useInput, useInputOption, useOptionRules, useSizeClass, useStyleSet } from '@/composables';
 import { getColorSchemeProps, getOptionsProps, getInputProps, getResponsiveProps, getStyleSetProps } from '@/props';
 import { VsComponent, type Size } from '@/declaration';
-import { logUtil, objectUtil } from '@/utils';
+import { useOptionNormalize } from '@/composables/input-option/option-normalize-composable';
+import { useNativeChecked } from '@/composables/input/native-checked-composable';
+import { objectUtil } from '@/utils';
 import type { VsRadioSetStyleSet } from './types';
 
 import VsInputWrapper from '@/components/vs-input-wrapper/VsInputWrapper.vue';
@@ -118,6 +113,7 @@ export default defineComponent({
     // expose: ['focus', 'blur', 'validate', 'clear', 'reset'],
     setup(props, { emit }) {
         const {
+            beforeChange,
             colorScheme,
             styleSet,
             disabled,
@@ -146,7 +142,7 @@ export default defineComponent({
 
         const radioRefs: TemplateRef<InstanceType<typeof VsRadio>[]> = useTemplateRef('radioRefs');
 
-        const inputValue = ref(modelValue.value);
+        const multiple = ref(false);
 
         const { colorSchemeClass } = useColorScheme(componentName, colorScheme);
 
@@ -154,32 +150,20 @@ export default defineComponent({
 
         const { componentStyleSet, componentInlineStyle } = useStyleSet<VsRadioSetStyleSet>(componentName, styleSet);
 
-        const { getOptionLabel, getOptionValue, computedOptionKeys, isOptionValue } = useInputOption(
-            inputValue,
+        const { getOptionLabel, getOptionValue, computedOptionKeys, isOptionValue, sanitize } = useInputOption(
             options,
             optionLabel,
             optionValue,
-            ref(false),
+            multiple,
             emptyValue,
         );
 
-        function sanitizeValue(value: any) {
-            if (isOptionValue(value)) {
-                return value;
-            }
-            const isEmpty = value === null || value === undefined || objectUtil.isEqual(value, emptyValue.value);
-            if (isEmpty) {
-                return emptyValue.value;
-            }
-            // options를 비동기로 불러오는 중일 수 있어 정리를 미루고, options가 들어오면 useInputOption이 정리한다
-            if (options.value.length === 0) {
-                return value;
-            }
-            const attempted = JSON.stringify(value);
-            const resetTo = JSON.stringify(emptyValue.value);
-            logUtil.warning('VsRadioSet', `Tried to set ${attempted}, but it is not in options. Reset to ${resetTo}.`);
-            return emptyValue.value;
-        }
+        const { normalize, renormalizeOnOptionsChange } = useOptionNormalize(
+            componentName,
+            options,
+            multiple,
+            sanitize,
+        );
 
         const { defaultRules } = useOptionRules(required, isOptionValue);
 
@@ -189,15 +173,20 @@ export default defineComponent({
             computedState,
             computedDisabled,
             computedReadonly,
+            inputValue,
             shake,
+            setValue,
+            renormalize,
             validate,
             clear,
             reset,
-        } = useLegacyInput(
+        } = useInput(
             { emit },
             {
-                inputValue,
                 modelValue,
+                normalize,
+                emptyValue,
+                beforeChange,
                 id,
                 disabled,
                 readonly,
@@ -206,18 +195,17 @@ export default defineComponent({
                 defaultRules,
                 noDefaultRules,
                 state,
-                callbacks: {
-                    onMounted: () => {
-                        inputValue.value = sanitizeValue(modelValue.value);
-                    },
-                    onChange: () => {
-                        inputValue.value = sanitizeValue(inputValue.value);
-                    },
-                    onClear: () => {
-                        inputValue.value = emptyValue.value;
-                    },
-                },
             },
+        );
+
+        renormalizeOnOptionsChange(inputValue, renormalize);
+
+        const radioSetRef: TemplateRef<HTMLDivElement> = useTemplateRef('radioSetRef');
+
+        // 자식의 checked는 다음 렌더에야 따라와서, Set의 change 안에서 읽는 FormData가 맞도록 여기서도 맞춘다
+        useNativeChecked(
+            () => Array.from(radioSetRef.value?.querySelectorAll<HTMLInputElement>('.vs-radio-input') ?? []),
+            () => options.value.map((option) => objectUtil.isEqual(inputValue.value, getOptionValue(option))),
         );
 
         const classObj = computed(() => ({
@@ -230,11 +218,10 @@ export default defineComponent({
             return !!optionDisabled.value?.(option, index, options.value);
         }
 
-        function onRadioUpdate(value: any) {
-            if (objectUtil.isEqual(inputValue.value, value)) {
-                return;
-            }
-            inputValue.value = value;
+        function requestChange(_from: any, _to: any, value: any) {
+            setValue(value, { optionValue: value });
+            // 자식까지 commit하면 change에서 값을 되돌렸을 때 자식만 선택된 채 남아서, 자식은 내려준 값만 따르게 한다
+            return false;
         }
 
         function onFocus(option: any, event: FocusEvent) {
@@ -281,7 +268,7 @@ export default defineComponent({
             isOptionDisabled,
             optionKeys: computedOptionKeys,
             resolvedName,
-            onRadioUpdate,
+            requestChange,
             onFocus,
             onBlur,
             validate,

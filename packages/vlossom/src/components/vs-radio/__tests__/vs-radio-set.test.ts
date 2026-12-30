@@ -575,7 +575,7 @@ describe('VsRadioSet', () => {
                 props: {
                     options: ['A', 'B', 'C'],
                     modelValue: 'invalid',
-                    'onUpdate:modelValue': (value) => wrapper.setProps({ modelValue: value }),
+                    'onUpdate:modelValue': (value) => nextTick(() => wrapper.setProps({ modelValue: value })),
                 },
             });
             await nextTick();
@@ -608,7 +608,7 @@ describe('VsRadioSet', () => {
         const rejectNull = (v: unknown) => (v === null ? 'empty' : '');
 
         function mountRecorded(modelValue: unknown) {
-            const recorder = createEventRecorder((value) => wrapper.setProps({ modelValue: value }));
+            const recorder = createEventRecorder((value) => nextTick(() => wrapper.setProps({ modelValue: value })));
             const wrapper = mount(VsRadioSet, {
                 props: { modelValue, options: ['A', 'B', 'C'], rules: [rejectNull], ...recorder.listeners },
             });
@@ -628,7 +628,7 @@ describe('VsRadioSet', () => {
             expect(recorder.take()).toEqual([['update:valid', true]]);
         });
 
-        it.fails('options에 없는 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+        it('options에 없는 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given
             vi.spyOn(console, 'warn').mockImplementation(() => {});
 
@@ -643,7 +643,7 @@ describe('VsRadioSet', () => {
             ]);
         });
 
-        it('사용자가 선택하면 update:modelValue, change, update:changed 순으로 emit한다', async () => {
+        it('사용자가 선택하면 update:modelValue, update:changed, change 순으로 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded('A');
             await settle();
@@ -656,8 +656,8 @@ describe('VsRadioSet', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', 'B'],
-                ['change', 'B'],
                 ['update:changed', true],
+                ['change', 'B'],
             ]);
         });
 
@@ -673,12 +673,12 @@ describe('VsRadioSet', () => {
 
             // then
             expect(recorder.take()).toEqual([
-                ['change', 'B'],
                 ['update:changed', true],
+                ['change', 'B'],
             ]);
         });
 
-        it.fails('외부에서 options에 없는 modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
+        it('외부에서 options에 없는 modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             vi.spyOn(console, 'warn').mockImplementation(() => {});
             const { wrapper, recorder } = mountRecorded('A');
@@ -712,9 +712,9 @@ describe('VsRadioSet', () => {
             expect(recorder.take()).toEqual([
                 ['clear', 'A'],
                 ['update:modelValue', null],
-                ['change', null],
-                ['update:changed', true],
                 ['update:valid', false],
+                ['update:changed', true],
+                ['change', null],
             ]);
         });
 
@@ -733,8 +733,8 @@ describe('VsRadioSet', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', 'A'],
-                ['change', 'A'],
                 ['update:changed', false],
+                ['change', 'A'],
             ]);
         });
 
@@ -754,6 +754,39 @@ describe('VsRadioSet', () => {
         });
     });
 
+    describe('change 시점의 FormData', () => {
+        it('async beforeChange를 통과한 선택이 change 핸들러의 FormData에 담겨 있다', async () => {
+            // given
+            const seen: FormDataEntryValue[][] = [];
+            const wrapper = mount(
+                defineComponent({
+                    components: { VsRadioSet },
+                    setup() {
+                        const value = ref<any>(null);
+                        const beforeChange = () => Promise.resolve(true);
+                        const onChange = () => seen.push(new FormData(document.querySelector('form')!).getAll('f'));
+                        return { value, beforeChange, onChange };
+                    },
+                    template: `
+                        <form>
+                            <VsRadioSet v-model="value" name="f" :options="['A', 'B']" :before-change="beforeChange" @change="onChange" />
+                        </form>
+                    `,
+                }),
+                { attachTo: document.body },
+            );
+            await settle();
+
+            // when
+            await wrapper.findAll('input')[1]!.trigger('click');
+            await settle();
+
+            // then
+            expect(seen).toEqual([['B']]);
+            wrapper.unmount();
+        });
+    });
+
     describe('명세: beforeChange 동시성', () => {
         function mountPending() {
             const resolvers: Record<string, (ok: boolean) => void> = {};
@@ -761,7 +794,7 @@ describe('VsRadioSet', () => {
                 new Promise<boolean>((resolve) => {
                     resolvers[optionValue] = resolve;
                 });
-            const recorder = createEventRecorder((value) => wrapper.setProps({ modelValue: value }));
+            const recorder = createEventRecorder((value) => nextTick(() => wrapper.setProps({ modelValue: value })));
             const wrapper = mount(VsRadioSet, {
                 props: { modelValue: null, options: ['A', 'B'], beforeChange, ...recorder.listeners },
             });
@@ -787,8 +820,8 @@ describe('VsRadioSet', () => {
             expect(wrapper.props('modelValue')).toBe('B');
             expect(recorder.take()).toEqual([
                 ['update:modelValue', 'A'],
-                ['change', 'A'],
                 ['update:changed', true],
+                ['change', 'A'],
                 ['update:modelValue', 'B'],
                 ['change', 'B'],
             ]);
@@ -813,8 +846,8 @@ describe('VsRadioSet', () => {
             expect(wrapper.props('modelValue')).toBe('A');
             expect(recorder.take()).toEqual([
                 ['update:modelValue', 'B'],
-                ['change', 'B'],
                 ['update:changed', true],
+                ['change', 'B'],
                 ['update:modelValue', 'A'],
                 ['change', 'A'],
             ]);
@@ -878,6 +911,32 @@ describe('VsRadioSet', () => {
             ]);
             numberSet.unmount();
             objectSet.unmount();
+        });
+
+        it.each([
+            ['없음', undefined],
+            ['async 승인', () => Promise.resolve(true)],
+        ])('change에서 clear하면 자식도 해제되어 제출되지 않는다 (beforeChange: %s)', async (_, beforeChange) => {
+            // given
+            const wrapper = mount(VsRadioSet, {
+                props: {
+                    name: 'fruit',
+                    options: ['A', 'B'],
+                    modelValue: null,
+                    beforeChange,
+                    onChange: () => wrapper.vm.clear(),
+                },
+                attachTo: form,
+            });
+
+            // when
+            await wrapper.find('input').trigger('click');
+            await settle();
+
+            // then
+            expect(wrapper.vm.inputValue).toEqual(null);
+            expect(getFormEntries(form)).toEqual([]);
+            wrapper.unmount();
         });
 
         it('disabled이면 FormData에서 빠진다', () => {

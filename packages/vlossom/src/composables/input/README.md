@@ -8,7 +8,7 @@ Central composable for form input components. It owns the input value and runs e
 
 ## Feature
 
-- Owns `inputValue` and exposes it read-only; the only way to change it is through the entry points (`setValue`, `clearByUser`, `clear`, `reset`) or the `modelValue` prop
+- Owns `inputValue` and exposes it read-only; the only way to change it is through the entry points (`setValue`, `clearByUser`, `renormalize`, `clear`, `reset`) or the `modelValue` prop
 - Every change goes through one pipeline: normalize → compare → write → notify (`update:modelValue` → rules/messages → `update:valid`/`update:changed` → `change`)
 - Works with or without a `v-model` binding; the internal value is the source of truth
 - Runs `beforeChange` only for direct user operations and stays fully synchronous when there is no async guard
@@ -143,6 +143,7 @@ interface InputParams<T> {
 | ------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `setValue`    | `next: T \| ((current: T) => T), options?: { optionValue? }`    | Entry point for direct user operations. Runs `beforeChange`, commits the value, then shows rule messages. Does nothing when the normalized value equals the current value or when the input is disabled/readonly. Returns whether the value was committed; a `Promise` only when `beforeChange` is async. |
 | `clearByUser` | —                                                              | Entry point for a user clearing the value (e.g. a clear button). Runs `beforeChange` and calls `clear()` when it passes.                                                                                                                               |
+| `renormalize` | `next?: T`                                                   | Entry point for when something `normalize` depends on changes, such as options. Commits the current value (or `next`) again and shows rule messages if the value changed. If the value stays the same, only the rules are evaluated again. Does not run `beforeChange`.                                   |
 | `clear`       | —                                                              | Emits `clear` with the previous value, commits `emptyValue`, and hides rule messages. Does not run `beforeChange`.                                                                                                                                     |
 | `reset`       | —                                                              | Commits the initial value and hides rule messages, so `changed` becomes `false`. Does not run `beforeChange`.                                                                                                                                          |
 | `validate`    | —                                                              | Shows rule messages, waits for pending async rules, and toggles `shake` if invalid. Returns `Promise<boolean>` resolving to `true` if valid.                                                                                                           |
@@ -157,10 +158,11 @@ interface InputParams<T> {
 
 ## Cautions
 
-- `inputValue` is read-only. Change the value only through `setValue`, `clearByUser`, `clear`, `reset`, or the `modelValue` prop.
+- `inputValue` is read-only. Change the value only through `setValue`, `clearByUser`, `renormalize`, `clear`, `reset`, or the `modelValue` prop.
 - The initial value is normalized synchronously in setup. It does not show rule messages and leaves `changed` as `false`.
-- `beforeChange` runs only for `setValue` and `clearByUser`. `clear()`, `reset()`, and external `modelValue` changes skip it.
+- `beforeChange` runs only for `setValue` and `clearByUser`. `clear()`, `reset()`, `renormalize()`, and external `modelValue` changes skip it.
 - When `beforeChange` is async, an updater passed to `setValue` is applied to the value at the time the guard resolves. The change is dropped if the input was unmounted, disabled, or set readonly in the meantime.
 - Array values are shallow-copied when received, when emitted (including `clear`), and when passed to `beforeChange` as the current value. Elements keep their references, and changes inside an element (`model[0].name = 'x'`) are not detected.
 - When the value changes several times in the same tick, the events are emitted that many times.
 - `defaultRules` are prepended to `rules` unless `noDefaultRules` is `true`.
+- When an external value normalizes to the current value, only `update:modelValue` is emitted with the normalized value, without `change`.

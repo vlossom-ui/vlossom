@@ -208,7 +208,7 @@ const aligns = [
 | `width`          | `string \| number \| Breakpoints`                                   |                           |          | 컴포넌트 너비. 설정하면 옵션이 너비를 같게 나눔                                           |
 | `grid`           | `string \| number \| Breakpoints`                                   |                           |          | 그리드 컬럼 span                                                                          |
 | `allowEmpty`     | `boolean`                                                           | `false`                   |          | 단일 선택에서 선택한 옵션을 클릭하면 값을 해제                                            |
-| `beforeChange`   | `(from, to, optionValue) => Promise<boolean> \| null`               | `null`                    |          | 값 변경 전에 호출되는 비동기 훅                                                           |
+| `beforeChange`   | `(from, to, optionValue?) => boolean \| Promise<boolean>`           | `null`                    |          | 사용자 조작으로 값이 바뀌기 전에 호출되는 훅. falsy를 반환하면 취소                       |
 | `disabled`       | `boolean`                                                           | `false`                   |          | 모든 옵션을 비활성화                                                                      |
 | `hidden`         | `boolean`                                                           | `false`                   |          | 컴포넌트를 숨김                                                                           |
 | `id`             | `string`                                                            | `''`                      |          | HTML id 속성                                                                              |
@@ -330,7 +330,7 @@ const theme = ref('시스템');
 - 각 옵션은 `label` 안에 시각적으로 숨긴 네이티브 `<input type="radio">`(단일 선택) 또는 `<input type="checkbox">`(`multiple`)입니다. 브라우저가 네이티브 `radio`/`checkbox` role과 checked 상태를 그대로 노출하므로 별도의 `role`이나 `aria-checked`/`aria-pressed`를 쓰지 않습니다.
 - 단일 선택은 내부적으로 생성한 고유한 `name`으로 옵션을 묶어 네이티브 폼 semantics를 맞춥니다. 이 내부 name은 `name` prop과 별개이며, `name` prop은 폼 전송용 hidden input의 이름에만 쓰입니다.
 - 단일 선택과 다중 선택은 같은 키보드 동작을 씁니다. 그룹은 Tab 정지점을 하나만 두고, 선택한 옵션(없으면 첫 번째 활성 옵션)에서 시작합니다. 화살표 왼쪽/오른쪽은 옵션 사이의 포커스를 옮기고(`vertical`이면 위/아래), 마지막 옵션에서 처음으로, 처음에서 마지막으로 순환하며, 비활성화된 옵션은 건너뜁니다. Home/End는 포커스를 첫/마지막 활성 옵션으로 옮깁니다. 화살표 키는 포커스만 옮기고, Space 키가 포커스를 가진 옵션을 선택합니다.
-- `readonly`는 클릭과 키보드로 값을 바꾸지 못하게 합니다. 네이티브 input은 radio/checkbox의 readonly를 지원하지 않으므로, 브라우저가 바꾼 네이티브 checked 상태를 컴포넌트가 바로 되돌립니다. 옵션은 계속 포커스를 받을 수 있습니다.
+- `readonly`는 클릭과 키보드로 값을 바꾸지 못하게 합니다. 네이티브 input은 radio/checkbox의 readonly를 지원하지 않으므로, 컴포넌트가 네이티브 클릭을 막고 checked 상태를 값과 같게 유지합니다. 옵션은 계속 포커스를 받을 수 있습니다.
 - 옵션이 너비 안에 들어가지 않으면 그룹이 가로로 스크롤됩니다. 옵션은 줄바꿈하지 않습니다.
 - 다중 선택에서는 클릭할 때마다 옵션 하나를 토글하므로 `allowEmpty`가 효과가 없습니다.
 - `allowEmpty`가 없는 단일 선택에서는 클릭으로 값을 해제하지 못합니다. `clear()`와 `VsForm`의 clear는 값을 `null`로 설정합니다.

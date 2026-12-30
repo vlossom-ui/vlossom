@@ -1,3 +1,4 @@
+import { ref } from 'vue';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { colorScheme, getColorSchemeTemplate } from '@/storybook';
 import VsSelect from './../VsSelect.vue';
@@ -505,4 +506,19 @@ export const WithCustomGroup: Story = {
             </vs-select>
         `,
     }),
+};
+
+export const BeforeChange: Story = {
+    render: (args: VsSelectArgs) => ({
+        components: { VsSelect },
+        setup() {
+            const modelValue = ref('Apple');
+            const beforeChange = (from: any, to: any) => window.confirm(`${from} → ${to}`);
+            return { args, modelValue, beforeChange };
+        },
+        template: '<vs-select v-bind="args" v-model="modelValue" :before-change="beforeChange" />',
+    }),
+    args: {
+        options: ['Apple', 'Banana', 'Orange'],
+    },
 };

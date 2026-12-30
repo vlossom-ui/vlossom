@@ -472,7 +472,7 @@ describe('VsCheckboxSet', () => {
                 props: {
                     options: ['A', 'B', 'C'],
                     modelValue: ['A', 'X', 'Y'],
-                    'onUpdate:modelValue': (e) => wrapper.setProps({ modelValue: e }),
+                    'onUpdate:modelValue': (e) => nextTick(() => wrapper.setProps({ modelValue: e })),
                 },
             });
             await nextTick();
@@ -503,7 +503,9 @@ describe('VsCheckboxSet', () => {
 
     describe('명세: 이벤트 순서와 횟수', () => {
         function mountRecorded(modelValue: unknown) {
-            const recorder = createEventRecorder((value) => wrapper.setProps({ modelValue: value as string[] }));
+            const recorder = createEventRecorder((value) =>
+                nextTick(() => wrapper.setProps({ modelValue: value as string[] })),
+            );
             const wrapper = mount(VsCheckboxSet, {
                 props: {
                     modelValue: modelValue as string[],
@@ -532,7 +534,7 @@ describe('VsCheckboxSet', () => {
             expect(recorder.take()).toEqual([['update:valid', true]]);
         });
 
-        it.fails('options에 없는 값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+        it('options에 없는 값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded(['A', 'X']);
             await settle();
@@ -544,7 +546,7 @@ describe('VsCheckboxSet', () => {
             ]);
         });
 
-        it.fails('null로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+        it('null로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
             // given, when
             const { recorder } = mountRecorded(null);
             await settle();
@@ -556,7 +558,7 @@ describe('VsCheckboxSet', () => {
             ]);
         });
 
-        it('사용자가 클릭하면 update:modelValue, change, update:changed 순으로 emit한다', async () => {
+        it('사용자가 클릭하면 update:modelValue, update:changed, change 순으로 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded(['A']);
             await settle();
@@ -569,8 +571,8 @@ describe('VsCheckboxSet', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', ['A', 'B']],
-                ['change', ['A', 'B']],
                 ['update:changed', true],
+                ['change', ['A', 'B']],
             ]);
         });
 
@@ -586,12 +588,12 @@ describe('VsCheckboxSet', () => {
 
             // then
             expect(recorder.take()).toEqual([
-                ['change', ['A', 'B']],
                 ['update:changed', true],
+                ['change', ['A', 'B']],
             ]);
         });
 
-        it.fails('외부에서 options에 없는 값이 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
+        it('외부에서 options에 없는 값이 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
             // given
             const { wrapper, recorder } = mountRecorded(['A', 'B']);
             await settle();
@@ -623,9 +625,9 @@ describe('VsCheckboxSet', () => {
             expect(recorder.take()).toEqual([
                 ['clear', ['A']],
                 ['update:modelValue', []],
-                ['change', []],
-                ['update:changed', true],
                 ['update:valid', false],
+                ['update:changed', true],
+                ['change', []],
             ]);
         });
 
@@ -644,8 +646,8 @@ describe('VsCheckboxSet', () => {
             // then
             expect(recorder.take()).toEqual([
                 ['update:modelValue', ['A']],
-                ['change', ['A']],
                 ['update:changed', false],
+                ['change', ['A']],
             ]);
         });
 
@@ -662,6 +664,39 @@ describe('VsCheckboxSet', () => {
             // then
             expect(result).toBe(false);
             expect(recorder.take()).toEqual([]);
+        });
+    });
+
+    describe('change 시점의 FormData', () => {
+        it('async beforeChange를 통과한 선택이 change 핸들러의 FormData에 담겨 있다', async () => {
+            // given
+            const seen: FormDataEntryValue[][] = [];
+            const wrapper = mount(
+                defineComponent({
+                    components: { VsCheckboxSet },
+                    setup() {
+                        const value = ref<any>([]);
+                        const beforeChange = () => Promise.resolve(true);
+                        const onChange = () => seen.push(new FormData(document.querySelector('form')!).getAll('f'));
+                        return { value, beforeChange, onChange };
+                    },
+                    template: `
+                        <form>
+                            <VsCheckboxSet v-model="value" name="f" :options="['A', 'B']" :before-change="beforeChange" @change="onChange" />
+                        </form>
+                    `,
+                }),
+                { attachTo: document.body },
+            );
+            await settle();
+
+            // when
+            await wrapper.findAll('input')[1]!.trigger('click');
+            await settle();
+
+            // then
+            expect(seen).toEqual([['B']]);
+            wrapper.unmount();
         });
     });
 
@@ -749,6 +784,32 @@ describe('VsCheckboxSet', () => {
             wrapper.unmount();
         });
 
+        it.each([
+            ['없음', undefined],
+            ['async 승인', () => Promise.resolve(true)],
+        ])('change에서 clear하면 자식도 해제되어 제출되지 않는다 (beforeChange: %s)', async (_, beforeChange) => {
+            // given
+            const wrapper = mount(VsCheckboxSet, {
+                props: {
+                    name: 'fruit',
+                    options: ['A', 'B'],
+                    modelValue: [],
+                    beforeChange,
+                    onChange: () => wrapper.vm.clear(),
+                },
+                attachTo: form,
+            });
+
+            // when
+            await wrapper.find('input').trigger('click');
+            await settle();
+
+            // then
+            expect(wrapper.vm.inputValue).toEqual([]);
+            expect(getFormEntries(form)).toEqual([]);
+            wrapper.unmount();
+        });
+
         it('disabled이면 FormData에서 빠진다', async () => {
             // given, when
             const wrapper = mount(VsCheckboxSet, {
@@ -807,8 +868,8 @@ describe('VsCheckboxSet', () => {
                 .map((input) => (input.element as HTMLInputElement).checked);
             expect(checkedStates).toEqual([true, true]);
             expect(events).toEqual([
-                ['change', ['A']],
                 ['update:valid', true],
+                ['change', ['A']],
                 ['change', ['A', 'B']],
             ]);
         });

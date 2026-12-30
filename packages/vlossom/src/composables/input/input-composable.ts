@@ -169,6 +169,16 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
         });
     }
 
+    function renormalize(next: T = inputValue.value) {
+        if (commit(next)) {
+            showRuleMessages.value = true;
+            return;
+        }
+        // rule도 options처럼 normalize가 의존하는 값을 볼 수 있어서, 값이 그대로여도 결과가 달라질 수 있다
+        evaluate();
+        emitStatus();
+    }
+
     function clear() {
         emit('clear', detach(inputValue.value));
         commit(toValue(emptyValue));
@@ -192,6 +202,7 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
         showRuleMessages,
         setValue,
         clearByUser,
+        renormalize,
         validate,
         clear,
         reset,

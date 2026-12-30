@@ -8,7 +8,7 @@
 
 ## Feature
 
-- `inputValue`를 소유하고 읽기 전용으로 내보냅니다. 값은 진입점(`setValue`, `clearByUser`, `clear`, `reset`)이나 `modelValue` prop으로만 바뀝니다
+- `inputValue`를 소유하고 읽기 전용으로 내보냅니다. 값은 진입점(`setValue`, `clearByUser`, `renormalize`, `clear`, `reset`)이나 `modelValue` prop으로만 바뀝니다
 - 모든 변경은 하나의 파이프라인을 거칩니다: normalize → compare → write → notify (`update:modelValue` → rules/messages → `update:valid`/`update:changed` → `change`)
 - `v-model` 바인딩 여부와 무관하게 동작하며, 내부 값이 기준입니다
 - `beforeChange`는 사용자의 직접 조작에만 실행하고, async guard가 없으면 전부 동기로 처리합니다
@@ -143,6 +143,7 @@ interface InputParams<T> {
 | ------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `setValue`    | `next: T \| ((current: T) => T), options?: { optionValue? }` | 사용자의 직접 조작용 진입점입니다. `beforeChange`를 실행하고 값을 commit한 뒤 규칙 메시지를 표시합니다. 정규화한 값이 현재 값과 같거나 입력이 비활성화/읽기 전용이면 아무것도 하지 않습니다. commit 여부를 반환하며, `beforeChange`가 async일 때만 `Promise`입니다. |
 | `clearByUser` | —                                                           | 사용자가 값을 비울 때(예: clear 버튼) 쓰는 진입점입니다. `beforeChange`를 실행하고 통과하면 `clear()`를 호출합니다.                                                                                                                              |
+| `renormalize` | `next?: T`                                                   | options처럼 `normalize`가 의존하는 값이 바뀌었을 때 쓰는 진입점입니다. 현재 값(또는 `next`)을 다시 commit하고, 값이 바뀌면 규칙 메시지를 표시합니다. 값이 그대로면 규칙만 다시 평가합니다. `beforeChange`는 거치지 않습니다.                                        |
 | `clear`       | —                                                           | 이전 값과 함께 `clear`를 emit하고, `emptyValue`를 commit한 뒤 규칙 메시지를 숨깁니다. `beforeChange`를 거치지 않습니다.                                                                                                                         |
 | `reset`       | —                                                           | 초기값을 commit하고 규칙 메시지를 숨겨 `changed`를 `false`로 만듭니다. `beforeChange`를 거치지 않습니다.                                                                                                                                        |
 | `validate`    | —                                                           | 규칙 메시지를 표시하고 대기 중인 비동기 규칙을 기다린 뒤, 유효하지 않으면 `shake`를 토글합니다. 유효하면 `true`로 resolve되는 `Promise<boolean>`을 반환합니다.                                                                                 |
@@ -157,10 +158,11 @@ interface InputParams<T> {
 
 ## Cautions
 
-- `inputValue`는 읽기 전용입니다. 값은 `setValue`, `clearByUser`, `clear`, `reset`이나 `modelValue` prop으로만 바꿉니다.
+- `inputValue`는 읽기 전용입니다. 값은 `setValue`, `clearByUser`, `renormalize`, `clear`, `reset`이나 `modelValue` prop으로만 바꿉니다.
 - 초기값은 setup에서 동기로 정규화합니다. 이때 규칙 메시지를 표시하지 않고 `changed`는 `false`로 둡니다.
-- `beforeChange`는 `setValue`와 `clearByUser`에서만 실행됩니다. `clear()`, `reset()`, 외부 `modelValue` 변경은 거치지 않습니다.
+- `beforeChange`는 `setValue`와 `clearByUser`에서만 실행됩니다. `clear()`, `reset()`, `renormalize()`, 외부 `modelValue` 변경은 거치지 않습니다.
 - `beforeChange`가 async이면 `setValue`에 넘긴 updater는 guard가 끝난 시점의 값에 적용됩니다. 그 사이 입력이 unmount되었거나 비활성화/읽기 전용이 되면 변경을 버립니다.
 - 배열 값은 받을 때, emit할 때(`clear` 포함), `beforeChange`에 현재 값으로 넘길 때 얕은 복사합니다. 원소는 참조를 유지하며, 원소 내부 변경(`model[0].name = 'x'`)은 감지하지 않습니다.
 - 같은 tick에 값이 여러 번 바뀌면 그 횟수만큼 이벤트를 emit합니다.
 - `noDefaultRules`가 `true`가 아닌 한 `defaultRules`는 `rules` 앞에 추가됩니다.
+- 외부 값이 정규화하면 현재 값과 같아지는 경우, `change` 없이 정규화된 값만 `update:modelValue`로 돌려줍니다.
