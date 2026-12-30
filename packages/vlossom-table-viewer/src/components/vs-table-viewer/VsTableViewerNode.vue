@@ -3,7 +3,7 @@
 
     <span
         v-else-if="!isTable"
-        :class="['vs-table-viewer-value', `vs-${type}`, { 'vs-muted': isMuted }]"
+        :class="['vs-table-viewer-value', `vs-${type}`, { 'vs-true': value === true, 'vs-muted': isMuted }]"
         :style="option.style"
     >
         {{ text }}

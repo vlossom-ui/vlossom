@@ -70,6 +70,11 @@ describe('VsTableViewer', () => {
             expect(wrapper.find('table').exists()).toBe(false);
             expect(wrapper.text()).toBe(expected);
         });
+
+        it('boolean은 true와 false를 class로 구분한다', () => {
+            expect(render(true).find('.vs-boolean').classes()).toContain('vs-true');
+            expect(render(false).find('.vs-boolean').classes()).not.toContain('vs-true');
+        });
     });
 
     describe('표', () => {

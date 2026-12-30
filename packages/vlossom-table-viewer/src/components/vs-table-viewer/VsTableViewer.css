@@ -80,6 +80,14 @@
         @apply text-right tabular-nums;
     }
 
+    &.vs-boolean {
+        color: var(--vs-red-strong);
+
+        &.vs-true {
+            color: var(--vs-green-strong);
+        }
+    }
+
     &.vs-muted {
         @apply italic opacity-50 select-none;
     }

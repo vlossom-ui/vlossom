@@ -51,6 +51,7 @@ export default defineComponent({
             nothing: null,
             missing: undefined,
             active: true,
+            deleted: false,
             tags: ['vue', 'table'],
             user: new User('Tom', new Date(1990, 0, 1)).add(new User('Mary', new Date(2020, 4, 5))),
             map: new Map<unknown, unknown>([
