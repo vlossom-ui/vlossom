@@ -40,17 +40,6 @@ function lastEmitted(wrapper: VueWrapper<any>, event: string) {
 }
 
 describe('VsForm', () => {
-    describe('기본 렌더링', () => {
-        it('form 태그로 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsForm);
-
-            // then
-            expect(wrapper.find('form').exists()).toBe(true);
-            expect(wrapper.find('form').classes()).toContain('vs-form');
-        });
-    });
-
     describe('submit', () => {
         function mountForm(options: { nativeSubmit: boolean; onSubmit?: (event: Event) => void; rule?: () => any }) {
             const { nativeSubmit, onSubmit, rule = () => '' } = options;

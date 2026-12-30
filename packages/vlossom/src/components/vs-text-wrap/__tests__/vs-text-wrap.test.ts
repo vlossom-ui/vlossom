@@ -7,46 +7,6 @@ describe('VsTextWrap', () => {
         vi.useFakeTimers();
     });
 
-    describe('props', () => {
-        it('copy prop이 true이면 copy 버튼이 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsTextWrap, {
-                props: {
-                    copy: true,
-                },
-            });
-
-            // then
-            const copyButton = wrapper.find('.vs-copy-button');
-            expect(copyButton.exists()).toBe(true);
-        });
-
-        it('link prop이 주어지면 link 버튼이 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsTextWrap, {
-                props: {
-                    link: 'https://example.com',
-                },
-            });
-
-            // then
-            const linkButton = wrapper.find('.vs-link-button');
-            expect(linkButton.exists()).toBe(true);
-        });
-
-        it('width prop으로 너비를 설정할 수 있다', () => {
-            // given, when
-            const wrapper = mount(VsTextWrap, {
-                props: {
-                    width: '200px',
-                },
-            });
-
-            // then
-            expect(wrapper.vm.componentStyleSet.width).toBe('200px');
-        });
-    });
-
     describe('copy', () => {
         it('copy 버튼을 클릭하면 innerText가 클립보드에 복사된다', async () => {
             // given

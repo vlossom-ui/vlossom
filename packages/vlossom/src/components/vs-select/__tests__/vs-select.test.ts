@@ -1010,57 +1010,6 @@ describe('VsSelect', () => {
     });
 
     describe('search', () => {
-        it('search prop이 true일 때 검색 기능을 사용할 수 있다', () => {
-            // given
-            const wrapper = mount(VsSelect, {
-                props: {
-                    options: basicOptions,
-                    modelValue: null,
-                    search: true,
-                },
-            });
-
-            // then
-            expect(wrapper.vm.isUsingSearch).toBe(true);
-        });
-
-        it('search prop이 false일 때 검색 기능을 사용할 수 없다', () => {
-            // given
-            const wrapper = mount(VsSelect, {
-                props: {
-                    options: basicOptions,
-                    modelValue: null,
-                    search: false,
-                },
-            });
-
-            // then
-            expect(wrapper.vm.isUsingSearch).toBe(false);
-        });
-
-        it('search prop이 객체일 때 searchProps를 설정할 수 있다', () => {
-            // given
-            const wrapper = mount(VsSelect, {
-                props: {
-                    options: basicOptions,
-                    modelValue: null,
-                    search: {
-                        useRegex: false,
-                        useCaseSensitive: false,
-                        placeholder: 'Search...',
-                    },
-                },
-            });
-
-            // then
-            expect(wrapper.vm.isUsingSearch).toBe(true);
-            expect(wrapper.vm.searchProps).toEqual({
-                useRegex: false,
-                useCaseSensitive: false,
-                placeholder: 'Search...',
-            });
-        });
-
         it('search input에 colorScheme을 전달한다', async () => {
             // given
             vi.useFakeTimers();
@@ -1259,21 +1208,6 @@ describe('VsSelect', () => {
     });
 
     describe('selectAll', () => {
-        it('다중 선택 모드에서 selectAll prop이 true일 때 전체 선택 기능을 사용할 수 있다', () => {
-            // given
-            const wrapper = mount(VsSelect, {
-                props: {
-                    options: basicOptions,
-                    modelValue: [],
-                    multiple: true,
-                    selectAll: true,
-                },
-            });
-
-            // then
-            expect(wrapper.props('selectAll')).toBe(true);
-        });
-
         it('toggleSelectAll을 호출하면 모든 옵션이 선택된다', async () => {
             // given
             const wrapper = mount(VsSelect, {

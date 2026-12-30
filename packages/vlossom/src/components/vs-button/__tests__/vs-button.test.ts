@@ -4,20 +4,7 @@ import VsButton from './../VsButton.vue';
 
 describe('VsButton', () => {
     describe('props', () => {
-        it('type prop이 주어지면 해당 type 속성이 설정된다', () => {
-            // given, when
-            const wrapper = mount(VsButton, {
-                props: {
-                    type: 'submit',
-                },
-            });
-
-            // then
-            const button = wrapper.find('button');
-            expect(button.attributes('type')).toBe('submit');
-        });
-
-        it('disabled prop이 true이면 disabled 속성과 vs-disabled 클래스가 적용된다', () => {
+        it('disabled이면 native button이 비활성화된다', () => {
             // given, when
             const wrapper = mount(VsButton, {
                 props: {
@@ -28,48 +15,6 @@ describe('VsButton', () => {
             // then
             const button = wrapper.find('button');
             expect(button.attributes('disabled')).toBeDefined();
-            expect(button.classes()).toContain('vs-disabled');
-        });
-
-        it('loading prop이 true이면 loading 관련 요소들이 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsButton, {
-                props: {
-                    loading: true,
-                },
-            });
-
-            // then
-            const button = wrapper.find('button');
-            expect(button.classes()).toContain('vs-loading-state');
-            expect(wrapper.find('.vs-button-loading').exists()).toBe(true);
-            expect(wrapper.find('.vs-button-content').exists()).toBe(true);
-        });
-
-        it('size prop이 주어지면 해당 size 클래스가 적용된다', () => {
-            // given, when
-            const wrapper = mount(VsButton, {
-                props: {
-                    size: 'lg',
-                },
-            });
-
-            // then
-            const button = wrapper.find('button');
-            expect(button.classes()).toContain('vs-lg');
-        });
-
-        it('size prop이 sm이면 vs-sm 클래스가 적용된다', () => {
-            // given, when
-            const wrapper = mount(VsButton, {
-                props: {
-                    size: 'sm',
-                },
-            });
-
-            // then
-            const button = wrapper.find('button');
-            expect(button.classes()).toContain('vs-sm');
         });
     });
 

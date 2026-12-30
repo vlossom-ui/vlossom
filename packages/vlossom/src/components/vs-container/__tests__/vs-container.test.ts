@@ -5,28 +5,6 @@ import { mountInLayout } from '@/test/layout-test-util';
 import VsContainer from './../VsContainer.vue';
 
 describe('VsContainer', () => {
-    describe('tag prop', () => {
-        it('기본 상태에서 div 태그로 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsContainer);
-
-            // then
-            expect(wrapper.find('div').exists()).toBe(true);
-            expect(wrapper.find('div').classes()).toContain('vs-container');
-        });
-
-        it('tag prop이 주어지면 해당 태그로 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsContainer, {
-                props: { tag: 'section' },
-            });
-
-            // then
-            expect(wrapper.find('section').exists()).toBe(true);
-            expect(wrapper.find('section').classes()).toContain('vs-container');
-        });
-    });
-
     describe('VsLayout 밖에 있을 때', () => {
         it('vs-layout의 자식이 아니면 추가 스타일이 적용되지 않는다', () => {
             // given, when

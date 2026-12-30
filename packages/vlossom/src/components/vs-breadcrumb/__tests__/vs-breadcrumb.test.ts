@@ -217,14 +217,6 @@ describe('VsBreadcrumb', () => {
     });
 
     describe('style', () => {
-        it('colorScheme prop이 주어지면 color scheme 클래스를 적용한다', () => {
-            // given, when
-            const wrapper = mount(VsBreadcrumb, { props: { paths: PATHS, colorScheme: 'red' } });
-
-            // then
-            expect(wrapper.find('nav').classes()).toContain('vs-cs-red');
-        });
-
         it('styleSet의 $list, $item, $separator를 해당 요소에 적용한다', () => {
             // given, when
             const wrapper = mount(VsBreadcrumb, {

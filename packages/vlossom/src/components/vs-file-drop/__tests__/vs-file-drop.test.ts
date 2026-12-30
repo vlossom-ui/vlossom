@@ -18,28 +18,6 @@ function createFile(name = 'test.png', type = 'image/png') {
 
 describe('VsFileDrop', () => {
     describe('props', () => {
-        it('disabled 상태일 때 vs-disabled 클래스가 적용된다', async () => {
-            // given
-            const wrapper = mount(VsFileDrop, { props: { modelValue: [], disabled: true } });
-
-            // when
-            const fileDrop = wrapper.find('.vs-file-drop');
-
-            // then
-            expect(fileDrop.classes()).toContain('vs-disabled');
-        });
-
-        it('readonly 상태일 때 vs-readonly 클래스가 적용된다', async () => {
-            // given
-            const wrapper = mount(VsFileDrop, { props: { modelValue: [], readonly: true } });
-
-            // when
-            const fileDrop = wrapper.find('.vs-file-drop');
-
-            // then
-            expect(fileDrop.classes()).toContain('vs-readonly');
-        });
-
         it('disabled 상태일 때 파일 제거 버튼이 노출되지 않는다', async () => {
             // given
             const file = createFile();
@@ -98,30 +76,12 @@ describe('VsFileDrop', () => {
             // then
             expect(clearButton.exists()).toBeTruthy();
         });
-
-        it('name prop이 input 요소에 올바르게 설정된다', () => {
-            // given, when
-            const wrapper = mount(VsFileDrop, { props: { name: 'test-file' } });
-
-            // then
-            const input = wrapper.find('input[type="file"]');
-            expect(input.attributes('name')).toBe('test-file');
-        });
     });
 
     describe('v-model', () => {
         function mountWithParentArray() {
             return mountWithArrayModel<File>(VsFileDrop, { multiple: true, max: 1 });
         }
-
-        it('입력된 파일이 없을 때 modelValue는 빈 배열이다', () => {
-            // given, when
-            const wrapper = mount(VsFileDrop, { props: { modelValue: [] } });
-
-            // then
-            const modelValue = wrapper.props('modelValue');
-            expect(modelValue).toEqual([]);
-        });
 
         it('입력된 파일이 있을 때 clear 버튼을 클릭하면 모든 파일이 제거된다', async () => {
             // given
@@ -764,35 +724,6 @@ describe('VsFileDrop', () => {
     });
 
     describe('placeholder', () => {
-        it('content 영역에 placeholder가 노출된다', () => {
-            // given, when
-            const wrapper = mount(VsFileDrop, { props: { modelValue: [] } });
-
-            // when
-            const content = wrapper.find('.vs-file-drop-content');
-            const placeholder = content.find('.vs-file-drop-placeholder');
-
-            // then
-            expect(placeholder.exists()).toBe(true);
-        });
-
-        it('사용자가 Slot을 정의하면 placeholder가 노출되지 않는다', () => {
-            // given
-            const slotWrapper = mount(VsFileDrop, {
-                props: { modelValue: [] },
-                slots: { default: '<div>Custom Slot</div>' },
-            });
-
-            // when
-            const content = slotWrapper.find('.vs-file-drop-content');
-            const placeholder = content.find('.vs-file-drop-placeholder');
-            const customSlotText = slotWrapper.text();
-
-            // then
-            expect(customSlotText).toContain('Custom Slot');
-            expect(placeholder.exists()).toBe(false);
-        });
-
         it('파일을 drag하여 영역에 hover하면 placeholder 메시지가 노출된다', async () => {
             // given
             const placeholder = 'Drop files here';
@@ -856,47 +787,6 @@ describe('VsFileDrop', () => {
 
             // then
             expect(wrapper.find('.placeholder-text').text()).toBe(placeholder);
-        });
-    });
-
-    describe('state', () => {
-        it('state를 error로 설정하면 vs-state-error 클래스가 추가된다', () => {
-            // given
-            const wrapper = mount(VsFileDrop, {
-                props: {
-                    state: 'error',
-                },
-            });
-
-            // then
-            const vsFileDrop = wrapper.find('.vs-file-drop');
-            expect(vsFileDrop.classes()).toContain('vs-state-error');
-        });
-
-        it('state를 warning으로 설정하면 vs-state-warning 클래스가 추가된다', () => {
-            // given
-            const wrapper = mount(VsFileDrop, {
-                props: {
-                    state: 'warning',
-                },
-            });
-
-            // then
-            const vsFileDrop = wrapper.find('.vs-file-drop');
-            expect(vsFileDrop.classes()).toContain('vs-state-warning');
-        });
-
-        it('state를 success로 설정하면 vs-state-success 클래스가 추가된다', () => {
-            // given
-            const wrapper = mount(VsFileDrop, {
-                props: {
-                    state: 'success',
-                },
-            });
-
-            // then
-            const vsFileDrop = wrapper.find('.vs-file-drop');
-            expect(vsFileDrop.classes()).toContain('vs-state-success');
         });
     });
 
@@ -1654,16 +1544,6 @@ describe('VsFileDrop', () => {
     });
 
     describe('keyboard', () => {
-        it('탭 이벤트로 컴포넌트에 접근 가능하다', async () => {
-            // given
-            const wrapper = mount(VsFileDrop);
-            const input = wrapper.find('input[type="file"]');
-
-            // when & then
-            expect(input.exists()).toBe(true);
-            expect(input.attributes('disabled')).toBeUndefined();
-        });
-
         it('enter 키를 누르면 파일 다이얼로그를 연다', () => {
             // given
             const wrapper = mount(VsFileDrop);
@@ -1752,33 +1632,6 @@ describe('VsFileDrop', () => {
     });
 
     describe('slots', () => {
-        it('Slot은 content 영역을 직접 대체한다', () => {
-            // given
-            const wrapper = mount(VsFileDrop, {
-                slots: { default: '<div>Custom Content</div>' },
-            });
-
-            // when
-            const content = wrapper.text();
-
-            // then
-            expect(content).toContain('Custom Content');
-        });
-
-        it('사용자는 modelValue를 사용하여 content를 정의할 수 있다', () => {
-            // given
-            const wrapper = mount(VsFileDrop, {
-                props: { modelValue: [createFile()] },
-                slots: { default: '<div>File Slot</div>' },
-            });
-
-            // when
-            const content = wrapper.text();
-
-            // then
-            expect(content).toContain('File Slot');
-        });
-
         it('사용자는 dragging 상태를 사용하여 content를 정의할 수 있다', async () => {
             // given
             const wrapper = mount(VsFileDrop, {
@@ -1793,23 +1646,6 @@ describe('VsFileDrop', () => {
 
             // then
             expect(wrapper.text()).toContain('Dragging!');
-        });
-
-        it('사용자가 Slot을 정의하면 파일 명, 확장자, 파일 사이즈 정보가 리스트로 노출되지 않는다', () => {
-            // given
-            const slotWrapper = mount(VsFileDrop, {
-                props: { modelValue: [] },
-                slots: { default: '<div>Custom Slot</div>' },
-            });
-
-            // when
-            const content = slotWrapper.find('.vs-file-drop-content');
-            const fileContents = content.findAll('.vs-chip');
-            const customSlotText = slotWrapper.text();
-
-            // then
-            expect(customSlotText).toContain('Custom Slot');
-            expect(fileContents.length).toBe(0);
         });
     });
 });

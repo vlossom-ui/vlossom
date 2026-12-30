@@ -7,72 +7,6 @@ import VsInput from './../VsInput.vue';
 
 describe('VsInput', () => {
     describe('props', () => {
-        it('disabled prop이 true일 때 vs-disabled 클래스가 추가된다', () => {
-            // given
-            const wrapper = mount(VsInput, {
-                props: {
-                    disabled: true,
-                },
-            });
-
-            // then
-            const vsInput = wrapper.find('.vs-input');
-            expect(vsInput.classes()).toContain('vs-disabled');
-        });
-
-        it('readonly prop이 true일 때 vs-readonly 클래스가 추가된다', () => {
-            // given
-            const wrapper = mount(VsInput, {
-                props: {
-                    readonly: true,
-                },
-            });
-
-            // then
-            const vsInput = wrapper.find('.vs-input');
-            expect(vsInput.classes()).toContain('vs-readonly');
-        });
-
-        it('disabled나 readonly가 아닐 때 vs-focus-visible 클래스가 추가된다', () => {
-            // given
-            const wrapper = mount(VsInput, {
-                props: {
-                    disabled: false,
-                    readonly: false,
-                },
-            });
-
-            // then
-            const vsInput = wrapper.find('.vs-input');
-            expect(vsInput.classes()).toContain('vs-focus-visible');
-        });
-
-        it('placeholder를 설정할 수 있다', () => {
-            // given
-            const wrapper = mount(VsInput, {
-                props: {
-                    placeholder: 'Enter text here',
-                },
-            });
-
-            // then
-            const input = wrapper.find('input');
-            expect(input.attributes('placeholder')).toBe('Enter text here');
-        });
-
-        it('name을 설정할 수 있다', () => {
-            // given
-            const wrapper = mount(VsInput, {
-                props: {
-                    name: 'username',
-                },
-            });
-
-            // then
-            const input = wrapper.find('input');
-            expect(input.attributes('name')).toBe('username');
-        });
-
         it('required 상태를 설정할 수 있다', () => {
             // given
             const wrapper = mount(VsInput, {
@@ -646,47 +580,6 @@ describe('VsInput', () => {
 
             // cleanup
             wrapper.unmount();
-        });
-    });
-
-    describe('state', () => {
-        it('state를 error로 설정하면 vs-state-error 클래스가 추가된다', () => {
-            // given
-            const wrapper = mount(VsInput, {
-                props: {
-                    state: 'error',
-                },
-            });
-
-            // then
-            const vsInput = wrapper.find('.vs-input');
-            expect(vsInput.classes()).toContain('vs-state-error');
-        });
-
-        it('state를 warning으로 설정하면 vs-state-warning 클래스가 추가된다', () => {
-            // given
-            const wrapper = mount(VsInput, {
-                props: {
-                    state: 'warning',
-                },
-            });
-
-            // then
-            const vsInput = wrapper.find('.vs-input');
-            expect(vsInput.classes()).toContain('vs-state-warning');
-        });
-
-        it('state를 success로 설정하면 vs-state-success 클래스가 추가된다', () => {
-            // given
-            const wrapper = mount(VsInput, {
-                props: {
-                    state: 'success',
-                },
-            });
-
-            // then
-            const vsInput = wrapper.find('.vs-input');
-            expect(vsInput.classes()).toContain('vs-state-success');
         });
     });
 

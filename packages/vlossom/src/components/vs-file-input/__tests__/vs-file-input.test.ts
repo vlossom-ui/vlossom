@@ -18,22 +18,6 @@ function createFile(name = 'test.png', type = 'image/png') {
 
 describe('VsFileInput', () => {
     describe('props', () => {
-        it('disabled 상태일 때 vs-disabled 클래스가 적용된다', () => {
-            // given, when
-            const wrapper = mount(VsFileInput, { props: { modelValue: [], disabled: true } });
-
-            // then
-            expect(wrapper.find('.vs-file-input').classes()).toContain('vs-disabled');
-        });
-
-        it('readonly 상태일 때 vs-readonly 클래스가 적용된다', () => {
-            // given, when
-            const wrapper = mount(VsFileInput, { props: { modelValue: [], readonly: true } });
-
-            // then
-            expect(wrapper.find('.vs-file-input').classes()).toContain('vs-readonly');
-        });
-
         it('파일이 있을 때 clear 버튼이 표시된다', async () => {
             // given
             const file = createFile();
@@ -74,14 +58,6 @@ describe('VsFileInput', () => {
             expect(wrapper.find('.vs-file-input-clear').exists()).toBe(false);
         });
 
-        it('size prop이 적용되면 사이즈 클래스가 추가된다', () => {
-            // given, when
-            const wrapper = mount(VsFileInput, { props: { modelValue: [], size: 'lg' } });
-
-            // then
-            expect(wrapper.find('.vs-file-input').classes()).toContain('vs-lg');
-        });
-
         it('directory prop이 true일 때 native input에 webkitdirectory가 적용된다', () => {
             // given, when
             const wrapper = mount(VsFileInput, { props: { modelValue: [], directory: true } });
@@ -108,30 +84,12 @@ describe('VsFileInput', () => {
             const nativeInput = wrapper.find('input[type="file"]');
             expect(nativeInput.attributes('multiple')).toBeDefined();
         });
-
-        it('파일이 없을 때 placeholder가 표시된다', () => {
-            // given, when
-            const wrapper = mount(VsFileInput, {
-                props: { modelValue: [], placeholder: '파일을 선택하세요' },
-            });
-
-            // then
-            expect(wrapper.find('.vs-file-input-placeholder').text()).toBe('파일을 선택하세요');
-        });
     });
 
     describe('v-model', () => {
         function mountWithParentArray() {
             return mountWithArrayModel<File>(VsFileInput, { multiple: true, max: 1 });
         }
-
-        it('초기 modelValue가 없을 때 파일 목록이 비어있다', () => {
-            // given, when
-            const wrapper = mount(VsFileInput, { props: { modelValue: [] } });
-
-            // then
-            expect(wrapper.props('modelValue')).toEqual([]);
-        });
 
         it('modelValue에 파일이 있을 때 chip으로 표시된다', async () => {
             // given

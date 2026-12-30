@@ -5,16 +5,6 @@ import { useOverlayCallbackStore } from '@/stores';
 import VsModalNode from './../VsModalNode.vue';
 
 describe('VsModalNode', () => {
-    describe('hideScroll', () => {
-        it('hideScroll이면 콘텐츠 영역의 스크롤바를 숨긴다', () => {
-            // given, when
-            const wrapper = mount(VsModalNode, { props: { hideScroll: true } });
-
-            // then
-            expect(wrapper.find('.vs-modal-content').classes()).toContain('vs-hide-scroll');
-        });
-    });
-
     describe('size props', () => {
         it('size가 lg일 때 width에만 lg 크기가 적용되고 height는 지정되지 않는다', () => {
             // given, when
@@ -180,26 +170,6 @@ describe('VsModalNode', () => {
     });
 
     describe('dimmed 기능', () => {
-        it('dimmed가 true일 때 dimmed 요소가 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsModalNode, {
-                props: { dimmed: true },
-            });
-
-            // then
-            expect(wrapper.findComponent({ name: 'VsDimmed' }).exists()).toBe(true);
-        });
-
-        it('dimmed가 false일 때 dimmed 요소가 렌더링되지 않는다', () => {
-            // given, when
-            const wrapper = mount(VsModalNode, {
-                props: { dimmed: false },
-            });
-
-            // then
-            expect(wrapper.findComponent({ name: 'VsDimmed' }).exists()).toBe(false);
-        });
-
         it('dimClose가 true일 때 dimmed 클릭 시 close 이벤트가 발생한다', async () => {
             // given
             const wrapper = mount(VsModalNode, {

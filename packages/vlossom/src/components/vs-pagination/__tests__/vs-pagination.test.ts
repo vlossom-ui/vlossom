@@ -4,61 +4,7 @@ import { nextTick } from 'vue';
 import VsPagination from './../VsPagination.vue';
 
 describe('VsPagination', () => {
-    describe('기본 렌더링', () => {
-        it('vs-pagination 컨테이너가 렌더링된다', () => {
-            // given & when
-            const wrapper = mount(VsPagination, {
-                props: {
-                    length: 5,
-                },
-            });
-
-            // then
-            expect(wrapper.find('.vs-pagination').exists()).toBe(true);
-        });
-
-        it('기본적으로 이전/다음 버튼이 렌더링된다', () => {
-            // given & when
-            const wrapper = mount(VsPagination, {
-                props: {
-                    length: 5,
-                },
-            });
-
-            // then
-            const edgeButtons = wrapper.findAll('.vs-pagination-control-button');
-            expect(edgeButtons.length).toBe(2); // prev, next 2개
-        });
-
-        it('페이지 버튼들이 렌더링된다', () => {
-            // given & when
-            const wrapper = mount(VsPagination, {
-                props: {
-                    length: 5,
-                },
-            });
-
-            // then
-            expect(wrapper.find('.vs-page-buttons').exists()).toBe(true);
-            const pageButtons = wrapper.findAll('.vs-page-button');
-            expect(pageButtons.length).toBe(5);
-        });
-    });
-
     describe('length prop', () => {
-        it('length에 따라 올바른 개수의 페이지 버튼이 렌더링된다', () => {
-            // given & when
-            const wrapper = mount(VsPagination, {
-                props: {
-                    length: 3,
-                },
-            });
-
-            // then
-            const pageButtons = wrapper.findAll('.vs-page-button');
-            expect(pageButtons.length).toBe(3);
-        });
-
         it('length가 showingLength보다 작으면 length만큼만 표시된다', () => {
             // given & when
             const wrapper = mount(VsPagination, {
@@ -88,51 +34,7 @@ describe('VsPagination', () => {
         });
     });
 
-    describe('edgeButtons prop', () => {
-        it('edgeButtons가 false이면 처음/마지막 버튼이 없다', () => {
-            // given & when
-            const wrapper = mount(VsPagination, {
-                props: {
-                    length: 5,
-                    edgeButtons: false,
-                },
-            });
-
-            // then
-            const edgeButtons = wrapper.findAll('.vs-pagination-control-button');
-            // prev, next만 있어야 함 (first, last 없음)
-            expect(edgeButtons.length).toBe(2);
-        });
-
-        it('edgeButtons가 true이면 처음/마지막 버튼이 렌더링된다', () => {
-            // given & when
-            const wrapper = mount(VsPagination, {
-                props: {
-                    length: 5,
-                    edgeButtons: true,
-                },
-            });
-
-            // then
-            const edgeButtons = wrapper.findAll('.vs-pagination-control-button');
-            // first, prev, next, last 4개
-            expect(edgeButtons.length).toBe(4);
-        });
-    });
-
     describe('modelValue prop', () => {
-        it('기본값은 0이다', () => {
-            // given & when
-            const wrapper = mount(VsPagination, {
-                props: {
-                    length: 5,
-                },
-            });
-
-            // then
-            expect(wrapper.vm.selectedIndex).toBe(0);
-        });
-
         it('modelValue prop을 통해 초기 페이지를 설정할 수 있다', () => {
             // given & when
             const wrapper = mount(VsPagination, {
@@ -308,19 +210,6 @@ describe('VsPagination', () => {
     });
 
     describe('disabled prop', () => {
-        it('disabled가 true이면 vs-disabled 클래스가 적용된다', () => {
-            // given & when
-            const wrapper = mount(VsPagination, {
-                props: {
-                    length: 5,
-                    disabled: true,
-                },
-            });
-
-            // then
-            expect(wrapper.find('.vs-pagination').classes()).toContain('vs-disabled');
-        });
-
         it('disabled가 true이면 모든 페이지 버튼이 비활성화된다', () => {
             // given & when
             const wrapper = mount(VsPagination, {

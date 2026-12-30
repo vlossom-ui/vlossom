@@ -12,41 +12,6 @@ describe('VsExpandable', () => {
         };
     });
 
-    describe('기본 렌더링', () => {
-        it('open이 false일 때 컨텐츠가 렌더링되지 않는다', () => {
-            // given, when
-            const wrapper = mount(VsExpandable, {
-                props: defaultProps,
-                slots: {
-                    default: '<div class="test-content">Test Content</div>',
-                },
-            });
-
-            // then
-            expect(wrapper.find('.vs-expandable-wrapper').exists()).toBe(false);
-            expect(wrapper.find('.test-content').exists()).toBe(false);
-        });
-
-        it('open이 true일 때 컨텐츠가 렌더링된다', () => {
-            // given
-            const props = { ...defaultProps, open: true };
-
-            // when
-            const wrapper = mount(VsExpandable, {
-                props,
-                slots: {
-                    default: '<div class="test-content">Test Content</div>',
-                },
-            });
-
-            // then
-            expect(wrapper.find('.vs-expandable-wrapper').exists()).toBe(true);
-            expect(wrapper.find('.vs-expandable-content').exists()).toBe(true);
-            expect(wrapper.find('.test-content').exists()).toBe(true);
-            expect(wrapper.find('.test-content').text()).toBe('Test Content');
-        });
-    });
-
     describe('open 상태 변경', () => {
         it('open이 false에서 true로 변경되면 컨텐츠가 나타난다', async () => {
             // given

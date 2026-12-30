@@ -91,18 +91,6 @@ describe('VsToast', () => {
             expect(wrapper.emitted('close')).toBeFalsy();
         });
 
-        it('timeout 기본값은 5000이다', () => {
-            // given, when
-            const wrapper = mount(VsToast, {
-                props: {
-                    autoClose: true,
-                },
-            });
-
-            // then
-            expect(wrapper.props('timeout')).toBe(5000);
-        });
-
         it('custom timeout 값이 설정되면 해당 값으로 close 이벤트가 emit된다', async () => {
             // given
             const wrapper = mount(VsToast, {

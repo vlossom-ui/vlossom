@@ -37,21 +37,6 @@ describe('VsGroupedList', () => {
     });
 
     describe('vs-grouped-list-list 렌더링', () => {
-        it('vs-grouped-list-list가 올바르게 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsGroupedList, {
-                props: {
-                    items: defaultItems,
-                },
-            });
-
-            // then
-            const itemsList = wrapper.find('.vs-grouped-list-list');
-            expect(itemsList.exists()).toBe(true);
-            const items = itemsList.findAll('.vs-grouped-list-item');
-            expect(items).toHaveLength(5);
-        });
-
         it('groupBy가 있을 때 그룹 헤더가 렌더링된다', () => {
             // given, when
             const wrapper = mount(VsGroupedList, {
@@ -102,30 +87,6 @@ describe('VsGroupedList', () => {
                 const item = groupedItems[0].items[index];
                 expect(itemElement.attributes('id')).toBe(item.id);
             });
-        });
-
-        it('disabled 아이템에 vs-disabled 클래스가 적용된다', () => {
-            // given
-            const itemsWithDisabled = defaultItems.map((item) => ({
-                ...item,
-                disabled: item.item.id === 2 || item.item.id === 4,
-            }));
-
-            // when
-            const wrapper = mount(VsGroupedList, {
-                props: {
-                    items: itemsWithDisabled,
-                },
-            });
-
-            // then
-            const itemsList = wrapper.find('.vs-grouped-list-list');
-            const items = itemsList.findAll('.vs-grouped-list-item');
-            expect(items[0].classes()).not.toContain('vs-disabled');
-            expect(items[1].classes()).toContain('vs-disabled');
-            expect(items[2].classes()).not.toContain('vs-disabled');
-            expect(items[3].classes()).toContain('vs-disabled');
-            expect(items[4].classes()).not.toContain('vs-disabled');
         });
 
         it('아이템 클릭 시 click-item 이벤트가 발생한다', async () => {

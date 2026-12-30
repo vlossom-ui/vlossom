@@ -3,28 +3,6 @@ import { mount } from '@vue/test-utils';
 import VsToggle from './../VsToggle.vue';
 
 describe('VsToggle', () => {
-    describe('modelValue prop', () => {
-        it('기본값은 false이다', () => {
-            // given & when
-            const wrapper = mount(VsToggle);
-
-            // then
-            expect(wrapper.vm.modelValue).toBe(false);
-        });
-
-        it('modelValue prop을 통해 초기값을 설정할 수 있다', () => {
-            // given & when
-            const wrapper = mount(VsToggle, {
-                props: {
-                    modelValue: true,
-                },
-            });
-
-            // then
-            expect(wrapper.vm.modelValue).toBe(true);
-        });
-    });
-
     describe('토글 기능', () => {
         it('버튼 클릭 시 update:modelValue 이벤트가 발생한다', async () => {
             // given

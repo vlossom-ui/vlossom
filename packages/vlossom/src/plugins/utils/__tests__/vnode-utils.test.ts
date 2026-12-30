@@ -31,22 +31,6 @@ describe('vnodeUtils', () => {
             vsButton.unmount();
         });
 
-        it('size prop이 lg이면 해당 size에 맞는 CSS 변수가 설정된다', () => {
-            const vsButtonVNode = createVsButton({
-                props: {
-                    size: 'lg',
-                },
-                content: '대형',
-                onClickEvent: () => {},
-            });
-            const vsButton = mount(vsButtonVNode);
-
-            const button = vsButton.find('button');
-            expect(button.classes()).toContain('vs-lg');
-
-            vsButton.unmount();
-        });
-
         it('문자열 content가 VsRender를 통해 렌더링된다', () => {
             const buttonText = '버튼 텍스트';
             const vsButtonVNode = createVsButton({

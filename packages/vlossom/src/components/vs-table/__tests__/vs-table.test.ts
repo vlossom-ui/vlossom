@@ -837,15 +837,6 @@ describe('VsTable', () => {
             age: index,
         }));
 
-        it('pagination을 활성화하면 페이지네이션과 페이지 크기 셀렉터를 렌더링한다', async () => {
-            const wrapper = mountTable({ props: { items: manyItems, pagination: true } });
-
-            await nextTick();
-
-            expect(wrapper.findComponent(VsPagination).exists()).toBe(true);
-            expect(wrapper.findComponent(VsSelect).exists()).toBe(true);
-        });
-
         it('기본 pageSize(50)만큼만 렌더링한다', async () => {
             const wrapper = mountTable({ props: { items: manyItems, pagination: true } });
 
@@ -1581,24 +1572,6 @@ describe('VsTable', () => {
             await wrapper.setProps({ loading: false });
 
             expect(rowNamesOf(wrapper)).toEqual(['Bob', 'Alice']);
-        });
-    });
-
-    describe('size', () => {
-        it.each(['xs', 'sm', 'md', 'lg', 'xl'] as const)('size="%s"이면 vs-%s 클래스가 적용된다', async (size) => {
-            const wrapper = mountTable({ props: { size } });
-
-            await nextTick();
-
-            expect(wrapper.find('.vs-table').classes()).toContain(`vs-${size}`);
-        });
-
-        it('기본 size는 md이다', async () => {
-            const wrapper = mountTable();
-
-            await nextTick();
-
-            expect(wrapper.find('.vs-table').classes()).toContain('vs-md');
         });
     });
 

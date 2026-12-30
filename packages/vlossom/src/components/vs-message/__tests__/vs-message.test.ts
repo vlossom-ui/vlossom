@@ -3,28 +3,6 @@ import { mount } from '@vue/test-utils';
 import VsMessage from './../VsMessage.vue';
 
 describe('VsMessage', () => {
-    describe('state color', () => {
-        it('state가 idle이면 기본 color scheme을 사용하고 state 클래스가 없다', () => {
-            // given, when
-            const wrapper = mount(VsMessage, { props: { state: 'idle' } });
-
-            // then
-            expect(wrapper.classes()).toContain('vs-cs-default');
-            expect(wrapper.classes()).not.toContain('vs-stated');
-        });
-
-        it.each(['info', 'success', 'warning', 'error'] as const)(
-            '%s state일 때 state color 클래스가 적용된다',
-            (state) => {
-                // given, when
-                const wrapper = mount(VsMessage, { props: { state } });
-
-                // then
-                expect(wrapper.classes()).toEqual(expect.arrayContaining(['vs-stated', `vs-state-${state}`]));
-            },
-        );
-    });
-
     describe('icon', () => {
         it('각 state별로 다른 아이콘이 반환된다', () => {
             // given

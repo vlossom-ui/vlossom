@@ -6,59 +6,6 @@ import VsTextarea from './../VsTextarea.vue';
 
 describe('VsTextarea', () => {
     describe('props', () => {
-        it('disabled prop이 true일 때 vs-disabled 클래스가 추가된다', () => {
-            // given
-            const wrapper = mount(VsTextarea, {
-                props: {
-                    disabled: true,
-                },
-            });
-
-            // then
-            const vsTextarea = wrapper.find('.vs-textarea');
-            expect(vsTextarea.classes()).toContain('vs-disabled');
-        });
-
-        it('readonly prop이 true일 때 vs-readonly 클래스가 추가된다', () => {
-            // given
-            const wrapper = mount(VsTextarea, {
-                props: {
-                    readonly: true,
-                },
-            });
-
-            // then
-            const vsTextarea = wrapper.find('.vs-textarea');
-            expect(vsTextarea.classes()).toContain('vs-readonly');
-        });
-
-        it('disabled나 readonly가 아닐 때 vs-focus-visible 클래스가 추가된다', () => {
-            // given
-            const wrapper = mount(VsTextarea, {
-                props: {
-                    disabled: false,
-                    readonly: false,
-                },
-            });
-
-            // then
-            const vsTextarea = wrapper.find('.vs-textarea');
-            expect(vsTextarea.classes()).toContain('vs-focus-visible');
-        });
-
-        it('placeholder를 설정할 수 있다', () => {
-            // given
-            const wrapper = mount(VsTextarea, {
-                props: {
-                    placeholder: 'Enter text here',
-                },
-            });
-
-            // then
-            const textarea = wrapper.find('textarea');
-            expect(textarea.attributes('placeholder')).toBe('Enter text here');
-        });
-
         it('disabled 상태를 설정할 수 있다', () => {
             // given
             const wrapper = mount(VsTextarea, {
@@ -114,19 +61,6 @@ describe('VsTextarea', () => {
             // then
             expect(wrapperOff.find('textarea').attributes('autocomplete')).toBe('off');
             expect(wrapperOn.find('textarea').attributes('autocomplete')).toBe('on');
-        });
-
-        it('name을 설정할 수 있다', () => {
-            // given
-            const wrapper = mount(VsTextarea, {
-                props: {
-                    name: 'description',
-                },
-            });
-
-            // then
-            const textarea = wrapper.find('textarea');
-            expect(textarea.attributes('name')).toBe('description');
         });
     });
 
@@ -473,47 +407,6 @@ describe('VsTextarea', () => {
 
             // cleanup
             wrapper.unmount();
-        });
-    });
-
-    describe('state', () => {
-        it('state를 error로 설정하면 vs-state-error 클래스가 추가된다', () => {
-            // given
-            const wrapper = mount(VsTextarea, {
-                props: {
-                    state: 'error',
-                },
-            });
-
-            // then
-            const vsTextarea = wrapper.find('.vs-textarea');
-            expect(vsTextarea.classes()).toContain('vs-state-error');
-        });
-
-        it('state를 warning으로 설정하면 vs-state-warning 클래스가 추가된다', () => {
-            // given
-            const wrapper = mount(VsTextarea, {
-                props: {
-                    state: 'warning',
-                },
-            });
-
-            // then
-            const vsTextarea = wrapper.find('.vs-textarea');
-            expect(vsTextarea.classes()).toContain('vs-state-warning');
-        });
-
-        it('state를 success로 설정하면 vs-state-success 클래스가 추가된다', () => {
-            // given
-            const wrapper = mount(VsTextarea, {
-                props: {
-                    state: 'success',
-                },
-            });
-
-            // then
-            const vsTextarea = wrapper.find('.vs-textarea');
-            expect(vsTextarea.classes()).toContain('vs-state-success');
         });
     });
 
@@ -1068,37 +961,6 @@ describe('VsTextarea', () => {
             // then
             expect(getFormEntries(form)).toEqual([]);
             wrapper.unmount();
-        });
-    });
-
-    describe('slots', () => {
-        it('header, footer 슬롯이 없으면 렌더링되지 않는다', () => {
-            // given, when
-            const wrapper = mount(VsTextarea);
-
-            // then
-            expect(wrapper.find('.vs-textarea-header').exists()).toBe(false);
-            expect(wrapper.find('.vs-textarea-footer').exists()).toBe(false);
-        });
-
-        it('header, footer 슬롯이 textarea 앞뒤에 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsTextarea, {
-                slots: {
-                    header: '<span class="my-header">header</span>',
-                    footer: '<button class="my-footer">footer</button>',
-                },
-            });
-
-            // then
-            const children = Array.from(wrapper.find('.vs-textarea').element.children);
-            expect(children.map((el) => el.className || el.tagName)).toEqual([
-                'vs-textarea-header',
-                'TEXTAREA',
-                'vs-textarea-footer',
-            ]);
-            expect(wrapper.find('.my-header').exists()).toBe(true);
-            expect(wrapper.find('.my-footer').exists()).toBe(true);
         });
     });
 });

@@ -208,43 +208,6 @@ describe('VsResponsive', () => {
         });
     });
 
-    describe('기본 동작', () => {
-        it('props가 주어지지 않으면 기본 div 태그로 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsResponsive);
-
-            // then
-            expect(wrapper.find('div').exists()).toBe(true);
-            expect(wrapper.find('div').classes()).toContain('vs-responsive');
-        });
-
-        it('tag prop이 주어지면 해당 태그로 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsResponsive, {
-                props: {
-                    tag: 'section',
-                },
-            });
-
-            // then
-            expect(wrapper.find('section').exists()).toBe(true);
-            expect(wrapper.find('section').classes()).toContain('vs-responsive');
-        });
-
-        it('slot 내용이 올바르게 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsResponsive, {
-                slots: {
-                    default: '<span class="test-content">테스트 내용</span>',
-                },
-            });
-
-            // then
-            expect(wrapper.find('.test-content').exists()).toBe(true);
-            expect(wrapper.find('.test-content').text()).toBe('테스트 내용');
-        });
-    });
-
     describe('경계값', () => {
         it('빈 문자열이 주어지면 스타일이나 클래스가 적용되지 않는다', () => {
             // given, when

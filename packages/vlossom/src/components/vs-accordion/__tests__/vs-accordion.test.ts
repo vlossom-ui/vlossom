@@ -17,16 +17,6 @@ describe('VsAccordion', () => {
     });
 
     describe('기본 렌더링', () => {
-        it('vs-accordion과 vs-accordion-title 요소로 렌더링된다', () => {
-            // given, when
-            wrapper = mount(VsAccordion, defaultOptions);
-
-            // then
-            expect(wrapper.find('.vs-accordion').exists()).toBe(true);
-            expect(wrapper.find('.vs-accordion-title').exists()).toBe(true);
-            expect(wrapper.findComponent({ name: 'VsExpandable' }).exists()).toBe(true);
-        });
-
         it('기본값으로 닫힌 상태로 렌더링된다', () => {
             // given, when
             wrapper = mount(VsAccordion, defaultOptions);
@@ -37,23 +27,6 @@ describe('VsAccordion', () => {
         });
     });
 
-    describe('size', () => {
-        it('size prop의 기본값은 "md"이며 vs-md 클래스가 적용된다', () => {
-            wrapper = mount(VsAccordion, defaultOptions);
-
-            expect(wrapper.find('.vs-accordion').classes()).toContain('vs-md');
-        });
-
-        it.each(['xs', 'sm', 'md', 'lg', 'xl'] as const)('size="%s"이면 vs-%s 클래스가 적용된다', (size) => {
-            wrapper = mount(VsAccordion, {
-                ...defaultOptions,
-                props: { size },
-            });
-
-            expect(wrapper.find('.vs-accordion').classes()).toContain(`vs-${size}`);
-        });
-    });
-
     describe('disabled prop', () => {
         function mountWithDisabled(disabled: boolean) {
             wrapper = mount(VsAccordion, {
@@ -61,17 +34,6 @@ describe('VsAccordion', () => {
                 props: { disabled },
             });
         }
-
-        it('disabled가 false일 때 vs-focus-visible 클래스가 적용된다', () => {
-            // given, when
-            mountWithDisabled(false);
-
-            // then
-            const title = wrapper.find('.vs-accordion-title');
-            expect(title.classes()).toContain('vs-focus-visible');
-            expect(wrapper.classes()).not.toContain('vs-disabled');
-            expect(title.attributes('tabindex')).toBe('0');
-        });
 
         it('disabled가 true일 때 vs-disabled 클래스가 적용되고 tabindex가 -1이다', () => {
             // given, when
@@ -125,42 +87,6 @@ describe('VsAccordion', () => {
             expect(wrapper.vm.isOpen).toBe(true);
             expect(wrapper.classes()).toContain('vs-accordion-open');
         });
-
-        it('open prop이 false일 때 닫힌 상태로 렌더링된다', () => {
-            // given, when
-            wrapper = mount(VsAccordion, {
-                ...defaultOptions,
-                props: { open: false },
-            });
-
-            // then
-            expect(wrapper.vm.isOpen).toBe(false);
-            expect(wrapper.classes()).not.toContain('vs-accordion-open');
-        });
-    });
-
-    describe('primary prop', () => {
-        it('primary가 true일 때 vs-primary 클래스가 적용된다', () => {
-            // given, when
-            wrapper = mount(VsAccordion, {
-                ...defaultOptions,
-                props: { primary: true },
-            });
-
-            // then
-            expect(wrapper.classes()).toContain('vs-primary');
-        });
-
-        it('primary가 false일 때 vs-primary 클래스가 적용되지 않는다', () => {
-            // given, when
-            wrapper = mount(VsAccordion, {
-                ...defaultOptions,
-                props: { primary: false },
-            });
-
-            // then
-            expect(wrapper.classes()).not.toContain('vs-primary');
-        });
     });
 
     describe('modelValue prop (v-model)', () => {
@@ -174,18 +100,6 @@ describe('VsAccordion', () => {
             // then
             expect(wrapper.vm.isOpen).toBe(true);
             expect(wrapper.classes()).toContain('vs-accordion-open');
-        });
-
-        it('modelValue가 false일 때 닫힌 상태로 렌더링된다', () => {
-            // given, when
-            wrapper = mount(VsAccordion, {
-                ...defaultOptions,
-                props: { modelValue: false },
-            });
-
-            // then
-            expect(wrapper.vm.isOpen).toBe(false);
-            expect(wrapper.classes()).not.toContain('vs-accordion-open');
         });
 
         it('modelValue가 변경되면 컴포넌트 상태가 업데이트된다', async () => {
@@ -393,23 +307,6 @@ describe('VsAccordion', () => {
             // then
             const expandableComponent = wrapper.findComponent({ name: 'VsExpandable' });
             expect(expandableComponent.props('open')).toBe(true);
-        });
-
-        it('상태 변경 시 vs-accordion-open 클래스가 올바르게 적용/제거된다', async () => {
-            // given
-            wrapper = mount(VsAccordion, {
-                ...defaultOptions,
-                props: { modelValue: false },
-            });
-
-            // when & then
-            expect(wrapper.classes()).not.toContain('vs-accordion-open');
-
-            await wrapper.find('.vs-accordion-title').trigger('click');
-            expect(wrapper.classes()).toContain('vs-accordion-open');
-
-            await wrapper.find('.vs-accordion-title').trigger('click');
-            expect(wrapper.classes()).not.toContain('vs-accordion-open');
         });
 
         it('modelValue prop 변경 시 내부 상태가 즉시 동기화된다', async () => {

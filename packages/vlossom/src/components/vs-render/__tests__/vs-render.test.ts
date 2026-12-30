@@ -325,18 +325,6 @@ describe('VsRender', () => {
             expect(wrapper.find('span').exists()).toBe(true);
             expect(wrapper.find('span').text()).toBe('');
         });
-
-        it('빈 string이 주어지면 빈 span 태그가 렌더링된다', () => {
-            //given
-            const wrapper = mount(VsRender, {
-                props: {
-                    content: '',
-                },
-            });
-
-            expect(wrapper.find('span').exists()).toBe(true);
-            expect(wrapper.find('span').text()).toBe('');
-        });
     });
 
     describe('HTML 파싱 엣지 케이스', () => {

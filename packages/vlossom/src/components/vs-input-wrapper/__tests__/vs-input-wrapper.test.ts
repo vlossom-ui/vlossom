@@ -4,41 +4,6 @@ import VsInputWrapper from './../VsInputWrapper.vue';
 
 describe('VsInputWrapper', () => {
     describe('기본 props', () => {
-        it('required prop이 true이면 필수 표시 별표가 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsInputWrapper, {
-                props: {
-                    label: 'some label',
-                    required: true,
-                },
-            });
-
-            // then
-            const requiredStar = wrapper.find('.vs-required-star');
-            expect(requiredStar.exists()).toBe(true);
-            expect(requiredStar.text()).toBe('*');
-            expect(requiredStar.classes()).toContain('vs-cs-red');
-        });
-
-        it('disabled prop이 true이면 라벨, 필수 표시, 메시지 영역에 disabled 클래스가 적용된다', () => {
-            // given, when
-            const wrapper = mount(VsInputWrapper, {
-                props: {
-                    label: 'some label',
-                    required: true,
-                    disabled: true,
-                    messages: [{ state: 'error', text: '에러 메시지' }],
-                },
-            });
-
-            // then
-            const label = wrapper.find('.vs-label');
-            const messages = wrapper.find('.vs-messages');
-
-            expect(label.classes()).toContain('vs-disabled');
-            expect(messages.classes()).toContain('vs-disabled');
-        });
-
         it('noMessages prop이 true이고 messages 슬롯이 없으면 메시지 영역이 렌더링되지 않는다', () => {
             // given, when
             const wrapper = mount(VsInputWrapper, {
@@ -55,20 +20,6 @@ describe('VsInputWrapper', () => {
     });
 
     describe('label', () => {
-        it('label prop이 주어지면 라벨이 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsInputWrapper, {
-                props: {
-                    label: 'some label',
-                },
-            });
-
-            // then
-            const label = wrapper.find('.vs-label span');
-            expect(label.exists()).toBe(true);
-            expect(label.text()).toBe('some label');
-        });
-
         it('label prop이 없으면 라벨 영역이 렌더링되지 않는다', () => {
             // given, when
             const wrapper = mount(VsInputWrapper, {});

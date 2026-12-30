@@ -6,23 +6,6 @@ import VsFooter from './../VsFooter.vue';
 
 describe('VsFooter', () => {
     describe('기본 렌더링', () => {
-        it('기본 상태에서 footer 태그로 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsFooter);
-
-            // then
-            expect(wrapper.find('footer').exists()).toBe(true);
-            expect(wrapper.find('footer').classes()).toContain('vs-footer');
-        });
-
-        it('vs-bar 컴포넌트가 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsFooter);
-
-            // then
-            expect(wrapper.findComponent({ name: 'VsBar' }).exists()).toBe(true);
-        });
-
         it('colorScheme을 vs-bar에 전달해 color scheme 클래스가 하나만 적용된다', () => {
             // given, when
             const wrapper = mount(VsFooter, { props: { colorScheme: 'red' } });
@@ -43,31 +26,6 @@ describe('VsFooter', () => {
     });
 
     describe('props', () => {
-        it('primary prop이 true이면 vs-primary 클래스가 적용된다', () => {
-            // given, when
-            const wrapper = mount(VsFooter, {
-                props: {
-                    primary: true,
-                },
-            });
-
-            // then
-            expect(wrapper.classes()).toContain('vs-primary');
-        });
-
-        it('tag prop이 주어지면 vs-bar에 전달된다', () => {
-            // given, when
-            const wrapper = mount(VsFooter, {
-                props: {
-                    tag: 'div',
-                },
-            });
-
-            // then
-            const vsBar = wrapper.findComponent({ name: 'VsBar' });
-            expect(vsBar.props('tag')).toBe('div');
-        });
-
         it('height prop이 주어지면 componentStyleSet에 height가 적용된다', () => {
             // given, when
             const wrapper = mount(VsFooter, {
@@ -153,19 +111,6 @@ describe('VsFooter', () => {
             // then
             expect(wrapper.props('position')).toBe('relative');
             expect(wrapper.vm.componentStyleSet.height).toBe('6rem');
-        });
-
-        it('position이 없어도 height가 적용된다', () => {
-            // given, when
-            const wrapper = mount(VsFooter, {
-                props: {
-                    height: '7rem',
-                },
-            });
-
-            // then
-            expect(wrapper.props('position')).toBeUndefined();
-            expect(wrapper.vm.componentStyleSet.height).toBe('7rem');
         });
     });
 

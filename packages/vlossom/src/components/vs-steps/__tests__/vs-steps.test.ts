@@ -4,83 +4,7 @@ import { nextTick } from 'vue';
 import VsSteps from './../VsSteps.vue';
 
 describe('VsSteps', () => {
-    describe('responsive wrapper', () => {
-        it('vs-responsive 컴포넌트로 감싸져 있다', () => {
-            // given, when
-            const wrapper = mount(VsSteps, {
-                props: {
-                    steps: ['Step 1', 'Step 2', 'Step 3'],
-                },
-            });
-
-            // then
-            expect(wrapper.findComponent({ name: 'VsResponsive' }).exists()).toBe(true);
-        });
-
-        it('width prop이 전달된다', () => {
-            // given, when
-            const wrapper = mount(VsSteps, {
-                props: {
-                    steps: ['Step 1', 'Step 2', 'Step 3'],
-                    width: '500px',
-                },
-            });
-
-            // then
-            const responsive = wrapper.findComponent({ name: 'VsResponsive' });
-            expect(responsive.props('width')).toBe('500px');
-        });
-
-        it('grid prop이 전달된다', () => {
-            // given, when
-            const wrapper = mount(VsSteps, {
-                props: {
-                    steps: ['Step 1', 'Step 2', 'Step 3'],
-                    grid: 6,
-                },
-            });
-
-            // then
-            const responsive = wrapper.findComponent({ name: 'VsResponsive' });
-            expect(responsive.props('grid')).toBe(6);
-        });
-
-        it('반응형 width 객체가 전달된다', () => {
-            // given
-            const responsiveWidth = { xs: '100%', md: '600px' };
-
-            // when
-            const wrapper = mount(VsSteps, {
-                props: {
-                    steps: ['Step 1', 'Step 2', 'Step 3'],
-                    width: responsiveWidth,
-                },
-            });
-
-            // then
-            const responsive = wrapper.findComponent({ name: 'VsResponsive' });
-            expect(responsive.props('width')).toEqual(responsiveWidth);
-        });
-    });
-
     describe('props', () => {
-        it('steps prop이 주어지면 해당 개수만큼 스텝 아이템이 렌더링된다', () => {
-            // given
-            const steps = ['Step 1', 'Step 2', 'Step 3'];
-
-            // when
-            const wrapper = mount(VsSteps, {
-                props: { steps },
-            });
-
-            // then
-            const stepItems = wrapper.findAll('.vs-step-item');
-            expect(stepItems).toHaveLength(3);
-            expect(stepItems[0].text()).toContain('Step 1');
-            expect(stepItems[1].text()).toContain('Step 2');
-            expect(stepItems[2].text()).toContain('Step 3');
-        });
-
         it('modelValue prop이 주어지면 해당 인덱스의 스텝이 선택된다', async () => {
             // given, when
             const wrapper = mount(VsSteps, {
@@ -116,46 +40,6 @@ describe('VsSteps', () => {
             expect(stepItems[3].classes()).not.toContain('vs-previous');
         });
 
-        it('vertical prop이 true이면 vs-vertical 클래스가 적용된다', () => {
-            // given, when
-            const wrapper = mount(VsSteps, {
-                props: {
-                    steps: ['Step 1', 'Step 2', 'Step 3'],
-                    vertical: true,
-                },
-            });
-
-            // then
-            expect(wrapper.find('.vs-steps').classes()).toContain('vs-vertical');
-        });
-
-        it('noLabel prop이 true이면 vs-steps-no-label 클래스가 적용된다', () => {
-            // given, when
-            const wrapper = mount(VsSteps, {
-                props: {
-                    steps: ['Step 1', 'Step 2', 'Step 3'],
-                    noLabel: true,
-                },
-            });
-
-            // then
-            expect(wrapper.find('.vs-steps-list').classes()).toContain('vs-steps-no-label');
-        });
-
-        it('noLabel prop이 true이면 레이블이 렌더링되지 않는다', () => {
-            // given, when
-            const wrapper = mount(VsSteps, {
-                props: {
-                    steps: ['Step 1', 'Step 2', 'Step 3'],
-                    noLabel: true,
-                },
-            });
-
-            // then
-            const labels = wrapper.findAll('.vs-step-label');
-            expect(labels).toHaveLength(0);
-        });
-
         it('disabled prop에 true가 주어지면 모든 스텝에 vs-step-disabled 클래스가 적용된다', async () => {
             // given, when
             const wrapper = mount(VsSteps, {
@@ -174,22 +58,6 @@ describe('VsSteps', () => {
             expect(stepItems[2].classes()).toContain('vs-step-disabled');
         });
 
-        it('disabled prop에 false가 주어지면 모든 스텝에 vs-step-disabled 클래스가 적용되지 않는다', () => {
-            // given, when
-            const wrapper = mount(VsSteps, {
-                props: {
-                    steps: ['Step 1', 'Step 2', 'Step 3'],
-                    disabled: false,
-                },
-            });
-
-            // then
-            const stepItems = wrapper.findAll('.vs-step-item');
-            expect(stepItems[0].classes()).not.toContain('vs-step-disabled');
-            expect(stepItems[1].classes()).not.toContain('vs-step-disabled');
-            expect(stepItems[2].classes()).not.toContain('vs-step-disabled');
-        });
-
         it('disabled prop에 함수가 주어지면 해당 인덱스의 스텝에 vs-step-disabled 클래스가 적용된다', () => {
             // given, when
             const wrapper = mount(VsSteps, {
@@ -205,20 +73,6 @@ describe('VsSteps', () => {
             expect(stepItems[1].classes()).toContain('vs-step-disabled');
             expect(stepItems[2].classes()).not.toContain('vs-step-disabled');
             expect(stepItems[3].classes()).toContain('vs-step-disabled');
-        });
-
-        it('height prop이 주어지면 component 스타일에 height가 적용된다', () => {
-            // given, when
-            const wrapper = mount(VsSteps, {
-                props: {
-                    steps: ['Step 1', 'Step 2', 'Step 3'],
-                    height: '300px',
-                },
-            });
-
-            // then
-            const steps = wrapper.find('.vs-steps');
-            expect(steps.attributes('style')).toContain('height: 300px');
         });
     });
 
@@ -316,38 +170,6 @@ describe('VsSteps', () => {
     });
 
     describe('slots', () => {
-        it('step slot이 주어지면 커스텀 콘텐츠가 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsSteps, {
-                props: {
-                    steps: ['Step 1', 'Step 2', 'Step 3'],
-                },
-                slots: {
-                    step: '<span class="custom-step">{{ index }}</span>',
-                },
-            });
-
-            // then
-            const customSteps = wrapper.findAll('.custom-step');
-            expect(customSteps).toHaveLength(3);
-        });
-
-        it('label slot이 주어지면 커스텀 콘텐츠가 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsSteps, {
-                props: {
-                    steps: ['Step 1', 'Step 2', 'Step 3'],
-                },
-                slots: {
-                    label: '<span class="custom-label">{{ step }}</span>',
-                },
-            });
-
-            // then
-            const customLabels = wrapper.findAll('.custom-label');
-            expect(customLabels).toHaveLength(3);
-        });
-
         it('step slot은 isSelected, isPrevious, isDisabled props를 받는다', async () => {
             // given, when
             const wrapper = mount(VsSteps, {

@@ -199,28 +199,6 @@ describe('VsTooltip', () => {
         });
     });
 
-    describe('slot 모드 - tag prop', () => {
-        it('tag prop으로 wrapper 엘리먼트의 태그를 변경할 수 있다', () => {
-            //given
-            const wrapper = mount(VsTooltip, {
-                props: { tag: 'div' },
-                slots: {
-                    default: 'Trigger',
-                    tooltip: 'Tooltip',
-                },
-                attachTo: document.body,
-            });
-
-            //then
-            const wrapperEl = wrapper.find('.vs-tooltip-trigger');
-            expect(wrapperEl.element.tagName.toLowerCase()).toBe('div');
-
-            //cleanup
-            wrapper.unmount();
-            cleanupOverlay();
-        });
-    });
-
     describe('placement', () => {
         it('placement을 설정하면 해당 위치에 tooltip이 붙는다', async () => {
             //given

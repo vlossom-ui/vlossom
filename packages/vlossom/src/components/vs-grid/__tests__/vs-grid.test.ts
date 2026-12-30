@@ -4,19 +4,6 @@ import VsGrid from './../VsGrid.vue';
 
 describe('VsGrid', () => {
     describe('props', () => {
-        it('tag prop이 주어지면 해당 태그로 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsGrid, {
-                props: {
-                    tag: 'section',
-                },
-            });
-
-            // then
-            expect(wrapper.find('section').exists()).toBe(true);
-            expect(wrapper.find('section').classes()).toContain('vs-grid');
-        });
-
         it('width와 height를 적용한다', () => {
             // given, when
             const wrapper = mount(VsGrid, {

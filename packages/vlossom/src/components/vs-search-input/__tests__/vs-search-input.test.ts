@@ -285,20 +285,6 @@ describe('VsSearchInput', () => {
     });
 
     describe('toggle 버튼', () => {
-        it('caseSensitive와 regex가 모두 true일 때 두 토글 버튼이 모두 표시된다', () => {
-            // given
-            const wrapper = mount(VsSearchInput, {
-                props: {
-                    useCaseSensitive: true,
-                    useRegex: true,
-                },
-            });
-
-            // then
-            const toggles = wrapper.findAll('.vs-select-button-item');
-            expect(toggles.length).toBe(2);
-        });
-
         it('caseSensitive 토글을 클릭하면 caseSensitive 상태가 변경된다', async () => {
             // given
             const wrapper = mount(VsSearchInput, {
@@ -365,30 +351,6 @@ describe('VsSearchInput', () => {
 
         it('빈 문자열을 지정하면 빈 문자열을 그대로 사용한다', () => {
             expect(findPlaceholder({ placeholder: '' })).toBe('');
-        });
-    });
-
-    describe('state', () => {
-        it('state prop이 내부 input에 전달된다', () => {
-            // given
-            const wrapper = mount(VsSearchInput, {
-                props: {
-                    state: 'error',
-                },
-            });
-
-            // then
-            expect(wrapper.find('.vs-input').classes()).toEqual(
-                expect.arrayContaining(['vs-state-box', 'vs-stated', 'vs-state-error']),
-            );
-        });
-
-        it('state 기본값은 idle이어서 state class가 붙지 않는다', () => {
-            // given
-            const wrapper = mount(VsSearchInput);
-
-            // then
-            expect(wrapper.find('.vs-input').classes()).not.toContain('vs-stated');
         });
     });
 

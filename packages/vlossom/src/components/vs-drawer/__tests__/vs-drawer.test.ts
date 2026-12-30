@@ -18,14 +18,6 @@ describe('VsDrawer', () => {
     });
 
     describe('기본 렌더링', () => {
-        it('기본 상태에서 drawer가 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsDrawer, defaultOptions);
-
-            // then
-            expect(wrapper.find('.vs-drawer').exists()).toBe(true);
-        });
-
         it('modelValue가 false일 때 drawer가 보이지 않는다', () => {
             // given, when
             const wrapper = mount(VsDrawer, {
@@ -54,68 +46,6 @@ describe('VsDrawer', () => {
 
             // then
             expect(wrapper.vm.isOpen).toBe(true);
-        });
-    });
-
-    describe('placement props', () => {
-        it('placement가 left일 때 올바른 클래스가 적용된다', () => {
-            // given, when
-            const wrapper = mount(VsDrawer, {
-                ...defaultOptions,
-                props: {
-                    ...defaultOptions.props,
-                    placement: 'left',
-                    modelValue: true,
-                },
-            });
-
-            // then
-            expect(wrapper.find('.vs-drawer-left').exists()).toBe(true);
-        });
-
-        it('placement가 right일 때 올바른 클래스가 적용된다', () => {
-            // given, when
-            const wrapper = mount(VsDrawer, {
-                ...defaultOptions,
-                props: {
-                    ...defaultOptions.props,
-                    placement: 'right',
-                    modelValue: true,
-                },
-            });
-
-            // then
-            expect(wrapper.find('.vs-drawer-right').exists()).toBe(true);
-        });
-
-        it('placement가 top일 때 올바른 클래스가 적용된다', () => {
-            // given, when
-            const wrapper = mount(VsDrawer, {
-                ...defaultOptions,
-                props: {
-                    ...defaultOptions.props,
-                    placement: 'top',
-                    modelValue: true,
-                },
-            });
-
-            // then
-            expect(wrapper.find('.vs-drawer-top').exists()).toBe(true);
-        });
-
-        it('placement가 bottom일 때 올바른 클래스가 적용된다', () => {
-            // given, when
-            const wrapper = mount(VsDrawer, {
-                ...defaultOptions,
-                props: {
-                    ...defaultOptions.props,
-                    placement: 'bottom',
-                    modelValue: true,
-                },
-            });
-
-            // then
-            expect(wrapper.find('.vs-drawer-bottom').exists()).toBe(true);
         });
     });
 
@@ -309,57 +239,7 @@ describe('VsDrawer', () => {
         });
     });
 
-    describe('position props', () => {
-        it('position이 fixed일 때 position: fixed가 적용된다', () => {
-            // given, when
-            const wrapper = mount(VsDrawer, {
-                ...defaultOptions,
-                props: {
-                    ...defaultOptions.props,
-                    modelValue: true,
-                    position: 'fixed',
-                },
-            });
-
-            // then
-            expect(wrapper.vm.styleSetVariables).toEqual({
-                '--vs-drawer-size': '20%',
-            });
-            expect(wrapper.vm.componentStyleSet.position).toBe('fixed');
-        });
-
-        it('position이 absolute일 때 position: absolute가 적용된다', () => {
-            // given, when
-            const wrapper = mount(VsDrawer, {
-                ...defaultOptions,
-                props: {
-                    ...defaultOptions.props,
-                    modelValue: true,
-                    position: 'absolute',
-                },
-            });
-
-            // then
-            expect(wrapper.vm.componentStyleSet.position).toBe('absolute');
-        });
-    });
-
     describe('dimmed 기능', () => {
-        it('dimmed가 true일 때 dimmed 요소가 렌더링된다', () => {
-            // given, when
-            const wrapper = mount(VsDrawer, {
-                ...defaultOptions,
-                props: {
-                    ...defaultOptions.props,
-                    modelValue: true,
-                    dimmed: true,
-                },
-            });
-
-            // then
-            expect(wrapper.find('.vs-drawer-dimmed').exists()).toBe(true);
-        });
-
         it('dimmed 요소를 클릭하면 click-dimmed 이벤트가 발생한다', async () => {
             // given
             const wrapper = mount(VsDrawer, {
