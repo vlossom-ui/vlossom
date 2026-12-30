@@ -1,20 +1,73 @@
 <template>
-    <vs-table-viewer :value color-scheme="blue" :style-set="{ padding: '1rem' }" />
+    <div :style="{ display: 'grid', gap: '1rem', padding: '1rem' }">
+        <vs-theme-button />
+        <vs-table-viewer :value="resultSet" color-scheme="blue" />
+        <vs-table-viewer :value="mixed" />
+        <vs-table-viewer :value="nested" color-scheme="purple" :style-set="{ maxHeight: '20rem' }" />
+        <vs-table-viewer :value="largeArray" color-scheme="green" :style-set="{ maxHeight: '20rem' }" />
+    </div>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { VsTableViewer } from '@/index';
 
+class User {
+    children: User[] = [];
+    parent: User | null = null;
+
+    constructor(
+        public name: string,
+        public birthday: Date,
+    ) {}
+
+    add(child: User) {
+        child.parent = this;
+        this.children.push(child);
+        return this;
+    }
+}
+
 export default defineComponent({
     components: { VsTableViewer },
     setup() {
-        const value = [
-            { key: 'US', count: 1 },
-            { key: 'EN', count: 0 },
+        const resultSet = [
+            { Key: 'US', 15: 1, 16: 0, 17: 0, 18: 2 },
+            { Key: 'EN', 15: 0, 16: 0, 17: 1, 18: 0 },
+            { Key: 'RU', 15: 0, 16: 2, 17: 0, 18: 0 },
         ];
 
-        return { value };
+        const mixed = {
+            text: 'hello\nworld',
+            emptyText: '',
+            title: 'User 1',
+            isoDate: '2021-09-01',
+            nothing: null,
+            missing: undefined,
+            active: true,
+            tags: ['vue', 'table'],
+            user: new User('Tom', new Date(1990, 0, 1)).add(new User('Mary', new Date(2020, 4, 5))),
+            map: new Map<unknown, unknown>([
+                ['a', 1],
+                [{ id: 1 }, [1, 2]],
+            ]),
+            set: new Set([1, 2]),
+            error: new Error('fail'),
+            mixedArray: [1, null, { id: 1, name: 'Kim' }, { id: 2, email: 'lee@example.com' }],
+            emptyObject: {},
+            emptyArray: [],
+        };
+
+        const nested = {
+            teams: Array.from({ length: 3 }, (_, team) => ({
+                team: `Team ${team + 1}`,
+                members: Array.from({ length: 20 }, (__, index) => ({ id: index + 1, name: `Member ${index + 1}` })),
+            })),
+        };
+
+        const largeArray = Array.from({ length: 700 }, (_, index) => ({ id: index + 1, name: `User ${index + 1}` }));
+
+        return { resultSet, mixed, nested, largeArray };
     },
 });
 </script>

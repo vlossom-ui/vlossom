@@ -1,0 +1,164 @@
+<template>
+    <span v-if="isCircular" class="vs-table-viewer-value vs-muted">[Circular]</span>
+
+    <span v-else-if="!isTable" :class="['vs-table-viewer-value', `vs-${type}`, { 'vs-muted': isMuted }]">
+        {{ formatValue(value) }}
+    </span>
+
+    <table v-else class="vs-table-viewer-table">
+        <thead>
+            <tr>
+                <th class="vs-table-viewer-header" :colspan="model?.colspan" :style="getHeaderStyle(0)">
+                    <button
+                        type="button"
+                        class="vs-table-viewer-toggle"
+                        :aria-expanded="isOpen"
+                        @click="isOpen = !isOpen"
+                    >
+                        <ChevronDown
+                            :class="['vs-table-viewer-toggle-icon', { 'vs-closed': !isOpen }]"
+                            aria-hidden="true"
+                        />
+                        {{ summary }}
+                    </button>
+                </th>
+            </tr>
+            <tr v-if="model?.columns.length">
+                <th
+                    v-for="column in model.columns"
+                    :key="column"
+                    class="vs-table-viewer-key"
+                    scope="col"
+                    :style="getHeaderStyle(1)"
+                >
+                    {{ column }}
+                </th>
+            </tr>
+        </thead>
+        <tbody v-if="model">
+            <tr v-for="(row, rowIndex) in model.rows" :key="rowIndex">
+                <th
+                    v-if="row.label !== undefined"
+                    class="vs-table-viewer-key vs-table-viewer-label"
+                    scope="row"
+                    :style="labelStyle"
+                >
+                    {{ row.label }}
+                </th>
+                <td
+                    v-for="(cell, cellIndex) in row.cells"
+                    :key="cellIndex"
+                    class="vs-table-viewer-cell"
+                    :colspan="row.label === undefined && row.cells.length === 1 ? model.colspan : undefined"
+                >
+                    <vs-table-viewer-node
+                        :value="cell.value"
+                        :path="cell.path"
+                        :ancestors="childAncestors"
+                        :sticky-offset="childStickyOffset"
+                    />
+                </td>
+            </tr>
+            <tr v-if="itemCount > model.rows.length">
+                <td class="vs-table-viewer-cell" :colspan="model.colspan">
+                    <button type="button" class="vs-table-viewer-more" @click="limit += ROW_LIMIT">
+                        Show more ({{ itemCount - model.rows.length }})
+                    </button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</template>
+
+<script lang="ts">
+import { computed, defineComponent, ref, toRaw, toRefs, type CSSProperties, type PropType } from 'vue';
+import { ChevronDown } from '@lucide/vue';
+import { formatValue } from '@/utils/format-value-util';
+import { createTableModel, getItemCount, isTableType } from '@/utils/table-model-util';
+import { getValueType } from '@/utils/value-type-util';
+
+const ROW_LIMIT = 300;
+// 바깥 행마다 중첩 목록이 반복되어 행 수가 곱으로 늘어나므로 처음에는 조금만 보여준다
+const NESTED_ROW_LIMIT = 10;
+// 깊게 얽힌 객체를 한 번에 모두 그리지 않도록 이 깊이부터는 접어 둔다
+const OPEN_DEPTH = 5;
+// 고정된 헤더가 쌓여 내용을 가리지 않도록 이 깊이부터는 고정하지 않는다
+const STICKY_DEPTH = 3;
+
+export default defineComponent({
+    name: 'VsTableViewerNode',
+    components: { ChevronDown },
+    props: {
+        value: { required: true },
+        path: { type: Array as PropType<string[]>, default: () => [] },
+        ancestors: { type: Array as PropType<unknown[]>, default: () => [] },
+        // 위에 이미 고정된 바깥 표의 헤더 행 수
+        stickyOffset: { type: Number, default: 0 },
+    },
+    setup(props) {
+        const { value, path, ancestors, stickyOffset } = toRefs(props);
+
+        const depth = computed(() => ancestors.value.length);
+        const type = computed(() => getValueType(value.value));
+        const isTable = computed(() => isTableType(type.value));
+        const isCircular = computed(() => isTable.value && ancestors.value.includes(toRaw(value.value)));
+        const isMuted = computed(() => type.value === 'null' || value.value === '');
+
+        const isOpen = ref(depth.value < OPEN_DEPTH);
+        const limit = ref(depth.value > 0 && type.value !== 'object' ? NESTED_ROW_LIMIT : ROW_LIMIT);
+
+        const childAncestors = computed(() => [...ancestors.value, toRaw(value.value)]);
+        const itemCount = computed(() => getItemCount(value.value));
+        const model = computed(() =>
+            isOpen.value ? createTableModel(value.value, path.value, limit.value) : undefined,
+        );
+
+        const childStickyOffset = computed(() => stickyOffset.value + (model.value?.columns.length ? 2 : 1));
+        // 바깥 표가 안쪽 표를 덮고, 같은 표에서는 헤더가 행 이름을 덮는 순서로 쌓는다
+        const zIndex = computed(() => (STICKY_DEPTH - depth.value) * 2);
+
+        function getHeaderStyle(rowIndex: number): CSSProperties {
+            if (depth.value >= STICKY_DEPTH) {
+                return {};
+            }
+            return {
+                position: 'sticky',
+                top: `calc(var(--vs-table-viewer-header-height) * ${stickyOffset.value + rowIndex})`,
+                zIndex: zIndex.value,
+            };
+        }
+
+        // 안쪽 표의 행 이름은 바깥 행 이름에 가려지므로 가장 바깥 표만 고정한다
+        const labelStyle = computed<CSSProperties>(() =>
+            depth.value === 0 ? { position: 'sticky', left: 0, zIndex: zIndex.value - 1 } : {},
+        );
+
+        const summary = computed(() => {
+            const unit = type.value === 'object' ? 'key' : 'item';
+            const count = `${itemCount.value} ${unit}${itemCount.value === 1 ? '' : 's'}`;
+            if (type.value === 'map') {
+                return `Map (${count})`;
+            }
+            return type.value === 'set' ? `Set (${count})` : count;
+        });
+
+        return {
+            ROW_LIMIT,
+            type,
+            isTable,
+            isCircular,
+            isMuted,
+            isOpen,
+            limit,
+            childAncestors,
+            childStickyOffset,
+            getHeaderStyle,
+            labelStyle,
+            itemCount,
+            model,
+            summary,
+            formatValue,
+        };
+    },
+});
+</script>

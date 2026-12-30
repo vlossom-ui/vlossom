@@ -1,6 +1,6 @@
 <template>
     <div :class="['vs-table-viewer', colorSchemeClass]" :style="{ ...styleSetVariables, ...componentInlineStyle }">
-        {{ value }}
+        <vs-table-viewer-node :value />
     </div>
 </template>
 
@@ -9,12 +9,13 @@ import { defineComponent, toRefs } from 'vue';
 import { getColorSchemeProps, getStyleSetProps, useColorScheme, useStyleSet } from 'vlossom';
 
 import type { VsTableViewerStyleSet } from './types';
+import VsTableViewerNode from './VsTableViewerNode.vue';
 
 const componentName = 'VsTableViewer';
 
-// TODO: 빌드와 배포 구성을 확인하기 위한 더미 컴포넌트. Vlossom 2 기준으로 구현해서 교체한다
 export default defineComponent({
     name: componentName,
+    components: { VsTableViewerNode },
     props: {
         ...getColorSchemeProps(),
         ...getStyleSetProps<VsTableViewerStyleSet>(),
