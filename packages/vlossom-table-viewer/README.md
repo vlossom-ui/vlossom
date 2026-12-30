@@ -84,6 +84,7 @@ Each field except `path`, `type` and `formatter` also accepts a function that re
 | `title`         | Tables                    | Title in the table header                                                                                          |
 | `open`          | Tables                    | Whether the table starts open                                                                                      |
 | `showMore`      | Tables                    | Same as the `showMore` prop, for this table                                                                        |
+| `search`        | Tables                    | Whether to show a search input in the table header                                                                 |
 | `keys`          | Objects and object arrays | Fields to show, in this order. Can include getters                                                                 |
 | `formatter`     | Values                    | Function that receives the value and returns the text                                                              |
 | `format`        | Dates                     | [Day.js format](https://day.js.org/docs/en/display/format)                                                         |
@@ -114,6 +115,7 @@ Each field except `path`, `type` and `formatter` also accepts a function that re
 - Table headers stay in view while you scroll inside the component, up to the third level. Limit the height to use this: `:style-set="{ maxHeight: '30rem' }"`.
 - Text keeps its line breaks. Set `type` to `'multi-line'` (`ValueElement.MultiLine`) to show `<br>` as a line break too. Other HTML is shown as text.
 - Links accept only `http`, `https`, `ftp`, `mailto` and `tel` addresses. A value with another address, such as `javascript:`, is shown as text.
+- `search` shows only the rows that match. It also finds text in folded tables and in rows behind "Show more". It searches the shown text, the original value and the row names, but not the column names.
 - Click a table header to fold or unfold it.
 
 ## Local Development

@@ -107,6 +107,11 @@
     }
 }
 
+.vs-table-viewer-search {
+    /* 표가 넓어 가로로 스크롤해도 오른쪽 끝에 보이게 한다 */
+    @apply sticky right-0.5 mr-0.5 ml-auto w-60 font-normal;
+}
+
 .vs-table-viewer-link {
     @apply underline;
 }

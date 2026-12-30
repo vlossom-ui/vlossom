@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { reactive } from 'vue';
+import { nextTick, reactive } from 'vue';
 import { flushPromises, mount, type DOMWrapper } from '@vue/test-utils';
 import { useOptionsStore, type GlobalColorSchemes, type GlobalStyleSets } from 'vlossom';
 import { createVsTableViewer, ValueElement, VsTableViewer, type VsTableViewerOption } from '@/index';
@@ -511,6 +511,109 @@ describe('VsTableViewer', () => {
             await flushPromises();
             expect(button.attributes('aria-label')).toBe('Copied');
             expect(wrapper.find('.vs-table-viewer-toggle').attributes('aria-expanded')).toBe('true');
+        });
+    });
+
+    describe('검색', () => {
+        beforeEach(() => {
+            vi.useFakeTimers();
+        });
+
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        function renderSearch(value: unknown, options: VsTableViewerOption[] = []) {
+            return mount(VsTableViewer, { props: { value, options: [{ path: '', search: true }, ...options] } });
+        }
+
+        async function search(wrapper: ReturnType<typeof renderSearch>, text: string) {
+            // 마운트한 직후의 입력은 VsInput이 초기화로 보고 무시한다
+            await nextTick();
+            await wrapper.find('.vs-table-viewer-search input').setValue(text);
+            await vi.advanceTimersByTimeAsync(500);
+        }
+
+        it('search를 지정한 표에만 검색창을 보여준다', () => {
+            expect(
+                render([{ a: [1] }])
+                    .find('.vs-table-viewer-search')
+                    .exists(),
+            ).toBe(false);
+            expect(renderSearch([{ a: [1] }]).findAll('.vs-table-viewer-search')).toHaveLength(1);
+        });
+
+        it('검색창에 colorScheme을 전달한다', () => {
+            const wrapper = mount(VsTableViewer, {
+                props: { value: [1], colorScheme: 'purple', options: [{ path: '', search: true }] },
+            });
+
+            expect(wrapper.find('.vs-table-viewer-search .vs-input').classes()).toContain('vs-cs-purple');
+        });
+
+        it('맞는 행만 보여주고, 검색어를 지우면 모두 보여준다', async () => {
+            const wrapper = renderSearch([{ name: 'Tom' }, { name: 'Mary' }]);
+
+            await search(wrapper, 'mar');
+            expect(readRows(wrapper.find('table'))).toEqual([['Mary']]);
+            expect(wrapper.find('.vs-table-viewer-toggle').text()).toBe('1 / 2 items');
+
+            await search(wrapper, 'x');
+            expect(readRows(wrapper.find('table'))).toEqual([['No results']]);
+
+            await search(wrapper, '');
+            expect(readRows(wrapper.find('table'))).toEqual([['Tom'], ['Mary']]);
+        });
+
+        it('대소문자 구분과 정규식을 켤 수 있다', async () => {
+            const wrapper = renderSearch(['Tom', 'tom', 'Tim']);
+            const [caseSensitive, regex] = wrapper.findAll('.vs-search-input-toggles input');
+
+            await regex!.setValue(true);
+            await search(wrapper, '^t.m$');
+            expect(readRows(wrapper.find('table'))).toEqual([['Tom'], ['tom'], ['Tim']]);
+
+            await caseSensitive!.setValue(true);
+            await vi.advanceTimersByTimeAsync(500);
+            expect(readRows(wrapper.find('table'))).toEqual([['tom']]);
+        });
+
+        it('아직 보여주지 않은 행과 접힌 중첩 표에서도 찾는다', async () => {
+            const items = Array.from({ length: 700 }, (_, index) => ({ id: index, tags: { list: [`tag-${index}-`] } }));
+            const wrapper = renderSearch(items, [{ path: '[].tags', open: false }]);
+
+            await search(wrapper, 'tag-650-');
+
+            expect(readRows(wrapper.find('table')).map(([id]) => id)).toEqual(['650']);
+        });
+
+        it('검색 결과도 showMore만큼 나눠서 보여준다', async () => {
+            const wrapper = renderSearch(['a1', 'a2', 'b', 'a3'], [{ path: '', showMore: 2 }]);
+
+            await search(wrapper, 'a');
+
+            expect(readRows(wrapper.find('table'))).toEqual([['a1'], ['a2'], ['Show more (1)']]);
+        });
+
+        it('검색하면 접힌 표를 펼치고, 데이터가 바뀌는 것만으로는 다시 펼치지 않는다', async () => {
+            const wrapper = renderSearch(['a'], [{ path: '', open: false }]);
+            const toggle = wrapper.find('.vs-table-viewer-toggle');
+
+            await search(wrapper, 'a');
+            expect(toggle.attributes('aria-expanded')).toBe('true');
+
+            await toggle.trigger('click');
+            await wrapper.setProps({ value: ['a', 'aa'] });
+            expect(toggle.attributes('aria-expanded')).toBe('false');
+        });
+
+        it('걸러진 뒤에도 행마다 중첩 표의 접힘 상태를 유지한다', async () => {
+            const wrapper = renderSearch([{ v: ['a'] }, { v: ['b'] }]);
+
+            await wrapper.findAll('.vs-table-viewer-toggle')[2]!.trigger('click');
+            await search(wrapper, 'b');
+
+            expect(wrapper.findAll('.vs-table-viewer-toggle')[1]!.attributes('aria-expanded')).toBe('false');
         });
     });
 

@@ -36,6 +36,7 @@ export interface VsTableViewerOption<T = any> {
     title?: ValueOrFunction<string, T>;
     open?: ValueOrFunction<boolean, T>;
     showMore?: ValueOrFunction<number, T>;
+    search?: ValueOrFunction<boolean, T>;
     keys?: ValueOrFunction<string[], T>;
 
     // 값

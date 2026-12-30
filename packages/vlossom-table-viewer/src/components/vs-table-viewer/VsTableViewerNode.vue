@@ -39,6 +39,15 @@
                             {{ summary }}
                         </button>
                         <vs-table-viewer-copy-button v-if="isCopyable" :value />
+                        <vs-search-input
+                            v-if="option.search"
+                            ref="searchInput"
+                            class="vs-table-viewer-search"
+                            :color-scheme="context.colorScheme"
+                            size="xs"
+                            use-case-sensitive
+                            use-regex
+                        />
                     </div>
                 </th>
             </tr>
@@ -55,7 +64,7 @@
             </tr>
         </thead>
         <tbody v-if="model">
-            <tr v-for="(row, rowIndex) in model.rows" :key="rowIndex">
+            <tr v-for="row in model.rows" :key="row.index">
                 <th
                     v-if="row.label !== undefined"
                     class="vs-table-viewer-key vs-table-viewer-label"
@@ -79,10 +88,15 @@
                     />
                 </td>
             </tr>
-            <tr v-if="itemCount > model.rows.length">
+            <tr v-if="matchedRows?.length === 0">
+                <td class="vs-table-viewer-cell" :style="context.styleSet.$cell" :colspan="model.colspan">
+                    <span class="vs-table-viewer-value vs-muted">No results</span>
+                </td>
+            </tr>
+            <tr v-if="rowCount > model.rows.length">
                 <td class="vs-table-viewer-cell" :style="context.styleSet.$cell" :colspan="model.colspan">
                     <button type="button" class="vs-table-viewer-more" @click="limit += moreStep">
-                        Show more ({{ itemCount - model.rows.length }})
+                        Show more ({{ rowCount - model.rows.length }})
                     </button>
                 </td>
             </tr>
@@ -91,10 +105,23 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, inject, ref, toRaw, toRefs, type CSSProperties, type PropType } from 'vue';
+import {
+    computed,
+    defineComponent,
+    inject,
+    ref,
+    toRaw,
+    toRefs,
+    useTemplateRef,
+    watch,
+    type CSSProperties,
+    type PropType,
+} from 'vue';
 import { ChevronDown } from '@lucide/vue';
+import { VsSearchInput, type VsSearchInputRef } from 'vlossom';
 import { formatValue } from '@/utils/format-value-util';
 import { getLink } from '@/utils/link-util';
+import { getSearchTexts } from '@/utils/search-util';
 import { createTableModel, getItemCount, isTableType, resolveType } from '@/utils/table-model-util';
 import { TABLE_VIEWER_CONTEXT } from './constants';
 import VsTableViewerCopyButton from './VsTableViewerCopyButton.vue';
@@ -104,7 +131,7 @@ const STICKY_DEPTH = 3;
 
 export default defineComponent({
     name: 'VsTableViewerNode',
-    components: { ChevronDown, VsTableViewerCopyButton },
+    components: { ChevronDown, VsSearchInput, VsTableViewerCopyButton },
     props: {
         value: { required: true },
         path: { type: Array as PropType<string[]>, default: () => [''] },
@@ -144,11 +171,42 @@ export default defineComponent({
         const itemCount = computed(() =>
             type.value === 'object' && option.value.keys ? option.value.keys.length : getItemCount(value.value),
         );
-        const model = computed(() =>
-            isOpen.value
-                ? createTableModel(value.value, type.value, path.value, limit.value, option.value.keys)
-                : undefined,
+
+        function createModel(rowLimit: number) {
+            return createTableModel(value.value, type.value, path.value, rowLimit, option.value.keys);
+        }
+
+        // 검색어를 입력할 때만 계산하고, 검색어가 바뀌어도 다시 모으지 않는다
+        const searchInputRef = useTemplateRef<VsSearchInputRef>('searchInput');
+        const allRows = computed(() => createModel(Infinity).rows);
+        const searchTexts = computed(() =>
+            allRows.value.map((row) => getSearchTexts(row, childAncestors.value, context.value.resolveOption)),
         );
+        const matchedRows = computed(() => {
+            const searchInput = searchInputRef.value;
+            return searchInput?.debouncedText
+                ? allRows.value.filter((_, index) => searchInput.match(searchTexts.value[index]!))
+                : undefined;
+        });
+        const rowCount = computed(() => matchedRows.value?.length ?? itemCount.value);
+
+        watch(
+            () => searchInputRef.value?.debouncedText,
+            (text) => {
+                if (text) {
+                    isOpen.value = true;
+                }
+            },
+        );
+
+        const model = computed(() => {
+            if (!isOpen.value) {
+                return undefined;
+            }
+            const rows = matchedRows.value?.slice(0, limit.value);
+            // 열은 limit과 관계없이 전체 항목에서 정해진다
+            return rows ? { ...createModel(0), rows } : createModel(limit.value);
+        });
 
         const childStickyOffset = computed(() => stickyOffset.value + (model.value?.columns.length ? 2 : 1));
         // 바깥 표가 안쪽 표를 덮고, 같은 표에서는 헤더가 행 이름을 덮는 순서로 쌓는다
@@ -172,7 +230,8 @@ export default defineComponent({
 
         const summary = computed(() => {
             const unit = type.value === 'object' ? 'key' : 'item';
-            const count = `${itemCount.value} ${unit}${itemCount.value === 1 ? '' : 's'}`;
+            const matched = matchedRows.value ? `${matchedRows.value.length} / ` : '';
+            const count = `${matched}${itemCount.value} ${unit}${itemCount.value === 1 ? '' : 's'}`;
             const title = option.value.title || { map: 'Map', set: 'Set' }[type.value as string];
             return title ? `${title} (${count})` : count;
         });
@@ -194,7 +253,8 @@ export default defineComponent({
             childStickyOffset,
             getStickyStyle,
             labelStyle,
-            itemCount,
+            matchedRows,
+            rowCount,
             model,
             summary,
         };

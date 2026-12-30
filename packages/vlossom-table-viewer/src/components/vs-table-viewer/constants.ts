@@ -1,4 +1,5 @@
 import type { ComputedRef, InjectionKey } from 'vue';
+import type { ColorScheme } from 'vlossom';
 import type { OptionResolver } from '@/utils/option-util';
 import type { VsTableViewerStyleSet } from './types';
 
@@ -18,6 +19,7 @@ export const ValueElement = {
 } as const;
 
 export interface TableViewerContext {
+    colorScheme: ColorScheme | undefined;
     resolveOption: OptionResolver;
     openDepth: number;
     showMore: number;

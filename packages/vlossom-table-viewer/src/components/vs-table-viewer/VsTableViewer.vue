@@ -30,7 +30,7 @@ export default defineComponent({
     setup(props) {
         const { colorScheme, styleSet, nestedShowMore, openDepth, options, showMore } = toRefs(props);
 
-        const { colorSchemeClass } = useColorScheme(componentName, colorScheme);
+        const { colorSchemeClass, computedColorScheme } = useColorScheme(componentName, colorScheme);
 
         const { componentStyleSet, styleSetVariables, componentInlineStyle } = useStyleSet<VsTableViewerStyleSet>(
             componentName,
@@ -41,6 +41,7 @@ export default defineComponent({
         provide(
             TABLE_VIEWER_CONTEXT,
             computed(() => ({
+                colorScheme: computedColorScheme.value,
                 resolveOption: resolveOption.value,
                 openDepth: openDepth.value,
                 showMore: showMore.value,

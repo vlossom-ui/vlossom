@@ -7,6 +7,8 @@ export interface TableCell {
 }
 
 export interface TableRow {
+    // 검색으로 행이 걸러져도 바뀌지 않는 원래 순서
+    index: number;
     label?: string;
     cells: TableCell[];
 }
@@ -67,13 +69,14 @@ function createObjectModel(
 ): TableModel {
     const rows = keys
         .slice(0, limit)
-        .map((key) => ({ label: key, cells: [{ value: readKey(value, key), path: [...path, key] }] }));
+        .map((key, index) => ({ index, label: key, cells: [{ value: readKey(value, key), path: [...path, key] }] }));
 
     return { columns: [], colspan: 2, rows };
 }
 
 function createMapModel(value: Map<unknown, unknown>, path: string[], limit: number): TableModel {
     const rows = [...value].slice(0, limit).map(([key, item], index) => ({
+        index,
         cells: [
             { value: key, path: [...path, `[${index}]`, 'Key'] },
             { value: item, path: [...path, `[${index}]`, 'Value'] },
@@ -104,9 +107,10 @@ function createListModel(
     const rows = items.slice(0, limit).map((item, index) => {
         const itemPath = [...path, `[${index}]`];
         if (columns.length === 0 || !isKeyedObject(item)) {
-            return { cells: [{ value: item, path: itemPath }] };
+            return { index, cells: [{ value: item, path: itemPath }] };
         }
         return {
+            index,
             cells: columns.map((column) => ({
                 // keys로 지정하지 않은 열은 constructor처럼 prototype의 값으로 채워지지 않게 한다
                 value: keys || Object.hasOwn(item, column) ? readKey(item, column) : undefined,

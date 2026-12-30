@@ -3,8 +3,18 @@
         <vs-theme-button />
         <vs-table-viewer :value="resultSet" :options="resultSetOptions" color-scheme="blue" />
         <vs-table-viewer :value="mixed" :options="mixedOptions" />
-        <vs-table-viewer :value="nested" color-scheme="purple" :style-set="{ maxHeight: '20rem' }" />
-        <vs-table-viewer :value="largeArray" color-scheme="green" :style-set="{ maxHeight: '20rem' }" />
+        <vs-table-viewer
+            :value="nested"
+            :options="searchOptions"
+            color-scheme="purple"
+            :style-set="{ maxHeight: '20rem' }"
+        />
+        <vs-table-viewer
+            :value="largeArray"
+            :options="searchOptions"
+            color-scheme="green"
+            :style-set="{ maxHeight: '20rem' }"
+        />
     </div>
 </template>
 
@@ -77,9 +87,11 @@ export default defineComponent({
             })),
         };
 
+        const searchOptions = [{ path: '|teams|teams.[].members', search: true }];
+
         const largeArray = Array.from({ length: 700 }, (_, index) => ({ id: index + 1, name: `User ${index + 1}` }));
 
-        return { resultSet, resultSetOptions, mixed, mixedOptions, nested, largeArray };
+        return { resultSet, resultSetOptions, mixed, mixedOptions, nested, searchOptions, largeArray };
     },
 });
 </script>
