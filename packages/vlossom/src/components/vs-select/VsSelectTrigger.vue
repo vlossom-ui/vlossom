@@ -18,28 +18,24 @@
                     name="selection"
                     :selectedOptions="selectedOptions.map(getSlotProps)"
                     :multiple
+                    :disabled
+                    :readonly
                     :deselect="deselectOption"
                     :clear="clearSelection"
                 />
             </template>
             <template v-else-if="multiple">
-                <template v-if="collapseChips && selectedOptions.length > 1">
-                    <vs-chip
-                        :color-scheme
-                        :closable="closableChips && !loading && !disabled && !readonly"
-                        :style-set="$slots['selected-option'] ? slotChipStyleSet : chipStyleSet"
-                        size="xs"
-                        @close="$emit('deselect', selectedOptions[0].id)"
-                    >
-                        <slot name="selected-option" v-bind="getSlotProps(selectedOptions[0])">
-                            {{ selectedOptions[0].label }}
-                        </slot>
-                    </vs-chip>
-                    <span class="vs-select-collapsed-count">+{{ selectedOptions.length - 1 }}</span>
+                <template v-if="noChip">
+                    <template v-if="$slots['selected-option']">
+                        <div v-for="option in visibleOptions" :key="option.id" class="vs-select-selected-option">
+                            <slot name="selected-option" v-bind="getSlotProps(option)" />
+                        </div>
+                    </template>
+                    <span v-else>{{ visibleOptions.map(({ label }) => label).join(', ') }}</span>
                 </template>
                 <template v-else>
                     <vs-chip
-                        v-for="option in selectedOptions"
+                        v-for="option in visibleOptions"
                         :key="option.id"
                         :color-scheme
                         :closable="closableChips && !loading && !disabled && !readonly"
@@ -50,6 +46,9 @@
                         <slot name="selected-option" v-bind="getSlotProps(option)">{{ option.label }}</slot>
                     </vs-chip>
                 </template>
+                <span v-if="visibleOptions.length < selectedOptions.length" class="vs-select-collapsed-count">
+                    +{{ selectedOptions.length - visibleOptions.length }}
+                </span>
             </template>
             <template v-else-if="selectedOptions[0]">
                 <slot name="selected-option" v-bind="getSlotProps(selectedOptions[0])">
@@ -97,6 +96,7 @@ export default defineComponent({
         isOpen: { type: Boolean, default: false },
         loading: { type: Boolean, default: false },
         multiple: { type: Boolean, default: false },
+        noChip: { type: Boolean, default: false },
         noClear: { type: Boolean, default: false },
         placeholder: { type: String, default: '' },
         readonly: { type: Boolean, default: false },
@@ -109,7 +109,8 @@ export default defineComponent({
     emits: ['click', 'deselect', 'clear', 'focus', 'blur'],
     setup(props, { emit }) {
         const { getMessage } = useMessages();
-        const { isEmpty, state, noClear, disabled, readonly, loading, styleSet } = toRefs(props);
+        const { collapseChips, isEmpty, state, noClear, disabled, readonly, loading, selectedOptions, styleSet } =
+            toRefs(props);
 
         const triggerRef: TemplateRef<HTMLElement> = useTemplateRef('triggerRef');
 
@@ -131,6 +132,10 @@ export default defineComponent({
             lineHeight: 1.25,
             ...chipStyleSet.value,
         }));
+
+        const visibleOptions = computed(() =>
+            collapseChips.value ? selectedOptions.value.slice(0, 1) : selectedOptions.value,
+        );
 
         const renderClearButton = computed(
             () => !noClear.value && !readonly.value && !disabled.value && !loading.value && !isEmpty.value,
@@ -171,6 +176,7 @@ export default defineComponent({
         return {
             triggerRef,
             stateBoxClasses,
+            visibleOptions,
             renderClearButton,
             getSlotProps,
             deselectOption,

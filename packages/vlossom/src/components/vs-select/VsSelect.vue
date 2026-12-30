@@ -32,6 +32,7 @@
                 :closable-chips
                 :selected-options
                 :state="computedState"
+                :no-chip
                 :no-clear
                 :disabled="computedDisabled"
                 :readonly="computedReadonly"
@@ -245,6 +246,7 @@ export default defineComponent({
         emptyValue: { type: null },
         loading: { type: Boolean, default: false },
         multiple: { type: Boolean, default: false },
+        noChip: { type: Boolean, default: false },
         noClear: { type: Boolean, default: false },
         noVirtual: { type: Boolean, default: false },
         selectAll: { type: Boolean, default: false },
