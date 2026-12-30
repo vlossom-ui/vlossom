@@ -276,4 +276,8 @@ padding은 루트 스타일 셋 대신 `$content`로 지정하세요. 기본 pad
 
 `size`가 지정된 모달은 query container이므로, 내부의 [브레이크포인트](../vs-responsive/README.md#breakpoints)는 모달 너비를 따릅니다. `size`가 없거나 너비가 `auto`, `fit-content`처럼 콘텐츠 기준인 모달은 콘텐츠에 맞춰 크기가 정해지므로 query container가 아닙니다.
 
-`backClose`는 `history.pushState`를 사용해 브라우저 뒤로가기(`popstate`)로 모달을 닫습니다. 사용하는 라우터가 같은 URL의 `popstate`에서도 스크롤을 초기화하면(예: Vue Router의 `scrollBehavior`가 `savedPosition ?? { top: 0 }`을 반환하는 경우) 모달을 닫을 때 페이지 스크롤이 이동할 수 있습니다. 이를 방지하려면 Vue Router의 `scrollBehavior`에서 `if (to.fullPath === from.fullPath) return false;`처럼 같은 경로 이동 시 스크롤을 건드리지 않도록 설정하세요.
+`backClose`는 `history.pushState`를 사용해 브라우저 뒤로가기(`popstate`)로 모달을 닫습니다. 모달이 닫힐 때 라이브러리도 history를 정리하며 `popstate`를 발생시킵니다. Vue Router는 이 내부 이동을 무시하지만, 사용자의 뒤로가기는 같은 URL의 이동으로 받습니다. 그래서 뒤로가기로 닫으면 라우터 가드가 한 번 더 실행될 수 있습니다. VitePress처럼 `popstate`를 직접 처리하는 다른 라우터는 버튼으로 닫을 때도 반응할 수 있습니다. 라우터가 스크롤을 초기화하면(예: Vue Router의 `scrollBehavior`가 항상 `{ top: 0 }`을 반환하는 경우) 페이지 스크롤이 이동할 수 있습니다. 이를 방지하려면 Vue Router의 `scrollBehavior`에서 `if (to.fullPath === from.fullPath) return false;`처럼 같은 경로 이동 시 스크롤을 건드리지 않도록 설정하세요.
+
+`backClose` 모달을 닫고 페이지를 이동하려면 `await $vs.modal.closeWithId(id)`나 Alert, Confirm, Prompt의 Promise가 완료된 뒤 이동하세요. 이 Promise들은 history 정리가 끝난 뒤 완료됩니다. 모달이 열린 채로, 또는 `v-model`을 `false`로 바꾼 직후에 이동하면 이전 페이지의 history에 entry가 하나 남아, 그 페이지로 돌아갔을 때 뒤로가기를 한 번 더 눌러야 할 수 있습니다.
+
+라우터 가드 안에서 여는 Confirm에는 `backClose`를 켜지 마세요. 브라우저 뒤로가기로 시작된 이동은 가드가 실행될 때 이미 URL이 바뀌어 있어, 이동을 취소해도 원래 history로 돌아갈 수 없습니다.

@@ -122,7 +122,7 @@ function openModal() {
 </script>
 ```
 
-뒤로가기는 가장 위에 열린 모달에 적용됩니다. 셀렉트 드롭다운, 드로어, 툴팁처럼 모달이 아닌 오버레이가 위에 열려 있어도 모달은 닫힙니다. `backClose`가 없는 모달이 위에 쌓여 있으면 뒤로가기는 취소되고 아래 모달도 닫히지 않습니다. ESC, 딤 클릭, `close`, `closeWithId`, `clear`로 모달을 닫으면 대응되는 history entry도 함께 되감깁니다. `beforeClose`가 `false`를 반환하면 모달은 열린 상태로 유지되고 history entry도 복구됩니다.
+뒤로가기는 가장 위에 열린 모달에 적용됩니다. 셀렉트 드롭다운, 드로어, 툴팁처럼 모달이 아닌 오버레이가 위에 열려 있어도 모달은 닫힙니다. `backClose`가 없는 모달이 위에 쌓여 있으면 뒤로가기는 취소되고 아래 모달도 닫히지 않습니다. ESC, 딤 클릭, `close`, `closeWithId`, `clear`로 마지막 `backClose` 모달을 닫으면 history entry도 함께 되감깁니다. `close`와 `closeWithId`는 되감기가 끝난 뒤 resolve되므로, 페이지를 이동하려면 `await`한 뒤 이동하세요. `beforeClose`가 `false`를 반환하면 모달은 열린 상태로 유지되고 history entry도 복구됩니다.
 
 ### 스크롤 잠금
 

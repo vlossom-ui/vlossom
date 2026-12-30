@@ -1,280 +1,237 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
-import { MODAL_BACK, MODAL_HISTORY_DEPTH_KEY, MODAL_HISTORY_STATE_KEY, type OverlayCallbacks } from '@/declaration';
+import { MODAL_BACK, MODAL_HISTORY_STATE_KEY } from '@/declaration';
 import { ModalHistoryStore } from './../modal-history-store';
 import { OverlayCallbackStore } from './../overlay-callback-store';
 
+// history를 mock하지 않고 jsdom의 실제 이동과 popstate로 검증한다
 describe('ModalHistoryStore', () => {
-    const overlayCallbackStore = new OverlayCallbackStore();
+    const wait = (ms = 40) => new Promise((resolve) => setTimeout(resolve, ms));
+    const isOnEntry = () => window.history.state?.[MODAL_HISTORY_STATE_KEY] === window.location.href;
+    const routerListener = vi.fn();
+    // vue-router처럼 listening이 false이면 popstate를 무시한다
+    const router = { listening: true };
+    const onRouterPopstate = () => router.listening && routerListener();
+    let overlays: OverlayCallbackStore;
     let store: ModalHistoryStore;
-    let listener: EventListener;
-    let historyStack: unknown[] = [];
+    let page = 0;
 
-    function openOverlay(id: string, onBack?: () => boolean | Promise<boolean>) {
-        const callbacks: OverlayCallbacks = onBack ? { [MODAL_BACK]: onBack } : {};
-        overlayCallbackStore.push(id, ref(callbacks));
+    function open(id: string, onBack: () => boolean | Promise<boolean> = () => close(id)) {
+        overlays.push(id, ref({ [MODAL_BACK]: onBack }));
+        store.push(id, router);
     }
 
-    function leaveCurrentEntry() {
-        if (historyStack.length > 1) {
-            historyStack.pop();
-        }
+    function close(id: string) {
+        overlays.remove(id);
+        store.release(id);
+        return true;
     }
 
     async function pressBack() {
-        leaveCurrentEntry();
-        window.dispatchEvent(new PopStateEvent('popstate'));
-        await new Promise((resolve) => setTimeout(resolve));
+        window.history.back();
+        await wait();
     }
 
-    let pushState: ReturnType<typeof vi.spyOn>;
-    let go: ReturnType<typeof vi.spyOn>;
-
     beforeEach(() => {
-        store = new ModalHistoryStore(overlayCallbackStore);
-        const addListener = window.addEventListener.bind(window);
-        vi.spyOn(window, 'addEventListener').mockImplementation((event, handler, options) => {
-            if (event === 'popstate') {
-                listener = handler as EventListener;
-            }
-            addListener(event, handler, options);
-        });
-        overlayCallbackStore.clear();
-        historyStack = [window.history.state];
-        pushState = vi.spyOn(window.history, 'pushState').mockImplementation((state) => {
-            historyStack.push(state);
-        });
-        vi.spyOn(window.history, 'state', 'get').mockImplementation(() => historyStack[historyStack.length - 1]);
-        go = vi.spyOn(window.history, 'go').mockImplementation(() => undefined);
+        overlays = new OverlayCallbackStore();
+        store = new ModalHistoryStore(overlays);
+        page++;
+        window.history.pushState({ page: 'previous' }, '', `/previous-${page}`);
+        window.history.pushState({ page: 'base' }, '', `/base-${page}`);
+        routerListener.mockClear();
+        window.addEventListener('popstate', onRouterPopstate);
     });
 
-    afterEach(() => {
-        window.removeEventListener('popstate', listener);
+    afterEach(async () => {
+        ['modal', 'bottom', 'top', 'next'].forEach((id) => store.release(id));
+        await store.whenSettled();
+        window.removeEventListener('popstate', onRouterPopstate);
         vi.restoreAllMocks();
     });
 
-    it('뒤로가기 시 history entry를 가진 최상단 overlay의 back 콜백만 실행한다', async () => {
-        // given
-        const onBottomBack = vi.fn(() => true);
-        const onTopBack = vi.fn(() => true);
-        openOverlay('bottom', onBottomBack);
-        store.push('bottom');
-        openOverlay('top', onTopBack);
-        store.push('top');
+    it('뒤로가기로 모달을 닫으면 원래 entry에 머문다', async () => {
+        open('modal');
+        expect(isOnEntry()).toBe(true);
 
-        // when
-        await pressBack();
-        store.release('top');
-
-        // then
-        expect(onTopBack).toHaveBeenCalledTimes(1);
-        expect(onBottomBack).not.toHaveBeenCalled();
-        expect(pushState).toHaveBeenCalledTimes(2);
-        expect(go).not.toHaveBeenCalled();
-    });
-
-    it('back 콜백이 닫기를 거부하면 history entry를 복구한다', async () => {
-        // given
-        openOverlay('modal', () => false);
-        store.push('modal');
-
-        // when
         await pressBack();
 
-        // then
-        expect(pushState).toHaveBeenCalledTimes(2);
+        expect(overlays.overlays.value).toHaveLength(0);
+        expect(window.history.state).toEqual({ page: 'base' });
     });
 
-    it('back 콜백이 예외를 발생시키면 history entry를 복구한다', async () => {
-        // given
-        const onBack = vi.fn(async () => {
+    it('모달이 여러 개여도 entry는 하나이고, 뒤로가기마다 최상단부터 하나씩 닫는다', async () => {
+        const pushState = vi.spyOn(window.history, 'pushState');
+        open('bottom');
+        open('top');
+        expect(pushState).toHaveBeenCalledTimes(1);
+
+        await pressBack();
+        expect(overlays.overlays.value.map(([id]) => id)).toEqual(['bottom']);
+        expect(isOnEntry()).toBe(true);
+
+        await pressBack();
+        expect(overlays.overlays.value).toHaveLength(0);
+        expect(window.history.state).toEqual({ page: 'base' });
+    });
+
+    it('닫기를 거부하면 모달과 entry를 유지한다', async () => {
+        open('modal', () => false);
+
+        await pressBack();
+        await pressBack();
+
+        expect(overlays.overlays.value).toHaveLength(1);
+        expect(isOnEntry()).toBe(true);
+    });
+
+    it('back 콜백이 예외를 던져도 entry를 유지한다', async () => {
+        const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        open('modal', async () => {
             throw new Error('beforeClose failed');
         });
-        openOverlay('modal', onBack);
-        store.push('modal');
-        const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-        // when
         await pressBack();
 
-        // then
-        expect(onBack).toHaveBeenCalledTimes(1);
-        expect(pushState).toHaveBeenCalledTimes(2);
         expect(errorSpy).toHaveBeenCalledWith('[Vlossom] ModalHistoryStore: Modal back-close callback failed.');
+        expect(isOnEntry()).toBe(true);
     });
 
-    it('back 콜백이 없는 overlay가 위에 있어도 그 아래 entry의 back 콜백을 실행한다', async () => {
-        // given
-        const onBack = vi.fn(() => true);
-        openOverlay('modal', onBack);
-        store.push('modal');
-        openOverlay('select-dropdown');
-
-        // when
-        await pressBack();
-
-        // then
-        expect(onBack).toHaveBeenCalledTimes(1);
-        expect(pushState).toHaveBeenCalledTimes(1);
-    });
-
-    it('history entry가 없는 back 콜백 overlay가 위에 있으면 아래 back 콜백을 실행하지 않고 history entry를 복구한다', async () => {
-        // given
-        const onBottomBack = vi.fn(() => true);
-        const onTopBack = vi.fn(() => true);
-        openOverlay('back-close-modal', onBottomBack);
-        store.push('back-close-modal');
-        openOverlay('modal-without-back-close', onTopBack);
-
-        // when
-        await pressBack();
-
-        // then
-        expect(onBottomBack).not.toHaveBeenCalled();
-        expect(onTopBack).not.toHaveBeenCalled();
-        expect(pushState).toHaveBeenCalledTimes(2);
-    });
-
-    it('아래 entry가 먼저 닫히면 최상단 entry가 닫힐 때 함께 되감는다', () => {
-        // given
-        store.push('bottom');
-        store.push('top');
-
-        // when
-        store.release('bottom');
-        store.release('top');
-
-        // then
-        expect(go).toHaveBeenCalledTimes(1);
-        expect(go).toHaveBeenCalledWith(-2);
-    });
-
-    it('뒤로가기로 닫힌 뒤 아래에 남은 stale entry를 건너뛴다', async () => {
-        // given
-        store.push('stale');
-        openOverlay('top', () => true);
-        store.push('top');
-        store.release('stale');
-
-        // when
-        await pressBack();
-        store.release('top');
-
-        // then
-        expect(go).toHaveBeenCalledWith(-1);
-    });
-
-    it('되감는 동안 열린 모달은 내부 popstate 이후 history에 추가한다', async () => {
-        store.push('first');
-        store.release('first');
-        store.push('second');
-        expect(pushState).toHaveBeenCalledTimes(1);
-
-        await pressBack();
-
-        expect(pushState).toHaveBeenLastCalledWith(
-            { [MODAL_HISTORY_STATE_KEY]: 'second', [MODAL_HISTORY_DEPTH_KEY]: 1 },
-            '',
-        );
-        expect(go).toHaveBeenCalledTimes(1);
-    });
-
-    it('beforeClose 대기 중 제거된 모달의 history를 복구하지 않는다', async () => {
-        let rejectClose!: (result: boolean) => void;
-        openOverlay(
-            'modal',
-            () =>
-                new Promise<boolean>((resolve) => {
-                    rejectClose = resolve;
-                }),
-        );
-        store.push('modal');
-        leaveCurrentEntry();
-        window.dispatchEvent(new PopStateEvent('popstate'));
-        store.release('modal');
-        rejectClose(false);
-        await new Promise((resolve) => setTimeout(resolve));
-
-        expect(pushState).toHaveBeenCalledTimes(1);
-        expect(go).not.toHaveBeenCalled();
-    });
-
-    it('스스로 되감으며 발생한 popstate는 뒤로가기로 처리하지 않는다', async () => {
-        // given
-        const onBottomBack = vi.fn(() => true);
-        openOverlay('bottom', onBottomBack);
-        store.push('bottom');
-        store.push('top');
-
-        // when
-        store.release('top');
-        await pressBack();
-
-        // then
-        expect(go).toHaveBeenCalledWith(-1);
-        expect(onBottomBack).not.toHaveBeenCalled();
-    });
-
-    it('현재 history가 모달 entry가 아니면 라우트 이동을 되감지 않는다', () => {
-        // given
-        store.push('modal');
-        historyStack.push({ current: '/detail' });
-
-        // when
-        store.release('modal');
-
-        // then
-        expect(go).not.toHaveBeenCalled();
-    });
-
-    it('앞으로가기는 남아 있는 부모 모달을 닫지 않는다', async () => {
-        // given
-        const onParentBack = vi.fn(() => true);
-        openOverlay('parent', onParentBack);
-        store.push('parent');
-        openOverlay('child', () => true);
-        store.push('child');
-        await pressBack();
-        vi.spyOn(window.history, 'state', 'get').mockReturnValue({
-            [MODAL_HISTORY_STATE_KEY]: 'child',
-            [MODAL_HISTORY_DEPTH_KEY]: 2,
-        });
-        go.mockClear();
-
-        // when
-        await pressBack();
-
-        // then
-        expect(onParentBack).not.toHaveBeenCalled();
-        expect(go).toHaveBeenCalledWith(-1);
-    });
-
-    it('beforeClose 대기 중 추가 뒤로가기는 이전 페이지에 entry를 쌓지 않는다', async () => {
-        // given
+    it('beforeClose 대기 중 뒤로가기를 반복해도 페이지를 떠나거나 콜백을 중복 실행하지 않는다', async () => {
         let resolveClose!: (result: boolean) => void;
-        openOverlay(
-            'modal',
-            () =>
-                new Promise<boolean>((resolve) => {
-                    resolveClose = resolve;
-                }),
-        );
-        store.push('modal');
-        leaveCurrentEntry();
-        window.dispatchEvent(new PopStateEvent('popstate'));
-        pushState.mockClear();
-        go.mockClear();
+        const onBack = vi.fn(() => new Promise<boolean>((resolve) => (resolveClose = resolve)));
+        open('modal', onBack);
 
-        // when
-        leaveCurrentEntry();
-        window.dispatchEvent(new PopStateEvent('popstate'));
+        await pressBack();
+        await pressBack();
 
-        // then
-        expect(go).toHaveBeenCalledWith(1);
-        expect(pushState).not.toHaveBeenCalled();
-
+        expect(onBack).toHaveBeenCalledTimes(1);
+        expect(isOnEntry()).toBe(true);
         resolveClose(false);
-        await new Promise((resolve) => setTimeout(resolve));
-        expect(pushState).toHaveBeenCalledTimes(1);
+    });
+
+    it('beforeClose 대기 중에 연 확인 모달도 뒤로가기로 닫는다', async () => {
+        open('bottom', () => {
+            open('top');
+            return new Promise<boolean>(() => undefined);
+        });
+
+        await pressBack();
+        expect(overlays.overlays.value.map(([id]) => id)).toEqual(['bottom', 'top']);
+        await pressBack();
+
+        expect(overlays.overlays.value.map(([id]) => id)).toEqual(['bottom']);
+        expect(isOnEntry()).toBe(true);
+    });
+
+    it('backClose가 꺼진 모달이 위에 있으면 아무 모달도 닫지 않는다', async () => {
+        const onTopBack = vi.fn(() => true);
+        open('bottom');
+        overlays.push('top', ref({ [MODAL_BACK]: onTopBack }));
+
+        await pressBack();
+
+        expect(onTopBack).not.toHaveBeenCalled();
+        expect(overlays.overlays.value).toHaveLength(2);
+        expect(isOnEntry()).toBe(true);
+    });
+
+    it('모달이 아닌 overlay가 위에 있어도 모달을 닫는다', async () => {
+        open('modal');
+        overlays.push('select-dropdown', ref({}));
+
+        await pressBack();
+
+        expect(overlays.overlays.value.map(([id]) => id)).toEqual(['select-dropdown']);
+    });
+
+    it('다른 방법으로 닫으면 라우터에 알리지 않고 entry를 되감는다', async () => {
+        open('modal');
+        close('modal');
+        await store.whenSettled();
+
+        expect(window.history.state).toEqual({ page: 'base' });
+        expect(routerListener).not.toHaveBeenCalled();
+        expect(router.listening).toBe(true);
+    });
+
+    it('whenSettled 이후의 라우트 이동은 취소되지 않는다', async () => {
+        open('modal');
+        close('modal');
+        await store.whenSettled();
+        window.history.pushState({ page: 'next' }, '', `/next-${page}`);
+        await wait();
+
+        expect(window.location.pathname).toBe(`/next-${page}`);
+    });
+
+    it.each(['pushState', 'replaceState'] as const)('닫은 직후의 %s 이동을 되감지 않는다', async (method) => {
+        open('modal');
+        close('modal');
+        // 라우터는 replace할 때 기존 state를 물려받는다
+        window.history[method]({ ...window.history.state, page: 'next' }, '', `/next-${page}`);
+        await wait();
+
+        expect(window.location.pathname).toBe(`/next-${page}`);
+    });
+
+    it('되감기가 실행되기 직전에 push된 페이지로 돌려놓는다', async () => {
+        open('modal');
+        const go = window.history.go.bind(window.history);
+        vi.spyOn(window.history, 'go').mockImplementationOnce((delta) => {
+            go(delta);
+            window.history.pushState({ page: 'next' }, '', `/next-${page}`);
+        });
+        close('modal');
+        await wait();
+
+        expect(window.location.pathname).toBe(`/next-${page}`);
+        expect(routerListener).not.toHaveBeenCalled();
+    });
+
+    it('닫자마자 다시 열면 entry를 재사용한다', async () => {
+        const go = vi.spyOn(window.history, 'go');
+        open('modal');
+        close('modal');
+        open('next');
+        await wait();
+
+        expect(go).not.toHaveBeenCalled();
+        expect(isOnEntry()).toBe(true);
+    });
+
+    it('되감는 도중 열린 모달도 뒤로가기로 닫힌다', async () => {
+        open('modal');
+        const go = window.history.go.bind(window.history);
+        vi.spyOn(window.history, 'go').mockImplementationOnce((delta) => {
+            go(delta);
+            open('next');
+        });
+        close('modal');
+        await wait();
+        expect(isOnEntry()).toBe(true);
+
+        await pressBack();
+        expect(overlays.overlays.value).toHaveLength(0);
+    });
+
+    it('새로고침 뒤 남은 entry 위에서 연 모달도 한 번의 뒤로가기로 닫힌다', async () => {
+        window.history.pushState({ [MODAL_HISTORY_STATE_KEY]: window.location.href }, '');
+        open('modal');
+
+        await pressBack();
+
+        expect(overlays.overlays.value).toHaveLength(0);
+        expect(window.history.state).toEqual({ page: 'base' });
+    });
+
+    it('popstate가 오지 않아도 whenSettled는 완료되고 되감기를 반복하지 않는다', async () => {
+        open('modal');
+        const go = vi.spyOn(window.history, 'go').mockImplementation(() => undefined);
+        close('modal');
+        await store.whenSettled();
+        await wait();
+
+        expect(go).toHaveBeenCalledTimes(1);
+        expect(router.listening).toBe(true);
     });
 });

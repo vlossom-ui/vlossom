@@ -71,10 +71,12 @@ describe('alert-plugin', () => {
         expect(passedOptions.escClose).toBe(false);
     });
 
-    it('backClose의 기본값을 명시적으로 끌 수 있다', () => {
+    it('backClose는 기본으로 꺼져 있고, 켜면 모달 옵션으로 전달한다', () => {
         const plugin = createAlertPlugin(modalPlugin);
-        plugin.open('message', { backClose: false });
-        expect(modalPlugin.open).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ backClose: false }));
+        plugin.open('message');
+        expect(vi.mocked(modalPlugin.open).mock.lastCall?.[1]?.backClose).toBeFalsy();
+        plugin.open('message', { backClose: true });
+        expect(vi.mocked(modalPlugin.open).mock.lastCall?.[1]?.backClose).toBe(true);
     });
 
     it('size를 지정하지 않으면 기본 다이얼로그 너비로 모달을 연다', () => {

@@ -1,5 +1,10 @@
 import { type Component } from 'vue';
-import { useOverlayContainerStore, useModalContainerStore, useOverlayCallbackStore } from '@/stores';
+import {
+    useModalContainerStore,
+    useModalHistoryStore,
+    useOverlayCallbackStore,
+    useOverlayContainerStore,
+} from '@/stores';
 import { logUtil } from '@/utils';
 import type { ModalInfo, ModalOptions, ModalPlugin } from './types';
 import { createModalInfo } from './modal-model';
@@ -7,6 +12,7 @@ import { createModalInfo } from './modal-model';
 export function createModalPlugin(): ModalPlugin {
     const overlayContainerStore = useOverlayContainerStore();
     const modalStore = useModalContainerStore();
+    const modalHistoryStore = useModalHistoryStore();
     const overlayCallbackStore = useOverlayCallbackStore();
 
     async function runBeforeClose(modal: ModalInfo): Promise<boolean> {
@@ -48,6 +54,7 @@ export function createModalPlugin(): ModalPlugin {
 
         modalStore.remove(modal.container, modal.id);
         overlayCallbackStore.remove(modal.id);
+        await modalHistoryStore.whenSettled();
         return true;
     }
 

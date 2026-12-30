@@ -38,7 +38,18 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, onMounted, onUnmounted, ref, toRefs, type ComputedRef, type PropType } from 'vue';
+import {
+    computed,
+    defineComponent,
+    getCurrentInstance,
+    onMounted,
+    onUnmounted,
+    ref,
+    toRefs,
+    watch,
+    type ComputedRef,
+    type PropType,
+} from 'vue';
 import { MODAL_BACK, OVERLAY_CLOSE, SIZES, VsComponent, type Size, type SizeProp } from '@/declaration';
 import {
     useColorScheme,
@@ -99,6 +110,7 @@ export default defineComponent({
 
         const { getMessage } = useMessages();
         const modalHistoryStore = useModalHistoryStore();
+        const globalProperties = getCurrentInstance()?.appContext.config.globalProperties;
 
         const innerId = stringUtil.createID();
         const computedId = computed(() => id.value || innerId);
@@ -180,7 +192,7 @@ export default defineComponent({
             activate();
             scrollLockApi?.lock();
             if (backClose.value) {
-                modalHistoryStore.push(computedId.value);
+                modalHistoryStore.push(computedId.value, globalProperties?.$router);
             }
         }
 
@@ -209,11 +221,12 @@ export default defineComponent({
             return {
                 ...callbacks.value,
                 [OVERLAY_CLOSE]: () => {
+                    // 닫힘 콜백이 history 정리를 기다릴 수 있도록 먼저 해제한다
+                    modalHistoryStore.release(computedId.value);
                     callbacks.value?.[OVERLAY_CLOSE]?.();
                     emit('close');
 
                     closeModalNode();
-                    modalHistoryStore.release(computedId.value);
                 },
                 [MODAL_BACK]: tryCloseModalNode,
                 ['key-Escape']: async (event: KeyboardEvent) => {
@@ -229,7 +242,18 @@ export default defineComponent({
             };
         });
 
-        const { activate, deactivate } = useOverlayCallback(computedId, computedCallbacks);
+        const { isActivated, activate, deactivate } = useOverlayCallback(computedId, computedCallbacks);
+
+        watch(backClose, (enabled) => {
+            if (!isActivated.value) {
+                return;
+            }
+            if (enabled) {
+                modalHistoryStore.push(computedId.value, globalProperties?.$router);
+            } else {
+                modalHistoryStore.release(computedId.value);
+            }
+        });
 
         async function onClickDimmed() {
             emit('click-dimmed');

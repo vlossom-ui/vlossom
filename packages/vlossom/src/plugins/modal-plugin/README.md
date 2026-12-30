@@ -122,7 +122,7 @@ function openModal() {
 </script>
 ```
 
-Browser back applies to the topmost modal. Non-modal overlays such as select dropdowns, drawers, and tooltips do not block it, so the modal still closes when one of them is open above it. If a modal without `backClose` is stacked above, the back navigation is cancelled and the modal below stays open. Closing the modal with ESC, dim click, `close`, `closeWithId`, or `clear` also rewinds its history entry. If `beforeClose` returns `false`, the modal stays open and its history entry is restored.
+Browser back applies to the topmost modal. Non-modal overlays such as select dropdowns, drawers, and tooltips do not block it, so the modal still closes when one of them is open above it. If a modal without `backClose` is stacked above, the back navigation is cancelled and the modal below stays open. Closing the last `backClose` modal with ESC, dim click, `close`, `closeWithId`, or `clear` also rewinds the history entry. `close` and `closeWithId` resolve after the rewind, so `await` them before navigating. If `beforeClose` returns `false`, the modal stays open and its history entry is restored.
 
 ### Locking Scroll
 
