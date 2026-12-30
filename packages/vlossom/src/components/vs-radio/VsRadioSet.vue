@@ -76,10 +76,17 @@
 
 <script lang="ts">
 import { computed, defineComponent, ref, toRefs, type TemplateRef, useTemplateRef, type PropType } from 'vue';
-import { useColorScheme, useInput, useInputOption, useOptionRules, useSizeClass, useStyleSet } from '@/composables';
+import {
+    useColorScheme,
+    useInput,
+    useInputOption,
+    useNativeChecked,
+    useOptionRules,
+    useSizeClass,
+    useStyleSet,
+} from '@/composables';
 import { getColorSchemeProps, getOptionsProps, getInputProps, getResponsiveProps, getStyleSetProps } from '@/props';
 import { VsComponent, type Size } from '@/declaration';
-import { useNativeChecked } from '@/composables/input/native-checked-composable';
 import { objectUtil } from '@/utils';
 import type { VsRadioSetStyleSet } from './types';
 
@@ -149,13 +156,8 @@ export default defineComponent({
 
         const { componentStyleSet, componentInlineStyle } = useStyleSet<VsRadioSetStyleSet>(componentName, styleSet);
 
-        const { getOptionLabel, getOptionValue, computedOptionKeys, isOptionValue, normalize } = useInputOption(
-            options,
-            optionLabel,
-            optionValue,
-            multiple,
-            emptyValue,
-        );
+        const { getOptionLabel, getOptionValue, computedOptionKeys, isOptionValue, normalize, normalizeDeps } =
+            useInputOption(options, optionLabel, optionValue, multiple, emptyValue);
 
         const { defaultRules } = useOptionRules(required, isOptionValue);
 
@@ -176,7 +178,7 @@ export default defineComponent({
             {
                 modelValue,
                 normalize,
-                normalizeDeps: options,
+                normalizeDeps,
                 emptyValue,
                 beforeChange,
                 id,

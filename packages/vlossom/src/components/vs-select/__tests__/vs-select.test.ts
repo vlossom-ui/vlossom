@@ -2946,4 +2946,19 @@ describe('VsSelect', () => {
             expect(wrapper.find('.vs-select-trigger').attributes('tabindex')).toBe('-1');
         });
     });
+
+    it('options에 push해도 rule을 다시 평가한다', async () => {
+        const options = ref<string[]>([]);
+        const parent = mount({
+            setup: () => () => h(VsSelect, { options: options.value, required: true, modelValue: 'A' }),
+        });
+        const wrapper = parent.findComponent(VsSelect);
+        await settle();
+        expect(wrapper.emitted('update:valid')).toEqual([[false]]);
+
+        options.value.push('A');
+        await settle();
+
+        expect(wrapper.emitted('update:valid')).toEqual([[false], [true]]);
+    });
 });

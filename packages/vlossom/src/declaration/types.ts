@@ -126,6 +126,8 @@ export interface FormField extends FormChildRef {
     id: Ref<string>;
     valid: Ref<boolean>;
     changed: Ref<boolean>;
+    disabled: Ref<boolean>;
+    readonly: Ref<boolean>;
 }
 
 export interface FormContext {

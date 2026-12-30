@@ -1195,4 +1195,23 @@ describe('VsCheckbox', () => {
             wrapper.unmount();
         });
     });
+
+    it('외부에서 trueValue도 falseValue도 아닌 값이 들어오면 falseValue로 정규화한다', async () => {
+        const { wrapper, recorder } = mountWithRecorder(VsCheckbox, {
+            modelValue: 'Y',
+            trueValue: 'Y',
+            falseValue: 'N',
+        });
+        await settle();
+        recorder.take();
+
+        await wrapper.setProps({ modelValue: 'x' });
+        await settle();
+
+        expect(recorder.take()).toEqual([
+            ['update:modelValue', 'N'],
+            ['update:changed', true],
+            ['change', 'N'],
+        ]);
+    });
 });

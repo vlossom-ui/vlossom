@@ -1648,4 +1648,18 @@ describe('VsFileDrop', () => {
             expect(wrapper.text()).toContain('Dragging!');
         });
     });
+
+    it('multiple이 꺼지면 첫 파일만 남긴다', async () => {
+        const { wrapper, recorder } = mountWithRecorder(VsFileDrop, {
+            multiple: true,
+            modelValue: [createFile('a.png'), createFile('b.png')],
+        });
+        await settle();
+        recorder.take();
+
+        await wrapper.setProps({ multiple: false });
+        await settle();
+
+        expect(takeWithFileNames(recorder)).toContainEqual(['change', ['a.png']]);
+    });
 });

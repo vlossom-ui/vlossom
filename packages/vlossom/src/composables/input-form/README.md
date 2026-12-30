@@ -24,12 +24,23 @@ import { useInputForm } from '@/composables';
 const id = computed(() => 'my-input-id');
 const valid = ref(true);
 const changed = ref(false);
+const disabled = ref(false);
+const readonly = ref(false);
 
 async function validate() { return valid.value; }
 function clear() { /* empty the value */ }
 function reset() { /* restore the initial value */ }
 
-const { formDisabled, formReadonly } = useInputForm({ id, valid, changed, validate, clear, reset });
+const { formDisabled, formReadonly } = useInputForm({
+    id,
+    valid,
+    changed,
+    disabled,
+    readonly,
+    validate,
+    clear,
+    reset,
+});
 </script>
 ```
 
@@ -46,6 +57,8 @@ const { formDisabled, formReadonly } = useInputForm({ id, valid, changed, valida
 | `id`       | `Ref<string>`            | Input id, reported in the `error` event of `VsForm`.                      |
 | `valid`    | `Ref<boolean>`           | Reactive validity state of the input.                                     |
 | `changed`  | `Ref<boolean>`           | Reactive ref indicating whether the value differs from the initial value. |
+| `disabled` | `Ref<boolean>` | The input's own disabled state. When `true`, the form skips its validation. |
+| `readonly` | `Ref<boolean>` | The input's own readonly state. When `true`, the form skips its validation. |
 | `validate` | `() => Promise<boolean>` | Called when the form triggers validation.                                 |
 | `clear`    | `() => void`             | Called when the form triggers a clear.                                    |
 | `reset`    | `() => void`             | Called when the form triggers a reset.                                    |
@@ -57,6 +70,8 @@ interface FormField {
     id: Ref<string>;
     valid: Ref<boolean>;
     changed: Ref<boolean>;
+    disabled: Ref<boolean>;
+    readonly: Ref<boolean>;
     validate: () => Promise<boolean>;
     clear: () => void;
     reset: () => void;

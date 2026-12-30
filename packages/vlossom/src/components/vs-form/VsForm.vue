@@ -42,14 +42,21 @@ export default defineComponent({
         }
         provide(FORM_CONTEXT_KEY, { disabled, readonly, register });
 
-        const valid = computed(() => [...fields].every((field) => field.valid.value));
+        // native constraint validation처럼, 사용자가 고칠 수 없는 입력은 제출을 막지 않는다
+        const validatableFields = computed(() =>
+            disabled.value || readonly.value
+                ? []
+                : [...fields].filter((field) => !field.disabled.value && !field.readonly.value),
+        );
+
+        const valid = computed(() => validatableFields.value.every((field) => field.valid.value));
         const changed = computed(() => [...fields].some((field) => field.changed.value));
 
         const emitStatus = useStatusEmit(emit, valid, changed);
         onMounted(emitStatus);
 
         async function validate() {
-            const targets = [...fields];
+            const targets = validatableFields.value;
             const results = await Promise.all(targets.map((field) => field.validate()));
             const invalidIds = targets.filter((_, index) => !results[index]).map((field) => field.id.value);
             if (invalidIds.length > 0) {

@@ -84,8 +84,15 @@ import {
     getStyleSetProps,
     getMinMaxProps,
 } from '@/props';
-import { useColorScheme, useInput, useSizeClass, useStyleSet, useInputOption, useOptionRules } from '@/composables';
-import { useNativeChecked } from '@/composables/input/native-checked-composable';
+import {
+    useColorScheme,
+    useInput,
+    useNativeChecked,
+    useSizeClass,
+    useStyleSet,
+    useInputOption,
+    useOptionRules,
+} from '@/composables';
 import { objectUtil } from '@/utils';
 
 import type { VsCheckboxSetStyleSet } from './types';
@@ -155,8 +162,16 @@ export default defineComponent({
 
         const multiple = ref(true);
 
-        const { getOptionLabel, getOptionValue, computedOptionKeys, isOptionValue, normalize, toggleOptionValue } =
-            useInputOption(options, optionLabel, optionValue, multiple);
+        const {
+            getOptionLabel,
+            getOptionValue,
+            computedOptionKeys,
+            emptyValue,
+            isOptionValue,
+            normalize,
+            normalizeDeps,
+            toggleOptionValue,
+        } = useInputOption(options, optionLabel, optionValue, multiple);
 
         const { defaultRules } = useOptionRules(required, isOptionValue, multiple, max, min);
 
@@ -177,8 +192,8 @@ export default defineComponent({
             {
                 modelValue,
                 normalize: (value) => normalize(Array.isArray(value) ? value : []),
-                normalizeDeps: options,
-                emptyValue: () => [],
+                normalizeDeps,
+                emptyValue,
                 beforeChange,
                 id,
                 disabled,

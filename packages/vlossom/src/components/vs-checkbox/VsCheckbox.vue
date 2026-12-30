@@ -64,13 +64,13 @@ import { getColorSchemeProps, getInputProps, getResponsiveProps, getStyleSetProp
 import {
     useColorScheme,
     useInput,
+    useNativeChecked,
     useSizeClass,
     useStyleSet,
     useStateClass,
     useValueMatcher,
     useMessages,
 } from '@/composables';
-import { useNativeChecked } from '@/composables/input/native-checked-composable';
 import { stringUtil } from '@/utils';
 import type { VsCheckboxStyleSet } from './types';
 
@@ -164,7 +164,7 @@ export default defineComponent({
             { emit },
             {
                 modelValue,
-                normalize: (value) => (value === undefined || value === null ? getClearedValue() : value),
+                normalize: getNormalizedValue,
                 emptyValue: getClearedValue,
                 getInitialValue: () =>
                     checked.value ? getUpdatedValue(modelValue.value, true) : getNormalizedValue(modelValue.value),

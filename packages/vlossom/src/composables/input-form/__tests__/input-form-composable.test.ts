@@ -9,6 +9,8 @@ function createField(id: string): FormField {
         id: ref(id),
         valid: ref(true),
         changed: ref(false),
+        disabled: ref(false),
+        readonly: ref(false),
         validate: async () => true,
         clear: () => {},
         reset: () => {},

@@ -545,4 +545,18 @@ describe('VsFileInput', () => {
             wrapper.unmount();
         });
     });
+
+    it('multiple이 꺼지면 첫 파일만 남긴다', async () => {
+        const { wrapper, recorder } = mountWithRecorder(VsFileInput, {
+            multiple: true,
+            modelValue: [createFile('a.png'), createFile('b.png')],
+        });
+        await settle();
+        recorder.take();
+
+        await wrapper.setProps({ multiple: false });
+        await settle();
+
+        expect(takeWithFileNames(recorder)).toContainEqual(['change', ['a.png']]);
+    });
 });

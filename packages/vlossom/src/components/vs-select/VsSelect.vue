@@ -203,6 +203,7 @@ import {
     useStyleSet,
     useInput,
     useInputOption,
+    useNativeHiddenInputs,
     useOptionList,
     useFocusable,
     useGroupedItems,
@@ -212,7 +213,6 @@ import {
     useMessages,
     useOptionRules,
 } from '@/composables';
-import { useNativeHiddenInputs } from '@/composables/input/native-hidden-inputs-composable';
 import { objectUtil, stringUtil } from '@/utils';
 import type { VsSelectStyleSet, VsSelectTriggerRef } from './types';
 import { useSelectValue, useSelectSearch, useSelectKeyboard } from './composables';
@@ -387,7 +387,7 @@ export default defineComponent({
             }
         }
 
-        const { isOptionValue, normalize, toggleOptionValue } = useInputOption(
+        const { isOptionValue, normalize, normalizeDeps, getSubmitValues, toggleOptionValue } = useInputOption(
             options,
             optionLabel,
             optionValue,
@@ -417,7 +417,7 @@ export default defineComponent({
             {
                 modelValue,
                 normalize,
-                normalizeDeps: options,
+                normalizeDeps,
                 emptyValue: computedEmptyValue,
                 beforeChange,
                 onClear: () => searchInputRef.value?.clear(),
@@ -440,7 +440,6 @@ export default defineComponent({
             isSelectedAll,
             isEmpty,
             selectedOptions,
-            selectedValues,
             isSelected,
             getSelectedValue,
             getDeselectedValue,
@@ -455,18 +454,11 @@ export default defineComponent({
             toggleOptionValue,
         });
 
-        const hiddenInputValues = computed(() => {
-            const value = inputValue.value;
-            // options를 불러오는 중에도 값은 제출되어야 해서, 선택된 옵션이 아니라 값을 기준으로 한다
-            if (options.value.length > 0 || objectUtil.isEqual(value, computedEmptyValue.value)) {
-                return selectedValues.value;
-            }
-            return Array.isArray(value) && multiple.value ? value : [value];
-        });
+        const submitValues = computed(() => getSubmitValues(inputValue.value));
 
         const hiddenInputsRef: TemplateRef<HTMLSpanElement> = useTemplateRef('hiddenInputsRef');
 
-        useNativeHiddenInputs(hiddenInputsRef, name, hiddenInputValues, computedDisabled);
+        useNativeHiddenInputs(hiddenInputsRef, name, submitValues, computedDisabled);
 
         function selectOption(optionId: string) {
             setValue((current: any) => getSelectedValue(current, optionId), {

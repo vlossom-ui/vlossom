@@ -170,6 +170,7 @@ VsForm은 `styleSet` prop을 사용하지 않습니다. 레이아웃 제어에�
 
 ## Cautions
 
+- `disabled`나 `readonly`인 입력은 native form처럼 검증에서 빠집니다. `valid`, `validate()`, `error`에 영향을 주지 않습니다. 폼 자체가 `disabled`나 `readonly`이면 모든 입력이 빠집니다.
 - `native-submit`이면 검증이 끝날 때까지 브라우저 제출을 미뤘다가, submit 버튼의 `name`, `value`, `formaction`을 유지한 채 이어서 제출합니다. `submit`은 브라우저가 제출하기 직전에 발생하므로 페이로드의 `preventDefault()`를 호출하면 제출이 취소됩니다.
 - 검증에 실패했거나 `validate()`를 직접 호출한 경우에는 `submit`이 발생하지 않습니다.
 - 검증이 진행 중일 때 발생한 submit은 무시됩니다.

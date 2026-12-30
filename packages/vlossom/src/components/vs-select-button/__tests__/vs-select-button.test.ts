@@ -1234,4 +1234,32 @@ describe('VsSelectButton', () => {
             wrapper.unmount();
         });
     });
+
+    it('단일 선택에서 focus()는 값을 바꾸지 않는다', async () => {
+        const wrapper = mount(VsSelectButton, {
+            props: { options: ['A', 'B'], modelValue: null },
+            attachTo: document.body,
+        });
+
+        wrapper.vm.focus();
+        await settle();
+
+        expect(wrapper.emitted('change')).toBeUndefined();
+        wrapper.unmount();
+    });
+
+    it('multiple이 꺼지면 배열 값을 다시 정규화한다', async () => {
+        const { wrapper, recorder } = mountWithRecorder(VsSelectButton, {
+            options: ['A', 'B'],
+            multiple: true,
+            modelValue: ['A'],
+        });
+        await settle();
+        recorder.take();
+
+        await wrapper.setProps({ multiple: false });
+        await settle();
+
+        expect(recorder.take()).toContainEqual(['change', null]);
+    });
 });

@@ -170,6 +170,7 @@ VsForm does not use a `styleSet` prop. Use `VsGrid` props (`gridSize`, `columnGa
 
 ## Cautions
 
+- `disabled` or `readonly` inputs are left out of validation, like in native forms: they do not affect `valid`, `validate()`, or `error`. If the form itself is `disabled` or `readonly`, all inputs are left out.
 - With `native-submit`, the browser submission is held until validation finishes and then resumed with the submit button's `name`, `value`, and `formaction` intact. `submit` is emitted right before the browser submits, so calling `preventDefault()` on its payload cancels the submission.
 - `submit` is not emitted when validation fails, or when `validate()` is called directly.
 - Submits triggered while validation is still running are ignored.

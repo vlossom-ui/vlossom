@@ -1,5 +1,5 @@
-import { onMounted, watch } from 'vue';
 import type { Ref } from 'vue';
+import { useNativeSync } from '@/composables/input/native-sync-composable';
 import { stringUtil } from '@/utils';
 
 export function useNativeHiddenInputs(
@@ -21,6 +21,5 @@ export function useNativeHiddenInputs(
         containerRef.value?.replaceChildren(...inputs);
     }
 
-    watch([name, submitValues, disabled], syncHiddenInputs, { flush: 'sync' });
-    onMounted(syncHiddenInputs);
+    useNativeSync([containerRef, name, submitValues, disabled], syncHiddenInputs);
 }

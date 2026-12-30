@@ -1,5 +1,5 @@
-import { watch } from 'vue';
 import type { Ref } from 'vue';
+import { useNativeSync } from '@/composables/input/native-sync-composable';
 
 export function useNativeFiles(
     inputRef: Readonly<Ref<HTMLInputElement | null | undefined>>,
@@ -20,8 +20,7 @@ export function useNativeFiles(
         input.files = transfer.files;
     }
 
-    // useInput이 값을 쓴 직후 동기로 emit하는 change 안에서도 FormData가 새 값과 맞아야 한다
-    watch([inputRef, files], syncNativeFiles, { flush: 'sync', immediate: true });
+    useNativeSync([inputRef, files], syncNativeFiles);
 
     return { syncNativeFiles };
 }

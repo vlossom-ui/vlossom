@@ -51,8 +51,15 @@
 
 <script lang="ts">
 import { computed, defineComponent, ref, toRefs, useTemplateRef, type TemplateRef, type PropType } from 'vue';
-import { useColorScheme, useSizeClass, useStyleSet, useInput, useStateClass, useMessages } from '@/composables';
-import { useNativeChecked } from '@/composables/input/native-checked-composable';
+import {
+    useColorScheme,
+    useSizeClass,
+    useStyleSet,
+    useInput,
+    useNativeChecked,
+    useStateClass,
+    useMessages,
+} from '@/composables';
 import { getColorSchemeProps, getInputProps, getResponsiveProps, getStyleSetProps } from '@/props';
 import { VsComponent, type Size } from '@/declaration';
 import { stringUtil, objectUtil } from '@/utils';

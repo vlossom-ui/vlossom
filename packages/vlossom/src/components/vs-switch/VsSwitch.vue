@@ -75,13 +75,13 @@ import { getColorSchemeProps, getInputProps, getResponsiveProps, getStyleSetProp
 import {
     useColorScheme,
     useInput,
+    useNativeChecked,
     useSizeClass,
     useStateClass,
     useStyleSet,
     useValueMatcher,
     useMessages,
 } from '@/composables';
-import { useNativeChecked } from '@/composables/input/native-checked-composable';
 import type { VsSwitchStyleSet } from './types';
 
 import VsInputWrapper from '@/components/vs-input-wrapper/VsInputWrapper.vue';

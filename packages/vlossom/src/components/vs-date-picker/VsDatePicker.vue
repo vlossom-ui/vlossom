@@ -21,7 +21,7 @@
         <vs-input
             ref="dateInputRef"
             class="vs-date-picker"
-            :model-value="displayValue"
+            :model-value="inputText"
             :style-set="componentStyleSet.$input"
             :placeholder="computedPlaceholder"
             :disabled="computedDisabled"
@@ -72,9 +72,8 @@ import {
     type TemplateRef,
 } from 'vue';
 import { VsComponent, type Size } from '@/declaration';
-import { useNativeValue } from '@/composables/input/native-value-composable';
 import { logUtil } from '@/utils';
-import { useStyleSet, useInput } from '@/composables';
+import { useStyleSet, useInput, useNativeValue } from '@/composables';
 import type { VsInputRef, VsInputType } from '@/components';
 import { getInputProps, getResponsiveProps, getColorSchemeProps, getStyleSetProps } from '@/props';
 
@@ -207,6 +206,7 @@ export default defineComponent({
                 modelValue,
                 normalize: (value) => value ?? '',
                 emptyValue: '',
+                onClear: restoreInputText,
                 id,
                 disabled,
                 readonly,
@@ -228,6 +228,14 @@ export default defineComponent({
             }
             return inputValue.value;
         });
+
+        // 형식이 맞지 않는 텍스트는 값이 되지 않으므로, 내부 VsInput에 남은 텍스트를 따로 들고 있다가 값에 맞춰 되돌린다
+        const inputText = ref(displayValue.value);
+        watch(displayValue, restoreInputText, { flush: 'sync' });
+
+        function restoreInputText(): void {
+            inputText.value = displayValue.value;
+        }
 
         const nativeInputRef = computed(() => dateInputRef.value?.inputRef);
 
@@ -255,6 +263,7 @@ export default defineComponent({
             pickerOpen.value = false;
 
             const raw = value?.toString() ?? '';
+            inputText.value = raw;
             if (!raw) {
                 if (inputValue.value && !isValidFormat(inputValue.value, type.value)) {
                     return;
@@ -285,6 +294,7 @@ export default defineComponent({
 
         function onBlur(e: FocusEvent): void {
             pickerOpen.value = false;
+            restoreInputText();
             emit('blur', e);
         }
 
@@ -323,6 +333,7 @@ export default defineComponent({
         );
 
         return {
+            inputText,
             // Refs
             dateInputRef,
 

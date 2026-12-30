@@ -9,7 +9,7 @@
 ## Feature
 
 - `inputValue`를 소유하고 읽기 전용으로 내보냅니다. 값은 진입점(`setValue`, `clearByUser`, `clear`, `reset`)이나 `modelValue` prop으로만 바뀝니다
-- 모든 변경은 하나의 파이프라인을 거칩니다: normalize → compare → write → notify (`update:modelValue` → rules/messages → `update:valid`/`update:changed` → `change`)
+- 모든 변경은 하나의 파이프라인을 거칩니다: normalize → compare → write → native sync → notify (`update:modelValue` → rules/messages → `update:valid`/`update:changed` → `change`)
 - `v-model` 바인딩 여부와 무관하게 동작하며, 내부 값이 기준입니다
 - `beforeChange`는 사용자의 직접 조작에만 실행하고, async guard가 없으면 전부 동기로 처리합니다
 - `v-model` 배열의 in-place 변경(`push`, `splice`, 인덱스 교체)을 지원하며, 배열 컨테이너를 부모와 공유하지 않습니다
@@ -115,7 +115,7 @@ interface InputParams<T> {
 | 파라미터          | 설명                                                                                                                                              |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `normalize`       | 들어온 값을 컴포넌트가 저장하는 형태로 바꿉니다. 멱등이어야 하고 경고 로그 외의 부작용이 없어야 합니다. 한 번의 변경에서 여러 번 실행될 수 있습니다. 생략하면 값을 그대로 씁니다. |
-| `normalizeDeps`   | options처럼 `normalize`가 의존하는 ref입니다. 내용이 바뀌면 `beforeChange` 없이 현재 값을 다시 정규화하고, 값이 바뀌면 규칙 메시지를 표시합니다. 값이 그대로면 규칙만 다시 평가합니다. |
+| `normalizeDeps`   | options처럼 `normalize`가 의존하는 ref입니다. 배열의 in-place 변경도 감지하려면 `computed(() => [...options.value])`처럼 복사본을 넘깁니다. 내용이 바뀌면 `beforeChange` 없이 현재 값을 다시 정규화하고, 값이 바뀌면 규칙 메시지를 표시합니다. 값이 그대로면 규칙만 다시 평가합니다. |
 | `emptyValue`      | `clear()`가 commit하는 값입니다. 배열 값은 getter(`() => []`)로 넘깁니다.                                                                         |
 | `isEqual`         | 파이프라인이 쓰는 비교 함수입니다. 기본은 깊은 비교이며 `File` 인스턴스는 참조로 비교합니다.                                                      |
 | `getInitialValue` | `modelValue` 외의 prop이 초기값에 관여할 때 초기값을 계산합니다. 기본은 `modelValue`입니다.                                                       |
@@ -146,7 +146,7 @@ interface InputParams<T> {
 | `setValue`    | `next: T \| ((current: T) => T), options?: { optionValue? }` | 사용자의 직접 조작용 진입점입니다. `beforeChange`를 실행하고 값을 commit한 뒤 규칙 메시지를 표시합니다. 정규화한 값이 현재 값과 같거나 입력이 비활성화/읽기 전용이면 아무것도 하지 않습니다. commit 여부를 반환하며, `beforeChange`가 async일 때만 `Promise`입니다. |
 | `clearByUser` | —                                                           | 사용자가 값을 비울 때(예: clear 버튼) 쓰는 진입점입니다. `beforeChange`를 실행하고 통과하면 `clear()`를 호출합니다.                                                                                                                              |
 | `clear`       | —                                                           | 이전 값과 함께 `clear`를 emit하고, `emptyValue`를 commit한 뒤 규칙 메시지를 숨깁니다. `beforeChange`를 거치지 않습니다.                                                                                                                         |
-| `reset`       | —                                                           | 초기값을 commit하고 규칙 메시지를 숨겨 `changed`를 `false`로 만듭니다. `beforeChange`를 거치지 않습니다.                                                                                                                                        |
+| `reset`       | —                                                           | 초기값을 commit하고 규칙 메시지를 숨깁니다. 초기값이 여전히 유효하면 `changed`는 `false`가 됩니다. `beforeChange`를 거치지 않습니다.                                                                                                                                        |
 | `validate`    | —                                                           | 규칙 메시지를 표시하고 대기 중인 비동기 규칙을 기다린 뒤, 유효하지 않으면 `shake`를 토글합니다. 유효하면 `true`로 resolve되는 `Promise<boolean>`을 반환합니다.                                                                                 |
 
 ## Hooks
@@ -166,4 +166,6 @@ interface InputParams<T> {
 - 배열 값은 받을 때, emit할 때(`clear` 포함), `beforeChange`에 현재 값으로 넘길 때 얕은 복사합니다. 원소는 참조를 유지하며, 원소 내부 변경(`model[0].name = 'x'`)은 감지하지 않습니다.
 - 같은 tick에 값이 여러 번 바뀌면 그 횟수만큼 이벤트를 emit합니다.
 - `noDefaultRules`가 `true`가 아닌 한 `defaultRules`는 `rules` 앞에 추가됩니다.
+- native 동기화는 `useNativeValue`, `useNativeChecked`, `useNativeFiles`, `useNativeHiddenInputs`가 맡습니다. `inputValue`에서 파생된 ref를 넘기면 값을 쓰는 즉시, 이벤트보다 먼저 native 요소를 맞춥니다.
+- `normalizeDeps`가 바뀌어 값이 정리되면 `changed`는 `true`가 됩니다. 초기값이 더 이상 유효하지 않으면 `reset()` 후에도 `true`입니다.
 - 외부 값이 정규화하면 현재 값과 같아지는 경우, `change` 없이 정규화된 값만 `update:modelValue`로 돌려줍니다.

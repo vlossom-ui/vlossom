@@ -46,6 +46,21 @@ export function useInputOption(
         return multiple.value ? kept : value;
     }
 
+    // options.push()처럼 배열을 그대로 두고 바꿔도 이전 내용과 비교되도록 복사해 둔다
+    const normalizeDeps = computed(() => [[...options.value], optionValue.value, multiple.value, emptyValue.value]);
+
+    function getSubmitValues(value: any): any[] {
+        if (value === null || value === undefined) {
+            return [];
+        }
+        const values = multiple.value && Array.isArray(value) ? value : [value];
+        // options를 불러오는 중에도 값은 제출되어야 한다
+        if (options.value.length === 0) {
+            return objectUtil.isEqual(value, emptyValue.value) ? [] : values;
+        }
+        return values.filter(isOptionValue);
+    }
+
     function toggleOptionValue(values: any[], value: any, selected: boolean): any[] {
         const others = values.filter((v) => !objectUtil.isEqual(v, value));
         if (!selected) {
@@ -95,8 +110,11 @@ export function useInputOption(
         getOptionValue,
         getOptionKey,
         computedOptionKeys,
+        emptyValue,
         isOptionValue,
         normalize,
+        normalizeDeps,
+        getSubmitValues,
         toggleOptionValue,
     };
 }

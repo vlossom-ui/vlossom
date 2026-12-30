@@ -63,7 +63,7 @@ const date = ref('');
 ## Format Validation
 
 - When the user types or programmatically sets `modelValue`, the string is checked against the regex for the current `type`.
-- A mismatched format emits `invalid` (`{ input }`) and the displayed input is blanked out; `modelValue` itself is **not** auto-rewritten.
+- A mismatched format emits `invalid` (`{ input }`) and the displayed input is blanked out (text typed by the user reverts to the current value on blur); `modelValue` itself is **not** auto-rewritten.
 
 ## Type Switching
 

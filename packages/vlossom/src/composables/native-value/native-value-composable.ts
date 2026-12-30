@@ -1,21 +1,16 @@
-import { watch } from 'vue';
 import type { Ref } from 'vue';
+import { useNativeSync } from '@/composables/input/native-sync-composable';
 
 type TextElement = HTMLInputElement | HTMLTextAreaElement;
 
 export function useNativeValue(elementRef: Readonly<Ref<TextElement | null | undefined>>, text: Readonly<Ref<string>>) {
-    // 렌더는 change emit보다 늦어서, change 안에서 읽는 FormData가 맞도록 값이 바뀌는 즉시 쓴다.
-    // 입력 중인 요소는 조합 중인 글자나 "1." 같은 표기를 덮어쓰지 않게 건드리지 않는다
-    watch(
-        text,
-        (nextText) => {
-            const element = elementRef.value;
-            if (element && !element.matches(':focus') && element.value !== nextText) {
-                element.value = nextText;
-            }
-        },
-        { flush: 'sync' },
-    );
+    useNativeSync([elementRef, text], () => {
+        const element = elementRef.value;
+        // 입력 중인 요소는 조합 중인 글자나 "1." 같은 표기를 덮어쓰지 않게 건드리지 않는다
+        if (element && !element.matches(':focus') && element.value !== text.value) {
+            element.value = text.value;
+        }
+    });
 
     // 정규화 결과가 기존 값과 같으면 렌더가 돌지 않아 입력한 텍스트가 DOM에 남는다
     function syncNativeValue(event: Event) {

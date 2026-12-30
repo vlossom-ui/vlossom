@@ -21,6 +21,8 @@ function createField(id: string, field: Partial<Omit<FormField, 'id'>> = {}) {
                 id: ref(id),
                 valid: ref(true),
                 changed: ref(false),
+                disabled: ref(false),
+                readonly: ref(false),
                 validate: async () => true,
                 clear: () => {},
                 reset: () => {},
@@ -828,6 +830,40 @@ describe('VsForm', () => {
 
             // then
             expect(getFormEntries(wrapper.find('form').element)).toEqual([]);
+        });
+    });
+
+    describe('disabled, readonly input의 검증 제외', () => {
+        it.each(['disabled', 'readonly'])('%s인 input은 검증에서 빠지고, 풀리면 다시 검증한다', async (prop) => {
+            // given
+            const blocked = ref(true);
+            const wrapper = mount(VsForm, {
+                slots: { default: () => h(VsInput, { required: true, modelValue: '', [prop]: blocked.value }) },
+            });
+            await settle();
+
+            // then
+            expect(lastEmitted(wrapper, 'update:valid')).toBe(true);
+            expect(await wrapper.vm.validate()).toBe(true);
+            expect(wrapper.emitted('error')).toBeUndefined();
+
+            // when
+            blocked.value = false;
+            await settle();
+
+            // then
+            expect(lastEmitted(wrapper, 'update:valid')).toBe(false);
+            expect(await wrapper.vm.validate()).toBe(false);
+        });
+
+        it.each(['disabled', 'readonly'])('form이 %s이면 모든 input이 검증에서 빠진다', async (prop) => {
+            const wrapper = mount(VsForm, {
+                props: { [prop]: true },
+                slots: { default: () => h(VsInput, { required: true, modelValue: '' }) },
+            });
+            await settle();
+
+            expect(await wrapper.vm.validate()).toBe(true);
         });
     });
 });

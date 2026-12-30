@@ -114,11 +114,11 @@ import {
     useFileRules,
     useStyleSet,
     useInput,
+    useNativeFiles,
     useStateClass,
     useSizeClass,
     useMessages,
 } from '@/composables';
-import { useNativeFiles } from '@/composables/input/native-files-composable';
 import { getInputProps, getResponsiveProps, getColorSchemeProps, getStyleSetProps, getMinMaxProps } from '@/props';
 
 import type { FileInputValueType, VsFileInputStyleSet } from './types';
@@ -183,9 +183,11 @@ export default defineComponent({
 
         const { defaultRules } = useFileRules(accept, required, max, min);
 
+        const allowsMany = computed(() => multiple.value || directory.value);
+
         function normalizeFiles(files: FileInputValueType | null | undefined): FileInputValueType {
             const next = files ?? [];
-            return multiple.value || directory.value ? next : next.slice(0, 1);
+            return allowsMany.value ? next : next.slice(0, 1);
         }
 
         const {
@@ -208,6 +210,7 @@ export default defineComponent({
             {
                 modelValue,
                 normalize: normalizeFiles,
+                normalizeDeps: allowsMany,
                 emptyValue: () => [],
                 id,
                 disabled,
