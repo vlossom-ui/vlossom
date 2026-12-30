@@ -120,6 +120,7 @@ async function confirmChange(from, to) {
 | `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   | -        | 사용자 조작으로 값이 바뀌기 전 호출되는 훅. falsy를 반환하면 취소        |
 | `checked`        | `boolean`                                                                | `false`  | -        | 마운트 시 이 라디오를 미리 선택                                           |
 | `emptyValue`     | `any`                                                                    | `null`   | -        | clear 시 설정되는 값                                                      |
+| `form`           | `string`                                                                 | -        | -        | HTML form 속성. `''`이면 form 제출에서 빠짐 |
 | `radioLabel`     | `string`                                                                 | `''`     | -        | 라디오 원 옆에 표시되는 레이블                                            |
 | `radioValue`     | `any`                                                                    | -        | Yes      | 이 라디오가 나타내는 값                                                   |
 | `modelValue`     | `any`                                                                    | `null`   | -        | 현재 선택된 값 (v-model)                                                  |
@@ -142,7 +143,7 @@ async function confirmChange(from, to) {
 | `noMessages`     | `boolean`                                                                | `false`  | -        | 유효성 검사 메시지 숨김                                                   |
 | `required`       | `boolean`                                                                | `false`  | -        | 필수 입력 필드로 지정                                                     |
 | `messages`       | `Message[]`                                                              | `[]`     | -        | 유효성 검사 메시지                                                        |
-| `name`           | `string`                                                                 | `''`     | -        | 모든 라디오가 공유하는 HTML name 속성                                     |
+| `name`           | `string`                                                                 | `''`     | -        | 모든 라디오가 공유하는 HTML name 속성. 비어 있으면 자동 생성한 name으로 묶고, 값은 제출하지 않음                                     |
 | `noDefaultRules` | `boolean`                                                                | `false`  | -        | 내장 유효성 검사 규칙 비활성화                                            |
 | `readonly`       | `boolean`                                                                | `false`  | -        | 모든 라디오를 읽기 전용으로 설정                                          |
 | `rules`          | `Rule[]`                                                                 | `[]`     | -        | 커스텀 유효성 검사 규칙                                                   |

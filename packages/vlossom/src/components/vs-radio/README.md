@@ -120,6 +120,7 @@ async function confirmChange(from, to) {
 | `beforeChange`   | `(from: any, to: any, optionValue?: any) => boolean \| Promise<boolean>` | `null`   | -        | Hook called before a user operation changes the value. A falsy result cancels it   |
 | `checked`        | `boolean`                                                                | `false`  | -        | Pre-selects this radio on mount                                                    |
 | `emptyValue`     | `any`                                                                    | `null`   | -        | Value set when the radio is cleared                                                |
+| `form`           | `string`                                                                 | -        | -        | HTML form attribute. `''` keeps the radio out of form submission |
 | `radioLabel`     | `string`                                                                 | `''`     | -        | Label displayed next to the radio circle                                           |
 | `radioValue`     | `any`                                                                    | -        | Yes      | The value this radio represents                                                    |
 | `modelValue`     | `any`                                                                    | `null`   | -        | Currently selected value (v-model)                                                 |
@@ -142,7 +143,7 @@ async function confirmChange(from, to) {
 | `noMessages`     | `boolean`                                                                | `false`  | -        | Hides validation messages                                                          |
 | `required`       | `boolean`                                                                | `false`  | -        | Marks the field as required                                                        |
 | `messages`       | `Message[]`                                                              | `[]`     | -        | Validation messages                                                                |
-| `name`           | `string`                                                                 | `''`     | -        | HTML name attribute shared by all radios                                           |
+| `name`           | `string`                                                                 | `''`     | -        | HTML name attribute shared by all radios. When empty, a generated name groups the radios and the value is not submitted                                           |
 | `noDefaultRules` | `boolean`                                                                | `false`  | -        | Disables built-in validation rules                                                 |
 | `readonly`       | `boolean`                                                                | `false`  | -        | Makes all radios read-only                                                         |
 | `rules`          | `Rule[]`                                                                 | `[]`     | -        | Custom validation rules                                                            |

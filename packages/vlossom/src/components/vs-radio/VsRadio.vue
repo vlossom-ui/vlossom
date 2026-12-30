@@ -31,6 +31,7 @@
                     :value="convertToString(radioValue)"
                     :checked="isChecked"
                     :aria-required="required"
+                    :form
                     :name
                     @click.prevent.stop="onToggle"
                     @focus.stop="onFocus"
@@ -82,6 +83,7 @@ export default defineComponent({
         },
         checked: { type: Boolean, default: false },
         emptyValue: { type: null, default: null },
+        form: { type: String, default: undefined },
         radioLabel: { type: String, default: '' },
         radioValue: { type: null, required: true },
         size: { type: String as PropType<Size>, default: 'md' },
