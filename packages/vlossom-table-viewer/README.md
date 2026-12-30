@@ -118,6 +118,14 @@ Each field except `path`, `type` and `formatter` also accepts a function that re
 - `search` shows only the rows that match. It also finds text in folded tables and in rows behind "Show more". It searches the shown text, the original value and the row names, but not the column names.
 - Click a table header to fold or unfold it.
 
+## Other Exports
+
+The package also exports the parts that `VsTableViewer` uses, so that you can build on them.
+
+- **Components:** `VsTableViewerNode` and `VsTableViewerCopyButton`. `VsTableViewerNode` works only inside a component that provides `TABLE_VIEWER_CONTEXT`.
+- **Composable:** `useValuePath(path)` returns `getNextPath` and `isPathInvolved`.
+- **Utilities:** for example `getValueType`, `formatValue`, `toText`, `getLink` and `createTableModel`.
+
 ## Local Development
 
 Run the commands from `packages/vlossom-table-viewer`.

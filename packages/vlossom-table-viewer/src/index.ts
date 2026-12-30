@@ -2,10 +2,14 @@ import type { App, Plugin } from 'vue';
 import VsTableViewer from './components/vs-table-viewer/VsTableViewer.vue';
 import './styles/index.css';
 
-export type * from './components/vs-table-viewer/types';
+export * from './composables';
+export * from './utils';
 
-export { ValueElement } from './components/vs-table-viewer/constants';
+export type * from './components/vs-table-viewer/types';
+export * from './components/vs-table-viewer/constants';
 export { VsTableViewer };
+export { default as VsTableViewerCopyButton } from './components/vs-table-viewer/VsTableViewerCopyButton.vue';
+export { default as VsTableViewerNode } from './components/vs-table-viewer/VsTableViewerNode.vue';
 
 export function createVsTableViewer(): Plugin {
     return {
