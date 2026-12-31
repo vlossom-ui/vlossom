@@ -1,4 +1,6 @@
 import type { ComponentPublicInstance, CSSProperties, Slot } from 'vue';
+import type { ColorScheme } from 'vlossom';
+import type { OptionResolver } from '@/utils/option-util';
 import type { ValueType } from '@/utils/value-type-util';
 import type VsTableViewer from './VsTableViewer.vue';
 
@@ -54,4 +56,14 @@ export interface VsTableViewerOption<T = any> {
     zeroCharacter?: ValueOrFunction<string, T>;
     url?: ValueOrFunction<string, T>;
     linkText?: ValueOrFunction<string, T>;
+}
+
+export interface TableViewerContext {
+    colorScheme: ColorScheme | undefined;
+    resolveOption: OptionResolver;
+    openDepth: number;
+    showMore: number;
+    nestedShowMore: number;
+    slots: VsTableViewerSlots;
+    styleSet: Pick<VsTableViewerStyleSet, '$header' | '$key' | '$cell'>;
 }
