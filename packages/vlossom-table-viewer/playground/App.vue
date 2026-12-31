@@ -16,7 +16,8 @@
         <vs-table-viewer :value="mixed" :options="mixedOptions" />
         <vs-table-viewer
             :value="nested"
-            :options="searchOptions"
+            :options="nestedOptions"
+            :open-depth="1"
             color-scheme="purple"
             :style-set="{ maxHeight: '20rem' }"
         />
@@ -104,6 +105,8 @@ export default defineComponent({
 
         const searchOptions = [{ path: '|teams|teams.[].members', search: true }];
 
+        const nestedOptions = [...searchOptions, { path: '|teams', openStep: true }];
+
         const largeArrayOptions = [...searchOptions, { path: '[]', copy: true }];
 
         const largeArray = Array.from({ length: 700 }, (_, index) => ({ id: index + 1, name: `User ${index + 1}` }));
@@ -116,7 +119,7 @@ export default defineComponent({
             mixed,
             mixedOptions,
             nested,
-            searchOptions,
+            nestedOptions,
             largeArrayOptions,
             largeArray,
         };

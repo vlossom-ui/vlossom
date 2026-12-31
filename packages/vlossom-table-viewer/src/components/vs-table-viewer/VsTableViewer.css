@@ -124,13 +124,20 @@
     @apply underline;
 }
 
-.vs-tv-copy {
+.vs-tv-copy,
+.vs-tv-open-step {
     @apply cursor-pointer p-0.5;
 
     svg {
         @apply size-3.5;
     }
+}
 
+.vs-tv-open-step[aria-disabled='true'] {
+    @apply cursor-default opacity-40;
+}
+
+.vs-tv-copy {
     .vs-tv-value &,
     .vs-tv-actions & {
         @apply opacity-0 focus-visible:opacity-100;

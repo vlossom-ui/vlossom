@@ -726,6 +726,159 @@ describe('VsTableViewer', () => {
         });
     });
 
+    describe('한 단계씩 펼치기와 접기', () => {
+        const value = {
+            teams: [{ members: [{ tags: ['a'] }] }],
+            etc: { list: ['b'] },
+        };
+
+        function renderSteps(options: VsTableViewerOption[] = [], props: { value?: unknown; openDepth?: number } = {}) {
+            return mount(VsTableViewer, {
+                props: { value, openDepth: 1, ...props, options: [{ path: '', openStep: true }, ...options] },
+            });
+        }
+
+        // 화면에 있는 표의 펼침 상태를 위에서부터 읽는다
+        function readOpen(wrapper: ReturnType<typeof renderSteps>) {
+            return wrapper
+                .findAll('.vs-tv-toggle')
+                .map((toggle) => (toggle.attributes('aria-expanded') === 'true' ? 1 : 0));
+        }
+
+        async function step(wrapper: ReturnType<typeof renderSteps>, name: 'Expand' | 'Collapse', index = 0) {
+            await wrapper.findAll(`[aria-label="${name} one level"]`)[index]!.trigger('click');
+        }
+
+        async function readDisabled(wrapper: ReturnType<typeof renderSteps>) {
+            // 안쪽 표가 그려진 다음에 버튼이 갱신된다
+            await nextTick();
+            return wrapper.findAll('.vs-tv-open-step').map((button) => button.attributes('aria-disabled'));
+        }
+
+        it('openStep을 지정한 표에만 toolbar와 검색창 사이에 버튼을 보여준다', () => {
+            expect(render(value).find('.vs-tv-open-step').exists()).toBe(false);
+
+            const wrapper = mount(VsTableViewer, {
+                props: { value, openDepth: 1, options: [{ path: '', openStep: true, search: true }] },
+                slots: { toolbar: () => h('i') },
+            });
+            const elements = wrapper.findAll('.vs-tv-header')[0]!.findAll('i, .vs-tv-open-step, .vs-tv-search');
+            expect(elements.map(({ element }) => element.getAttribute('aria-label') ?? element.tagName)).toEqual([
+                'I',
+                'Expand one level',
+                'Collapse one level',
+                'DIV',
+            ]);
+        });
+
+        it('한 단계씩 펼치고 접으며, 끝에 닿으면 비활성화하고 자기 표는 접지 않는다', async () => {
+            const wrapper = renderSteps();
+            expect(readOpen(wrapper)).toEqual([1, 0, 0]);
+            expect(await readDisabled(wrapper)).toEqual(['false', 'true']);
+
+            await step(wrapper, 'Expand');
+            expect(readOpen(wrapper)).toEqual([1, 1, 0, 1, 0]);
+            await step(wrapper, 'Expand');
+            expect(readOpen(wrapper)).toEqual([1, 1, 1, 0, 1, 1]);
+            await step(wrapper, 'Expand');
+            expect(readOpen(wrapper)).toEqual([1, 1, 1, 1, 1, 1]);
+            expect(await readDisabled(wrapper)).toEqual(['true', 'false']);
+
+            await step(wrapper, 'Collapse');
+            expect(readOpen(wrapper)).toEqual([1, 1, 1, 0, 1, 1]);
+            await step(wrapper, 'Collapse');
+            expect(readOpen(wrapper)).toEqual([1, 1, 0, 1, 0]);
+            await step(wrapper, 'Collapse');
+            await step(wrapper, 'Collapse');
+            expect(readOpen(wrapper)).toEqual([1, 0, 0]);
+        });
+
+        it('openDepth가 데이터보다 깊어도 처음 누를 때부터 접힌다', async () => {
+            const wrapper = renderSteps([], { openDepth: 5 });
+
+            await step(wrapper, 'Collapse');
+
+            expect(readOpen(wrapper)).toEqual([1, 1, 1, 0, 1, 1]);
+        });
+
+        it('직접 바꾼 표가 섞여 있으면 가장 얕은 닫힌 표만 펼치고 나머지는 그대로 둔다', async () => {
+            const wrapper = renderSteps([], { openDepth: 5 });
+            await wrapper.findAll('.vs-tv-toggle')[4]!.trigger('click');
+            expect(readOpen(wrapper)).toEqual([1, 1, 1, 1, 0]);
+
+            await step(wrapper, 'Expand');
+
+            expect(readOpen(wrapper)).toEqual([1, 1, 1, 1, 1, 0]);
+        });
+
+        it('닫힌 표의 버튼을 누르면 그 표부터 펼친다', async () => {
+            const wrapper = renderSteps([], { openDepth: 0 });
+            expect(await readDisabled(wrapper)).toEqual(['false', 'true']);
+
+            await step(wrapper, 'Expand');
+
+            expect(readOpen(wrapper)).toEqual([1, 0, 0]);
+        });
+
+        it('중첩 표의 버튼은 그 표 안쪽에만 적용한다', async () => {
+            const wrapper = renderSteps([{ path: 'etc', openStep: true }], { openDepth: 5 });
+
+            await step(wrapper, 'Collapse', 1);
+
+            expect(readOpen(wrapper)).toEqual([1, 1, 1, 1, 1, 0]);
+        });
+
+        it('더 보기로 나타난 표는 open 옵션이 아니라 마지막 단계를 따른다', async () => {
+            const wrapper = renderSteps(
+                [
+                    { path: '', showMore: 2 },
+                    { path: '[].a', open: true },
+                ],
+                { value: [{ a: [1] }, { a: [2] }, { a: [3] }] },
+            );
+            expect(readOpen(wrapper)).toEqual([1, 1, 1]);
+
+            await step(wrapper, 'Collapse');
+            await wrapper.find('.vs-tv-more').trigger('click');
+
+            expect(readOpen(wrapper)).toEqual([1, 0, 0, 0]);
+        });
+
+        it('표가 아닌 값과 순환 참조는 펼칠 표로 세지 않는다', async () => {
+            const circular: Record<string, unknown> = { text: 'a' };
+            circular.self = circular;
+
+            expect(await readDisabled(renderSteps([], { value: circular }))).toEqual(['true', 'true']);
+        });
+
+        it('값이 바뀌어 표가 사라지면 비활성화한다', async () => {
+            const wrapper = renderSteps([], { value: { a: [1] } });
+            expect(await readDisabled(wrapper)).toEqual(['false', 'true']);
+
+            await wrapper.setProps({ value: { a: 1 } });
+            expect(await readDisabled(wrapper)).toEqual(['true', 'true']);
+
+            await wrapper.setProps({ value: { b: [1] } });
+            expect(await readDisabled(wrapper)).toEqual(['false', 'true']);
+
+            await wrapper.setProps({ value: {} });
+            expect(await readDisabled(wrapper)).toEqual(['true', 'true']);
+        });
+
+        it('포커스하면 툴팁을 보여준다', async () => {
+            const wrapper = mount(VsTableViewer, {
+                attachTo: document.body,
+                props: { value, options: [{ path: '', openStep: true }], colorScheme: 'blue' },
+            });
+
+            await wrapper.find('.vs-tv-open-step').trigger('focusin');
+            await vi.waitFor(() => expect(document.querySelector('.vs-tooltip')?.textContent).toBe('Expand one level'));
+            expect(document.querySelector('.vs-tooltip')!.classList).toContain('vs-cs-blue');
+
+            wrapper.unmount();
+        });
+    });
+
     describe('검색', () => {
         beforeEach(() => {
             vi.useFakeTimers();

@@ -1,4 +1,4 @@
-import type { ComponentPublicInstance, CSSProperties, Slot } from 'vue';
+import type { ComponentPublicInstance, CSSProperties, Ref, Slot } from 'vue';
 import type { ColorScheme } from 'vlossom';
 import type { OptionResolver } from '@/utils/option-util';
 import type { ValueType } from '@/utils/value-type-util';
@@ -46,6 +46,7 @@ export interface VsTableViewerOption<T = any> {
     search?: ValueOrFunction<boolean, T>;
     keys?: ValueOrFunction<string[], T>;
     actions?: ValueOrFunction<boolean, T>;
+    openStep?: ValueOrFunction<boolean, T>;
 
     // 값
     formatter?: (value: T) => string;
@@ -58,6 +59,14 @@ export interface VsTableViewerOption<T = any> {
     linkText?: ValueOrFunction<string, T>;
 }
 
+export interface TableState {
+    path: Readonly<Ref<string[]>>;
+    depth: Readonly<Ref<number>>;
+    isOpen: Ref<boolean>;
+    // 버튼으로 펼치거나 접은 단계. 이 값보다 얕은 표만 펼친 채로 새로 나타난다
+    openLevel: Ref<number | undefined>;
+}
+
 export interface TableViewerContext {
     colorScheme: ColorScheme | undefined;
     resolveOption: OptionResolver;
@@ -65,5 +74,6 @@ export interface TableViewerContext {
     showMore: number;
     nestedShowMore: number;
     slots: VsTableViewerSlots;
+    tables: Set<TableState>;
     styleSet: Pick<VsTableViewerStyleSet, '$header' | '$key' | '$cell'>;
 }

@@ -10,6 +10,7 @@ import {
     defineComponent,
     onBeforeUpdate,
     provide,
+    shallowReactive,
     shallowRef,
     toRefs,
     type PropType,
@@ -19,7 +20,13 @@ import { getColorSchemeProps, getStyleSetProps, useColorScheme, useStyleSet } fr
 
 import { createOptionResolver } from '@/utils/option-util';
 import { TABLE_VIEWER_CONTEXT } from './constants';
-import type { VsTableViewerOption, VsTableViewerPathArgs, VsTableViewerSlots, VsTableViewerStyleSet } from './types';
+import type {
+    TableState,
+    VsTableViewerOption,
+    VsTableViewerPathArgs,
+    VsTableViewerSlots,
+    VsTableViewerStyleSet,
+} from './types';
 import VsTableViewerNode from './VsTableViewerNode.vue';
 
 const componentName = 'VsTableViewer';
@@ -55,6 +62,8 @@ export default defineComponent({
             actions.value = slots.actions;
         });
 
+        const tables = shallowReactive(new Set<TableState>());
+
         const resolveOption = computed(() => createOptionResolver(options.value));
         provide(
             TABLE_VIEWER_CONTEXT,
@@ -65,6 +74,7 @@ export default defineComponent({
                 showMore: showMore.value,
                 nestedShowMore: nestedShowMore.value,
                 slots: { toolbar: toolbar.value, actions: actions.value },
+                tables,
                 styleSet: componentStyleSet.value,
             })),
         );

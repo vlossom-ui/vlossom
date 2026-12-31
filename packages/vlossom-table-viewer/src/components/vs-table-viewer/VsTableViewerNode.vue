@@ -32,6 +32,7 @@
                             :render="context.slots.toolbar"
                             :args="{ value, path, depth }"
                         />
+                        <vs-table-viewer-open-step v-if="option.openStep" :color-scheme="context.colorScheme" :path />
                         <vs-search-input
                             v-if="option.search"
                             ref="searchInput"
@@ -83,6 +84,7 @@
                         :path="cell.path"
                         :ancestors="childAncestors"
                         :sticky-offset="childStickyOffset"
+                        :parent-open-level="openLevel"
                     />
                 </td>
                 <td v-if="hasRowActions" class="vs-tv-cell vs-tv-actions" :style="context.styleSet.$cell">
@@ -123,6 +125,7 @@ import {
     computed,
     defineComponent,
     inject,
+    onBeforeUnmount,
     ref,
     toRaw,
     toRefs,
@@ -142,6 +145,7 @@ import { isKeyedObject } from '@/utils/value-type-util';
 import { TABLE_VIEWER_CONTEXT } from './constants';
 import type { VsTableViewerPathArgs, VsTableViewerSlots } from './types';
 import VsTableViewerCopyButton from './VsTableViewerCopyButton.vue';
+import VsTableViewerOpenStep from './VsTableViewerOpenStep.vue';
 
 // 고정된 헤더가 쌓여 내용을 가리지 않도록 이 깊이부터는 고정하지 않는다
 const STICKY_DEPTH = 3;
@@ -154,16 +158,17 @@ SlotContent.props = ['render', 'args'];
 
 export default defineComponent({
     name: 'VsTableViewerNode',
-    components: { ChevronDown, SlotContent, VsSearchInput, VsTableViewerCopyButton },
+    components: { ChevronDown, SlotContent, VsSearchInput, VsTableViewerCopyButton, VsTableViewerOpenStep },
     props: {
         value: { required: true },
         path: { type: Array as PropType<string[]>, default: () => [''] },
         ancestors: { type: Array as PropType<unknown[]>, default: () => [] },
         // 위에 이미 고정된 바깥 표의 헤더 행 수
         stickyOffset: { type: Number, default: 0 },
+        parentOpenLevel: { type: Number, default: undefined },
     },
     setup(props) {
-        const { value, path, ancestors, stickyOffset } = toRefs(props);
+        const { value, path, ancestors, stickyOffset, parentOpenLevel } = toRefs(props);
 
         const context = inject(TABLE_VIEWER_CONTEXT)!;
 
@@ -181,7 +186,27 @@ export default defineComponent({
         const text = computed(() => formatValue(value.value, type.value, option.value));
 
         // 펼침 상태와 표시 개수는 사용자가 바꾸는 상태라 옵션은 처음 값으로만 쓴다
-        const isOpen = ref(option.value.open ?? depth.value < context.value.openDepth);
+        const openLevel = ref(parentOpenLevel.value);
+        const isOpen = ref(
+            openLevel.value === undefined
+                ? (option.value.open ?? depth.value < context.value.openDepth)
+                : depth.value < openLevel.value,
+        );
+        const tableState = { path, depth, isOpen, openLevel };
+        const { tables } = context.value;
+        watch(
+            () => isTable.value && !isCircular.value,
+            (isShown) => {
+                if (isShown) {
+                    tables.add(tableState);
+                } else {
+                    tables.delete(tableState);
+                }
+            },
+            { immediate: true },
+        );
+        onBeforeUnmount(() => tables.delete(tableState));
+
         const moreStep = computed(() => Math.max(1, option.value.showMore ?? context.value.showMore));
         const isNestedList = depth.value > 0 && type.value !== 'object';
         const limit = ref(
@@ -294,6 +319,7 @@ export default defineComponent({
             colspan,
             link,
             isOpen,
+            openLevel,
             limit,
             childAncestors,
             childStickyOffset,
