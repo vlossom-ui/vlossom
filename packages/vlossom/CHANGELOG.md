@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.5.0](https://github.com/vlossom-ui/vlossom/compare/vlossom-v2.4.1...vlossom-v2.5.0) (2026-12-31)
+
+
+### Features
+
+* **input:** rewrite input value pipeline and VsForm connection ([#1009](https://github.com/vlossom-ui/vlossom/issues/1009)) ([532f00b](https://github.com/vlossom-ui/vlossom/commit/532f00b66697e0ec9bef0622729cc4f4c810a8f2))
+* **vlossom:** allow external components in global colorScheme and styleSet types ([#1002](https://github.com/vlossom-ui/vlossom/issues/1002)) ([fe8d645](https://github.com/vlossom-ui/vlossom/commit/fe8d6459c813ab525b19bff215cf3185986bdbb7))
+* **VsSelect:** add noChip prop and expose disabled and readonly in the selection slot ([#1000](https://github.com/vlossom-ui/vlossom/issues/1000)) ([9d6c0da](https://github.com/vlossom-ui/vlossom/commit/9d6c0dab7a1fc6273e459c20c3655de892bad688))
+
 ## [2.4.1](https://github.com/vlossom-ui/vlossom/compare/vlossom-v2.4.0...vlossom-v2.4.1) (2026-12-23)
 
 
