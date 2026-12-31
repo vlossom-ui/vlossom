@@ -1,4 +1,4 @@
-import type { Component, Ref } from 'vue';
+import type { Component, MaybeRefOrGetter, Ref } from 'vue';
 import type { VsComponentRegistry } from '@/components/component-map';
 import type { ALIGNMENTS, COLOR_SCHEMES, PLACEMENTS, SIZES, TEXT_ALIGNMENTS, VERTICAL_ALIGNMENTS } from './constants';
 import type { VsComponent } from './enums';
@@ -106,9 +106,15 @@ export type EmitsOf<K extends keyof VsComponentRegistry> = InstanceType<VsCompon
 
 export type SlotsOf<K extends keyof VsComponentRegistry> = InstanceType<VsComponentRegistry[K]>['$slots'];
 
-export interface InputComponentParams<T = unknown> {
-    inputValue: Ref<T>;
+export interface InputParams<T = unknown> {
     modelValue: Ref<T>;
+    normalize?: (value: T) => T;
+    normalizeDeps?: Ref<unknown>;
+    emptyValue: MaybeRefOrGetter<T>;
+    isEqual?: (a: T, b: T) => boolean;
+    getInitialValue?: () => T;
+    beforeChange?: Ref<((from: T, to: T, optionValue?: any) => unknown) | null | undefined>;
+    onClear?: () => void;
     id?: Ref<string>;
     disabled?: Ref<boolean>;
     readonly?: Ref<boolean>;
@@ -117,14 +123,6 @@ export interface InputComponentParams<T = unknown> {
     defaultRules?: Ref<Rule<T>[]>;
     noDefaultRules?: Ref<boolean>;
     state?: Ref<UIState>;
-    callbacks?: {
-        onBeforeMount?: () => void;
-        onMounted?: () => void;
-        onChange?: (newValue: T, oldValue: T) => void;
-        onClear?: () => void;
-        onBeforeUnmount?: () => void;
-        onUnmounted?: () => void;
-    };
 }
 
 export interface FormChildRef {
@@ -133,9 +131,19 @@ export interface FormChildRef {
     reset: () => void;
 }
 
-export interface FormInputEntry extends FormChildRef {
+export interface FormField extends FormChildRef {
+    id: Ref<string>;
     valid: Ref<boolean>;
     changed: Ref<boolean>;
+    disabled: Ref<boolean>;
+    readonly: Ref<boolean>;
+}
+
+export interface FormContext {
+    disabled: Ref<boolean>;
+    readonly: Ref<boolean>;
+    // 없으면 다른 입력의 안쪽이라는 뜻이다. 바깥 입력이 대표하므로 등록하지 않는다
+    register?: (field: FormField) => () => void;
 }
 
 export interface FocusableRef {

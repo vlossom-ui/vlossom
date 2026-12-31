@@ -22,7 +22,6 @@ describe('overlay app', () => {
 
     afterEach(() => {
         apps.splice(0).forEach((app) => app.unmount());
-        vi.restoreAllMocks();
     });
 
     it('설치한 앱을 unmount하면 overlay 앱과 container도 함께 제거된다', () => {

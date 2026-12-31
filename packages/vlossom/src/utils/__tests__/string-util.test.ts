@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { stringUtil } from '@/utils/string-util';
 
-describe('string-util', () => {
+describe('stringUtil', () => {
     describe('createID', () => {
         it('기본 크기(10)로 ID를 생성한다', () => {
             const id = stringUtil.createID();

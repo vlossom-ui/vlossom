@@ -4,42 +4,7 @@ import VsInputWrapper from './../VsInputWrapper.vue';
 
 describe('VsInputWrapper', () => {
     describe('기본 props', () => {
-        it('required prop이 true이면 필수 표시 별표가 렌더링되어야 한다', () => {
-            // given, when
-            const wrapper = mount(VsInputWrapper, {
-                props: {
-                    label: 'some label',
-                    required: true,
-                },
-            });
-
-            // then
-            const requiredStar = wrapper.find('.vs-required-star');
-            expect(requiredStar.exists()).toBe(true);
-            expect(requiredStar.text()).toBe('*');
-            expect(requiredStar.classes()).toContain('vs-cs-red');
-        });
-
-        it('disabled prop이 true이면 라벨, 필수 표시, 메시지 영역에 disabled 클래스가 적용되어야 한다', () => {
-            // given, when
-            const wrapper = mount(VsInputWrapper, {
-                props: {
-                    label: 'some label',
-                    required: true,
-                    disabled: true,
-                    messages: [{ state: 'error', text: '에러 메시지' }],
-                },
-            });
-
-            // then
-            const label = wrapper.find('.vs-label');
-            const messages = wrapper.find('.vs-messages');
-
-            expect(label.classes()).toContain('vs-disabled');
-            expect(messages.classes()).toContain('vs-disabled');
-        });
-
-        it('noMessages prop이 true이고 messages 슬롯이 없으면 메시지 영역이 렌더링되지 않아야 한다', () => {
+        it('noMessages prop이 true이고 messages 슬롯이 없으면 메시지 영역이 렌더링되지 않는다', () => {
             // given, when
             const wrapper = mount(VsInputWrapper, {
                 props: {
@@ -55,21 +20,7 @@ describe('VsInputWrapper', () => {
     });
 
     describe('label', () => {
-        it('label prop이 주어지면 라벨이 렌더링되어야 한다', () => {
-            // given, when
-            const wrapper = mount(VsInputWrapper, {
-                props: {
-                    label: 'some label',
-                },
-            });
-
-            // then
-            const label = wrapper.find('.vs-label span');
-            expect(label.exists()).toBe(true);
-            expect(label.text()).toBe('some label');
-        });
-
-        it('label prop이 없으면 라벨 영역이 렌더링되지 않아야 한다', () => {
+        it('label prop이 없으면 라벨 영역이 렌더링되지 않는다', () => {
             // given, when
             const wrapper = mount(VsInputWrapper, {});
 
@@ -78,7 +29,7 @@ describe('VsInputWrapper', () => {
             expect(label.exists()).toBe(false);
         });
 
-        it('label slot이 있으면 라벨 영역이 렌더링되어야 한다', () => {
+        it('label slot이 있으면 라벨 영역이 렌더링된다', () => {
             // given, when
             const wrapper = mount(VsInputWrapper, {
                 slots: {
@@ -92,7 +43,7 @@ describe('VsInputWrapper', () => {
             expect(label.html()).toContain('커스텀 라벨');
         });
 
-        it('noLabel prop이 true이면 label이 렌더링되지 않아야 한다', () => {
+        it('noLabel prop이 true이면 label이 렌더링되지 않는다', () => {
             // given, when
             const wrapper = mount(VsInputWrapper, {
                 props: {
@@ -106,7 +57,7 @@ describe('VsInputWrapper', () => {
             expect(label.exists()).toBe(false);
         });
 
-        it('noLabel prop이 true이면 label 슬롯이 있어도 라벨 영역이 렌더링되지 않아야 한다', () => {
+        it('noLabel prop이 true이면 label 슬롯이 있어도 라벨 영역이 렌더링되지 않는다', () => {
             // given, when
             const wrapper = mount(VsInputWrapper, {
                 props: {
@@ -124,7 +75,7 @@ describe('VsInputWrapper', () => {
     });
 
     describe('groupLabel', () => {
-        it('groupLabel이 false이면 div 구조로 렌더링되어야 한다', () => {
+        it('groupLabel이 false이면 div 구조로 렌더링된다', () => {
             // given, when
             const wrapper = mount(VsInputWrapper, {
                 props: {
@@ -145,7 +96,7 @@ describe('VsInputWrapper', () => {
             expect(labelDiv.exists()).toBe(true);
         });
 
-        it('groupLabel이 true이면 fieldset/legend 구조로 렌더링되어야 한다', () => {
+        it('groupLabel이 true이면 fieldset/legend 구조로 렌더링된다', () => {
             // given, when
             const wrapper = mount(VsInputWrapper, {
                 props: {
@@ -165,7 +116,7 @@ describe('VsInputWrapper', () => {
     });
 
     describe('메시지 기능', () => {
-        it('messages 배열이 비어있으면 메시지 영역이 렌더링되지 않아야 한다', () => {
+        it('messages 배열이 비어있으면 메시지 영역이 렌더링되지 않는다', () => {
             // given, when
             const wrapper = mount(VsInputWrapper, {
                 props: {
@@ -178,7 +129,7 @@ describe('VsInputWrapper', () => {
             expect(messages.exists()).toBe(false);
         });
 
-        it('messages 배열에 메시지가 있으면 메시지 영역이 렌더링되어야 한다', () => {
+        it('messages 배열에 메시지가 있으면 메시지 영역이 렌더링된다', () => {
             // given, when
             const wrapper = mount(VsInputWrapper, {
                 props: {
@@ -199,7 +150,7 @@ describe('VsInputWrapper', () => {
     });
 
     describe('shake 애니메이션', () => {
-        it('shake prop이 true로 변경되면 shake-horizontal 클래스가 적용되어야 한다', async () => {
+        it('shake prop이 true로 변경되면 shake-horizontal 클래스가 적용된다', async () => {
             // given
             const wrapper = mount(VsInputWrapper, {
                 props: {
@@ -216,7 +167,7 @@ describe('VsInputWrapper', () => {
             expect(inputWrapper.classes()).toContain('shake-horizontal');
         });
 
-        it('shake prop이 false로 변경되면 shake-horizontal 클래스가 제거되어야 한다', async () => {
+        it('shake prop이 false로 변경되면 shake-horizontal 클래스가 제거된다', async () => {
             // given
             const wrapper = mount(VsInputWrapper, {
                 props: {

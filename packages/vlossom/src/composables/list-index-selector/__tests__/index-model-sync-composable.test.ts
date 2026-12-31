@@ -12,8 +12,8 @@ function setup(items: string[], initialModel: number) {
     return { list, modelValue, onChange, selectedIndex, selectIndex };
 }
 
-describe('index-model-sync-composable', () => {
-    it('처음 modelValue가 유효하면 알리지 않아야 한다', () => {
+describe('useIndexModelSync', () => {
+    it('처음 modelValue가 유효하면 알리지 않는다', () => {
         // given, when
         const { onChange, selectedIndex } = setup(['a', 'b', 'c'], 2);
 
@@ -22,7 +22,7 @@ describe('index-model-sync-composable', () => {
         expect(onChange).not.toHaveBeenCalled();
     });
 
-    it('처음 modelValue를 보정하면 보정한 값을 알려야 한다', () => {
+    it('처음 modelValue를 보정하면 보정한 값을 알린다', () => {
         // given, when
         const { onChange, selectedIndex } = setup(['a', 'b', 'c'], 5);
 
@@ -31,7 +31,7 @@ describe('index-model-sync-composable', () => {
         expect(onChange.mock.calls).toEqual([[2]]);
     });
 
-    it('처음 보정한 값이 초기 selectedIndex(0)와 같아도 알려야 한다', () => {
+    it('처음 보정한 값이 초기 selectedIndex(0)와 같아도 알린다', () => {
         // given, when
         const { onChange } = setup(['a'], 3);
 
@@ -39,7 +39,7 @@ describe('index-model-sync-composable', () => {
         expect(onChange.mock.calls).toEqual([[0]]);
     });
 
-    it('부모가 유효한 값으로 바꾸면 이전 값을 알리지 않아야 한다', async () => {
+    it('부모가 유효한 값으로 바꾸면 이전 값을 알리지 않는다', async () => {
         // given
         const { modelValue, onChange } = setup(['a', 'b', 'c', 'd'], 0);
 
@@ -51,7 +51,7 @@ describe('index-model-sync-composable', () => {
         expect(onChange.mock.calls.flat()).not.toContain(0);
     });
 
-    it('부모가 범위 밖 값을 주면 보정한 값이 현재 선택과 같아도 알려야 한다', async () => {
+    it('부모가 범위 밖 값을 주면 보정한 값이 현재 선택과 같아도 알린다', async () => {
         // given
         const { modelValue, onChange } = setup(['a', 'b', 'c'], 2);
 
@@ -63,7 +63,7 @@ describe('index-model-sync-composable', () => {
         expect(onChange.mock.calls).toEqual([[2]]);
     });
 
-    it('부모가 값을 받지 않아도 사용자가 modelValue와 같은 항목으로 돌아가면 알려야 한다', async () => {
+    it('부모가 값을 받지 않아도 사용자가 modelValue와 같은 항목으로 돌아가면 알린다', async () => {
         // given
         const { onChange, selectIndex } = setup(['a', 'b', 'c'], 0);
 
@@ -77,7 +77,7 @@ describe('index-model-sync-composable', () => {
         expect(onChange.mock.calls).toEqual([[2], [0]]);
     });
 
-    it('부모가 알린 값을 받으면 다시 알리지 않아야 한다', async () => {
+    it('부모가 알린 값을 받으면 다시 알리지 않는다', async () => {
         // given
         const { modelValue, onChange, selectIndex } = setup(['a', 'b', 'c'], 0);
 

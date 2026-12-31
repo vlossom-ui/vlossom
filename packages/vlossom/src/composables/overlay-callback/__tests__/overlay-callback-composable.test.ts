@@ -1,24 +1,23 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { effectScope, ref, nextTick } from 'vue';
-import * as stores from '@/stores';
-import { OverlayCallbackStore } from '@/stores';
+import { useOverlayCallbackStore } from '@/stores';
 import { ANIMATION_DURATION, type OverlayCallbacks } from '@/declaration';
 import { useOverlayCallback } from './../overlay-callback-composable';
 
 describe('useOverlayCallback', () => {
-    let overlayCallbackStore: OverlayCallbackStore;
+    const overlayCallbackStore = useOverlayCallbackStore();
 
-    beforeEach(() => {
-        overlayCallbackStore = new OverlayCallbackStore();
-        vi.spyOn(stores, 'useOverlayCallbackStore').mockReturnValue(overlayCallbackStore);
-    });
+    function getOverlayIds() {
+        return overlayCallbackStore.overlays.value.map(([id]) => id);
+    }
 
     afterEach(() => {
-        vi.clearAllMocks();
+        overlayCallbackStore.clear();
+        vi.useRealTimers();
     });
 
     describe('초기 상태', () => {
-        it('isActivated, isUnmounting이 false로 초기화되어야 한다', () => {
+        it('isActivated, isUnmounting이 false로 초기화된다', () => {
             // given
             const id = ref('test-id');
             const callbacks = ref<OverlayCallbacks>({});
@@ -31,7 +30,7 @@ describe('useOverlayCallback', () => {
             expect(isUnmounting.value).toBe(false);
         });
 
-        it('id가 주어지면 overlayId가 해당 값이어야 한다', () => {
+        it('id가 주어지면 overlayId가 해당 값이다', () => {
             // given
             const testId = 'custom-overlay-id';
             const id = ref(testId);
@@ -44,7 +43,7 @@ describe('useOverlayCallback', () => {
             expect(overlayId.value).toBe(testId);
         });
 
-        it('id가 빈 문자열이면 자동 생성된 innerId를 사용해야 한다', () => {
+        it('id가 빈 문자열이면 자동 생성된 innerId를 사용한다', () => {
             // given
             const id = ref('');
             const callbacks = ref<OverlayCallbacks>({});
@@ -59,7 +58,7 @@ describe('useOverlayCallback', () => {
     });
 
     describe('activate 함수', () => {
-        it('mountOverlay를 호출하면 isMounted가 true가 되어야 한다', () => {
+        it('activate를 호출하면 isActivated가 true가 된다', () => {
             // given
             const id = ref('test-id');
             const callbacks = ref<OverlayCallbacks>({});
@@ -72,24 +71,23 @@ describe('useOverlayCallback', () => {
             expect(isActivated.value).toBe(true);
         });
 
-        it('mountOverlay를 호출하면 store에 콜백이 push되어야 한다', async () => {
+        it('activate를 호출하면 store에 등록된다', async () => {
             // given
             const id = ref('test-id');
             const callbacks = ref<OverlayCallbacks>({});
-            const { activate, overlayId } = useOverlayCallback(id, callbacks);
-            const pushSpy = vi.spyOn(overlayCallbackStore, 'push');
+            const { activate } = useOverlayCallback(id, callbacks);
 
             // when
             activate();
             await nextTick();
 
             // then
-            expect(pushSpy).toHaveBeenCalledWith(overlayId.value, callbacks);
+            expect(getOverlayIds()).toEqual(['test-id']);
         });
     });
 
     describe('deactivate 함수', () => {
-        it('unmountOverlay를 호출하면 isMounted가 false가 되어야 한다', () => {
+        it('deactivate를 호출하면 isActivated가 false가 된다', () => {
             // given
             const id = ref('test-id');
             const callbacks = ref<OverlayCallbacks>({});
@@ -103,7 +101,7 @@ describe('useOverlayCallback', () => {
             expect(isActivated.value).toBe(false);
         });
 
-        it('unmountOverlay를 호출하면 isUnmounting이 true가 되었다가 애니메이션 duration 후 false가 되어야 한다', async () => {
+        it('deactivate를 호출하면 isUnmounting이 true가 되었다가 애니메이션 duration 후 false가 된다', async () => {
             // given
             vi.useFakeTimers();
             const id = ref('test-id');
@@ -122,16 +120,13 @@ describe('useOverlayCallback', () => {
             // 애니메이션 시간이 지나면
             vi.advanceTimersByTime(ANIMATION_DURATION);
             expect(isUnmounting.value).toBe(false);
-
-            vi.useRealTimers();
         });
 
-        it('unmountOverlay를 호출하면 store에서 콜백이 remove되어야 한다', async () => {
+        it('deactivate를 호출하면 store에서 제거된다', async () => {
             // given
             const id = ref('test-id');
             const callbacks = ref<OverlayCallbacks>({});
-            const { activate, deactivate, overlayId } = useOverlayCallback(id, callbacks);
-            const removeSpy = vi.spyOn(overlayCallbackStore, 'remove');
+            const { activate, deactivate } = useOverlayCallback(id, callbacks);
 
             activate();
             await nextTick();
@@ -141,32 +136,30 @@ describe('useOverlayCallback', () => {
             await nextTick();
 
             // then
-            expect(removeSpy).toHaveBeenCalledWith(overlayId.value);
+            expect(getOverlayIds()).toEqual([]);
         });
     });
 
     describe('watch isActivated', () => {
-        it('isMounted가 true로 변경되면 store에 push되어야 한다', async () => {
+        it('isActivated가 true로 바뀌면 store에 등록된다', async () => {
             // given
             const id = ref('test-id');
             const callbacks = ref<OverlayCallbacks>({});
-            const { isActivated, overlayId } = useOverlayCallback(id, callbacks);
-            const pushSpy = vi.spyOn(overlayCallbackStore, 'push');
+            const { isActivated } = useOverlayCallback(id, callbacks);
 
             // when
             isActivated.value = true;
             await nextTick();
 
             // then
-            expect(pushSpy).toHaveBeenCalledWith(overlayId.value, callbacks);
+            expect(getOverlayIds()).toEqual(['test-id']);
         });
 
-        it('isMounted가 false로 변경되면 store에서 remove되어야 한다', async () => {
+        it('isActivated가 false로 바뀌면 store에서 제거된다', async () => {
             // given
             const id = ref('test-id');
             const callbacks = ref<OverlayCallbacks>({});
-            const { isActivated, overlayId } = useOverlayCallback(id, callbacks);
-            const removeSpy = vi.spyOn(overlayCallbackStore, 'remove');
+            const { isActivated } = useOverlayCallback(id, callbacks);
 
             // 먼저 마운트하고
             isActivated.value = true;
@@ -177,62 +170,58 @@ describe('useOverlayCallback', () => {
             await nextTick();
 
             // then
-            expect(removeSpy).toHaveBeenCalledWith(overlayId.value);
+            expect(getOverlayIds()).toEqual([]);
         });
     });
 
-    describe('통합 테스트', () => {
-        it('전체적인 라이프사이클이 올바르게 동작해야 한다', async () => {
+    describe('라이프사이클', () => {
+        it('활성화, 비활성화, 애니메이션 종료 순으로 상태가 바뀐다', async () => {
             // given
             vi.useFakeTimers();
             const id = ref('lifecycle-test');
             const callbacks = ref<OverlayCallbacks>({});
 
             const { isActivated, isUnmounting, activate, deactivate, overlayId } = useOverlayCallback(id, callbacks);
-            const pushSpy = vi.spyOn(overlayCallbackStore, 'push');
-            const removeSpy = vi.spyOn(overlayCallbackStore, 'remove');
 
             // 초기 상태 확인
             expect(isActivated.value).toBe(false);
             expect(isUnmounting.value).toBe(false);
             expect(overlayId.value).toBe('lifecycle-test');
 
-            // when - mount
+            // when
             activate();
             await nextTick();
 
-            // then - 마운트된 상태
+            // then
             expect(isActivated.value).toBe(true);
             expect(isUnmounting.value).toBe(false);
-            expect(pushSpy).toHaveBeenCalledWith('lifecycle-test', callbacks);
+            expect(getOverlayIds()).toEqual(['lifecycle-test']);
 
-            // when - unmount
+            // when
             deactivate();
             await nextTick();
 
-            // then - 언마운트 중 상태
+            // then: 애니메이션이 끝날 때까지 언마운트 중이다
             expect(isActivated.value).toBe(false);
             expect(isUnmounting.value).toBe(true);
-            expect(removeSpy).toHaveBeenCalledWith('lifecycle-test');
+            expect(getOverlayIds()).toEqual([]);
 
-            // when - 애니메이션 완료
+            // when
             vi.advanceTimersByTime(ANIMATION_DURATION);
 
-            // then - 언마운트 완료
+            // then
             expect(isUnmounting.value).toBe(false);
-
-            vi.useRealTimers();
         });
     });
 
     describe('id 변경', () => {
-        it('활성화된 상태에서 id가 바뀐 뒤 비활성화해도 push했던 id로 remove되어 스택이 비어야 한다', async () => {
+        it('활성화된 상태에서 id가 바뀐 뒤 비활성화해도 등록했던 id로 제거되어 스택이 비어 있다', async () => {
             // given
             const id = ref('old-id');
             const { activate, deactivate } = useOverlayCallback(id);
             activate();
             await nextTick();
-            expect(overlayCallbackStore.overlays.value.map(([stackId]) => stackId)).toEqual(['old-id']);
+            expect(getOverlayIds()).toEqual(['old-id']);
 
             // when
             id.value = 'new-id';
@@ -243,7 +232,7 @@ describe('useOverlayCallback', () => {
             expect(overlayCallbackStore.overlays.value).toHaveLength(0);
         });
 
-        it('활성화된 상태에서 id가 바뀐 뒤 scope가 정리되어도 스택이 비어야 한다', async () => {
+        it('활성화된 상태에서 id가 바뀐 뒤 scope가 정리되어도 스택이 비어 있다', async () => {
             // given
             const scope = effectScope();
             const id = ref('old-id');
@@ -259,11 +248,10 @@ describe('useOverlayCallback', () => {
             expect(overlayCallbackStore.overlays.value).toHaveLength(0);
         });
 
-        it('활성화한 적 없이 비활성화해도 remove를 호출하지 않아야 한다', async () => {
+        it('활성화한 적 없이 비활성화하면 같은 id로 등록된 다른 overlay를 지우지 않는다', async () => {
             // given
-            const id = ref('test-id');
-            const { isActivated, deactivate } = useOverlayCallback(id);
-            const removeSpy = vi.spyOn(overlayCallbackStore, 'remove');
+            const { isActivated, deactivate } = useOverlayCallback(ref('test-id'));
+            overlayCallbackStore.push('test-id', ref({}));
 
             // when
             deactivate();
@@ -271,12 +259,12 @@ describe('useOverlayCallback', () => {
 
             // then
             expect(isActivated.value).toBe(false);
-            expect(removeSpy).not.toHaveBeenCalled();
+            expect(getOverlayIds()).toEqual(['test-id']);
         });
     });
 
     describe('scope dispose', () => {
-        it('활성 상태로 scope가 정리되면 store에서 콜백이 제거되어야 한다', async () => {
+        it('활성 상태로 scope가 정리되면 store에서 콜백이 제거된다', async () => {
             // given
             const scope = effectScope();
             const id = ref('test-id');

@@ -60,7 +60,7 @@ const text = ref('');
         v-model="value"
         label="Required Field"
         :required="true"
-        :rules="[v => !!v || 'This field is required']"
+        :rules="[v => (v ? '' : 'This field is required')]"
     />
 </template>
 ```
@@ -88,7 +88,7 @@ const text = ref('');
 | ------------------ | --------------------------------------------------------------------------- | -------- | -------- | ------------------------------------------------------------------------------------------- |
 | `colorScheme`      | `string`                                                                    | -        | -        | Color scheme for the component.                                                             |
 | `styleSet`         | `string \| VsInputStyleSet`                                                 | -        | -        | Custom style set for the component.                                                         |
-| `modelValue`       | `string \| number \| null`                                                  | `null`   | -        | The bound value (v-model).                                                                  |
+| `modelValue`       | `string \| number \| null`                                                  | `null`   | -        | The bound value (v-model). An empty value such as `null` is normalized to `emptyValue`.     |
 | `type`             | `'email' \| 'number' \| 'password' \| 'search' \| 'tel' \| 'text' \| 'url'` | `'text'` | -        | HTML input type.                                                                            |
 | `label`            | `string`                                                                    | `''`     | -        | Label text displayed above the input.                                                       |
 | `placeholder`      | `string`                                                                    | `''`     | -        | Placeholder text for the input.                                                             |

@@ -1,5 +1,7 @@
 import { computed, type ComputedRef, ref, type Ref, watch } from 'vue';
 import type { Message, StateMessage } from '@/declaration';
+import { createEvaluator, toErrorText } from '@/composables/input/input-evaluator';
+import { logUtil } from '@/utils';
 
 export function useInputMessages<T>(
     inputValue: Ref<T>,
@@ -9,36 +11,22 @@ export function useInputMessages<T>(
     const innerMessages: Ref<StateMessage[]> = ref([]);
     const showRuleMessages = ref(false);
 
-    let checkId = 0;
-    async function checkMessages() {
-        const id = ++checkId;
-        const syncMessages: StateMessage[] = [];
-        const pendingMessages: PromiseLike<StateMessage>[] = [];
+    const { run } = createEvaluator<StateMessage>(
+        (results) => {
+            innerMessages.value = results;
+        },
+        (error) => {
+            logUtil.error('useInputMessages', `message threw an error: ${String(error)}`);
+            return { state: 'error', text: toErrorText(error) };
+        },
+    );
 
-        messages.value.forEach((message) => {
-            if (typeof message !== 'function') {
-                syncMessages.push(message);
-                return;
-            }
-            const result = message(inputValue.value) as StateMessage | PromiseLike<StateMessage>;
-            if (typeof (result as PromiseLike<StateMessage>)?.then === 'function') {
-                pendingMessages.push(result as PromiseLike<StateMessage>);
-            } else {
-                syncMessages.push(result as StateMessage);
-            }
-        });
-
-        innerMessages.value = syncMessages;
-        if (pendingMessages.length === 0) {
-            return;
-        }
-
-        const resolvedMessages = await Promise.all(pendingMessages);
-        // drop results of outdated calls (value or messages changed while pending)
-        if (id !== checkId) {
-            return;
-        }
-        innerMessages.value = [...syncMessages, ...resolvedMessages];
+    function checkMessages() {
+        return run(
+            messages.value.map(
+                (message) => () => (typeof message === 'function' ? message(inputValue.value) : message),
+            ),
+        );
     }
 
     watch(messages, checkMessages, { deep: true });

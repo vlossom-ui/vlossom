@@ -13,7 +13,7 @@ function pointerEvent(clientX: number, clientY: number, init: Partial<PointerEve
 }
 
 describe('useDraggable', () => {
-    it('드래그한 만큼 translate 스타일이 적용되어야 한다', () => {
+    it('드래그한 만큼 translate 스타일이 적용된다', () => {
         // given
         const target = ref(createElement({ left: 0, top: 0, right: 100, bottom: 100 }));
         const { dragStyle, isDragging, onDragStart, onDragMove, onDragEnd } = useDraggable(target);
@@ -30,7 +30,7 @@ describe('useDraggable', () => {
         expect(isDragging.value).toBe(false);
     });
 
-    it('boundary가 주어지면 대상이 boundary 밖으로 나가지 않아야 한다', () => {
+    it('boundary가 주어지면 대상이 boundary 밖으로 나가지 않는다', () => {
         // given
         const boundary = ref(createElement({ left: 0, top: 0, right: 300, bottom: 200 }));
         const target = ref(createElement({ left: 100, top: 50, right: 200, bottom: 150 }));
@@ -44,7 +44,7 @@ describe('useDraggable', () => {
         expect(dragStyle.value).toEqual({ translate: '100px -50px' });
     });
 
-    it('드래그 종료 후 다시 드래그하면 이전 위치에서 이어서 이동해야 한다', () => {
+    it('드래그 종료 후 다시 드래그하면 이전 위치에서 이어서 이동한다', () => {
         // given
         const target = ref(createElement({ left: 0, top: 0, right: 100, bottom: 100 }));
         const { dragStyle, onDragStart, onDragMove, onDragEnd } = useDraggable(target);
@@ -60,7 +60,7 @@ describe('useDraggable', () => {
         expect(dragStyle.value).toEqual({ translate: '30px 20px' });
     });
 
-    it('마우스 주 버튼이 아니면 드래그가 시작되지 않아야 한다', () => {
+    it('마우스 주 버튼이 아니면 드래그가 시작되지 않는다', () => {
         // given
         const target = ref(createElement({ left: 0, top: 0, right: 100, bottom: 100 }));
         const { dragStyle, isDragging, onDragStart, onDragMove } = useDraggable(target);
@@ -74,7 +74,7 @@ describe('useDraggable', () => {
         expect(dragStyle.value).toEqual({});
     });
 
-    it('boundary ref가 비어 있으면 드래그가 시작되지 않아야 한다', () => {
+    it('boundary ref가 비어 있으면 드래그가 시작되지 않는다', () => {
         // given
         const target = ref(createElement({ left: 0, top: 0, right: 100, bottom: 100 }));
         const { isDragging, onDragStart } = useDraggable(target, ref(null));

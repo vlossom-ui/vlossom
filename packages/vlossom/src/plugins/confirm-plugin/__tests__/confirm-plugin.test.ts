@@ -1,201 +1,155 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createApp, defineComponent, h, nextTick, ref, type App } from 'vue';
-import { createVlossom, useVlossom } from '@/framework';
-import * as components from '@/components';
-import { CONFIRM_CANCEL, CONFIRM_OK, DIALOG_MODAL_SIZE } from '@/declaration';
+import { describe, expect, it, vi } from 'vitest';
+import { defineComponent, ref, type Component } from 'vue';
+import { DIALOG_MODAL_SIZE } from '@/declaration';
+import { useVlossom } from '@/framework';
 import { useOverlayCallbackStore } from '@/stores';
-import { createConfirmPlugin } from './../confirm-plugin';
-import type { ModalPlugin } from '@/plugins/modal-plugin';
+import {
+    findCurrentModal,
+    findModalButton,
+    flushOverlay,
+    getOpenedModals,
+    pressEnter,
+    pressEscape,
+    useVlossomApp,
+} from '@/test/overlay-test-util';
+import type { ConfirmModalOptions } from './../types';
 
-describe('confirm-plugin', () => {
-    let registeredCallbacks: Record<string, (...args: any[]) => void>;
-    let closeWithId: ReturnType<typeof vi.fn<(id: string) => Promise<boolean>>>;
-    let modalPlugin: ModalPlugin;
+describe('confirmPlugin', () => {
+    useVlossomApp();
 
-    beforeEach(() => {
-        registeredCallbacks = {};
-        closeWithId = vi.fn<(id: string) => Promise<boolean>>(async () => true);
-        modalPlugin = {
-            open: vi.fn((_content: any, options) => {
-                registeredCallbacks = options?.callbacks ?? {};
-                return 'modal-id';
-            }),
-            closeWithId,
-            close: vi.fn(),
-            emit: vi.fn(),
-            emitWithId: vi.fn(),
-            clear: vi.fn(),
-        };
-    });
+    async function open(content: string | Component, options?: ConfirmModalOptions) {
+        const onSettled = vi.fn();
+        const promise = useVlossom().confirm.open(content as Component, options);
+        promise.then(onSettled);
+        await flushOverlay();
+        return { promise, onSettled };
+    }
 
-    it('확인 콜백이 호출되면 true로 resolve되고 모달이 닫힌다', async () => {
-        const confirmPlugin = createConfirmPlugin(modalPlugin);
-        const promise = confirmPlugin.open('계속 진행하시겠습니까?');
+    describe('버튼', () => {
+        it('열리면 OK 버튼에 포커스가 가고, Enter를 누르면 닫히고 true로 resolve한다', async () => {
+            // given
+            const { promise } = await open('정말 삭제할까요?');
+            const okButton = findModalButton('OK');
+            expect(document.activeElement).toBe(okButton);
 
-        registeredCallbacks[CONFIRM_OK]?.();
+            // when
+            await pressEnter(okButton);
 
-        await expect(promise).resolves.toBe(true);
-        expect(closeWithId).toHaveBeenCalledWith('modal-id');
-    });
-
-    it('취소 콜백이 호출되면 false로 resolve되고 모달이 닫힌다', async () => {
-        const confirmPlugin = createConfirmPlugin(modalPlugin);
-        const promise = confirmPlugin.open('계속 진행하시겠습니까?');
-
-        registeredCallbacks[CONFIRM_CANCEL]?.();
-
-        await expect(promise).resolves.toBe(false);
-        expect(closeWithId).toHaveBeenCalledWith('modal-id');
-    });
-
-    it('기본적으로 Escape 키 콜백이 등록되며, 호출되면 false로 resolve하고 모달을 닫는다', async () => {
-        const confirmPlugin = createConfirmPlugin(modalPlugin);
-        const promise = confirmPlugin.open('계속 진행하시겠습니까?');
-
-        expect(registeredCallbacks['key-Escape']).toBeTypeOf('function');
-
-        registeredCallbacks['key-Escape']?.();
-
-        await expect(promise).resolves.toBe(false);
-        expect(closeWithId).toHaveBeenCalledWith('modal-id');
-    });
-
-    it('모달 컨테이너를 찾지 못해 모달이 열리지 않으면 즉시 false로 resolve되어 pending으로 남지 않는다', async () => {
-        modalPlugin.open = vi.fn(() => '');
-        const plugin = createConfirmPlugin(modalPlugin);
-
-        await expect(plugin.open('content', { container: '#missing' })).resolves.toBe(false);
-    });
-
-    it('escClose가 false면 Escape 키 콜백이 등록되지 않는다', () => {
-        const confirmPlugin = createConfirmPlugin(modalPlugin);
-        confirmPlugin.open('계속 진행하시겠습니까?', { escClose: false });
-
-        expect(registeredCallbacks['key-Escape']).toBeUndefined();
-    });
-
-    it('모달 노드의 자체 Escape 닫기를 비활성화하기 위해 escClose: false로 모달을 연다', () => {
-        const confirmPlugin = createConfirmPlugin(modalPlugin);
-        confirmPlugin.open('계속 진행하시겠습니까?');
-
-        const passedOptions = (modalPlugin.open as any).mock.calls[0][1];
-        expect(passedOptions.escClose).toBe(false);
-    });
-
-    it('size를 지정하지 않으면 기본 다이얼로그 너비로 모달을 연다', () => {
-        const confirmPlugin = createConfirmPlugin(modalPlugin);
-        confirmPlugin.open('계속 진행하시겠습니까?');
-
-        const passedOptions = (modalPlugin.open as any).mock.calls[0][1];
-        expect(passedOptions.size).toBe(DIALOG_MODAL_SIZE);
-    });
-
-    it('size를 지정하면 지정한 size로 모달을 연다', () => {
-        const confirmPlugin = createConfirmPlugin(modalPlugin);
-        confirmPlugin.open('계속 진행하시겠습니까?', { size: 'md' });
-
-        const passedOptions = (modalPlugin.open as any).mock.calls[0][1];
-        expect(passedOptions.size).toBe('md');
-    });
-
-    it('componentProps와 플러그인 전용 옵션은 modalPlugin.open에 전달되지 않고, ModalOptions는 전달된다', () => {
-        const confirmPlugin = createConfirmPlugin(modalPlugin);
-        const SomeComp = defineComponent({ template: '<div />' });
-
-        confirmPlugin.open(SomeComp, {
-            componentProps: { foo: 'bar' },
-            okText: '확인',
-            cancelText: '취소',
-            swapButtons: true,
-            colorScheme: 'red',
+            // then
+            await expect(promise).resolves.toBe(true);
+            await flushOverlay();
+            expect(getOpenedModals()).toHaveLength(0);
         });
 
-        const passedOptions = (modalPlugin.open as any).mock.calls[0][1];
-        expect(passedOptions.componentProps).toBeUndefined();
-        expect(passedOptions.okText).toBeUndefined();
-        expect(passedOptions.cancelText).toBeUndefined();
-        expect(passedOptions.swapButtons).toBeUndefined();
-        expect(passedOptions.colorScheme).toBe('red');
-    });
-});
+        it('Cancel 버튼에 포커스를 두고 Enter를 누르면 닫히고 false로 resolve한다', async () => {
+            // given
+            const { promise } = await open('정말 삭제할까요?');
+            const cancelButton = findModalButton('Cancel');
+            cancelButton.focus();
 
-describe('confirm-plugin (실제 오버레이)', () => {
-    let app: App;
+            // when
+            await pressEnter(cancelButton);
 
-    async function flush() {
-        for (let i = 0; i < 5; i++) {
-            await nextTick();
-            await new Promise((r) => setTimeout(r, 0));
-        }
-    }
+            // then
+            await expect(promise).resolves.toBe(false);
+            await flushOverlay();
+            expect(getOpenedModals()).toHaveLength(0);
+        });
 
-    // 이전 테스트에서 닫힌 모달이 leave transition 중에 DOM에 남아 있을 수 있어 가장 최근 모달에서 찾는다
-    function currentModal() {
-        const nodes = document.querySelectorAll<HTMLElement>('.vs-modal-node');
-        return nodes[nodes.length - 1]!;
-    }
+        it('다른 overlay가 최상단에 있어도 OK 버튼을 누르면 자신의 confirm이 true로 resolve한다', async () => {
+            // given
+            const { promise } = await open('정말 삭제할까요?');
+            const overlayCallbackStore = useOverlayCallbackStore();
+            await overlayCallbackStore.push('other-overlay', ref({}));
 
-    function findButton(text: string) {
-        return Array.from(currentModal().querySelectorAll<HTMLButtonElement>('button')).find((b) =>
-            b.textContent?.includes(text),
-        )!;
-    }
+            // when
+            findModalButton('OK').click();
 
-    // 브라우저는 포커스된 button에서 Enter keydown이 버블링된 뒤 기본 동작으로 click을 발생시킨다
-    function pressEnter(target: HTMLElement) {
-        const keydown = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true });
-        target.dispatchEvent(keydown);
-        if (target instanceof HTMLButtonElement && !keydown.defaultPrevented) {
-            target.click();
-        }
-    }
-
-    beforeEach(async () => {
-        const root = document.createElement('div');
-        document.body.appendChild(root);
-        app = createApp(defineComponent({ render: () => h('div') }));
-        app.use(createVlossom({ components: components as any }));
-        app.mount(root);
-        await flush();
+            // then
+            await expect(promise).resolves.toBe(true);
+            overlayCallbackStore.remove('other-overlay');
+        });
     });
 
-    afterEach(() => {
-        useVlossom().modal.clear();
-        app.unmount();
+    describe('escClose', () => {
+        it('기본값이면 Escape 키로 닫히고 false로 resolve한다', async () => {
+            // given
+            const { promise } = await open('정말 삭제할까요?');
+
+            // when
+            pressEscape();
+
+            // then
+            await expect(promise).resolves.toBe(false);
+            await flushOverlay();
+            expect(getOpenedModals()).toHaveLength(0);
+        });
+
+        it('false이면 Escape 키를 눌러도 닫히지 않는다', async () => {
+            // given
+            const { onSettled } = await open('정말 삭제할까요?', { escClose: false });
+
+            // when
+            pressEscape();
+            await flushOverlay();
+
+            // then
+            expect(getOpenedModals()).toHaveLength(1);
+            expect(onSettled).not.toHaveBeenCalled();
+        });
     });
 
-    it('열리면 OK 버튼에 포커스가 가고, Enter를 누르면 true로 resolve한다', async () => {
-        const promise = useVlossom().confirm.open('정말 삭제할까요?');
-        await flush();
+    describe('modal 옵션', () => {
+        it('size를 지정하지 않으면 기본 다이얼로그 너비로 연다', async () => {
+            // given, when
+            await open('정말 삭제할까요?');
 
-        const ok = findButton('OK');
-        expect(document.activeElement).toBe(ok);
+            // then
+            expect(getOpenedModals()[0].size).toBe(DIALOG_MODAL_SIZE);
+        });
 
-        pressEnter(ok);
+        it('size를 지정하면 지정한 size로 연다', async () => {
+            // given, when
+            await open('정말 삭제할까요?', { size: 'md' });
 
-        await expect(promise).resolves.toBe(true);
-    });
+            // then
+            expect(getOpenedModals()[0].size).toBe('md');
+        });
 
-    it('Cancel 버튼에 포커스를 두고 Enter를 누르면 false로 resolve한다', async () => {
-        const promise = useVlossom().confirm.open('정말 삭제할까요?');
-        await flush();
+        it('componentProps는 content에, 플러그인 전용 옵션은 다이얼로그에만 쓰고 나머지는 modal에 넘긴다', async () => {
+            // given
+            const Content = defineComponent({ props: ['foo'], template: '<p class="content">{{ foo }}</p>' });
 
-        const cancel = findButton('Cancel');
-        cancel.focus();
-        pressEnter(cancel);
+            // when
+            await open(Content, {
+                componentProps: { foo: 'bar' },
+                okText: '확인',
+                cancelText: '취소',
+                swapButtons: true,
+                colorScheme: 'red',
+            });
 
-        await expect(promise).resolves.toBe(false);
-    });
+            // then
+            const [modal] = getOpenedModals();
+            expect(modal.colorScheme).toBe('red');
+            expect(modal).not.toHaveProperty('componentProps');
+            expect(modal).not.toHaveProperty('okText');
+            expect(modal).not.toHaveProperty('cancelText');
+            expect(modal).not.toHaveProperty('swapButtons');
+            expect(findCurrentModal().querySelector('.content')?.textContent).toBe('bar');
+            expect(findModalButton('확인')).toBeDefined();
+        });
 
-    it('다른 overlay가 최상단에 있어도 OK 버튼을 누르면 자신의 confirm이 true로 resolve한다', async () => {
-        const promise = useVlossom().confirm.open('정말 삭제할까요?');
-        await flush();
-        const overlayCallbackStore = useOverlayCallbackStore();
-        await overlayCallbackStore.push('other-overlay', ref({}));
+        it('container를 찾지 못해 열리지 않으면 바로 false로 resolve한다', async () => {
+            // given
+            const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-        findButton('OK').click();
+            // when
+            const { promise } = await open('정말 삭제할까요?', { container: '#missing' });
 
-        await expect(promise).resolves.toBe(true);
-        overlayCallbackStore.remove('other-overlay');
+            // then
+            await expect(promise).resolves.toBe(false);
+            expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('#missing'));
+        });
     });
 });
