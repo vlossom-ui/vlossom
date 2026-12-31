@@ -169,9 +169,14 @@
     }
 }
 
+/* inline이면 버튼 아래에 글자의 여백이 생겨 가운데에서 어긋난다 */
+.vs-tooltip-trigger:has(> .vs-tv-copy, > .vs-tv-open-step) {
+    @apply flex;
+}
+
 /* 툴팁은 버튼이 아니라 감싼 요소를 기준으로 뜨므로 감싼 요소를 배치한다 */
 .vs-tv-value > .vs-tooltip-trigger {
-    @apply absolute top-0 right-0 flex;
+    @apply absolute top-0 right-0 h-[1lh] items-center;
 }
 
 .vs-tv-more {
