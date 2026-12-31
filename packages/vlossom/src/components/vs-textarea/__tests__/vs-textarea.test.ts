@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
 import { nextTick } from 'vue';
+import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { getFormEntries, mountWithRecorder, settle, useTestForm } from '@/test/input-test-util';
 import VsTextarea from './../VsTextarea.vue';
@@ -405,7 +405,6 @@ describe('VsTextarea', () => {
             // then
             expect(textarea.attributes('placeholder')).toBe('blur placeholder');
 
-            // cleanup
             wrapper.unmount();
         });
     });
@@ -608,7 +607,6 @@ describe('VsTextarea', () => {
             // then
             expect(document.activeElement).toBe(textarea);
 
-            // cleanup
             wrapper.unmount();
         });
 
@@ -626,7 +624,6 @@ describe('VsTextarea', () => {
             // then
             expect(document.activeElement).not.toBe(textarea);
 
-            // cleanup
             wrapper.unmount();
         });
 
@@ -647,7 +644,6 @@ describe('VsTextarea', () => {
             expect(textarea.selectionStart).toBe(0);
             expect(textarea.selectionEnd).toBe(textarea.value.length);
 
-            // cleanup
             wrapper.unmount();
         });
     });
@@ -675,7 +671,6 @@ describe('VsTextarea', () => {
             expect(focusEvents?.length).toBe(1);
             expect(focusEvents?.[0][0]).toBeInstanceOf(FocusEvent);
 
-            // cleanup
             wrapper.unmount();
         });
 
@@ -696,7 +691,6 @@ describe('VsTextarea', () => {
             expect(blurEvents?.length).toBe(1);
             expect(blurEvents?.[0][0]).toBeInstanceOf(FocusEvent);
 
-            // cleanup
             wrapper.unmount();
         });
 
@@ -718,7 +712,6 @@ describe('VsTextarea', () => {
             expect(wrapper.emitted('focus')).toBeUndefined();
             expect(wrapper.emitted('blur')).toBeUndefined();
 
-            // cleanup
             wrapper.unmount();
         });
 
@@ -740,7 +733,6 @@ describe('VsTextarea', () => {
             expect(wrapper.emitted('focus')).toBeTruthy();
             expect(wrapper.emitted('blur')).toBeTruthy();
 
-            // cleanup
             wrapper.unmount();
         });
 
@@ -759,7 +751,6 @@ describe('VsTextarea', () => {
             expect(focusEvents).toBeTruthy();
             expect(focusEvents?.length).toBe(1);
 
-            // cleanup
             wrapper.unmount();
         });
 
@@ -780,7 +771,6 @@ describe('VsTextarea', () => {
             expect(blurEvents).toBeTruthy();
             expect(blurEvents?.length).toBe(1);
 
-            // cleanup
             wrapper.unmount();
         });
 

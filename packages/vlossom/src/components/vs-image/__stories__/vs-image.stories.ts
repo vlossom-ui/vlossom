@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { src, fallbackSrc, lazySrc, brokenSrc } from './constants.ts';
 import VsImage from './../VsImage.vue';
+import { src, fallbackSrc, lazySrc, brokenSrc } from './constants.ts';
 
 const meta: Meta<typeof VsImage> = {
     title: 'Components/Base Components/VsImage',

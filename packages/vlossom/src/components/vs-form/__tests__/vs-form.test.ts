@@ -1,10 +1,9 @@
-import { describe, it, expect, vi } from 'vitest';
 import { defineComponent, h, nextTick, reactive, ref } from 'vue';
+import { describe, it, expect, vi } from 'vitest';
 import { mount, flushPromises, type VueWrapper } from '@vue/test-utils';
 import { useInputForm } from '@/composables';
 import { FORM_CONTEXT_KEY, type FormField } from '@/declaration';
 import { createEventRecorder, getFormEntries, settle } from '@/test/input-test-util';
-import VsForm from './../VsForm.vue';
 import VsInput from '@/components/vs-input/VsInput.vue';
 import VsTextarea from '@/components/vs-textarea/VsTextarea.vue';
 import VsCheckbox from '@/components/vs-checkbox/VsCheckbox.vue';
@@ -13,6 +12,7 @@ import VsDatePicker from '@/components/vs-date-picker/VsDatePicker.vue';
 import VsRadioSet from '@/components/vs-radio/VsRadioSet.vue';
 import VsSearchInput from '@/components/vs-search-input/VsSearchInput.vue';
 import VsSelect from '@/components/vs-select/VsSelect.vue';
+import VsForm from './../VsForm.vue';
 
 function createField(id: string, field: Partial<Omit<FormField, 'id'>> = {}) {
     return defineComponent({

@@ -1,6 +1,6 @@
+import { defineComponent } from 'vue';
 import { describe, it, expect, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { defineComponent } from 'vue';
 import VsBreadcrumb from './../VsBreadcrumb.vue';
 
 const PATHS = ['Home', 'Components', 'Breadcrumb'];

@@ -1,5 +1,5 @@
+import { nextTick, defineComponent, ref, type Ref } from 'vue';
 import { describe, it, expect } from 'vitest';
-import { nextTick, defineComponent, ref } from 'vue';
 import { mount } from '@vue/test-utils';
 import { useFocusable } from './../focusable-composable';
 
@@ -10,7 +10,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { focusIndex } = useFocusable(wrapperRef);
                         return { focusIndex };
                     },
@@ -27,7 +27,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { currentFocusableElement } = useFocusable(wrapperRef);
                         return { currentFocusableElement };
                     },
@@ -46,7 +46,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { focusIndex, updateFocusIndex } = useFocusable(wrapperRef);
                         return { focusIndex, updateFocusIndex, wrapperRef };
                     },
@@ -73,7 +73,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { focusIndex, updateFocusIndex } = useFocusable(wrapperRef);
                         return { focusIndex, updateFocusIndex, wrapperRef };
                     },
@@ -99,7 +99,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { focusIndex, updateFocusIndex } = useFocusable(wrapperRef);
                         return { focusIndex, updateFocusIndex, wrapperRef };
                     },
@@ -127,7 +127,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { focusIndex, updateFocusIndex } = useFocusable(wrapperRef);
                         return { focusIndex, updateFocusIndex, wrapperRef };
                     },
@@ -148,7 +148,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { focusIndex, updateFocusIndex } = useFocusable(wrapperRef);
                         return { focusIndex, updateFocusIndex, wrapperRef };
                     },
@@ -167,7 +167,7 @@ describe('useFocusable', () => {
             await nextTick();
 
             // then
-            expect(wrapper.vm.focusIndex).toBe(2); // 3개 요소 중 마지막 인덱스는 2
+            expect(wrapper.vm.focusIndex).toBe(2);
         });
     });
 
@@ -177,7 +177,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { updateFocusIndex } = useFocusable(wrapperRef);
                         return { updateFocusIndex, wrapperRef };
                     },
@@ -205,7 +205,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { updateFocusIndex } = useFocusable(wrapperRef);
                         return { updateFocusIndex, wrapperRef };
                     },
@@ -237,7 +237,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { updateFocusIndex } = useFocusable(wrapperRef);
                         return { updateFocusIndex, wrapperRef };
                     },
@@ -270,7 +270,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { currentFocusableElement, updateFocusIndex } = useFocusable(wrapperRef);
                         return { currentFocusableElement, updateFocusIndex, wrapperRef };
                     },
@@ -298,7 +298,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { currentFocusableElement, updateFocusIndex } = useFocusable(wrapperRef);
                         return { currentFocusableElement, updateFocusIndex, wrapperRef };
                     },
@@ -326,7 +326,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { currentFocusableElement, updateFocusIndex } = useFocusable(wrapperRef);
                         return { currentFocusableElement, updateFocusIndex, wrapperRef };
                     },
@@ -347,7 +347,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { currentFocusableElement, updateFocusIndex } = useFocusable(wrapperRef);
                         return { currentFocusableElement, updateFocusIndex, wrapperRef };
                     },
@@ -374,7 +374,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { focusIndex, addMouseMoveListener } = useFocusable(wrapperRef);
                         return { focusIndex, addMouseMoveListener, wrapperRef };
                     },
@@ -405,7 +405,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { focusIndex, addMouseMoveListener } = useFocusable(wrapperRef);
                         return { focusIndex, addMouseMoveListener, wrapperRef };
                     },
@@ -436,7 +436,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { focusIndex, addMouseMoveListener } = useFocusable(wrapperRef);
                         return { focusIndex, addMouseMoveListener, wrapperRef };
                     },
@@ -470,7 +470,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { focusIndex, addMouseMoveListener } = useFocusable(wrapperRef);
                         return { focusIndex, addMouseMoveListener, wrapperRef };
                     },
@@ -501,7 +501,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { focusIndex, addMouseMoveListener, updateFocusIndex } = useFocusable(wrapperRef);
                         return { focusIndex, addMouseMoveListener, updateFocusIndex, wrapperRef };
                     },
@@ -537,7 +537,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { focusIndex, addMouseMoveListener, removeMouseMoveListener } = useFocusable(wrapperRef);
                         return { focusIndex, addMouseMoveListener, removeMouseMoveListener, wrapperRef };
                     },
@@ -568,7 +568,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { focusIndex, addMouseMoveListener, removeMouseMoveListener } = useFocusable(wrapperRef);
                         return { focusIndex, addMouseMoveListener, removeMouseMoveListener, wrapperRef };
                     },
@@ -600,7 +600,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { focusIndex, addMouseMoveListener, removeMouseMoveListener } = useFocusable(wrapperRef);
                         return { focusIndex, addMouseMoveListener, removeMouseMoveListener, wrapperRef };
                     },
@@ -627,7 +627,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { getFocusableElements } = useFocusable(wrapperRef);
                         return { getFocusableElements, wrapperRef };
                     },
@@ -657,7 +657,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { getFocusableElements } = useFocusable(wrapperRef);
                         return { getFocusableElements, wrapperRef };
                     },
@@ -682,7 +682,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const { getFocusableElements } = useFocusable(wrapperRef);
                         return { getFocusableElements, wrapperRef };
                     },
@@ -704,7 +704,7 @@ describe('useFocusable', () => {
             return mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         const keys = ref(['a', 'b', 'c', 'd']);
                         return { wrapperRef, keys, ...useFocusable(wrapperRef, keys) };
                     },
@@ -778,7 +778,7 @@ describe('useFocusable', () => {
             const wrapper = mount(
                 defineComponent({
                     setup() {
-                        const wrapperRef = ref<HTMLElement | null>(null);
+                        const wrapperRef: Ref<HTMLElement | null> = ref(null);
                         return { wrapperRef, ...useFocusable(wrapperRef) };
                     },
                     template: '<div ref="wrapperRef"><div data-focusable>Item</div></div>',

@@ -1,5 +1,5 @@
+import { ref, useTemplateRef, type Ref, type TemplateRef } from 'vue';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { ref, useTemplateRef } from 'vue';
 import { VsButton, VsCheckbox, VsInput, VsTextarea } from '@/components';
 import type { VsFormRef } from './../types';
 import VsForm from './../VsForm.vue';
@@ -111,10 +111,10 @@ export const Methods: Story = {
     render: (args: any) => ({
         components: { VsForm, VsInput, VsButton },
         setup() {
-            const formRef = useTemplateRef<VsFormRef>('formRef');
+            const formRef: TemplateRef<VsFormRef> = useTemplateRef('formRef');
             const name = ref('Vlossom');
             const email = ref('');
-            const invalidIds = ref<string[]>([]);
+            const invalidIds: Ref<string[]> = ref([]);
 
             async function validate() {
                 if (await formRef.value?.validate()) {

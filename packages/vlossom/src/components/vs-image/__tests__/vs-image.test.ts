@@ -1,5 +1,5 @@
-import { describe, it, expect, afterEach } from 'vitest';
 import { nextTick } from 'vue';
+import { describe, it, expect, afterEach } from 'vitest';
 import { mount } from '@vue/test-utils';
 import VsImage from './../VsImage.vue';
 

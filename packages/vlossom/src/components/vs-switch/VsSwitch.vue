@@ -24,11 +24,11 @@
             <label class="vs-switch-wrap" :for="computedId">
                 <input
                     ref="switchRef"
-                    :aria-invalid
-                    :aria-describedby
                     type="checkbox"
                     role="switch"
                     class="vs-switch-input"
+                    :aria-invalid
+                    :aria-describedby
                     :id="computedId"
                     :disabled="computedDisabled"
                     :aria-readonly="computedReadonly || undefined"
@@ -59,16 +59,8 @@
 </template>
 
 <script lang="ts">
-import {
-    computed,
-    defineComponent,
-    ref,
-    toRefs,
-    useTemplateRef,
-    type CSSProperties,
-    type PropType,
-    type TemplateRef,
-} from 'vue';
+import { computed, defineComponent, ref, toRefs, useTemplateRef } from 'vue';
+import type { ComputedRef, CSSProperties, PropType, TemplateRef } from 'vue';
 import { VsComponent, type Size } from '@/declaration';
 import { objectUtil, stringUtil } from '@/utils';
 import { getColorSchemeProps, getInputProps, getResponsiveProps, getStyleSetProps } from '@/props';
@@ -145,7 +137,7 @@ export default defineComponent({
 
         const { sizeClass } = useSizeClass(size);
 
-        const classObj = computed(() => ({
+        const classObj: ComputedRef<Record<string, boolean>> = computed(() => ({
             'vs-checked': isChecked.value,
             'vs-disabled': computedDisabled.value,
             'vs-readonly': computedReadonly.value,

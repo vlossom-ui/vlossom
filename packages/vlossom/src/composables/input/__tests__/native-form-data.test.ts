@@ -1,6 +1,6 @@
+import { defineComponent, ref, type Component, type Ref } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import { mount, type VueWrapper } from '@vue/test-utils';
-import { defineComponent, ref, type Component } from 'vue';
 import { settle } from '@/test/input-test-util';
 import VsCheckboxSet from '@/components/vs-checkbox/VsCheckboxSet.vue';
 import VsDatePicker from '@/components/vs-date-picker/VsDatePicker.vue';
@@ -18,7 +18,7 @@ describe('change 시점의 FormData', () => {
     });
 
     async function mountInForm(component: Component, initial: unknown, props: Record<string, unknown> = {}) {
-        const value = ref<any>(initial);
+        const value: Ref<any> = ref(initial);
         const seen: FormDataEntryValue[][] = [];
         wrapper = mount(
             defineComponent({

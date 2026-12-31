@@ -4,7 +4,6 @@ import { domUtil } from '@/utils';
 const SCROLL_SHADOW_MIXIN_CLASS = 'vs-scroll-shadow';
 const SCROLL_STATE_VALUE = 'scroll-state';
 
-// global state
 const originalContainerTypeMap = new WeakMap<HTMLElement, string>();
 
 function verifyScrollContainer(el: HTMLElement): boolean {

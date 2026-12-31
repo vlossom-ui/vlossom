@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { Vlossom } from './../vlossom-class';
 import { THEME_KEY, type GlobalColorSchemes, type GlobalStyleSets, type VlossomOptions } from '@/declaration';
+import { Vlossom } from './../vlossom-class';
 
 const createDefaultOptions = (): VlossomOptions => ({
     components: {},

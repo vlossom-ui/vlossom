@@ -29,7 +29,7 @@
                     },
                 ]"
                 :style="componentInlineStyle"
-                :role="loading ? undefined : multiple ? 'group' : 'radiogroup'"
+                :role="groupRole"
             >
                 <template v-if="loading">
                     <vs-skeleton
@@ -53,9 +53,9 @@
                     :style="getItemStyleSet(option)"
                 >
                     <input
-                        :type="multiple ? 'checkbox' : 'radio'"
                         class="vs-select-button-item-input"
                         form=""
+                        :type="multiple ? 'checkbox' : 'radio'"
                         :name="multiple ? undefined : groupName"
                         :checked="isOptionSelected(option)"
                         :disabled="isOptionEffectivelyDisabled(option, index)"
@@ -89,7 +89,8 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, ref, toRefs, useTemplateRef, type PropType, type TemplateRef } from 'vue';
+import { computed, defineComponent, ref, toRefs, useTemplateRef } from 'vue';
+import type { ComputedRef, PropType, Ref, TemplateRef } from 'vue';
 import { VsComponent, type Size } from '@/declaration';
 import {
     getColorSchemeProps,
@@ -111,7 +112,6 @@ import {
     useStyleSet,
 } from '@/composables';
 import { objectUtil } from '@/utils';
-
 import type { VsSelectButtonStyleSet } from './types';
 
 import VsInputWrapper from '@/components/vs-input-wrapper/VsInputWrapper.vue';
@@ -151,6 +151,7 @@ export default defineComponent({
             colorScheme,
             disabled,
             id,
+            loading,
             max,
             messages,
             min,
@@ -223,6 +224,44 @@ export default defineComponent({
             },
         );
 
+        const hiddenInputsRef: TemplateRef<HTMLSpanElement> = useTemplateRef('hiddenInputsRef');
+
+        const groupRef: TemplateRef<HTMLDivElement> = useTemplateRef('groupRef');
+
+        const lastFocusedIndex: Ref<number | null> = ref(null);
+
+        const submitValues = computed(() => getSubmitValues(inputValue.value));
+
+        const optionCheckedStates: ComputedRef<boolean[]> = computed(() => options.value.map(isOptionSelected));
+
+        const groupName = computed(() => `${computedId.value}-group`);
+
+        const defaultFocusIndex = computed(() => {
+            const selectedIdx = multiple.value
+                ? options.value.findIndex(isOptionSelected)
+                : options.value.findIndex((option) => objectUtil.isEqual(getOptionValue(option), inputValue.value));
+            return selectedIdx !== -1 && !isOptionEffectivelyDisabled(options.value[selectedIdx], selectedIdx)
+                ? selectedIdx
+                : options.value.findIndex((option, i) => !isOptionEffectivelyDisabled(option, i));
+        });
+
+        const activeIndex = computed(() => lastFocusedIndex.value ?? defaultFocusIndex.value);
+
+        const classObj: ComputedRef<Record<string, boolean>> = computed(() => ({
+            'vs-vertical': vertical.value,
+            'vs-disabled': computedDisabled.value,
+            'vs-readonly': computedReadonly.value,
+        }));
+
+        const groupRole = computed(() => {
+            if (loading.value) {
+                return undefined;
+            }
+            return multiple.value ? 'group' : 'radiogroup';
+        });
+
+        const skeletonCount = computed(() => options.value.length || 3);
+
         function isOptionDisabled(option: any, index: number): boolean {
             return !!optionDisabled.value?.(option, index, options.value);
         }
@@ -289,32 +328,9 @@ export default defineComponent({
             }
         }
 
-        const submitValues = computed(() => getSubmitValues(inputValue.value));
-
-        const hiddenInputsRef: TemplateRef<HTMLSpanElement> = useTemplateRef('hiddenInputsRef');
-
         useNativeHiddenInputs(hiddenInputsRef, name, submitValues, computedDisabled);
 
-        const groupRef: TemplateRef<HTMLDivElement> = ref(null);
-
-        const optionCheckedStates = computed(() => options.value.map(isOptionSelected));
-
         useNativeChecked(getOptionInputs, optionCheckedStates);
-
-        const groupName = computed(() => `${computedId.value}-group`);
-
-        const lastFocusedIndex = ref<number | null>(null);
-
-        const defaultFocusIndex = computed<number>(() => {
-            const selectedIdx = multiple.value
-                ? options.value.findIndex(isOptionSelected)
-                : options.value.findIndex((option) => objectUtil.isEqual(getOptionValue(option), inputValue.value));
-            return selectedIdx !== -1 && !isOptionEffectivelyDisabled(options.value[selectedIdx], selectedIdx)
-                ? selectedIdx
-                : options.value.findIndex((option, i) => !isOptionEffectivelyDisabled(option, i));
-        });
-
-        const activeIndex = computed<number>(() => lastFocusedIndex.value ?? defaultFocusIndex.value);
 
         function getEnabledIndices(): number[] {
             return options.value.reduce<number[]>((acc, option, i) => {
@@ -387,15 +403,7 @@ export default defineComponent({
             el?.blur();
         }
 
-        const classObj = computed(() => ({
-            'vs-vertical': vertical.value,
-            'vs-disabled': computedDisabled.value,
-            'vs-readonly': computedReadonly.value,
-        }));
-
         const { stateBoxClasses } = useStateClass(computedState);
-
-        const skeletonCount = computed(() => options.value.length || 3);
 
         return {
             groupRef,
@@ -418,6 +426,7 @@ export default defineComponent({
             isOptionEffectivelyDisabled,
             getItemStyleSet,
             groupName,
+            groupRole,
             activeIndex,
             onItemClick,
             onItemKeydown,

@@ -48,7 +48,6 @@ describe('VsResponsive', () => {
             });
 
             // then
-            // CSS 변수 확인
             expect(wrapper.vm.responsiveStyles).toEqual({
                 '--vs-width-sm': '400px',
                 '--vs-width-md': '600px',
@@ -56,7 +55,6 @@ describe('VsResponsive', () => {
                 '--vs-width-xl': '1000px',
             });
 
-            // 클래스 확인
             expect(wrapper.vm.responsiveClasses).toEqual(['vs-width-sm', 'vs-width-md', 'vs-width-lg', 'vs-width-xl']);
         });
 
@@ -72,13 +70,11 @@ describe('VsResponsive', () => {
             });
 
             // then
-            // 설정된 값들만 CSS 변수에 포함
             expect(wrapper.vm.responsiveStyles).toEqual({
                 '--vs-width-sm': '400px',
                 '--vs-width-lg': '800px',
             });
 
-            // 설정된 값들만 클래스에 포함
             expect(wrapper.vm.responsiveClasses).toEqual(['vs-width-sm', 'vs-width-lg']);
         });
     });
@@ -126,7 +122,6 @@ describe('VsResponsive', () => {
             });
 
             // then
-            // CSS 변수 확인
             expect(wrapper.vm.responsiveStyles).toEqual({
                 '--vs-grid-sm': '6',
                 '--vs-grid-md': '8',
@@ -134,7 +129,6 @@ describe('VsResponsive', () => {
                 '--vs-grid-xl': '12',
             });
 
-            // 클래스 확인
             expect(wrapper.vm.responsiveClasses).toEqual(['vs-grid-sm', 'vs-grid-md', 'vs-grid-lg', 'vs-grid-xl']);
         });
 
@@ -150,13 +144,11 @@ describe('VsResponsive', () => {
             });
 
             // then
-            // 설정된 값들만 CSS 변수에 포함
             expect(wrapper.vm.responsiveStyles).toEqual({
                 '--vs-grid-md': '8',
                 '--vs-grid-xl': '12',
             });
 
-            // 설정된 값들만 클래스에 포함
             expect(wrapper.vm.responsiveClasses).toEqual(['vs-grid-md', 'vs-grid-xl']);
         });
     });
@@ -195,7 +187,6 @@ describe('VsResponsive', () => {
             });
 
             // then
-            // width와 grid CSS 변수
             expect(wrapper.vm.responsiveStyles).toEqual({
                 '--vs-width-sm': '400px',
                 '--vs-width-md': '600px',
@@ -203,7 +194,6 @@ describe('VsResponsive', () => {
                 '--vs-grid-md': '8',
             });
 
-            // width와 grid 클래스
             expect(wrapper.vm.responsiveClasses).toEqual(['vs-width-sm', 'vs-width-md', 'vs-grid-sm', 'vs-grid-md']);
         });
     });

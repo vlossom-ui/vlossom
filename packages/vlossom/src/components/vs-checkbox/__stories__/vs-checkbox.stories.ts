@@ -1,10 +1,10 @@
+import { computed, ref } from 'vue';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { colorScheme, getColorSchemeTemplate } from '@/storybook';
 import { useVlossom } from '@/framework';
 import VsContainer from '@/components/vs-container/VsContainer.vue';
 import VsCheckbox from './../VsCheckbox.vue';
 import type { VsCheckboxStyleSet } from './../types';
-import { computed, ref } from 'vue';
 
 const meta: Meta<typeof VsCheckbox> = {
     title: 'Components/Input Components/VsCheckbox',

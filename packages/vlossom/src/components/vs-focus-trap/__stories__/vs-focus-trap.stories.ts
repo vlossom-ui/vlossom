@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { ref, nextTick } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import VsFocusTrap from './../VsFocusTrap.vue';
 
 const meta: Meta<typeof VsFocusTrap> = {
@@ -29,7 +29,6 @@ const meta: Meta<typeof VsFocusTrap> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// 기본 포커스 트랩
 export const Default: Story = {
     render: (args: any) => ({
         components: { VsFocusTrap },
@@ -82,7 +81,6 @@ export const Default: Story = {
     }),
 };
 
-// 초기 포커스 지정
 export const InitialFocus: Story = {
     render: (args: any) => ({
         components: { VsFocusTrap },
@@ -138,7 +136,6 @@ export const InitialFocus: Story = {
     }),
 };
 
-// 포커스 잠금 비활성화
 export const NoFocusLock: Story = {
     args: {
         disabled: true,
@@ -194,7 +191,6 @@ export const NoFocusLock: Story = {
     }),
 };
 
-// 모달 시뮬레이션
 export const ModalSimulation: Story = {
     render: (args: any) => ({
         components: { VsFocusTrap },
@@ -204,9 +200,7 @@ export const ModalSimulation: Story = {
 
             const openModal = () => {
                 isModalOpen.value = true;
-                nextTick(() => {
-                    // Modal이 열릴 때 포커스 트랩이 활성화됨
-                });
+                nextTick(() => {});
             };
 
             const closeModal = () => {

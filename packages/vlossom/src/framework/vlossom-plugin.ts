@@ -1,7 +1,7 @@
 import type { App, Plugin } from 'vue';
-import { Vlossom } from './vlossom-class';
 import type { VlossomOptions } from '@/declaration';
 import { logUtil } from '@/utils';
+import { Vlossom } from './vlossom-class';
 import { mountOverlayApp } from './overlay-helper';
 
 declare module 'vue' {
@@ -31,7 +31,6 @@ export function createVlossom(options: VlossomOptions): Plugin {
                 }
             });
 
-            // Overlay 관리를 위해 app에 별도의 app 생성 후 mount
             mountOverlayApp(app);
         },
     };

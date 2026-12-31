@@ -1,6 +1,6 @@
+import { nextTick, defineComponent, ref } from 'vue';
 import { describe, expect, it, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { nextTick, defineComponent, ref } from 'vue';
 import VsFocusTrap from './../VsFocusTrap.vue';
 
 const FocusableComponent = defineComponent({
@@ -28,7 +28,7 @@ describe('VsFocusTrap', () => {
     it('컴퍼넌트가 정상적으로 마운트 되기 위해, `slots.default` 속성이 반드시 포함된다', async () => {
         // given, when
         const slotsDefault = mountWith({ default: FocusableComponent });
-        const slotsUndefined = mountWith(/* empty slots */);
+        const slotsUndefined = mountWith();
         await nextTick();
 
         // then
@@ -193,7 +193,6 @@ describe('VsFocusTrap', () => {
             );
 
             // then
-            // disabled가 true이면 포커스 순환이 일어나지 않아야 함
             expect(lastFocusable.element).toBe(document.activeElement);
         });
 

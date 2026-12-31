@@ -1,5 +1,5 @@
+import { defineComponent, h, ref, type Ref } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
-import { defineComponent, h, ref } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import {
     FakeDataTransfer,
@@ -169,7 +169,7 @@ describe('VsFileInput', () => {
         it('부모가 배열에 파일을 추가해 정규화 결과가 그대로여도 부모의 값을 맞춘다', async () => {
             // given
             const file = createFile('a.png');
-            const model = ref<File[]>([file]);
+            const model: Ref<File[]> = ref([file]);
             const onChange = vi.fn();
             mount(
                 defineComponent({
@@ -225,7 +225,6 @@ describe('VsFileInput', () => {
             const chips = wrapper.findAll('.vs-chip');
             expect(chips).toHaveLength(2);
 
-            // chip 내부 close 버튼 클릭
             const closeButton = chips[0].find('.vs-chip-close-button');
             await closeButton.trigger('click');
 

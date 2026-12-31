@@ -34,7 +34,6 @@ const meta: Meta<typeof VsInnerScroll> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// 기본 스크롤 컨테이너
 export const Default: Story = {
     parameters: {
         docs: {
@@ -70,7 +69,6 @@ export const Default: Story = {
     }),
 };
 
-// 헤더와 푸터가 있는 스크롤
 export const WithHeaderAndFooter: Story = {
     parameters: {
         docs: {
@@ -121,7 +119,6 @@ export const WithHeaderAndFooter: Story = {
     }),
 };
 
-// 스크롤바 숨김
 export const HiddenScrollbar: Story = {
     parameters: {
         docs: {
@@ -158,7 +155,6 @@ export const HiddenScrollbar: Story = {
     }),
 };
 
-// 커스텀 스타일
 export const CustomStyle: Story = {
     parameters: {
         docs: {
@@ -219,7 +215,6 @@ export const CustomStyle: Story = {
     }),
 };
 
-// 미리 정의된 스타일 세트
 export const PreDefinedStyleSet: Story = {
     parameters: {
         docs: {

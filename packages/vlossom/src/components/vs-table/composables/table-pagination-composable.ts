@@ -61,7 +61,6 @@ export function useTablePaginationComposable(
             return merged;
         }
 
-        // 사용자가 지정한 pageSize가 기본 옵션에 없으면 선택 가능한 값으로 끼워 넣는다
         return {
             ...merged,
             pageSizeOptions: [...defaultPageSizeOptions.value, toPageSizeOption(rawSize)].sort(
@@ -88,7 +87,6 @@ export function useTablePaginationComposable(
         set: (value: number) => {
             internalPageSize.value = value;
             cb?.updatePageSize(value);
-            // page size가 바뀌면 첫 페이지로 되돌린다
             page.value = 0;
         },
     });

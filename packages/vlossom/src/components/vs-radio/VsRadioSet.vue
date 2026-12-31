@@ -48,12 +48,12 @@
                     :state="computedState"
                     :name="groupName"
                     :form="name ? undefined : ''"
-                    no-label
-                    no-messages
                     :before-change="requestChange"
                     :color-scheme
                     :required
                     :size
+                    no-label
+                    no-messages
                     @focus="onFocus(option, $event)"
                     @blur="onBlur(option, $event)"
                 >
@@ -76,7 +76,8 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, ref, toRefs, type TemplateRef, useTemplateRef, type PropType } from 'vue';
+import { computed, defineComponent, ref, toRefs, useTemplateRef } from 'vue';
+import type { ComputedRef, PropType, TemplateRef } from 'vue';
 import {
     useColorScheme,
     useInput,
@@ -195,7 +196,7 @@ export default defineComponent({
 
         const radioSetRef: TemplateRef<HTMLDivElement> = useTemplateRef('radioSetRef');
 
-        const optionCheckedStates = computed(() =>
+        const optionCheckedStates: ComputedRef<boolean[]> = computed(() =>
             options.value.map((option) => objectUtil.isEqual(inputValue.value, getOptionValue(option))),
         );
 
@@ -205,7 +206,7 @@ export default defineComponent({
             optionCheckedStates,
         );
 
-        const classObj = computed(() => ({
+        const classObj: ComputedRef<Record<string, boolean>> = computed(() => ({
             'vs-vertical': vertical.value,
         }));
 

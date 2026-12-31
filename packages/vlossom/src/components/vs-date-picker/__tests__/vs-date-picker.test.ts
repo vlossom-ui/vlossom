@@ -1,9 +1,9 @@
+import { nextTick, defineComponent } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
-import { nextTick, defineComponent } from 'vue';
 import { getFormEntries, mountWithRecorder, settle, useTestForm } from '@/test/input-test-util';
-import VsDatePicker from '../VsDatePicker.vue';
 import VsForm from '@/components/vs-form/VsForm.vue';
+import VsDatePicker from './../VsDatePicker.vue';
 
 function findDateInput(wrapper: ReturnType<typeof mount>) {
     return wrapper.find('.vs-date-picker input');
@@ -20,7 +20,6 @@ describe('VsDatePicker', () => {
             // 빈 값 + picker 닫힘 상태에서는 placeholder 노출을 위해 text 타입으로 렌더링된다.
             expect(findDateInput(wrapper).attributes('type')).toBe('text');
 
-            // picker가 열리면 native picker 타입으로 전환된다.
             await findDateInput(wrapper).trigger('click');
             await flushPromises();
             expect(findDateInput(wrapper).attributes('type')).toBe('date');
@@ -39,7 +38,6 @@ describe('VsDatePicker', () => {
                 });
                 const inputEl = findDateInput(wrapper).element as HTMLInputElement & { showPicker?: () => void };
                 inputEl.showPicker = vi.fn();
-                // picker가 열리면 native picker type으로 전환된다.
                 await findDateInput(wrapper).trigger('click');
                 await flushPromises();
                 expect(findDateInput(wrapper).attributes('type')).toBe(t);
@@ -256,7 +254,6 @@ describe('VsDatePicker', () => {
             await flushPromises();
             expect(showPicker).toHaveBeenCalledTimes(1);
 
-            // 값 선택 = picker 닫힘 (pickerOpen=false), 값이 있으므로 native type은 유지된다.
             await findDateInput(wrapper).setValue('2026-05-18');
             expect(findDateInput(wrapper).attributes('type')).toBe('date');
         });

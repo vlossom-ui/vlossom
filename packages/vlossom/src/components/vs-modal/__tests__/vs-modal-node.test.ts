@@ -1,6 +1,6 @@
+import { nextTick } from 'vue';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import { useOverlayCallbackStore } from '@/stores';
 import VsModalNode from './../VsModalNode.vue';
 

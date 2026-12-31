@@ -24,8 +24,8 @@ import { useColorScheme, useStyleSet } from '@/composables';
 import { getColorSchemeProps, getResponsiveProps, getStyleSetProps } from '@/props';
 import { VsComponent } from '@/declaration';
 import { stringUtil, objectUtil } from '@/utils';
-import type { VsBlockStyleSet } from './types';
 import type { VsInnerScrollStyleSet } from '@/components/vs-inner-scroll/types';
+import type { VsBlockStyleSet } from './types';
 
 import VsResponsive from '@/components/vs-responsive/VsResponsive.vue';
 import VsInnerScroll from '@/components/vs-inner-scroll/VsInnerScroll.vue';

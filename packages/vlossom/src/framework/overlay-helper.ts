@@ -1,8 +1,7 @@
-import type { App } from 'vue';
-import { createApp, h } from 'vue';
-import OverlayWrapper from './OverlayWrapper.vue';
+import { createApp, h, type App } from 'vue';
 import { domUtil, logUtil } from '@/utils';
 import { useModalContainerStore, useToastContainerStore } from '@/stores';
+import OverlayWrapper from './OverlayWrapper.vue';
 
 let overlayApp: App | null = null;
 let overlayParentApp: App | null = null;
@@ -43,7 +42,6 @@ export function mountOverlayApp(parentApp: App) {
     // overlay 앱은 별도 앱이라 useId 카운터가 메인 앱과 겹치므로 prefix를 분리한다
     overlayApp.config.idPrefix = 'vs-overlay';
 
-    // 마운트
     overlayApp.mount(overlayContainer);
     overlayParentApp = parentApp;
     parentApp.onUnmount(unmountOverlayApp);

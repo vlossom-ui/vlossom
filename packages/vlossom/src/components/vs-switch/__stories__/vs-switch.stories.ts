@@ -2,8 +2,8 @@ import { computed, ref } from 'vue';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { colorScheme, getColorSchemeTemplate } from '@/storybook';
 import { useVlossom } from '@/framework';
-import VsSwitch from './../VsSwitch.vue';
 import VsContainer from '@/components/vs-container/VsContainer.vue';
+import VsSwitch from './../VsSwitch.vue';
 import type { VsSwitchStyleSet } from './../types';
 
 const meta: Meta<typeof VsSwitch> = {

@@ -54,7 +54,6 @@ describe('VsTextWrap', () => {
                 attachTo: document.body,
             });
 
-            // contentsRef의 innerText를 강제로 설정
             const contentsElement = wrapper.find('.vs-text-wrap-contents').element as HTMLElement;
             Object.defineProperty(contentsElement, 'innerText', {
                 value: 'Test text',
@@ -83,7 +82,6 @@ describe('VsTextWrap', () => {
                 attachTo: document.body,
             });
 
-            // contentsRef의 innerText를 강제로 설정
             const contentsElement = wrapper.find('.vs-text-wrap-contents').element as HTMLElement;
             Object.defineProperty(contentsElement, 'innerText', {
                 value: 'Test text',
@@ -98,7 +96,6 @@ describe('VsTextWrap', () => {
             // then
             expect(wrapper.vm.copied).toBe(true);
 
-            // 2초 후
             vi.advanceTimersByTime(2000);
             await wrapper.vm.$nextTick();
             expect(wrapper.vm.copied).toBe(false);
@@ -119,7 +116,6 @@ describe('VsTextWrap', () => {
                 attachTo: document.body,
             });
 
-            // contentsRef의 innerText를 강제로 설정
             const contentsElement = wrapper.find('.vs-text-wrap-contents').element as HTMLElement;
             Object.defineProperty(contentsElement, 'innerText', {
                 value: 'Test text',

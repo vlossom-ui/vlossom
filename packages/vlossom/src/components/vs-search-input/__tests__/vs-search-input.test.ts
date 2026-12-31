@@ -1,6 +1,6 @@
+import { nextTick } from 'vue';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import VsSearchInput from './../VsSearchInput.vue';
 
 describe('VsSearchInput', () => {
@@ -12,7 +12,7 @@ describe('VsSearchInput', () => {
         it('입력 시 update:modelValue 이벤트가 emit된다', async () => {
             // given
             const wrapper = mount(VsSearchInput);
-            await nextTick(); // 컴포넌트 초기화 대기
+            await nextTick();
 
             // when
             const vsInput = wrapper.findComponent({ name: 'VsInput' });
@@ -21,7 +21,6 @@ describe('VsSearchInput', () => {
             // then
             expect(wrapper.emitted('update:modelValue')).toBeFalsy();
 
-            // 400ms 후
             vi.advanceTimersByTime(400);
             await nextTick();
 
@@ -207,7 +206,7 @@ describe('VsSearchInput', () => {
         it('입력 시 debounce를 적용하여 400ms 후 search 이벤트가 emit된다', async () => {
             // given
             const wrapper = mount(VsSearchInput);
-            await nextTick(); // 컴포넌트 초기화 대기
+            await nextTick();
 
             // when
             const vsInput = wrapper.findComponent({ name: 'VsInput' });
@@ -216,7 +215,6 @@ describe('VsSearchInput', () => {
             // then
             expect(wrapper.emitted('search')).toBeFalsy();
 
-            // 400ms 후
             vi.advanceTimersByTime(400);
             await nextTick();
 
@@ -227,7 +225,7 @@ describe('VsSearchInput', () => {
         it('입력이 빠르게 변경되면 마지막 값만 emit된다', async () => {
             // given
             const wrapper = mount(VsSearchInput);
-            await nextTick(); // 컴포넌트 초기화 대기
+            await nextTick();
 
             // when
             const vsInput = wrapper.findComponent({ name: 'VsInput' });
@@ -242,7 +240,6 @@ describe('VsSearchInput', () => {
             // then
             expect(wrapper.emitted('search')).toBeFalsy();
 
-            // 400ms 후
             vi.advanceTimersByTime(400);
             await nextTick();
 
@@ -369,7 +366,7 @@ describe('VsSearchInput', () => {
         it('기본적으로 대소문자를 구분하지 않고 검색한다', async () => {
             // given
             const wrapper = mount(VsSearchInput);
-            await nextTick(); // isInitialized 설정 대기
+            await nextTick();
             const input = wrapper.find('input');
             await input.setValue('TEST');
             vi.advanceTimersByTime(400);
@@ -393,7 +390,7 @@ describe('VsSearchInput', () => {
                     useCaseSensitive: true,
                 },
             });
-            await nextTick(); // isInitialized 설정 대기
+            await nextTick();
             const input = wrapper.find('input');
             await input.setValue('TEST');
             wrapper.vm.isCaseSensitiveOn = true;
@@ -418,7 +415,7 @@ describe('VsSearchInput', () => {
                     useRegex: true,
                 },
             });
-            await nextTick(); // isInitialized 설정 대기
+            await nextTick();
             const input = wrapper.find('input');
             await input.setValue('^test');
             wrapper.vm.isRegexOn = true;
@@ -443,7 +440,7 @@ describe('VsSearchInput', () => {
                     useRegex: true,
                 },
             });
-            await nextTick(); // isInitialized 설정 대기
+            await nextTick();
             const input = wrapper.find('input');
             await input.setValue('[');
             wrapper.vm.isRegexOn = true;
@@ -522,7 +519,7 @@ describe('VsSearchInput', () => {
         it('400ms 후 match가 새 검색어로 동작한다', async () => {
             // given
             const wrapper = mount(VsSearchInput);
-            await nextTick(); // isInitialized 설정 대기
+            await nextTick();
             const input = wrapper.find('input');
 
             // when
@@ -552,7 +549,6 @@ describe('VsSearchInput', () => {
             // then - debounce 미완료 상태: 아직 필터 미적용
             expect(wrapper.vm.match('banana')).toBe(true);
 
-            // 마지막 입력으로부터 400ms 후
             vi.advanceTimersByTime(400);
             await nextTick();
 
@@ -563,7 +559,7 @@ describe('VsSearchInput', () => {
         it('clear 시 debounce 없이 즉시 match가 초기화된다', async () => {
             // given - 검색어가 적용된 상태
             const wrapper = mount(VsSearchInput);
-            await nextTick(); // isInitialized 설정 대기
+            await nextTick();
             const input = wrapper.find('input');
             await input.setValue('apple');
             vi.advanceTimersByTime(400);

@@ -1,11 +1,10 @@
+import { defineComponent, nextTick, ref } from 'vue';
 import { describe, it, expect, vi } from 'vitest';
 import { mount, type VueWrapper } from '@vue/test-utils';
-import { defineComponent, nextTick, ref } from 'vue';
-
-import VsSelectButton from './../VsSelectButton.vue';
 import VsForm from '@/components/vs-form/VsForm.vue';
 import { getFormEntries, mountWithArrayModel, mountWithRecorder, settle, useTestForm } from '@/test/input-test-util';
 import { DEFAULT_MESSAGES } from '@/declaration';
+import VsSelectButton from './../VsSelectButton.vue';
 
 describe('VsSelectButton', () => {
     describe('loading', () => {

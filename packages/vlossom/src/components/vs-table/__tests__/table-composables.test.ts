@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
 import { computed, nextTick, reactive, ref, shallowRef, type ComputedRef, type Ref, type ShallowRef } from 'vue';
+import { describe, it, expect, vi } from 'vitest';
 import type { VsSearchInputRef } from '@/components/vs-search-input/types';
 import { VsTableSortType, type VsTableColumnDef, type VsTableItem, type VsTableItemKey } from './../types';
 import {

@@ -1,9 +1,8 @@
+import { useTemplateRef } from 'vue';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { colorScheme, getColorSchemeTemplate } from '@/storybook';
-
 import VsContainer from '@/components/vs-container/VsContainer.vue';
 import VsRadio from './../VsRadio.vue';
-import { useTemplateRef } from 'vue';
 
 const meta: Meta<typeof VsRadio> = {
     title: 'Components/Input Components/VsRadio',

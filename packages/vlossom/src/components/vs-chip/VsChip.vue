@@ -26,7 +26,7 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, toRefs, type PropType } from 'vue';
+import { computed, defineComponent, toRefs, type ComputedRef, type PropType } from 'vue';
 import { VsComponent, type Size } from '@/declaration';
 import { getColorSchemeProps, getStyleSetProps } from '@/props';
 import { useColorScheme, useSizeClass, useStyleSet, useMessages } from '@/composables';
@@ -60,7 +60,7 @@ export default defineComponent({
 
         const { sizeClass } = useSizeClass(size);
 
-        const classObj = computed(() => ({
+        const classObj: ComputedRef<Record<string, boolean>> = computed(() => ({
             'vs-outline': outline.value,
             'vs-primary': primary.value,
             [sizeClass.value]: !!sizeClass.value,

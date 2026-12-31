@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { ref, type Ref } from 'vue';
+import { describe, expect, it } from 'vitest';
 import type { Breakpoints } from '@/declaration';
 import { useResponsive } from './../composables/responsive-composable';
 

@@ -45,7 +45,7 @@
         >
             <template #prepend>
                 <slot v-if="$slots['prepend']" name="prepend" />
-                <component v-else :is="computedIcon" class="vs-date-picker-icon" />
+                <component v-else class="vs-date-picker-icon" :is="computedIcon" />
             </template>
             <template v-if="$slots['append']" #append>
                 <slot name="append" />
@@ -59,24 +59,13 @@
 </template>
 
 <script lang="ts">
-import {
-    computed,
-    defineComponent,
-    nextTick,
-    ref,
-    toRefs,
-    useTemplateRef,
-    watch,
-    type Component,
-    type PropType,
-    type TemplateRef,
-} from 'vue';
+import { computed, defineComponent, nextTick, ref, toRefs, useTemplateRef, watch } from 'vue';
+import type { Component, ComputedRef, PropType, TemplateRef } from 'vue';
 import { VsComponent, type Size } from '@/declaration';
 import { logUtil } from '@/utils';
 import { useStyleSet, useInput, useNativeValue } from '@/composables';
 import type { VsInputRef, VsInputType } from '@/components';
 import { getInputProps, getResponsiveProps, getColorSchemeProps, getStyleSetProps } from '@/props';
-
 import { FORMAT_PATTERNS, TYPE_TO_FORMAT } from './constants';
 import { type VsDatePickerStyleSet, type VsDatePickerType, type VsDatePickerValueType } from './types';
 import { useVsDatePickerRules } from './vs-date-picker-rules';
@@ -218,11 +207,11 @@ export default defineComponent({
             },
         );
 
-        const computedPlaceholder = computed<string>(() => {
+        const computedPlaceholder = computed(() => {
             return placeholder.value || TYPE_TO_FORMAT[type.value];
         });
 
-        const displayValue = computed<string>(() => {
+        const displayValue: ComputedRef<string> = computed(() => {
             if (!isValidFormat(inputValue.value, type.value)) {
                 return '';
             }
@@ -231,17 +220,10 @@ export default defineComponent({
 
         // 형식이 맞지 않는 텍스트는 값이 되지 않으므로, 내부 VsInput에 남은 텍스트를 따로 들고 있다가 값에 맞춰 되돌린다
         const inputText = ref(displayValue.value);
-        watch(displayValue, restoreInputText, { flush: 'sync' });
-
-        function restoreInputText(): void {
-            inputText.value = displayValue.value;
-        }
 
         const nativeInputRef = computed(() => dateInputRef.value?.inputRef);
 
-        useNativeValue(nativeInputRef, displayValue);
-
-        const computedIcon = computed<Component>(() => {
+        const computedIcon: ComputedRef<Component> = computed(() => {
             if (type.value === 'time') {
                 return ClockIcon;
             }
@@ -252,12 +234,16 @@ export default defineComponent({
          * input type 'date/time'는 custom placeholder 설정 값을 무시하고 native placeholder를 노출한다.
          * input type 'text'로 우회하여 custom placeholder가 노출되도록 강제한다.
          */
-        const deceiveType = computed<VsInputType>(() => {
+        const deceiveType: ComputedRef<VsInputType> = computed(() => {
             if (!pickerOpen.value && !displayValue.value) {
                 return 'text';
             }
             return type.value as unknown as VsInputType;
         });
+
+        function restoreInputText(): void {
+            inputText.value = displayValue.value;
+        }
 
         function onDateInput(value: string | number | null): void {
             pickerOpen.value = false;
@@ -322,6 +308,10 @@ export default defineComponent({
             dateInputRef.value?.inputRef?.showPicker();
         }
 
+        watch(displayValue, restoreInputText, { flush: 'sync' });
+
+        useNativeValue(nativeInputRef, displayValue);
+
         watch(
             modelValue,
             (v) => {
@@ -334,10 +324,8 @@ export default defineComponent({
 
         return {
             inputText,
-            // Refs
             dateInputRef,
 
-            // Computed
             deceiveType,
             componentStyleSet,
             displayValue,
@@ -350,7 +338,6 @@ export default defineComponent({
             shake,
             computedId,
 
-            // Methods
             onDateInput,
             onClick,
             onFocus,

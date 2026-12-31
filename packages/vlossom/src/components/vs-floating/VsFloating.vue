@@ -1,5 +1,5 @@
 <template>
-    <Teleport :to="overlayId" v-if="isVisible">
+    <Teleport v-if="isVisible" :to="overlayId">
         <div ref="floatingRef" :class="['vs-floating', animationClass]" :style="floatingStyle">
             <slot :placement="computedPlacement" />
         </div>
@@ -7,17 +7,8 @@
 </template>
 
 <script lang="ts">
-import {
-    defineComponent,
-    toRefs,
-    useTemplateRef,
-    computed,
-    watch,
-    ref,
-    onBeforeMount,
-    onBeforeUnmount,
-    type TemplateRef,
-} from 'vue';
+import { defineComponent, toRefs, useTemplateRef, computed, watch, ref, onBeforeMount, onBeforeUnmount } from 'vue';
+import type { TemplateRef } from 'vue';
 import { usePositioning, useOverlayDom } from '@/composables';
 import { VsComponent } from '@/declaration';
 import { getFloatingProps } from '@/props';

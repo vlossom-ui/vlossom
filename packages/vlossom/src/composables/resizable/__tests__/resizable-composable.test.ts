@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
 import { ref } from 'vue';
+import { describe, it, expect, vi } from 'vitest';
 import { useResizable, type ResizableOptions, type ResizeEdge } from './../resizable-composable';
 
 describe('useResizable', () => {

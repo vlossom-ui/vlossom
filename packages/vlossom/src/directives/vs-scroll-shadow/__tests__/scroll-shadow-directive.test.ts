@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { ObjectDirective } from 'vue';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { scrollShadow } from './../scroll-shadow-directive';
 
 const SCROLL_SHADOW_CLASS = 'vs-scroll-shadow';

@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { ref, type Ref } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { colorScheme } from '@/storybook';
 import VsTable from './../VsTable.vue';
 import type { VsTableItem } from './../types';

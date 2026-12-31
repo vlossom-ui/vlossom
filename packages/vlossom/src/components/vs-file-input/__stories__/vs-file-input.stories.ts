@@ -1,7 +1,6 @@
+import { ref, type Ref } from 'vue';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { colorScheme, getColorSchemeTemplate } from '@/storybook';
-import { ref } from 'vue';
-
 import { VsForm, VsButton } from '@/components';
 import VsFileInput from './../VsFileInput.vue';
 
@@ -20,7 +19,7 @@ const meta: Meta<typeof VsFileInput> = {
     render: (args: any) => ({
         components: { VsFileInput },
         setup() {
-            const files = ref<File[]>([]);
+            const files: Ref<File[]> = ref([]);
             return { args, files };
         },
         template: '<vs-file-input v-bind="args" v-model="files" />',
@@ -159,8 +158,8 @@ export const Accept: Story = {
     render: () => ({
         components: { VsFileInput },
         setup() {
-            const imageFiles = ref<File[]>([]);
-            const pdfFiles = ref<File[]>([]);
+            const imageFiles: Ref<File[]> = ref([]);
+            const pdfFiles: Ref<File[]> = ref([]);
             return { imageFiles, pdfFiles };
         },
         template: `
@@ -258,7 +257,7 @@ export const FormIntegration: Story = {
         components: { VsFileInput, VsForm, VsButton },
         setup() {
             const formRef = ref();
-            const files = ref<File[]>([]);
+            const files: Ref<File[]> = ref([]);
             async function onSubmit() {
                 const valid = await formRef.value?.validate();
                 alert(valid ? `Valid: ${files.value.map((f) => f.name).join(', ')}` : 'Invalid');

@@ -1,6 +1,6 @@
+import { defineComponent, h, inject, nextTick, ref, type Ref } from 'vue';
 import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { defineComponent, h, inject, nextTick, ref } from 'vue';
 import { LAYOUT_PROVIDED_KEY } from '@/declaration';
 import { LayoutStore } from '@/stores';
 import { mountInLayout } from '@/test/layout-test-util';
@@ -68,7 +68,7 @@ describe('VsLayout', () => {
 
         it('drawer의 placement가 바뀌면 이전 placement 항목이 기본값으로 돌아간다', async () => {
             // given
-            const placement = ref<'left' | 'right'>('left');
+            const placement: Ref<'left' | 'right'> = ref('left');
             const { layoutStore } = mountInLayout(() =>
                 h(VsDrawer, { layout: true, modelValue: true, placement: placement.value }),
             );

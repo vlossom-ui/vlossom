@@ -1,5 +1,4 @@
-import { watch } from 'vue';
-import type { WatchSource } from 'vue';
+import { watch, type WatchSource } from 'vue';
 
 /**
  * 값 파이프라인의 write와 notify 사이에서 native 요소를 값에 맞추는 단계.

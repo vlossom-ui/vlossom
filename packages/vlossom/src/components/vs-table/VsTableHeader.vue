@@ -56,7 +56,7 @@
                     :disabled="loading"
                     @click.stop="sortColumn(column.key)"
                 >
-                    <component :is="getSortIcon(column)" class="vs-table-sort-icon" aria-hidden="true" />
+                    <component class="vs-table-sort-icon" aria-hidden="true" :is="getSortIcon(column)" />
                 </button>
             </th>
 
@@ -66,22 +66,15 @@
 </template>
 
 <script lang="ts">
-import {
-    computed,
-    defineComponent,
-    toRefs,
-    type Component,
-    type ComputedRef,
-    type CSSProperties,
-    type PropType,
-} from 'vue';
+import { computed, defineComponent, toRefs } from 'vue';
+import type { Component, ComputedRef, CSSProperties, PropType } from 'vue';
 import { useMessages } from '@/composables';
 import { objectUtil } from '@/utils';
 import type { ColorScheme, Size } from '@/declaration';
+import type { VsCheckboxStyleSet } from '@/components/vs-checkbox/types';
 import { VsTableSortType, type VsTableColumnDef, type VsTableSort, type VsTableStyleSet } from './types';
 import { JUSTIFY_CONTENTS, TABLE_DRAG_HANDLE_CLASS } from './constants';
 
-import type { VsCheckboxStyleSet } from '@/components/vs-checkbox/types';
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, GripVerticalIcon } from '@lucide/vue';
 import VsCheckbox from '@/components/vs-checkbox/VsCheckbox.vue';
 

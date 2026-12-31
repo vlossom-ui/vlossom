@@ -1,8 +1,7 @@
+import { nextTick } from 'vue';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import { getFormEntries, mountWithArrayModel, mountWithRecorder, settle, useTestForm } from '@/test/input-test-util';
-
 import VsCheckboxSet from './../VsCheckboxSet.vue';
 
 describe('VsCheckboxSet', () => {

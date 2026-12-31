@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { createApp, defineComponent, h, inject, nextTick, type App } from 'vue';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import * as components from '@/components';
 import { createVlossom } from './../vlossom-plugin';
 

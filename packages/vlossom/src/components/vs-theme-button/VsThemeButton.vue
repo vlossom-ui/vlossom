@@ -1,7 +1,7 @@
 <template>
     <vs-toggle
-        :model-value="isDarkTheme"
         class="vs-theme-button"
+        :model-value="isDarkTheme"
         :color-scheme
         :style-set="componentStyleSet"
         :style="styleSetVariables"
@@ -13,8 +13,8 @@
         :size
         @toggle="changeTheme"
     >
-        <SunIcon class="vs-theme-icon vs-theme-light" :class="{ 'vs-on': !isDarkTheme }" fill="currentColor" />
-        <MoonIcon class="vs-theme-icon vs-theme-dark" :class="{ 'vs-on': isDarkTheme }" fill="currentColor" />
+        <SunIcon class="vs-theme-icon vs-theme-light" fill="currentColor" :class="{ 'vs-on': !isDarkTheme }" />
+        <MoonIcon class="vs-theme-icon vs-theme-dark" fill="currentColor" :class="{ 'vs-on': isDarkTheme }" />
     </vs-toggle>
 </template>
 

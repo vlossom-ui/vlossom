@@ -1,6 +1,6 @@
+import { nextTick } from 'vue';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { type VueWrapper, mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import { getFormEntries, mountWithRecorder, settle, useTestForm } from '@/test/input-test-util';
 import VsRadio from './../VsRadio.vue';
 

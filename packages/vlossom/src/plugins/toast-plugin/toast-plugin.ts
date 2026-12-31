@@ -19,7 +19,6 @@ export function createToastPlugin(): ToastPlugin {
                 return;
             }
 
-            // mount ToastView to OverlayWrapper
             const overlayId = `vs-toast-overlay-${container.replace('#', '')}`;
             overlayContainerStore.push(overlayId, container, 'VsToastView');
 

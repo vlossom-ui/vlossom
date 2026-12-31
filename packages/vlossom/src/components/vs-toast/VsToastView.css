@@ -50,7 +50,7 @@
     }
 }
 
-.toasts-move, /* apply transition to moving elements */
+.toasts-move,
 .toasts-enter-active,
 .toasts-leave-active {
     @apply transition-all duration-500 ease-in-out;

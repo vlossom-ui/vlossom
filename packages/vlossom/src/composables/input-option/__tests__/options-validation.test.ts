@@ -1,6 +1,6 @@
+import { nextTick } from 'vue';
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import VsCheckboxSet from '@/components/vs-checkbox/VsCheckboxSet.vue';
 import VsRadioSet from '@/components/vs-radio/VsRadioSet.vue';
 import VsSelect from '@/components/vs-select/VsSelect.vue';

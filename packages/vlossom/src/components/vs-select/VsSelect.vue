@@ -21,6 +21,8 @@
         <div :class="['vs-select', colorSchemeClass, classObj]" :style="styleSetVariables">
             <vs-select-trigger
                 ref="triggerRef"
+                role="combobox"
+                aria-haspopup="listbox"
                 :id="triggerId"
                 :style-set="componentStyleSet"
                 :color-scheme="computedColorScheme"
@@ -39,8 +41,6 @@
                 :loading
                 :aria-invalid
                 :aria-describedby
-                role="combobox"
-                aria-haspopup="listbox"
                 :aria-expanded="isOpen"
                 :aria-controls="optionsId"
                 :aria-activedescendant="activeDescendantId"
@@ -61,11 +61,11 @@
                     </slot>
                 </template>
             </vs-select-trigger>
-            <vs-floating :target="`#${triggerId}`" v-model="isOpen" placement="bottom" align="start" follow-width>
+            <vs-floating v-model="isOpen" placement="bottom" align="start" :target="`#${triggerId}`" follow-width>
                 <vs-grouped-list
                     ref="optionsListRef"
-                    :id="optionsId"
                     role="listbox"
+                    :id="optionsId"
                     :aria-multiselectable="multiple || undefined"
                     :class="['vs-select-options', sizeClass]"
                     :color-scheme="computedColorScheme"
@@ -115,7 +115,7 @@
                                 no-messages
                             />
                         </div>
-                        <div class="vs-select-slot" v-if="$slots['options-header']" @keydown.stop>
+                        <div v-if="$slots['options-header']" class="vs-select-slot" @keydown.stop>
                             <slot name="options-header" />
                         </div>
                     </template>
@@ -124,6 +124,7 @@
                     </template>
                     <template #item="{ item, ...itemSlotProps }">
                         <div
+                            role="option"
                             :class="[
                                 'vs-select-option',
                                 {
@@ -133,7 +134,6 @@
                             ]"
                             :style="getOptionStyleSet(itemSlotProps.id)"
                             :id="getOptionDomId(itemSlotProps.id)"
-                            role="option"
                             :aria-selected="isSelected(itemSlotProps.id)"
                             :aria-disabled="itemSlotProps.disabled || undefined"
                             :data-id="itemSlotProps.id"
@@ -174,20 +174,8 @@
 </template>
 
 <script lang="ts">
-import {
-    computed,
-    defineComponent,
-    nextTick,
-    onBeforeUnmount,
-    ref,
-    toRefs,
-    useTemplateRef,
-    watch,
-    type ComputedRef,
-    type PropType,
-    type TemplateRef,
-    type CSSProperties,
-} from 'vue';
+import { computed, defineComponent, nextTick, onBeforeUnmount, ref, toRefs, useTemplateRef, watch } from 'vue';
+import type { ComputedRef, CSSProperties, PropType, TemplateRef } from 'vue';
 import { VsComponent, type OptionItem, type Size } from '@/declaration';
 import {
     getColorSchemeProps,
@@ -215,13 +203,13 @@ import {
     useOptionRules,
 } from '@/composables';
 import { objectUtil, stringUtil } from '@/utils';
+import type { VsSearchInputRef } from '@/components/vs-search-input/types';
+import type { VsGroupedListRef } from '@/components/vs-grouped-list/types';
 import type { VsSelectStyleSet, VsSelectTriggerRef } from './types';
 import { useSelectValue, useSelectSearch, useSelectKeyboard } from './composables';
 import { SELECT_FOCUS_KEY } from './constants';
 
 import { BanIcon } from '@lucide/vue';
-import type { VsSearchInputRef } from '@/components/vs-search-input/types';
-import type { VsGroupedListRef } from '@/components/vs-grouped-list/types';
 import VsCheckbox from '@/components/vs-checkbox/VsCheckbox.vue';
 import VsFloating from '@/components/vs-floating/VsFloating.vue';
 import VsGroupedList from '@/components/vs-grouped-list/VsGroupedList.vue';
@@ -309,16 +297,18 @@ export default defineComponent({
         const isOpen = ref(false);
         const isFocused = ref(false);
 
+        const triggerRef: TemplateRef<VsSelectTriggerRef> = useTemplateRef('triggerRef');
+        const searchInputRef: TemplateRef<VsSearchInputRef> = useTemplateRef('searchInputRef');
+        const optionsListRef: TemplateRef<VsGroupedListRef> = useTemplateRef('optionsListRef');
+
+        const hiddenInputsRef: TemplateRef<HTMLSpanElement> = useTemplateRef('hiddenInputsRef');
+
         const computedEmptyValue = computed(() => {
             if (emptyValue.value !== undefined) {
                 return emptyValue.value;
             }
             return multiple.value ? [] : null;
         });
-
-        const triggerRef: TemplateRef<VsSelectTriggerRef> = useTemplateRef('triggerRef');
-        const searchInputRef: TemplateRef<VsSearchInputRef> = useTemplateRef('searchInputRef');
-        const optionsListRef: TemplateRef<VsGroupedListRef> = useTemplateRef('optionsListRef');
 
         const isUsingSelect = computed(() => isFocused.value || isOpen.value);
 
@@ -340,14 +330,6 @@ export default defineComponent({
 
         const { isUsingSearch, searchProps, extraKeys } = useSelectSearch(search);
 
-        function getOptionSearchTexts(option: OptionItem): string[] {
-            if (!option.item || typeof option.item !== 'object') {
-                return [option.label];
-            }
-            const extraTexts = extraKeys.value.map((key) => stringUtil.toSearchText(objectUtil.get(option.item, key)));
-            return [option.label, ...extraTexts.filter(Boolean)];
-        }
-
         const filteredOptions: ComputedRef<OptionItem[]> = computed(() => {
             const searchInput = searchInputRef.value;
             if (!searchInput) {
@@ -358,14 +340,32 @@ export default defineComponent({
             });
         });
 
-        const optionsListElement = computed(() => optionsListRef.value?.$el as HTMLElement);
+        const optionsListElement: ComputedRef<HTMLElement> = computed(() => optionsListRef.value?.$el as HTMLElement);
 
         const isUsingSelectAll = computed(() => multiple.value && selectAll.value);
 
-        const { groupedItems } = useGroupedItems(filteredOptions, groupBy, groupOrder);
-        const displayedOptions = computed(() => groupedItems.value.flatMap((group) => group.items));
+        const computedPlaceholder = computed(() => {
+            if (isUsingSelect.value && focusPlaceholder.value) {
+                return focusPlaceholder.value;
+            }
+            return placeholder.value ?? '';
+        });
 
-        const focusableKeys = computed(() => [
+        function getOptionSearchTexts(option: OptionItem): string[] {
+            if (!option.item || typeof option.item !== 'object') {
+                return [option.label];
+            }
+            const extraTexts = extraKeys.value.map((key) => stringUtil.toSearchText(objectUtil.get(option.item, key)));
+            return [option.label, ...extraTexts.filter(Boolean)];
+        }
+
+        const { groupedItems } = useGroupedItems(filteredOptions, groupBy, groupOrder);
+
+        const displayedOptions: ComputedRef<OptionItem[]> = computed(() =>
+            groupedItems.value.flatMap((group) => group.items),
+        );
+
+        const focusableKeys: ComputedRef<string[]> = computed(() => [
             ...(isUsingSearch.value ? [SELECT_FOCUS_KEY.search] : []),
             ...(isUsingSelectAll.value ? [SELECT_FOCUS_KEY.selectAll] : []),
             ...displayedOptions.value.filter((option) => !option.disabled).map((option) => option.id),
@@ -458,8 +458,6 @@ export default defineComponent({
 
         const submitValues = computed(() => getSubmitValues(inputValue.value));
 
-        const hiddenInputsRef: TemplateRef<HTMLSpanElement> = useTemplateRef('hiddenInputsRef');
-
         useNativeHiddenInputs(hiddenInputsRef, name, submitValues, computedDisabled);
 
         function selectOption(optionId: string) {
@@ -531,18 +529,11 @@ export default defineComponent({
 
         const { sizeClass } = useSizeClass(size);
 
-        const classObj = computed(() => ({
+        const classObj: ComputedRef<Record<string, boolean>> = computed(() => ({
             'vs-disabled': computedDisabled.value,
             'vs-readonly': computedReadonly.value,
             [sizeClass.value]: !!sizeClass.value,
         }));
-
-        const computedPlaceholder = computed(() => {
-            if (isUsingSelect.value && focusPlaceholder.value) {
-                return focusPlaceholder.value;
-            }
-            return placeholder.value ?? '';
-        });
 
         function toggleOpen() {
             if (isSelectUnavailable.value) {

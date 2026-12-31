@@ -68,23 +68,10 @@ import {
     useTemplateRef,
     watch,
     watchEffect,
-    type ComputedRef,
-    type PropType,
-    type TemplateRef,
 } from 'vue';
-import {
-    LAYOUT_STORE_KEY,
-    ANIMATION_DURATION,
-    OVERLAY_CLOSE,
-    OVERLAY_OPEN,
-    VsComponent,
-    type DrawerPlacement,
-    type PushContainer,
-    type FocusableRef,
-    type SizeProp,
-    SIZES,
-    type Size,
-} from '@/declaration';
+import type { ComputedRef, PropType, TemplateRef } from 'vue';
+import { LAYOUT_STORE_KEY, ANIMATION_DURATION, OVERLAY_CLOSE, OVERLAY_OPEN, VsComponent, SIZES } from '@/declaration';
+import type { DrawerPlacement, PushContainer, FocusableRef, SizeProp, Size } from '@/declaration';
 import {
     useColorScheme,
     useLayoutChild,
@@ -92,8 +79,8 @@ import {
     useOverlayCallback,
     useResizable,
     useStyleSet,
-    type ResizeEdge,
 } from '@/composables';
+import type { ResizeEdge } from '@/composables';
 import { getColorSchemeProps, getLayoutProps, getStyleSetProps, getOverlayProps } from '@/props';
 import { LayoutStore } from '@/stores';
 import { objectUtil, stringUtil } from '@/utils';
@@ -156,14 +143,17 @@ export default defineComponent({
             maxSize,
         } = toRefs(props);
         const { getMessage } = useMessages();
+
+        const drawerRef: TemplateRef<HTMLElement> = useTemplateRef('drawerRef');
+        const focusTrapRef: TemplateRef<FocusableRef> = useTemplateRef('focusTrapRef');
+        const contentRef: TemplateRef<HTMLElement> = useTemplateRef('contentRef');
+
         // 배경을 막거나 포커스를 가두는 드로어만 대화상자로 노출한다(레이아웃 사이드바는 대화상자가 아님)
         const isModalDrawer = computed(() => dimmed.value || focusLock.value);
 
         const innerId = useId();
         const computedId = computed(() => id.value || innerId);
-        const drawerRef: TemplateRef<HTMLElement> = useTemplateRef('drawerRef');
-        const focusTrapRef: TemplateRef<FocusableRef> = useTemplateRef('focusTrapRef');
-        const contentRef: TemplateRef<HTMLElement> = useTemplateRef('contentRef');
+
         const DRAWER_SIZE: Record<Size, string> = {
             xs: '12%',
             sm: '20%',
@@ -173,53 +163,14 @@ export default defineComponent({
         };
 
         const { colorSchemeClass, computedColorScheme } = useColorScheme(componentName, colorScheme);
-        function toCssSize(value: SizeProp) {
-            if (SIZES.includes(value as Size)) {
-                return DRAWER_SIZE[value as Size];
-            }
-            return stringUtil.toStringSize(value);
-        }
 
         const isHorizontal = computed(() => placement.value === 'left' || placement.value === 'right');
-        const { resizedSize, isResizing, onResizeStart, onResizeMove, onResizeEnd, onResizeKeydown, resetSize } =
-            useResizable(contentRef, {
-                edge: computed(() => RESIZE_EDGE[placement.value]),
-                minSize: computed(() => (minSize.value ? toCssSize(minSize.value) : undefined)),
-                maxSize: computed(() => (maxSize.value ? toCssSize(maxSize.value) : undefined)),
-                boundaryRef: drawerRef,
-                onResize: (resized) => emit('update:size', resized),
-            });
-
-        const drawerSize = computed(() => {
-            if (resizedSize.value !== null) {
-                return `${resizedSize.value}px`;
-            }
-            return size.value ? toCssSize(size.value) : DRAWER_SIZE.sm;
-        });
-
-        watch(size, resetSize);
 
         const baseStyleSet: ComputedRef<VsDrawerStyleSet> = computed(() => ({
             $header: { padding: 0 },
             $content: { padding: 0 },
             $footer: { padding: 0 },
         }));
-
-        const additionalStyleSet: ComputedRef<Partial<VsDrawerStyleSet>> = computed(() => {
-            return objectUtil.shake({
-                $size: drawerSize.value,
-                position: position.value || undefined,
-            });
-        });
-
-        const { styleSetVariables, componentStyleSet, componentInlineStyle } = useStyleSet<VsDrawerStyleSet>(
-            componentName,
-            styleSet,
-            baseStyleSet,
-            additionalStyleSet,
-        );
-
-        const isDimmed = computed(() => dimmed.value && isOpen.value);
 
         const computedCallbacks = computed(() => {
             return {
@@ -243,7 +194,28 @@ export default defineComponent({
             };
         });
 
-        const { isActivated: isOpen, activate, deactivate } = useOverlayCallback(computedId, computedCallbacks);
+        function toCssSize(value: SizeProp) {
+            if (SIZES.includes(value as Size)) {
+                return DRAWER_SIZE[value as Size];
+            }
+            return stringUtil.toStringSize(value);
+        }
+
+        const { resizedSize, isResizing, onResizeStart, onResizeMove, onResizeEnd, onResizeKeydown, resetSize } =
+            useResizable(contentRef, {
+                edge: computed(() => RESIZE_EDGE[placement.value]),
+                minSize: computed(() => (minSize.value ? toCssSize(minSize.value) : undefined)),
+                maxSize: computed(() => (maxSize.value ? toCssSize(maxSize.value) : undefined)),
+                boundaryRef: drawerRef,
+                onResize: (resized) => emit('update:size', resized),
+            });
+
+        const drawerSize = computed(() => {
+            if (resizedSize.value !== null) {
+                return `${resizedSize.value}px`;
+            }
+            return size.value ? toCssSize(size.value) : DRAWER_SIZE.sm;
+        });
 
         function onClickDimmed() {
             emit('click-dimmed');
@@ -251,6 +223,26 @@ export default defineComponent({
                 closeDrawer();
             }
         }
+
+        watch(size, resetSize);
+
+        const additionalStyleSet: ComputedRef<Partial<VsDrawerStyleSet>> = computed(() => {
+            return objectUtil.shake({
+                $size: drawerSize.value,
+                position: position.value || undefined,
+            });
+        });
+
+        const { styleSetVariables, componentStyleSet, componentInlineStyle } = useStyleSet<VsDrawerStyleSet>(
+            componentName,
+            styleSet,
+            baseStyleSet,
+            additionalStyleSet,
+        );
+
+        const isDimmed = computed(() => dimmed.value && isOpen.value);
+
+        const { isActivated: isOpen, activate, deactivate } = useOverlayCallback(computedId, computedCallbacks);
 
         function openDrawer() {
             activate();

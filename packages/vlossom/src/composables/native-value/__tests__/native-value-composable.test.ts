@@ -1,6 +1,6 @@
 import { effectScope, ref } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
-import { useNativeValue } from '../native-value-composable';
+import { useNativeValue } from './../native-value-composable';
 
 describe('useNativeValue', () => {
     const input = document.createElement('input');

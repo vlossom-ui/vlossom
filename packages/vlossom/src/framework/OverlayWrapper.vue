@@ -9,15 +9,17 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent } from 'vue';
-import { useOverlayContainerStore } from '@/stores';
+import { computed, defineComponent, type ComputedRef } from 'vue';
+import { useOverlayContainerStore, type OverlayView } from '@/stores';
 
 export default defineComponent({
     name: 'OverlayWrapper',
     setup() {
         const overlayContainerStore = useOverlayContainerStore();
 
-        const overlayViews = computed(() => Array.from(overlayContainerStore.overlayViewMap.value.values()));
+        const overlayViews: ComputedRef<OverlayView[]> = computed(() =>
+            Array.from(overlayContainerStore.overlayViewMap.value.values()),
+        );
 
         return {
             overlayViews,

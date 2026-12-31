@@ -1,5 +1,5 @@
+import { nextTick, ref, type Ref } from 'vue';
 import { describe, it, expect } from 'vitest';
-import { nextTick, ref } from 'vue';
 import { useIndexSelector } from './../list-index-selector-composable';
 
 describe('useIndexSelector', () => {
@@ -313,7 +313,7 @@ describe('useIndexSelector', () => {
 
         it('list가 비어 있으면 인덱스를 유지한다', () => {
             // given
-            const list = ref<string[]>([]);
+            const list: Ref<string[]> = ref([]);
             const { syncIndex, selectedIndex } = useIndexSelector(list);
 
             // when
@@ -416,7 +416,7 @@ describe('useIndexSelector', () => {
 
         it('빈 list에서 받은 인덱스는 list가 채워진 뒤에도 그 자리를 선택한다', async () => {
             // given
-            const list = ref<string[]>([]);
+            const list: Ref<string[]> = ref([]);
             const { syncIndex, selectedIndex } = useIndexSelector(list);
             syncIndex(1);
 
@@ -446,7 +446,7 @@ describe('useIndexSelector', () => {
         it('선택된 항목이 비활성화되면 가장 가까운 활성 인덱스로 옮긴다', async () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
-            const disabled = ref<boolean | ((item: string, index: number) => boolean)>(false);
+            const disabled: Ref<boolean | ((item: string, index: number) => boolean)> = ref(false);
             const { selectedIndex } = useIndexSelector(list, disabled);
             selectedIndex.value = 1;
 

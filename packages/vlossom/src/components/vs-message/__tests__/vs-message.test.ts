@@ -13,7 +13,6 @@ describe('VsMessage', () => {
             const icons = wrappers.map((wrapper) => wrapper.vm.icon);
             const uniqueIcons = new Set(icons);
 
-            // 각 state별로 고유한 아이콘이 있어야 함
             expect(uniqueIcons.size).toBe(states.length);
         });
     });
