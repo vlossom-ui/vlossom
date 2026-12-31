@@ -32,6 +32,7 @@
                 :closable-chips
                 :selected-options
                 :state="computedState"
+                :no-chip
                 :no-clear
                 :disabled="computedDisabled"
                 :readonly="computedReadonly"
@@ -76,7 +77,7 @@
                     :no-virtual
                     @click-item="selectOptionItem"
                 >
-                    <template #header v-if="isUsingSearch || $slots['options-header']">
+                    <template #header v-if="isUsingSearch || isUsingSelectAll || $slots['options-header']">
                         <div
                             v-if="isUsingSearch"
                             :class="[
@@ -250,6 +251,7 @@ export default defineComponent({
         emptyValue: { type: null },
         loading: { type: Boolean, default: false },
         multiple: { type: Boolean, default: false },
+        noChip: { type: Boolean, default: false },
         noClear: { type: Boolean, default: false },
         noVirtual: { type: Boolean, default: false },
         selectAll: { type: Boolean, default: false },

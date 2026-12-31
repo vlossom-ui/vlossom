@@ -1561,6 +1561,55 @@ describe('VsSelect', () => {
         });
     });
 
+    describe('noChip', () => {
+        const props = { options: basicOptions, modelValue: ['Apple', 'Banana'], multiple: true, noChip: true };
+
+        it('slot이 없으면 칩 없이 label을 쉼표로 구분해 표시한다', () => {
+            // given, when
+            const wrapper = mount(VsSelect, { props: { ...props, closableChips: true } });
+
+            // then
+            expect(wrapper.find('.vs-select-value').text()).toBe('Apple, Banana');
+            expect(wrapper.findComponent(VsChip).exists()).toBe(false);
+        });
+
+        it('slot 없이 collapseChips를 함께 쓰면 첫 label과 나머지 개수를 표시한다', () => {
+            // given, when
+            const wrapper = mount(VsSelect, { props: { ...props, collapseChips: true } });
+
+            // then
+            expect(wrapper.find('.vs-select-value > span').text()).toBe('Apple');
+            expect(wrapper.find('.vs-select-collapsed-count').text()).toBe('+1');
+        });
+
+        it.each([
+            [false, ['Apple', 'Banana'], false],
+            [true, ['Apple'], true],
+        ])(
+            'option slot의 커스텀 칩을 기본 칩으로 감싸지 않는다 (collapseChips: %s)',
+            (collapseChips, expectedChips, hasCount) => {
+                // given, when
+                const wrapper = mount(VsSelect, {
+                    props: { ...props, collapseChips },
+                    slots: { option: ({ label }: { label: string }) => h(VsChip, null, () => label) },
+                });
+
+                // then
+                const chips = wrapper.find('.vs-select-value').findAllComponents(VsChip);
+                expect(chips.map((chip: any) => chip.text())).toEqual(expectedChips);
+                expect(wrapper.find('.vs-select-collapsed-count').exists()).toBe(hasCount);
+            },
+        );
+
+        it('단일 선택 모드에서는 영향을 주지 않는다', () => {
+            // given, when
+            const wrapper = mount(VsSelect, { props: { options: basicOptions, modelValue: 'Apple', noChip: true } });
+
+            // then
+            expect(wrapper.find('.vs-select-value').text()).toBe('Apple');
+        });
+    });
+
     describe('selection slot', () => {
         const selectionSlot = `<template #selection="{ selectedOptions, multiple, deselect, clear }">
             <span class="custom-selection">{{ multiple }}:{{ selectedOptions.map((o) => o.label + '-' + o.selected).join(',') }}</span>
@@ -1605,6 +1654,31 @@ describe('VsSelect', () => {
             // then
             expect(wrapper.find('.custom-selection').exists()).toBe(false);
             expect(wrapper.find('.vs-select-placeholder').text()).toBe('Pick one');
+        });
+
+        it.each([
+            ['disabled', 'true/false'],
+            ['readonly', 'false/true'],
+        ])('vs-form의 %s 상태를 slot props로 전달한다', async (prop, expected) => {
+            // given, when
+            const wrapper = mount(VsForm, {
+                props: { [prop]: true },
+                slots: {
+                    default: () =>
+                        h(
+                            VsSelect,
+                            { options: basicOptions, modelValue: ['Apple'], multiple: true },
+                            {
+                                selection: ({ disabled, readonly }: { disabled: boolean; readonly: boolean }) =>
+                                    `${disabled}/${readonly}`,
+                            },
+                        ),
+                },
+            });
+            await nextTick();
+
+            // then
+            expect(wrapper.find('.vs-select-value').text()).toBe(expected);
         });
 
         it('slot props의 deselect와 clear로 선택을 해제할 수 있다', async () => {
@@ -2651,6 +2725,25 @@ describe('VsSelect', () => {
 
             // then
             expect(wrapper.emitted('update:modelValue')?.slice(-1)[0]).toEqual(['Option 1']);
+            wrapper.unmount();
+        });
+
+        it('search 없이 selectAll만 사용해도 select-all이 표시되고 클릭하면 모든 옵션이 선택된다', async () => {
+            // given
+            const wrapper = await mountOpenedSelect({
+                options: manyOptions,
+                multiple: true,
+                selectAll: true,
+                modelValue: [],
+            });
+            expect(findInDocument('.vs-select-search').exists()).toBe(false);
+            expect(findInDocument('.vs-select-all').exists()).toBe(true);
+
+            // when
+            await findInDocument('.vs-select-all').trigger('click');
+
+            // then
+            expect(wrapper.emitted('update:modelValue')?.slice(-1)[0]?.[0]).toHaveLength(manyOptions.length);
             wrapper.unmount();
         });
 

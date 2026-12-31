@@ -8,7 +8,16 @@ export type ColorScheme = (typeof COLOR_SCHEMES)[number];
 
 export type Theme = 'light' | 'dark';
 
-export type GlobalColorSchemes = { [K in VsComponent]?: ColorScheme } & { default?: ColorScheme };
+/**
+ * 외부 패키지가 자기 컴포넌트 이름과 StyleSet 타입을 등록하는 interface.
+ * 등록한 이름은 전역 colorScheme과 styleSet 옵션에서 쓸 수 있다.
+ * @example declare module 'vlossom' { interface VlossomExternalStyleSets { MyComponent: MyComponentStyleSet } }
+ */
+export interface VlossomExternalStyleSets {}
+
+export type GlobalColorSchemes = { [K in VsComponent | keyof VlossomExternalStyleSets]?: ColorScheme } & {
+    default?: ColorScheme;
+};
 
 // 레지스트리에 없는 컴포넌트(plugin 다이얼로그 등)는 StyleSet 타입을 prop에서 얻을 수 없어 넓게 둔다
 type ComponentStyleSet<K extends VsComponent> = K extends keyof VsComponentRegistry
@@ -18,7 +27,7 @@ type ComponentStyleSet<K extends VsComponent> = K extends keyof VsComponentRegis
     : Record<string, any>;
 
 export type GlobalStyleSets = {
-    [styleSetName: string]: { [K in VsComponent]?: ComponentStyleSet<K> };
+    [styleSetName: string]: { [K in VsComponent]?: ComponentStyleSet<K> } & Partial<VlossomExternalStyleSets>;
 };
 
 export interface VlossomOptions {

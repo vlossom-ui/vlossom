@@ -31,6 +31,10 @@
             @apply truncate opacity-50 select-none;
         }
 
+        .vs-select-selected-option {
+            @apply flex items-center gap-1;
+        }
+
         .vs-select-collapsed-count {
             @apply opacity-70 select-none;
 

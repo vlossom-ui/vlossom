@@ -141,6 +141,39 @@ const options = [
 </script>
 ```
 
+### Without Default Chips
+
+In multiple mode, each selected option is wrapped in a default chip. Use `noChip` to remove it, for example when the `option` or `selected-option` slot renders its own `vs-chip`. Without either slot, the labels are shown as comma-separated text. `collapseChips` still works with `noChip`, but `closableChips` has no effect because there is no default chip to close.
+
+```html live
+<template>
+    <vs-select
+        v-model="selected"
+        :options="options"
+        option-label="name"
+        option-value="id"
+        multiple
+        collapse-chips
+        no-chip
+        label="Choose labels"
+    >
+        <template #option="{ label, option }">
+            <vs-chip :color-scheme="option.color" size="xs" primary>{{ label }}</vs-chip>
+        </template>
+    </vs-select>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const selected = ref([1, 2]);
+const options = [
+    { id: 1, name: 'Bug', color: 'red' },
+    { id: 2, name: 'Feature', color: 'blue' },
+    { id: 3, name: 'Docs', color: 'green' },
+];
+</script>
+```
+
 ### Custom Selection
 
 Use the `selection` slot to render the whole selected value area of the trigger yourself, without chips. It takes precedence over the `selected-option` and `option` slots in the trigger. While nothing is selected, the placeholder is shown instead.
@@ -235,6 +268,7 @@ function confirmChange(from, to, optionValue) {
 | `emptyValue`       | `any`                                                               | -                         | -        | Value used when nothing is selected. Defaults to `null` (`[]` in multiple mode)                     |
 | `loading`          | `boolean`                                                           | `false`                   | -        | Shows a loading indicator in the trigger and prevents opening the options                           |
 | `multiple`         | `boolean`                                                           | `false`                   | -        | Enables multiple selection mode                                                                     |
+| `noChip`           | `boolean`                                                           | `false`                   | -        | Shows selected options without the default chips (multiple mode). `closableChips` has no effect     |
 | `noClear`          | `boolean`                                                           | `false`                   | -        | Hides the clear button                                                                              |
 | `noVirtual`        | `boolean`                                                           | `false`                   | -        | Disables automatic virtual scrolling of the options list                                            |
 | `selectAll`        | `boolean`                                                           | `false`                   | -        | Shows a select-all checkbox (multiple mode)                                                         |
@@ -304,17 +338,17 @@ interface SearchOptions {
 
 ## Slots
 
-| Slot              | Description                                                                                                                                                                                                                                            |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `label`           | Custom label content                                                                                                                                                                                                                                   |
-| `options-header`  | Custom content above the options list                                                                                                                                                                                                                  |
-| `options-footer`  | Custom content below the options list                                                                                                                                                                                                                  |
-| `group`           | Custom group header; receives group slot props                                                                                                                                                                                                         |
-| `option`          | Custom option content; receives `{ id, option, label, value, index, disabled, group, groupIndex, groupedIndex, selected }`. Also used for the selected option in the trigger unless `selected-option` is provided                                      |
-| `selected-option` | Custom content for each selected option in the trigger (inside each chip in multiple mode); receives `{ id, option, label, value, index, disabled, selected }`. Takes precedence over `option`                                                         |
-| `selection`       | Custom content for the whole selected value area of the trigger, without chips; receives `{ selectedOptions, multiple, deselect, clear }`. Shown only while something is selected. Takes precedence over `selected-option` and `option` in the trigger |
-| `empty`           | Custom content shown when there is no option to display                                                                                                                                                                                                |
-| `messages`        | Custom validation messages                                                                                                                                                                                                                             |
+| Slot              | Description                                                                                                                                                                                                                                                                |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`           | Custom label content                                                                                                                                                                                                                                                       |
+| `options-header`  | Custom content above the options list                                                                                                                                                                                                                                      |
+| `options-footer`  | Custom content below the options list                                                                                                                                                                                                                                      |
+| `group`           | Custom group header; receives group slot props                                                                                                                                                                                                                             |
+| `option`          | Custom option content; receives `{ id, option, label, value, index, disabled, group, groupIndex, groupedIndex, selected }`. Also used for the selected option in the trigger unless `selected-option` is provided                                                          |
+| `selected-option` | Custom content for each selected option in the trigger (inside each chip in multiple mode, unless `noChip` is set); receives `{ id, option, label, value, index, disabled, selected }`. Takes precedence over `option`                                                     |
+| `selection`       | Custom content for the whole selected value area of the trigger, without chips; receives `{ selectedOptions, multiple, disabled, readonly, deselect, clear }`. Shown only while something is selected. Takes precedence over `selected-option` and `option` in the trigger |
+| `empty`           | Custom content shown when there is no option to display                                                                                                                                                                                                                    |
+| `messages`        | Custom validation messages                                                                                                                                                                                                                                                 |
 
 ## Methods
 
@@ -360,5 +394,5 @@ interface SearchOptions {
     - In the meantime, validation treats no option as selected, so `required` and `min` fail.
 - If an option has the same value as `emptyValue`, that value selects the option. `required` passes whenever an option is selected, including options such as `''` or `0`.
 - Clicking anywhere in the trigger toggles the options, including clicks inside the `selection` and `selected-option` slots. Use `@click.stop` on interactive elements in those slots.
-- In the `selection` slot, `selectedOptions` items have the same shape as the `selected-option` slot props. `deselect(id)` and `clear()` do nothing while the select is disabled, readonly, or loading. `clear()` still works with `noClear`, which only hides the clear button.
+- In the `selection` slot, `selectedOptions` items have the same shape as the `selected-option` slot props. `disabled` and `readonly` are the effective states, including those inherited from `vs-form`; use them to hide controls such as close buttons. `deselect(id)` and `clear()` do nothing while the select is disabled, readonly, or loading. `clear()` still works with `noClear`, which only hides the clear button.
 - `beforeChange` runs when a user selects or deselects an option, closes a chip, uses select-all, or clicks the clear button (including `deselect` and `clear` of the `selection` slot). `optionValue` is the value of the option for a single option, and `undefined` for select-all and clear. The `clear()`/`reset()` methods and external `modelValue` changes skip it.
