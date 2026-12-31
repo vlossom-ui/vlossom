@@ -258,6 +258,7 @@ export default defineComponent({
             type: [Boolean, Object] as PropType<boolean | VsTablePaginationOptions>,
             default: false,
         },
+        // v-model
         selectedItems: {
             type: Array as PropType<VsTableItem[]>,
             default: () => [] as VsTableItem[],

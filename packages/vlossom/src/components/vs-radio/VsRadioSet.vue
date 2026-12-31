@@ -114,9 +114,11 @@ export default defineComponent({
         loading: { type: Boolean, default: false },
         size: { type: String as PropType<Size>, default: 'md' },
         vertical: { type: Boolean, default: false },
+        // v-model
         modelValue: { type: null, default: null },
     },
     emits: ['update:modelValue', 'update:changed', 'update:valid', 'change', 'focus', 'blur', 'clear'],
+    // expose: ['focus', 'blur', 'validate', 'clear', 'reset'],
     setup(props, { emit }) {
         const {
             beforeChange,

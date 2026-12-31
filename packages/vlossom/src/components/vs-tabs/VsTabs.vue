@@ -103,9 +103,11 @@ export default defineComponent({
         },
         vertical: { type: Boolean, default: false },
 
+        // v-model
         modelValue: { type: Number, default: 0 },
     },
     emits: ['update:modelValue', 'change'],
+    // expose: ['goPrev', 'goNext'],
     setup(props, { emit }) {
         const { getMessage } = useMessages();
         const { colorScheme, styleSet, size, disabled, primary, height, controls, tabs, modelValue, vertical } =

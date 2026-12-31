@@ -71,6 +71,7 @@ export default defineComponent({
         useCaseSensitive: { type: Boolean, default: false },
         useRegex: { type: Boolean, default: false },
 
+        // v-model
         modelValue: { type: String, default: '' },
         caseSensitive: { type: Boolean, default: false },
         regex: { type: Boolean, default: false },

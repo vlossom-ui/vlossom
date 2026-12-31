@@ -145,6 +145,7 @@ export default defineComponent({
         multiple: { type: Boolean, default: false },
         size: { type: String as PropType<Size>, default: 'md' },
 
+        // v-model
         modelValue: {
             type: Array as PropType<FileInputValueType>,
             default: () => [],

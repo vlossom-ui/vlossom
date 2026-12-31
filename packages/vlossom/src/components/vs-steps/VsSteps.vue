@@ -91,6 +91,7 @@ export default defineComponent({
         },
         vertical: { type: Boolean, default: false },
 
+        // v-model
         modelValue: { type: Number, default: 0 },
     },
     emits: ['update:modelValue', 'change'],

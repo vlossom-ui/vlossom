@@ -95,6 +95,7 @@ export default defineComponent({
         noVirtual: { type: Boolean, default: false },
     },
     emits: ['click-item'],
+    // expose: ['scrollToItem'],
     setup(props, { emit }) {
         const { getMessage } = useMessages();
         const { colorScheme, styleSet, items, groupBy, groupOrder, noVirtual } = toRefs(props);

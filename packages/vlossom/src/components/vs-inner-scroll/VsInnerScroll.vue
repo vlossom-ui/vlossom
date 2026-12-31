@@ -36,6 +36,7 @@ export default defineComponent({
         ...getStyleSetProps<VsInnerScrollStyleSet>(),
         hideScroll: { type: Boolean, default: false },
     },
+    // expose: ['hasScroll'],
     setup(props) {
         const { colorScheme, styleSet } = toRefs(props);
         const bodyRef: TemplateRef<HTMLElement> = useTemplateRef('bodyRef');

@@ -21,6 +21,7 @@ export default defineComponent({
         followWidth: { type: Boolean, default: false },
         overlayId: { type: String, default: '#vs-floating-overlay' },
 
+        // v-model
         modelValue: { type: Boolean, default: false },
     },
     emits: ['update:modelValue'],

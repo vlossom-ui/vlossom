@@ -136,9 +136,11 @@ export default defineComponent({
             },
         },
 
+        // v-model
         modelValue: { type: Number, default: 0 },
     },
     emits: ['update:modelValue', 'change'],
+    // expose: ['goFirst', 'goLast', 'goPrev', 'goNext', 'setPage'],
     setup(props, { emit }) {
         const { getMessage } = useMessages();
         const { colorScheme, styleSet, disabled, modelValue, length, showingLength, size } = toRefs(props);
