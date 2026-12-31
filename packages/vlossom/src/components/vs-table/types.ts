@@ -92,7 +92,7 @@ export interface VsTableColumnDef<I = VsTableItem> {
 
 export interface VsTableCell<I = VsTableItem> {
     item: I;
-    value: unknown; // display
+    value: unknown;
     colKey: VsTableColumnKey<I>;
     rowIdx: number;
     colIdx: number;

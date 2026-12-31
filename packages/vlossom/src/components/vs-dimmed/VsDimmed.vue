@@ -18,11 +18,9 @@ export default defineComponent({
     props: {
         ...getStyleSetProps<VsDimmedStyleSet>(),
 
-        // v-model
         modelValue: { type: Boolean, default: false },
     },
     emits: ['update:modelValue'],
-    // expose: ['show', 'hide'],
     setup(props, { emit }) {
         const { styleSet, modelValue } = toRefs(props);
 

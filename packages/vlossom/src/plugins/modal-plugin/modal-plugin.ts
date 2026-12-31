@@ -69,7 +69,6 @@ export function createModalPlugin(): ModalPlugin {
             if (!containerElement.style.position) {
                 containerElement.style.position = 'relative';
             }
-            // mount ModalView to OverlayWrapper
             const overlayId = `vs-modal-overlay-${container.replace('#', '')}`;
             overlayContainerStore.push(overlayId, container, 'VsModalView');
 

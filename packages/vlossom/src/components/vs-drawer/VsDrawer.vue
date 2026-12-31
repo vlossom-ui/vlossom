@@ -118,7 +118,6 @@ export default defineComponent({
         minSize: { type: [String, Number] as PropType<SizeProp> },
         maxSize: { type: [String, Number] as PropType<SizeProp> },
 
-        // v-model
         modelValue: { type: Boolean, default: false },
     },
     emits: ['update:modelValue', 'update:size', 'open', 'close', 'click-dimmed'],

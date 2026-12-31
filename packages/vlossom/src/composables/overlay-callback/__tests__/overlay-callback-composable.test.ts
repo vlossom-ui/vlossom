@@ -117,7 +117,6 @@ describe('useOverlayCallback', () => {
             // then
             expect(isUnmounting.value).toBe(true);
 
-            // 애니메이션 시간이 지나면
             vi.advanceTimersByTime(ANIMATION_DURATION);
             expect(isUnmounting.value).toBe(false);
         });
@@ -161,7 +160,6 @@ describe('useOverlayCallback', () => {
             const callbacks: Ref<OverlayCallbacks> = ref({});
             const { isActivated } = useOverlayCallback(id, callbacks);
 
-            // 먼저 마운트하고
             isActivated.value = true;
             await nextTick();
 
@@ -183,7 +181,6 @@ describe('useOverlayCallback', () => {
 
             const { isActivated, isUnmounting, activate, deactivate, overlayId } = useOverlayCallback(id, callbacks);
 
-            // 초기 상태 확인
             expect(isActivated.value).toBe(false);
             expect(isUnmounting.value).toBe(false);
             expect(overlayId.value).toBe('lifecycle-test');

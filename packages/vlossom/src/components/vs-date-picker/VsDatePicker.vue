@@ -128,7 +128,6 @@ export default defineComponent({
         noClear: { type: Boolean, default: false },
         size: { type: String as PropType<Size>, default: 'md' },
 
-        // v-model
         modelValue: {
             type: String as PropType<VsDatePickerValueType>,
             default: '',
@@ -324,10 +323,8 @@ export default defineComponent({
 
         return {
             inputText,
-            // Refs
             dateInputRef,
 
-            // Computed
             deceiveType,
             componentStyleSet,
             displayValue,
@@ -340,7 +337,6 @@ export default defineComponent({
             shake,
             computedId,
 
-            // Methods
             onDateInput,
             onClick,
             onFocus,

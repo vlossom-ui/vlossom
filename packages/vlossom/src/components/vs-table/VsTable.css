@@ -9,7 +9,6 @@
     @apply relative w-full;
     font-size: var(--vs-size-font, var(--vs-font-size-md));
 
-    /* ── Containers ── */
     > .vs-table-toolbar {
         @apply mb-3 items-end;
 
@@ -116,8 +115,6 @@
         overflow-wrap: anywhere;
     }
 
-    /* ── Body rows ── */
-
     /* 글꼴은 행에서 상속해야 styleSet.$row가 적용된다. */
     .vs-table-tbody > .vs-table-body-row {
         @apply relative box-border transition-colors duration-250 ease-in-out;
@@ -173,7 +170,6 @@
         }
     }
 
-    /* ── No data ── */
     .vs-table-no-data-cell {
         grid-column: 1 / -1;
     }
@@ -194,8 +190,6 @@
         font-weight: 500;
         font-size: 1.25em;
     }
-
-    /* ── Handle cells ── */
 
     /* drag, select 셀은 오른쪽 padding을 줄이고 둘을 같게 두어 첫 컬럼과의 간격을 맞춘다. */
     .vs-table-th.vs-table-drag-handle,
@@ -242,8 +236,6 @@
         height: 0.75em;
     }
 
-    /* ── Pagination ── */
-
     /* 한 줄에 들어가지 않으면 info와 pagination이 위아래로 떨어진다. */
     .vs-table-pagination {
         @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3;
@@ -269,8 +261,6 @@
         order: 1;
     }
 
-    /* ── Modifiers ── */
-
     /* flexible 컬럼이 없으면 toolbar, pagination까지 컬럼 폭의 합에 맞춘다. */
     &.vs-table-fit {
         @apply w-fit max-w-full;
@@ -295,7 +285,6 @@
     }
 }
 
-/* ── Responsive layout ── */
 @variant not-vs-sm {
     .vs-table.vs-table-responsive {
         > .vs-table-content {

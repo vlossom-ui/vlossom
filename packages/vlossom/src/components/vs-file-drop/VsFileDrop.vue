@@ -133,14 +133,12 @@ export default defineComponent({
         noClear: { type: Boolean, default: false },
         multiple: { type: Boolean, default: false },
 
-        // v-model
         modelValue: {
             type: Array as PropType<FileDropValueType>,
             default: () => [],
         },
     },
     emits: ['update:modelValue', 'update:changed', 'update:valid', 'change', 'drop', 'focus', 'blur', 'clear'],
-    // expose: ['focus', 'blur', 'validate', 'clear', 'reset'],
     setup(props, { emit }) {
         const { getMessage } = useMessages();
         const {
@@ -350,10 +348,8 @@ export default defineComponent({
         return {
             ariaInvalid,
             ariaDescribedby,
-            // Refs
             fileDropRef,
 
-            // Computed
             computedId,
             computedMessages,
             computedDisabled,
@@ -372,7 +368,6 @@ export default defineComponent({
             hasValue,
             stringUtil,
 
-            // Methods
             setDragging,
             openFileDialog,
             handleFileDialog,

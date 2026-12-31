@@ -79,7 +79,6 @@ describe('VsToggle', () => {
             expect(wrapper.emitted('update:modelValue')).toHaveLength(1);
             expect(wrapper.emitted('toggle')).toHaveLength(1);
 
-            // 두 이벤트의 값이 동일해야 함
             expect(wrapper.emitted('update:modelValue')![0]).toEqual(wrapper.emitted('toggle')![0]);
         });
     });

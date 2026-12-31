@@ -320,7 +320,6 @@ describe('useSelectSearch', () => {
             const search: Ref<SearchProps> = ref(false);
             const { isUsingSearch, searchProps } = useSelectSearch(search);
 
-            // 초기 상태 - search false
             expect(isUsingSearch.value).toBe(false);
             expect(searchProps.value).toEqual({
                 useRegex: true,

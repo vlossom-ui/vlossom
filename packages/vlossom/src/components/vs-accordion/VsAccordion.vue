@@ -56,11 +56,9 @@ export default defineComponent({
         primary: { type: Boolean, default: false },
         size: { type: String as PropType<Size>, default: 'md' },
 
-        // v-model
         modelValue: { type: Boolean, default: false },
     },
     emits: ['update:modelValue', 'toggle'],
-    // expose: ['toggle'],
     setup(props, { emit }) {
         const { colorScheme, styleSet, open, modelValue, disabled, primary, size } = toRefs(props);
 

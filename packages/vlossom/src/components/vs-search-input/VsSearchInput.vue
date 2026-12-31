@@ -71,7 +71,6 @@ export default defineComponent({
         useCaseSensitive: { type: Boolean, default: false },
         useRegex: { type: Boolean, default: false },
 
-        // v-model
         modelValue: { type: String, default: '' },
         caseSensitive: { type: Boolean, default: false },
         regex: { type: Boolean, default: false },
@@ -98,7 +97,6 @@ export default defineComponent({
             };
         });
 
-        // useCaseSensitive/useRegex 여부에 따라 보여줄 옵션만 조립하고,
         const toggleOptions: ComputedRef<{ value: string; label: string; text: string }[]> = computed(() => {
             const options: { value: string; label: string; text: string }[] = [];
             if (props.useCaseSensitive) {
@@ -192,7 +190,6 @@ export default defineComponent({
                 // 여러 텍스트에 재사용하므로 lastIndex 상태가 남는 g 플래그는 쓰지 않는다
                 regexPattern = new RegExp(debouncedText.value, isCaseSensitiveOn.value ? '' : 'i');
             } catch {
-                // 정규식 오류 시 일반 텍스트 검색으로 fallback
                 return matchByText(texts);
             }
             return texts.some((text) => regexPattern.test(text));
@@ -266,7 +263,6 @@ export default defineComponent({
             componentStyleSet,
             styleSetVariables,
             onInputChange,
-            // Methods
             match,
             focus,
             blur,

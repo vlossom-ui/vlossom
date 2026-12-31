@@ -459,7 +459,7 @@ describe('useValueMatcher', () => {
             multiple.value = true;
 
             // then
-            expect(isMatched(inputValue.value)).toBe(false); // 'A'는 배열이 아니므로 false
+            expect(isMatched(inputValue.value)).toBe(false);
         });
     });
 });

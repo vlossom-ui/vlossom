@@ -13,7 +13,6 @@ export default defineComponent({
         ...getResponsiveProps(),
         keepAlive: { type: Boolean, default: false },
 
-        // v-model
         modelValue: { type: Number, default: 0 },
     },
     emits: ['update:modelValue'],
@@ -27,7 +26,6 @@ export default defineComponent({
 
             function flatten(nodeList: VNode[]) {
                 for (const node of nodeList) {
-                    // Fragment 노드인 경우 children을 재귀적으로 flatten
                     if (node.type === Fragment && Array.isArray(node.children)) {
                         flatten(node.children as VNode[]);
                     } else {
@@ -42,11 +40,9 @@ export default defineComponent({
 
         function filterUselessNodes(nodes: VNode[]): VNode[] {
             return nodes.filter((node) => {
-                // 주석 노드 제외
                 if (node.type === Comment) {
                     return false;
                 }
-                // 빈 텍스트 노드도 제외 (공백만 있는 경우)
                 if (typeof node.type === 'symbol' && node.children && typeof node.children === 'string') {
                     return node.children.trim() !== '';
                 }
@@ -78,7 +74,6 @@ export default defineComponent({
                 return null;
             }
 
-            // Fragment 노드들을 평면화하고 불필요한 노드들을 제거
             const flattenedNodes = flattenNodes(slotNodes);
             const filteredNodes = filterUselessNodes(flattenedNodes);
             if (filteredNodes.length === 0) {

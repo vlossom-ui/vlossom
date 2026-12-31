@@ -12,7 +12,7 @@
     }
 }
 
-.modal-move, /* apply transition to moving elements */
+.modal-move,
 .modal-enter-active .vs-modal-wrap,
 .modal-leave-active .vs-modal-wrap {
     @apply transition-all;

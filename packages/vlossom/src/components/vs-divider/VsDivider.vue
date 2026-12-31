@@ -19,7 +19,7 @@ export default defineComponent({
         ...getColorSchemeProps(),
         ...getStyleSetProps<VsDividerStyleSet>(),
         responsive: { type: Boolean, default: false },
-        vertical: { type: Boolean, default: false /* horizontal */ },
+        vertical: { type: Boolean, default: false },
     },
     setup(props) {
         const { colorScheme, styleSet, responsive, vertical } = toRefs(props);

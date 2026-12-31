@@ -103,11 +103,9 @@ export default defineComponent({
         },
         vertical: { type: Boolean, default: false },
 
-        // v-model
         modelValue: { type: Number, default: 0 },
     },
     emits: ['update:modelValue', 'change'],
-    // expose: ['goPrev', 'goNext'],
     setup(props, { emit }) {
         const { getMessage } = useMessages();
         const { colorScheme, styleSet, size, disabled, primary, height, controls, tabs, modelValue, vertical } =
@@ -239,11 +237,9 @@ export default defineComponent({
             }
 
             if (resizeFrame !== null) {
-                // 예약되었지만 아직 실행되지 않은 이전 작업을 취소해 중복 계산을 방지합니다.
                 cancelAnimationFrame(resizeFrame);
             }
 
-            // requestAnimationFrame은 예약된 작업의 ID를 반환합니다.
             resizeFrame = requestAnimationFrame(() => {
                 resizeFrame = null;
                 calculateVisibleTabCount();
@@ -289,7 +285,6 @@ export default defineComponent({
         watch([tabs, controls], scheduleVisibleTabCountCalculation, { deep: true, flush: 'post' });
 
         return {
-            // Style
             colorSchemeClass,
             componentStyleSet,
             styleSetVariables,
@@ -299,7 +294,6 @@ export default defineComponent({
             getTabActiveStyleSet,
             getTabIndicatorStyleSet,
 
-            // Selection
             isSelected,
             isDisabled,
             isAllDisabled,
@@ -309,13 +303,10 @@ export default defineComponent({
             isLastEdge,
             getMessage,
 
-            // DOM Refs
             tabsRef,
 
-            // Event Handlers
             handleKeydown,
 
-            // Controls
             showControls,
             goPrev,
             goNext,

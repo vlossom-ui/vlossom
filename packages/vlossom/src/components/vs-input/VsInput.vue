@@ -105,7 +105,6 @@ export default defineComponent({
         noClear: { type: Boolean, default: false },
         size: { type: String as PropType<Size>, default: 'md' },
         type: { type: String as PropType<VsInputType>, default: 'text' },
-        // v-model
         modelValue: {
             type: [String, Number] as PropType<VsInputValueType>,
             default: null,
@@ -116,7 +115,6 @@ export default defineComponent({
         },
     },
     emits: ['update:modelValue', 'update:changed', 'update:valid', 'change', 'focus', 'blur', 'clear'],
-    // expose: ['focus', 'blur', 'validate', 'clear', 'reset', 'select'],
     setup(props, { emit }) {
         const { getMessage } = useMessages();
         const {
@@ -292,10 +290,8 @@ export default defineComponent({
             nativeText,
             ariaInvalid,
             ariaDescribedby,
-            // Refs
             inputRef,
 
-            // Computed
             classObj,
             colorSchemeClass,
             componentStyleSet,
@@ -314,7 +310,6 @@ export default defineComponent({
             stateBoxClasses,
             computedId,
 
-            // Methods
             onInput,
             focus,
             blur,

@@ -450,22 +450,22 @@ describe('VsContainer', () => {
             const { wrapper, layoutStore } = mountInLayout(() => h(VsContainer, { layout: true }));
 
             // when
-            layoutStore.setHeader({ position: 'relative', height: '60px' }); // padding 미적용
-            layoutStore.setFooter({ position: 'fixed', height: '80px' }); // padding 적용
+            layoutStore.setHeader({ position: 'relative', height: '60px' });
+            layoutStore.setFooter({ position: 'fixed', height: '80px' });
             layoutStore.setDrawer({
                 placement: 'left',
                 isOpen: false,
                 size: '200px',
                 pushContainer: true,
                 resizing: false,
-            }); // 닫혀있어 미적용
+            });
             layoutStore.setDrawer({
                 placement: 'right',
                 isOpen: true,
                 size: '250px',
                 pushContainer: true,
                 resizing: false,
-            }); // padding 적용
+            });
             await nextTick();
 
             // then

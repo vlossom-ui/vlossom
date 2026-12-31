@@ -255,9 +255,8 @@ describe('VsDrawer', () => {
 
             // when
             const dimmedElement = wrapper.find('.vs-drawer-dimmed');
-            expect(dimmedElement.exists()).toBe(true); // dimmed 요소 존재 확인
+            expect(dimmedElement.exists()).toBe(true);
 
-            // onClickDimmed 함수를 직접 호출
             await wrapper.vm.onClickDimmed();
 
             // then
@@ -280,9 +279,8 @@ describe('VsDrawer', () => {
 
             // when
             const dimmedElement = wrapper.find('.vs-drawer-dimmed');
-            expect(dimmedElement.exists()).toBe(true); // dimmed 요소 존재 확인
+            expect(dimmedElement.exists()).toBe(true);
 
-            // onClickDimmed 함수를 직접 호출
             await wrapper.vm.onClickDimmed();
             await wrapper.vm.$nextTick();
 

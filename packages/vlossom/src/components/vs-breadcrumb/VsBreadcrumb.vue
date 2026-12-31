@@ -116,7 +116,6 @@ export default defineComponent({
             isCurrent,
             isDisabled,
 
-            // Actions
             clickPath,
         };
     },

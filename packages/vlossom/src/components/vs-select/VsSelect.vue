@@ -245,7 +245,6 @@ export default defineComponent({
         selectAll: { type: Boolean, default: false },
         size: { type: String as PropType<Size>, default: 'md' },
 
-        // v-model
         modelValue: { type: null, default: null },
     },
     emits: [

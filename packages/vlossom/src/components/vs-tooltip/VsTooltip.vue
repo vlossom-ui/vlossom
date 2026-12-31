@@ -78,22 +78,18 @@ export default defineComponent({
 
         const computedShow: WritableComputedRef<boolean> = computed({
             get() {
-                // 1. basic tooltip
                 if (!clickable.value && !contentsHover.value) {
                     return triggerOver.value;
                 }
 
-                // 2. clickable only
                 if (clickable.value && !contentsHover.value) {
                     return triggerOver.value && isClickOpened.value;
                 }
 
-                // 3. contentsHover only
                 if (!clickable.value && contentsHover.value) {
                     return triggerOver.value || tooltipOver.value || isMovingOut.value;
                 }
 
-                // 4. clickable and contentsHover
                 if (clickable.value && contentsHover.value) {
                     return (triggerOver.value || tooltipOver.value || isMovingOut.value) && isClickOpened.value;
                 }

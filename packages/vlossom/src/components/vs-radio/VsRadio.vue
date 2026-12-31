@@ -89,11 +89,9 @@ export default defineComponent({
         radioLabel: { type: String, default: '' },
         radioValue: { type: null, required: true },
         size: { type: String as PropType<Size>, default: 'md' },
-        // v-model
         modelValue: { type: null, default: null },
     },
     emits: ['update:modelValue', 'update:changed', 'update:valid', 'change', 'toggle', 'focus', 'blur', 'clear'],
-    // expose: ['clear', 'reset', 'validate', 'focus', 'blur'],
     setup(props, { emit }) {
         const { getMessage } = useMessages();
         const {

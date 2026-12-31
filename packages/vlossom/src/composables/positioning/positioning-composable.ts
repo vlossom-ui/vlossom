@@ -50,7 +50,6 @@ export function usePositioning(target: MaybeRefOrGetter<string>, attachment: Tem
         const { top, right, bottom, left, width, height } = domUtil.getClientRect(targetElement);
         const { width: attachmentWidth, height: attachmentHeight } = domUtil.getClientRect(attachment.value);
 
-        // Change placements when there are no spaces in the viewport.
         if (placement === 'bottom' && bottom + attachmentHeight > window.innerHeight) {
             computedPlacement.value = window.innerHeight - bottom < top ? 'top' : 'bottom';
         } else if (placement === 'top' && top - attachmentHeight < 0) {
@@ -109,7 +108,6 @@ export function usePositioning(target: MaybeRefOrGetter<string>, attachment: Tem
             return;
         }
 
-        // make the attachment visible
         isVisible.value = true;
 
         // for waiting the attachment to be mounted

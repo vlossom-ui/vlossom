@@ -578,7 +578,6 @@ describe('VsInput', () => {
             // then (포커스가 해제되면 다시 placeholder로 되돌아간다)
             expect(input.attributes('placeholder')).toBe('Enter text');
 
-            // cleanup
             wrapper.unmount();
         });
     });
@@ -816,7 +815,6 @@ describe('VsInput', () => {
             // then
             expect(document.activeElement).toBe(input);
 
-            // cleanup
             wrapper.unmount();
         });
 
@@ -834,7 +832,6 @@ describe('VsInput', () => {
             // then
             expect(document.activeElement).not.toBe(input);
 
-            // cleanup
             wrapper.unmount();
         });
 
@@ -855,7 +852,6 @@ describe('VsInput', () => {
             expect(input.selectionStart).toBe(0);
             expect(input.selectionEnd).toBe(input.value.length);
 
-            // cleanup
             wrapper.unmount();
         });
     });
@@ -883,7 +879,6 @@ describe('VsInput', () => {
             expect(focusEvents?.length).toBe(1);
             expect(focusEvents?.[0][0]).toBeInstanceOf(FocusEvent);
 
-            // cleanup
             wrapper.unmount();
         });
 
@@ -904,7 +899,6 @@ describe('VsInput', () => {
             expect(blurEvents?.length).toBe(1);
             expect(blurEvents?.[0][0]).toBeInstanceOf(FocusEvent);
 
-            // cleanup
             wrapper.unmount();
         });
 
@@ -926,7 +920,6 @@ describe('VsInput', () => {
             expect(wrapper.emitted('focus')).toBeUndefined();
             expect(wrapper.emitted('blur')).toBeUndefined();
 
-            // cleanup
             wrapper.unmount();
         });
 
@@ -948,7 +941,6 @@ describe('VsInput', () => {
             expect(wrapper.emitted('focus')).toBeTruthy();
             expect(wrapper.emitted('blur')).toBeTruthy();
 
-            // cleanup
             wrapper.unmount();
         });
 
@@ -967,7 +959,6 @@ describe('VsInput', () => {
             expect(focusEvents).toBeTruthy();
             expect(focusEvents?.length).toBe(1);
 
-            // cleanup
             wrapper.unmount();
         });
 
@@ -988,7 +979,6 @@ describe('VsInput', () => {
             expect(blurEvents).toBeTruthy();
             expect(blurEvents?.length).toBe(1);
 
-            // cleanup
             wrapper.unmount();
         });
 

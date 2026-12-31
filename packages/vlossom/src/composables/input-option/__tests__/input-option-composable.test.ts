@@ -16,8 +16,8 @@ describe('useInputOption', () => {
                 const options = ref(['A', 'A', 'B']);
                 const { computedOptionKeys } = useInputOption(options, ref(''), ref(''));
                 const [k0, k1, k2] = computedOptionKeys.value;
-                expect(k0).not.toBe(k1); // 첫 번째와 두 번째 'A'는 달라야 한다
-                expect(k1).toBe(`${k0}#1`); // 두 번째는 첫 번째에 #1이 붙은 것
+                expect(k0).not.toBe(k1);
+                expect(k1).toBe(`${k0}#1`);
                 expect(new Set([k0, k1, k2]).size).toBe(3);
             });
 
@@ -38,7 +38,6 @@ describe('useInputOption', () => {
                 const { computedOptionKeys } = useInputOption(options, ref('name'), ref('id'));
                 const [k0_before, k1_before] = computedOptionKeys.value;
 
-                // 참조만 바꾸고 내용은 동일
                 options.value = options.value.map((o) => ({ ...o }));
 
                 const [k0_after, k1_after] = computedOptionKeys.value;
@@ -76,7 +75,6 @@ describe('useInputOption', () => {
                 const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
                 const options = ref(['A', 'A', 'B']);
                 const { computedOptionKeys } = useInputOption(options, ref(''), ref(''));
-                // computed를 평가
                 void computedOptionKeys.value;
                 expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('Duplicate option value'));
             });

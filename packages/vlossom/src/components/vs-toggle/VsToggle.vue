@@ -37,11 +37,9 @@ export default defineComponent({
         ...getStyleSetProps<VsToggleStyleSet>(),
         ...getButtonProps(),
 
-        // v-model
         modelValue: { type: Boolean, default: false },
     },
     emits: ['update:modelValue', 'toggle'],
-    // expose: ['toggle'],
     setup(props, { emit }) {
         const { colorScheme, styleSet, modelValue, disabled } = toRefs(props);
 

@@ -22,7 +22,6 @@ describe('VsExpandable', () => {
                 },
             });
 
-            // 초기 상태 확인
             expect(wrapper.find('.vs-expandable-wrapper').exists()).toBe(false);
 
             // when
@@ -44,7 +43,6 @@ describe('VsExpandable', () => {
                 },
             });
 
-            // 초기 상태 확인
             expect(wrapper.find('.vs-expandable-wrapper').exists()).toBe(true);
 
             // when

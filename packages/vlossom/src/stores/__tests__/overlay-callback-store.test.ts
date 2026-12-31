@@ -344,24 +344,20 @@ describe('OverlayCallbackStore', () => {
             });
 
             // when & then
-            // 3개 추가
             await store.push(overlay1, callbacks1);
             await store.push(overlay2, callbacks2);
             await store.push(overlay3, callbacks3);
             expect(store.overlays.value).toHaveLength(3);
             expect(store.getLastOverlayId()).toBe(overlay3);
 
-            // 중간 제거
             await store.remove(overlay2);
             expect(store.overlays.value).toHaveLength(2);
             expect(store.overlays.value.map(([id]) => id)).toEqual([overlay1, overlay3]);
 
-            // 마지막 pop
             await store.pop();
             expect(store.overlays.value).toHaveLength(1);
             expect(store.getLastOverlayId()).toBe(overlay1);
 
-            // 모두 clear
             await store.clear();
             expect(store.overlays.value).toHaveLength(0);
             expect(store.getLastOverlayId()).toBe('');

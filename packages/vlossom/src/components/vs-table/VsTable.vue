@@ -258,7 +258,6 @@ export default defineComponent({
             type: [Boolean, Object] as PropType<boolean | VsTablePaginationOptions>,
             default: false,
         },
-        // v-model
         selectedItems: {
             type: Array as PropType<VsTableItem[]>,
             default: () => [] as VsTableItem[],
@@ -344,7 +343,6 @@ export default defineComponent({
         // slots는 반응형이 아니므로 render 직전마다 존재 여부를 ref에 옮겨 조건부 expand slot을 반영한다
         const hasExpandSlot = ref(!!slots.expand);
 
-        /* ── sticky header ── */
         const isHeaderOutOfView = ref(true);
 
         // sticky 헤더는 복제본이라 column의 폭이 실제 table과 달라져서 일치 시키는 작업이 필요

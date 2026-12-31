@@ -167,7 +167,7 @@ describe('useFocusable', () => {
             await nextTick();
 
             // then
-            expect(wrapper.vm.focusIndex).toBe(2); // 3개 요소 중 마지막 인덱스는 2
+            expect(wrapper.vm.focusIndex).toBe(2);
         });
     });
 

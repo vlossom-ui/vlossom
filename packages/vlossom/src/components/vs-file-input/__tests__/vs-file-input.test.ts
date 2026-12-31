@@ -225,7 +225,6 @@ describe('VsFileInput', () => {
             const chips = wrapper.findAll('.vs-chip');
             expect(chips).toHaveLength(2);
 
-            // chip 내부 close 버튼 클릭
             const closeButton = chips[0].find('.vs-chip-close-button');
             await closeButton.trigger('click');
 

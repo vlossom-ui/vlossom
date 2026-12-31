@@ -51,7 +51,6 @@ export function getInputProps<T = unknown, K extends keyof InputPropsDefinition<
             rules: { type: Array as PropType<Rule<T>[]>, default: () => [] },
             state: { type: String as PropType<UIState>, default: 'idle' },
 
-            // v-model
             changed: { type: Boolean, default: false },
             valid: { type: Boolean, default: false },
         },

@@ -26,7 +26,6 @@ const meta: Meta<typeof VsTextarea> = {
     }),
     tags: ['autodocs'],
     argTypes: {
-        // Model
         modelValue: {
             control: 'text',
             description: 'v-model 값 (string)',
@@ -48,7 +47,6 @@ const meta: Meta<typeof VsTextarea> = {
             table: { category: 'Model' },
         },
 
-        // Textarea 속성
         placeholder: {
             control: 'text',
             description: '플레이스홀더 텍스트',
@@ -65,7 +63,6 @@ const meta: Meta<typeof VsTextarea> = {
             table: { category: 'Textarea Props' },
         },
 
-        // 공통 Props
         colorScheme,
         label: {
             control: 'text',
@@ -104,7 +101,6 @@ const meta: Meta<typeof VsTextarea> = {
             table: { category: 'Common Props', defaultValue: { summary: 'idle' } },
         },
 
-        // Validation
         min: {
             control: 'number',
             description: '최소 글자 수',
@@ -126,7 +122,6 @@ const meta: Meta<typeof VsTextarea> = {
             table: { category: 'Validation' },
         },
 
-        // Message
         messages: {
             control: 'object',
             description: '메시지 배열',
@@ -138,7 +133,6 @@ const meta: Meta<typeof VsTextarea> = {
             table: { category: 'Message' },
         },
 
-        // Layout
         size: {
             control: 'select',
             options: ['xs', 'sm', 'md', 'lg', 'xl'],
@@ -156,14 +150,12 @@ const meta: Meta<typeof VsTextarea> = {
             table: { category: 'Layout' },
         },
 
-        // Style
         styleSet: {
             control: 'object',
             description: '커스텀 스타일 객체',
             table: { category: 'Style' },
         },
 
-        // Native HTML
         id: {
             control: 'text',
             description: 'Textarea ID',

@@ -82,7 +82,6 @@ describe('useGroupedItems', () => {
 
             // then
             expect(groupedItems).toHaveLength(3);
-            // ungrouped는 제일 밑에 있어야 함
             expect(groupedItems[2].name).toBe('');
             expect(groupedItems[2].items).toHaveLength(1);
             expect(groupedItems[2].items[0].item.id).toBe(2);
@@ -124,8 +123,8 @@ describe('useGroupedItems', () => {
             expect(groupedItems).toHaveLength(4);
             expect(groupedItems[0].name).toBe('C');
             expect(groupedItems[1].name).toBe('A');
-            expect(groupedItems[2].name).toBe('B'); // 등장 순서대로
-            expect(groupedItems[3].name).toBe('D'); // 등장 순서대로
+            expect(groupedItems[2].name).toBe('B');
+            expect(groupedItems[3].name).toBe('D');
         });
 
         it('groupOrder에 중복된 그룹이 있어도 그룹은 한 번만 나온다', () => {
@@ -169,7 +168,7 @@ describe('useGroupedItems', () => {
             expect(groupedItems).toHaveLength(3);
             expect(groupedItems[0].name).toBe('B');
             expect(groupedItems[1].name).toBe('A');
-            expect(groupedItems[2].name).toBe(''); // ungrouped는 제일 밑
+            expect(groupedItems[2].name).toBe('');
             expect(groupedItems[2].items).toHaveLength(2);
         });
 
@@ -186,11 +185,11 @@ describe('useGroupedItems', () => {
             });
 
             // then
-            expect(groupedItems[0].items[0].disabled).toBe(false); // id: 1
-            expect(groupedItems[0].items[1].disabled).toBe(true); // id: 2
-            expect(groupedItems[0].items[2].disabled).toBe(false); // id: 3
-            expect(groupedItems[0].items[3].disabled).toBe(true); // index: 3
-            expect(groupedItems[0].items[4].disabled).toBe(false); // id: 5
+            expect(groupedItems[0].items[0].disabled).toBe(false);
+            expect(groupedItems[0].items[1].disabled).toBe(true);
+            expect(groupedItems[0].items[2].disabled).toBe(false);
+            expect(groupedItems[0].items[3].disabled).toBe(true);
+            expect(groupedItems[0].items[4].disabled).toBe(false);
         });
     });
 

@@ -31,7 +31,6 @@ export function createVlossom(options: VlossomOptions): Plugin {
                 }
             });
 
-            // Overlay 관리를 위해 app에 별도의 app 생성 후 mount
             mountOverlayApp(app);
         },
     };

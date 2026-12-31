@@ -111,7 +111,6 @@ export default defineComponent({
         });
 
         if (lazy.value) {
-            // Use Intersection Observer for Lazy Load
             const { pause } = useIntersectionObserver(
                 vsImageRef,
                 (entries) => {

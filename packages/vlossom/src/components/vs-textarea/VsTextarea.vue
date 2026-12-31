@@ -86,7 +86,6 @@ export default defineComponent({
         autocomplete: { type: Boolean, default: false },
         emptyValue: { type: String as PropType<VsTextareaValueType>, default: '' },
         size: { type: String as PropType<Size>, default: 'md' },
-        // v-model
         modelValue: { type: String as PropType<VsTextareaValueType>, default: '' },
         modelModifiers: {
             type: Object as PropType<StringModifiers>,
@@ -94,7 +93,6 @@ export default defineComponent({
         },
     },
     emits: ['update:modelValue', 'update:changed', 'update:valid', 'change', 'focus', 'blur', 'clear'],
-    // expose: ['focus', 'blur', 'validate', 'clear', 'reset', 'select'],
     setup(props, { emit }) {
         const {
             colorScheme,
@@ -228,10 +226,8 @@ export default defineComponent({
             nativeText,
             ariaInvalid,
             ariaDescribedby,
-            // Refs
             textareaRef,
 
-            // Computed
             classObj,
             colorSchemeClass,
             componentStyleSet,
@@ -247,7 +243,6 @@ export default defineComponent({
             isEmpty,
             shake,
 
-            // Methods
             updateValue,
             onFocus,
             onBlur,

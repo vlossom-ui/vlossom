@@ -189,7 +189,7 @@ describe('useOptionLabelValue', () => {
             it('optionValue 경로의 값이 원시값이면 참조가 바뀌어도 키가 안정적이다', () => {
                 const { getOptionKey } = useOptionLabelValue(ref('name'), ref('id'));
                 const key1 = getOptionKey({ id: 42, name: 'A' });
-                const key2 = getOptionKey({ id: 42, name: 'A' }); // 다른 참조, 같은 내용
+                const key2 = getOptionKey({ id: 42, name: 'A' });
                 expect(key1).toBe(key2);
             });
         });
@@ -212,7 +212,7 @@ describe('useOptionLabelValue', () => {
                 const { getOptionKey } = useOptionLabelValue(ref('name'), ref(''));
                 const obj = { name: 'A' };
                 const key1 = getOptionKey(obj);
-                const key2 = getOptionKey(obj); // 재호출
+                const key2 = getOptionKey(obj);
                 expect(key1).toBe(key2);
             });
         });

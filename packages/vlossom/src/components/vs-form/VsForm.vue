@@ -23,12 +23,10 @@ export default defineComponent({
         nativeSubmit: { type: Boolean, default: false },
         readonly: { type: Boolean, default: false },
 
-        // v-model
         changed: { type: Boolean, default: false },
         valid: { type: Boolean, default: false },
     },
     emits: ['update:changed', 'update:valid', 'error', 'submit'],
-    // expose: ['validate', 'clear', 'reset'],
     setup(props, { emit }) {
         const { disabled, nativeSubmit, readonly } = toRefs(props);
 
@@ -60,7 +58,6 @@ export default defineComponent({
             const results = await Promise.all(targets.map((field) => field.validate()));
             const invalidIds = targets.filter((_, index) => !results[index]).map((field) => field.id.value);
             if (invalidIds.length > 0) {
-                // on error callback with invalid ids
                 emit('error', invalidIds);
             }
 

@@ -99,11 +99,9 @@ export default defineComponent({
         size: { type: String as PropType<Size>, default: 'md' },
         trueLabel: { type: String, default: '' },
         trueValue: { type: null, default: true },
-        // v-model
         modelValue: { type: null, default: false },
     },
     emits: ['update:modelValue', 'update:changed', 'update:valid', 'change', 'focus', 'blur', 'clear'],
-    // expose: ['focus', 'blur', 'validate', 'clear', 'reset'],
     setup(props, { emit }) {
         const { getMessage } = useMessages();
         const {

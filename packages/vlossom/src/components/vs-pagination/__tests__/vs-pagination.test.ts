@@ -262,7 +262,7 @@ describe('VsPagination', () => {
 
             // when
             const pageButtons = wrapper.findAll('.vs-page-button');
-            await pageButtons[2].trigger('click'); // 3번째 페이지 클릭
+            await pageButtons[2].trigger('click');
 
             // then
             expect(wrapper.emitted('update:modelValue')).toBeTruthy();
@@ -300,7 +300,7 @@ describe('VsPagination', () => {
 
             // when
             const edgeButtons = wrapper.findAll('.vs-pagination-control-button');
-            const prevButton = edgeButtons[0]; // 첫 번째가 prev 버튼
+            const prevButton = edgeButtons[0];
             await prevButton.trigger('click');
 
             // then
@@ -318,7 +318,7 @@ describe('VsPagination', () => {
 
             // when
             const edgeButtons = wrapper.findAll('.vs-pagination-control-button');
-            const nextButton = edgeButtons[1]; // 두 번째가 next 버튼
+            const nextButton = edgeButtons[1];
             await nextButton.trigger('click');
 
             // then
@@ -356,7 +356,7 @@ describe('VsPagination', () => {
 
             // when
             const edgeButtons = wrapper.findAll('.vs-pagination-control-button');
-            const lastButton = edgeButtons[3]; // first, prev, next, last
+            const lastButton = edgeButtons[3];
             await lastButton.trigger('click');
 
             // then

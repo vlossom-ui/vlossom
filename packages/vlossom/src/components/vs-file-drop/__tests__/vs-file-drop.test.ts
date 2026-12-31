@@ -347,7 +347,6 @@ describe('VsFileDrop', () => {
                 },
             });
 
-            // 첫 번째 파일 업로드
             const mockInput = { files: [file], value: 'test.png' };
             await wrapper.vm.handleFileDialog({
                 target: mockInput,
@@ -356,7 +355,6 @@ describe('VsFileDrop', () => {
 
             expect(wrapper.emitted('update:modelValue')?.[0][0]).toEqual([file]);
 
-            // 파일 삭제
             const clearButton = wrapper.find('.vs-file-drop-close-button');
             await clearButton.trigger('click');
             await wrapper.vm.$nextTick();
@@ -1210,7 +1208,6 @@ describe('VsFileDrop', () => {
             expect(focusEvents?.length).toBe(1);
             expect(focusEvents?.[0][0]).toBeInstanceOf(FocusEvent);
 
-            // cleanup
             wrapper.unmount();
         });
 
@@ -1231,7 +1228,6 @@ describe('VsFileDrop', () => {
             expect(blurEvents?.length).toBe(1);
             expect(blurEvents?.[0][0]).toBeInstanceOf(FocusEvent);
 
-            // cleanup
             wrapper.unmount();
         });
 
@@ -1253,7 +1249,6 @@ describe('VsFileDrop', () => {
             expect(wrapper.emitted('focus')).toBeUndefined();
             expect(wrapper.emitted('blur')).toBeUndefined();
 
-            // cleanup
             wrapper.unmount();
         });
 
@@ -1275,7 +1270,6 @@ describe('VsFileDrop', () => {
             expect(wrapper.emitted('focus')).toBeTruthy();
             expect(wrapper.emitted('blur')).toBeTruthy();
 
-            // cleanup
             wrapper.unmount();
         });
 
@@ -1294,7 +1288,6 @@ describe('VsFileDrop', () => {
             expect(focusEvents).toBeTruthy();
             expect(focusEvents?.length).toBe(1);
 
-            // cleanup
             wrapper.unmount();
         });
 
@@ -1315,7 +1308,6 @@ describe('VsFileDrop', () => {
             expect(blurEvents).toBeTruthy();
             expect(blurEvents?.length).toBe(1);
 
-            // cleanup
             wrapper.unmount();
         });
 
@@ -1580,7 +1572,6 @@ describe('VsFileDrop', () => {
             wrapper.vm.openFileDialog();
 
             // then
-            // openFileDialog 내부에서 readonly 체크로 early return하므로 아무 일도 일어나지 않음
             expect(wrapper.vm.computedReadonly).toBe(true);
         });
 
@@ -1592,7 +1583,6 @@ describe('VsFileDrop', () => {
             wrapper.vm.openFileDialog();
 
             // then
-            // openFileDialog 내부에서 disabled 체크로 early return하므로 아무 일도 일어나지 않음
             expect(wrapper.vm.computedDisabled).toBe(true);
         });
 

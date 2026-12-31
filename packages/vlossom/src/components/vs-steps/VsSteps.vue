@@ -91,7 +91,6 @@ export default defineComponent({
         },
         vertical: { type: Boolean, default: false },
 
-        // v-model
         modelValue: { type: Number, default: 0 },
     },
     emits: ['update:modelValue', 'change'],
@@ -178,7 +177,6 @@ export default defineComponent({
         });
 
         return {
-            // Style
             colorSchemeClass,
             componentStyleSet,
             styleSetVariables,
@@ -188,17 +186,14 @@ export default defineComponent({
             getStepStyleSet,
             getLabelStyleSet,
 
-            // Selection State
             selectedIndex,
             isPrevious,
             isSelected,
             isDisabled,
 
-            // Actions
             selectStep,
             handleKeydown,
 
-            // Refs
             stepRefs,
         };
     },
