@@ -20,9 +20,9 @@ export function useNativeChecked(
     }
 
     useNativeSync([checked], () => {
+        // change 핸들러의 FormData가 새 값이도록 바로 맞추고,
+        // 브라우저가 preventDefault된 click의 checked를 되돌리므로 다음 task에서 다시 맞춘다
         syncNativeChecked();
-        // 브라우저는 preventDefault된 click의 checked를 dispatch가 끝난 뒤 되돌린다.
-        // 렌더나 microtask에서 맞춘 값은 덮어써지므로 다음 task에서 다시 맞춘다
         setTimeout(syncNativeChecked);
     });
 }
