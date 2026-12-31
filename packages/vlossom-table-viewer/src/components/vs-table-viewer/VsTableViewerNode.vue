@@ -14,23 +14,19 @@
             {{ option.linkText || text }}
         </a>
         <template v-else>{{ text }}</template>
-        <vs-table-viewer-copy-button v-if="isCopyable" :value />
+        <vs-table-viewer-copy-button v-if="isCopyable" :color-scheme="context.colorScheme" :value />
     </span>
 
     <table v-else class="vs-tv-table" :style="option.style">
         <thead>
             <tr>
-                <th
-                    class="vs-tv-header"
-                    :colspan="model?.colspan"
-                    :style="{ ...context.styleSet.$header, ...getStickyStyle(0) }"
-                >
+                <th class="vs-tv-header" :colspan :style="{ ...context.styleSet.$header, ...getStickyStyle(0) }">
                     <div class="vs-tv-header-content">
                         <button type="button" class="vs-tv-toggle" :aria-expanded="isOpen" @click="isOpen = !isOpen">
                             <ChevronDown :class="['vs-tv-toggle-icon', { 'vs-closed': !isOpen }]" aria-hidden="true" />
                             {{ summary }}
                         </button>
-                        <vs-table-viewer-copy-button v-if="isCopyable" :value />
+                        <vs-table-viewer-copy-button v-if="isCopyable" :color-scheme="context.colorScheme" :value />
                         <vs-search-input
                             v-if="option.search"
                             ref="searchInput"
@@ -53,6 +49,11 @@
                 >
                     {{ column }}
                 </th>
+                <td
+                    v-if="hasRowActions"
+                    class="vs-tv-key vs-tv-actions"
+                    :style="{ ...context.styleSet.$key, ...getStickyStyle(1) }"
+                />
             </tr>
         </thead>
         <tbody v-if="model">
@@ -79,14 +80,23 @@
                         :sticky-offset="childStickyOffset"
                     />
                 </td>
+                <td v-if="hasRowActions" class="vs-tv-cell vs-tv-actions" :style="context.styleSet.$cell">
+                    <vs-table-viewer-copy-button
+                        v-if="row.item && isRowCopyable(row.item)"
+                        :color-scheme="context.colorScheme"
+                        label="Copy row"
+                        placement="left"
+                        :value="row.item.value"
+                    />
+                </td>
             </tr>
             <tr v-if="matchedRows?.length === 0">
-                <td class="vs-tv-cell" :style="context.styleSet.$cell" :colspan="model.colspan">
+                <td class="vs-tv-cell" :style="context.styleSet.$cell" :colspan>
                     <span class="vs-tv-value vs-muted">No results</span>
                 </td>
             </tr>
             <tr v-if="rowCount > model.rows.length">
-                <td class="vs-tv-cell" :style="context.styleSet.$cell" :colspan="model.colspan">
+                <td class="vs-tv-cell" :style="context.styleSet.$cell" :colspan>
                     <button type="button" class="vs-tv-more" @click="limit += moreStep">
                         Show more ({{ rowCount - model.rows.length }})
                     </button>
@@ -114,7 +124,8 @@ import { VsSearchInput, type VsSearchInputRef } from 'vlossom';
 import { formatValue } from '@/utils/format-value-util';
 import { getLink } from '@/utils/link-util';
 import { getSearchTexts } from '@/utils/search-util';
-import { createTableModel, getItemCount, isTableType, resolveType } from '@/utils/table-model-util';
+import { createTableModel, getItemCount, isTableType, resolveType, type TableCell } from '@/utils/table-model-util';
+import { isKeyedObject } from '@/utils/value-type-util';
 import { TABLE_VIEWER_CONTEXT } from './constants';
 import VsTableViewerCopyButton from './VsTableViewerCopyButton.vue';
 
@@ -200,6 +211,22 @@ export default defineComponent({
             return rows ? { ...createModel(0), rows } : createModel(limit.value);
         });
 
+        function isRowCopyable(item: TableCell): boolean {
+            return !!context.value.resolveOption({ ...item, depth: depth.value + 1 }).copy;
+        }
+
+        const isSplitIntoColumns = computed(() => type.value === 'object-array' && !!model.value?.columns.length);
+        // 더 보기나 검색으로 열이 생겼다 사라지지 않도록, 보이는 행이 아니라 전체 항목에서 정한다
+        const hasRowActions = computed(
+            () =>
+                isSplitIntoColumns.value &&
+                (value.value as unknown[]).some(
+                    (item, index) =>
+                        isKeyedObject(item) && isRowCopyable({ value: item, path: [...path.value, `[${index}]`] }),
+                ),
+        );
+        const colspan = computed(() => model.value && model.value.colspan + (hasRowActions.value ? 1 : 0));
+
         const childStickyOffset = computed(() => stickyOffset.value + (model.value?.columns.length ? 2 : 1));
         // 바깥 표가 안쪽 표를 덮고, 같은 표에서는 헤더가 행 이름을 덮는 순서로 쌓는다
         const zIndex = computed(() => (STICKY_DEPTH - depth.value) * 2);
@@ -238,6 +265,9 @@ export default defineComponent({
             isCircular,
             isMuted,
             isCopyable,
+            isRowCopyable,
+            hasRowActions,
+            colspan,
             link,
             isOpen,
             limit,

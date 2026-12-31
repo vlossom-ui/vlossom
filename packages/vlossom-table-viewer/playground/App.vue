@@ -11,7 +11,7 @@
         />
         <vs-table-viewer
             :value="largeArray"
-            :options="searchOptions"
+            :options="largeArrayOptions"
             color-scheme="green"
             :style-set="{ maxHeight: '20rem' }"
         />
@@ -51,7 +51,7 @@ export default defineComponent({
             { path: '', title: 'Result Set', copy: true, keys: ['Key', '15', '16', '17', '18'] },
             { path: '[].15', style: (value: number) => ({ color: value > 0 ? 'red' : undefined }) },
             { path: '[].16', zeroCharacter: '-' },
-            { path: '[].Key|[].18', copy: true },
+            { path: '[]|[].Key|[].18', copy: true },
         ];
 
         const mixed = {
@@ -89,9 +89,20 @@ export default defineComponent({
 
         const searchOptions = [{ path: '|teams|teams.[].members', search: true }];
 
+        const largeArrayOptions = [...searchOptions, { path: '[]', copy: true }];
+
         const largeArray = Array.from({ length: 700 }, (_, index) => ({ id: index + 1, name: `User ${index + 1}` }));
 
-        return { resultSet, resultSetOptions, mixed, mixedOptions, nested, searchOptions, largeArray };
+        return {
+            resultSet,
+            resultSetOptions,
+            mixed,
+            mixedOptions,
+            nested,
+            searchOptions,
+            largeArrayOptions,
+            largeArray,
+        };
     },
 });
 </script>

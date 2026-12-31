@@ -512,6 +512,107 @@ describe('VsTableViewer', () => {
             expect(button.attributes('aria-label')).toBe('Copied');
             expect(wrapper.find('.vs-tv-toggle').attributes('aria-expanded')).toBe('true');
         });
+
+        describe('행', () => {
+            const users = [
+                { name: 'Tom', age: 1 },
+                { name: 'Mary', age: 2 },
+                { name: 'Kim', age: 3 },
+            ];
+
+            function renderRows(value: unknown, options: VsTableViewerOption[]) {
+                return mount(VsTableViewer, { props: { value, options } });
+            }
+
+            function readColspans(wrapper: ReturnType<typeof renderRows>) {
+                return wrapper.findAll('[colspan]').map((cell) => cell.attributes('colspan'));
+            }
+
+            it('keys로 숨긴 필드까지 원래 객체를 복사한다', async () => {
+                const wrapper = renderRows(users, [
+                    { path: '', keys: ['name'] },
+                    { path: '[]', copy: true },
+                ]);
+                const buttons = wrapper.findAll('.vs-tv-copy');
+
+                expect(buttons).toHaveLength(3);
+                await buttons[1]!.trigger('click');
+
+                expect(writeText).toHaveBeenCalledExactlyOnceWith(JSON.stringify(users[1], null, 2));
+            });
+
+            it('경로와 함수로 지정한 행에만 버튼을 보여준다', () => {
+                const getButtons = (option: VsTableViewerOption) =>
+                    renderRows(users, [option])
+                        .findAll('tbody tr')
+                        .map((row) => row.find('.vs-tv-copy').exists());
+
+                expect(getButtons({ path: '[0,2]', copy: true })).toEqual([true, false, true]);
+                expect(getButtons({ path: '[]', copy: (user) => user.age === 2 })).toEqual([false, true, false]);
+                expect(getButtons({ path: ({ depth }) => depth === 1, copy: true })).toEqual([true, true, true]);
+            });
+
+            it('중첩 표의 행도 복사한다', async () => {
+                const wrapper = renderRows(
+                    [{ orders: [{ id: 1 }, { id: 2 }] }],
+                    [{ path: '[].orders.[]', copy: true }],
+                );
+
+                await wrapper.findAll('.vs-tv-copy')[1]!.trigger('click');
+
+                expect(writeText).toHaveBeenCalledExactlyOnceWith(JSON.stringify({ id: 2 }, null, 2));
+            });
+
+            it('복사할 행이 없으면 버튼 열을 만들지 않는다', () => {
+                const wrapper = renderRows(users, [{ path: '[]', copy: false }]);
+
+                expect(wrapper.find('.vs-tv-actions').exists()).toBe(false);
+                expect(readColspans(wrapper)).toEqual(['2']);
+            });
+
+            it('복사할 행이 더 보기에 가려져 있어도 버튼 열을 만들고, 제목과 더 보기의 너비를 맞춘다', () => {
+                const wrapper = renderRows(users, [
+                    { path: '', showMore: 1 },
+                    { path: '[2]', copy: true },
+                ]);
+
+                expect(wrapper.findAll('.vs-tv-actions')).toHaveLength(2);
+                expect(wrapper.find('.vs-tv-copy').exists()).toBe(false);
+                expect(readColspans(wrapper)).toEqual(['3', '3']);
+            });
+
+            it('객체가 아닌 항목에는 셀의 복사 버튼만 보여준다', () => {
+                const wrapper = renderRows([{ a: 1, b: 2 }, 'text'], [{ path: '[]', copy: true }]);
+                const cells = wrapper.findAll('tbody tr')[1]!.findAll('td');
+
+                expect(cells.map((cell) => cell.findAll('.vs-tv-copy').length)).toEqual([1, 0]);
+                expect(cells[0]!.attributes('colspan')).toBe('2');
+            });
+
+            it.each([
+                ['', 'Copy'],
+                ['[0]', 'Copy row'],
+                ['[0].name', 'Copy'],
+            ])('%j의 버튼에 포커스하면 툴팁을 보여주고, 복사하면 완료로 바꾼다', async (path, label) => {
+                const wrapper = mount(VsTableViewer, {
+                    attachTo: document.body,
+                    props: { value: users, options: [{ path, copy: true }], colorScheme: 'blue' },
+                });
+                const button = wrapper.find('.vs-tv-copy');
+                expect(button.attributes('aria-label')).toBe(label);
+
+                await button.trigger('focusin');
+                await vi.waitFor(() => expect(document.querySelector('.vs-tooltip')?.textContent).toBe(label));
+                expect(document.querySelector('.vs-tooltip')!.classList).toContain('vs-cs-blue');
+
+                await button.trigger('click');
+                await flushPromises();
+                expect(document.querySelector('.vs-tooltip')?.textContent).toBe('Copied');
+                expect(button.attributes('aria-label')).toBe('Copied');
+
+                wrapper.unmount();
+            });
+        });
     });
 
     describe('검색', () => {
@@ -605,6 +706,20 @@ describe('VsTableViewer', () => {
             await toggle.trigger('click');
             await wrapper.setProps({ value: ['a', 'aa'] });
             expect(toggle.attributes('aria-expanded')).toBe('false');
+        });
+
+        it('걸러진 뒤에도 원래 행을 복사하고, 결과가 없는 행도 버튼 열까지 채운다', async () => {
+            const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined);
+            vi.stubGlobal('navigator', { clipboard: { writeText } });
+            const wrapper = renderSearch([{ name: 'Tom' }, { name: 'Mary' }], [{ path: '[1]', copy: true }]);
+
+            await search(wrapper, 'mar');
+            await wrapper.find('.vs-tv-copy').trigger('click');
+            expect(writeText).toHaveBeenCalledExactlyOnceWith(JSON.stringify({ name: 'Mary' }, null, 2));
+
+            await search(wrapper, 'x');
+            expect(wrapper.find('tbody td').attributes('colspan')).toBe('2');
+            vi.unstubAllGlobals();
         });
 
         it('걸러진 뒤에도 행마다 중첩 표의 접힘 상태를 유지한다', async () => {
