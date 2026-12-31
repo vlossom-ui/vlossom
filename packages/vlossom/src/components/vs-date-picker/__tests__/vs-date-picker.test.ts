@@ -554,4 +554,35 @@ describe('VsDatePicker', () => {
             wrapper.unmount();
         });
     });
+
+    describe('형식이 맞지 않는 텍스트', () => {
+        async function typeInvalidText() {
+            const wrapper = mount(VsDatePicker, { props: { modelValue: '', type: 'date' } });
+            const input = findDateInput(wrapper);
+            await input.setValue('abc');
+            expect(wrapper.emitted('invalid')?.[0]).toEqual([{ input: 'abc' }]);
+            return { wrapper, element: input.element as HTMLInputElement };
+        }
+
+        it('입력하는 동안은 남아 있고, blur하면 값에 맞춰 지워진다', async () => {
+            const { wrapper, element } = await typeInvalidText();
+            expect(element.value).toBe('abc');
+
+            await findDateInput(wrapper).trigger('blur');
+            await settle();
+
+            expect(element.value).toBe('');
+            expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+            expect(wrapper.emitted('clear')).toBeUndefined();
+        });
+
+        it('clear()로도 지워진다', async () => {
+            const { wrapper, element } = await typeInvalidText();
+
+            wrapper.vm.clear();
+            await settle();
+
+            expect(element.value).toBe('');
+        });
+    });
 });

@@ -57,7 +57,7 @@ describe('useSelectValue', () => {
 
             // then
             expect(select.selectedOptions.value.map(({ id }) => id)).toEqual(['4', '1']);
-            expect(select.selectedValues.value).toEqual(['value4', 'value1']);
+            expect(select.selectedOptions.value.map((option) => option.value)).toEqual(['value4', 'value1']);
         });
 
         it('options가 나중에 들어오면 그때 선택된 옵션이 나타난다', () => {

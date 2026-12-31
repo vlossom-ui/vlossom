@@ -31,6 +31,7 @@
                     :value="convertToString(radioValue)"
                     :checked="isChecked"
                     :aria-required="required"
+                    :form
                     :name
                     @click.prevent.stop="onToggle"
                     @focus.stop="onFocus"
@@ -51,8 +52,15 @@
 
 <script lang="ts">
 import { computed, defineComponent, ref, toRefs, useTemplateRef, type TemplateRef, type PropType } from 'vue';
-import { useColorScheme, useSizeClass, useStyleSet, useInput, useStateClass, useMessages } from '@/composables';
-import { useNativeChecked } from '@/composables/input/native-checked-composable';
+import {
+    useColorScheme,
+    useSizeClass,
+    useStyleSet,
+    useInput,
+    useNativeChecked,
+    useStateClass,
+    useMessages,
+} from '@/composables';
 import { getColorSchemeProps, getInputProps, getResponsiveProps, getStyleSetProps } from '@/props';
 import { VsComponent, type Size } from '@/declaration';
 import { stringUtil, objectUtil } from '@/utils';
@@ -75,6 +83,8 @@ export default defineComponent({
         },
         checked: { type: Boolean, default: false },
         emptyValue: { type: null, default: null },
+        // VsRadioSet 내부용: 자동으로 만든 name이 제출되지 않게 ''를 넘긴다. 공개 API가 아니라서 README에 적지 않는다
+        form: { type: String, default: undefined },
         radioLabel: { type: String, default: '' },
         radioValue: { type: null, required: true },
         size: { type: String as PropType<Size>, default: 'md' },

@@ -46,6 +46,8 @@ normalize('cherry'); // null (not in options, prints a warning)
 | RefType              | Type                    | Description                                                                              |
 | -------------------- | ----------------------- | ---------------------------------------------------------------------------------------- |
 | `computedOptionKeys` | `ComputedRef<string[]>` | A unique render key for each option. Warns about duplicate option values in development. |
+| `emptyValue` | `Ref<any>` | The given `emptyValue`, or the default for `multiple`. |
+| `normalizeDeps` | `ComputedRef<unknown[]>` | A copy of what `normalize` depends on. Pass it to `useInput` as `normalizeDeps`. It also detects in-place changes such as `options.push()`. |
 
 ## Return Methods
 
@@ -55,11 +57,12 @@ normalize('cherry'); // null (not in options, prints a warning)
 | `getOptionValue`        | `option: any`   | Returns the value for a given option using `optionValue` key path.                      |
 | `isOptionValue`         | `value: any`    | Returns whether the value exists in the current options.                                |
 | `normalize`             | `value: any`    | Returns `value` cleaned up against the current options. Warns when values are removed. |
+| `getSubmitValues` | `value: any` | Returns the values to submit in a native form as an array, without empty values. |
 | `toggleOptionValue`     | `values: any[], value: any, selected: boolean` | Returns a new array with `value` added (without duplicates) or removed. |
 
 ## Cautions
 
-- Values are not cleaned up automatically when options change. Pass `normalize` and `normalizeDeps: options` to `useInput` to normalize again whenever the options change.
+- Values are not cleaned up automatically when options change. Pass `normalize` and `normalizeDeps` to `useInput` to normalize again whenever the options change.
 - `null`, `undefined`, and `emptyValue` become `emptyValue` without a warning.
 - When `multiple` is `true`, only values in options are kept. If none remain, the result is `emptyValue`.
 - When `options` is empty, no value is removed because options may still be loading.

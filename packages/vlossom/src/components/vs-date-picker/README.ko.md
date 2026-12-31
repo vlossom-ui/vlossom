@@ -63,7 +63,7 @@ const date = ref('');
 ## Format 검증
 
 - 사용자 입력 또는 외부 `modelValue` 주입 시, 현재 `type` 에 해당하는 정규식으로 검증됩니다.
-- format 불일치 시 `invalid` (`{ input }`) 이벤트가 emit 되며 입력창 표시값은 비워집니다. `modelValue` 자체는 자동으로 덮어쓰지 **않습니다**.
+- format 불일치 시 `invalid` (`{ input }`) 이벤트가 emit 되며 입력창 표시값은 비워집니다(직접 입력한 텍스트는 blur 시점에 현재 값으로 되돌아갑니다). `modelValue` 자체는 자동으로 덮어쓰지 **않습니다**.
 
 ## Type 전환
 

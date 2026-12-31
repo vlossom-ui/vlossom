@@ -142,7 +142,7 @@ async function confirmChange(from, to) {
 | `noMessages`     | `boolean`                                                                | `false`  | -        | Hides validation messages                                                          |
 | `required`       | `boolean`                                                                | `false`  | -        | Marks the field as required                                                        |
 | `messages`       | `Message[]`                                                              | `[]`     | -        | Validation messages                                                                |
-| `name`           | `string`                                                                 | `''`     | -        | HTML name attribute shared by all radios                                           |
+| `name`           | `string`                                                                 | `''`     | -        | HTML name attribute shared by all radios. When empty, a generated name groups the radios and the value is not submitted                                           |
 | `noDefaultRules` | `boolean`                                                                | `false`  | -        | Disables built-in validation rules                                                 |
 | `readonly`       | `boolean`                                                                | `false`  | -        | Makes all radios read-only                                                         |
 | `rules`          | `Rule[]`                                                                 | `[]`     | -        | Custom validation rules                                                            |

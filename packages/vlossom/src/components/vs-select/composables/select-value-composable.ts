@@ -30,8 +30,6 @@ export function useSelectValue({
 
     const selectedOptionIds = computed(() => selectedOptions.value.map((option) => option.id));
 
-    const selectedValues = computed(() => selectedOptions.value.map((option) => option.value));
-
     const isEmpty = computed(() => selectedOptions.value.length === 0);
 
     const availableOptions = computed(() => filteredOptions.value.filter((option) => !option.disabled));
@@ -89,7 +87,6 @@ export function useSelectValue({
         isSelectedAll,
         isEmpty,
         selectedOptions,
-        selectedValues,
         isSelected,
         getSelectedValue,
         getDeselectedValue,

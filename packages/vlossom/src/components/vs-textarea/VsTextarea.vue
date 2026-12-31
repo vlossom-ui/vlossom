@@ -33,7 +33,7 @@
                 :readonly="computedReadonly"
                 :name
                 :placeholder="computedPlaceholder"
-                :value="isEmpty ? '' : inputValue"
+                :value="nativeText"
                 :aria-required="required"
                 :autocomplete="autocomplete ? 'on' : 'off'"
                 @input.stop="updateValue"
@@ -60,13 +60,13 @@ import { getColorSchemeProps, getInputProps, getMinMaxProps, getResponsiveProps,
 import {
     useColorScheme,
     useInput,
+    useNativeValue,
     useSizeClass,
     useStateClass,
     useStyleSet,
     useStringModifier,
     useTextRules,
 } from '@/composables';
-import { useNativeValue } from '@/composables/input/native-value-composable';
 
 import type { VsTextareaStyleSet, VsTextareaValueType } from './types';
 
@@ -224,6 +224,7 @@ export default defineComponent({
         }
 
         return {
+            nativeText,
             ariaInvalid,
             ariaDescribedby,
             // Refs

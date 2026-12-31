@@ -103,13 +103,13 @@ import {
     useColorScheme,
     useInput,
     useInputOption,
+    useNativeChecked,
+    useNativeHiddenInputs,
     useOptionRules,
     useSizeClass,
     useStateClass,
     useStyleSet,
 } from '@/composables';
-import { useNativeHiddenInputs } from '@/composables/input/native-hidden-inputs-composable';
-import { useNativeChecked } from '@/composables/input/native-checked-composable';
 import { objectUtil } from '@/utils';
 
 import type { VsSelectButtonStyleSet } from './types';
@@ -178,12 +178,16 @@ export default defineComponent({
             styleSet,
         );
 
-        const { getOptionLabel, getOptionValue, isOptionValue, normalize, toggleOptionValue } = useInputOption(
-            options,
-            optionLabel,
-            optionValue,
-            multiple,
-        );
+        const {
+            getOptionLabel,
+            getOptionValue,
+            emptyValue,
+            isOptionValue,
+            normalize,
+            normalizeDeps,
+            getSubmitValues,
+            toggleOptionValue,
+        } = useInputOption(options, optionLabel, optionValue, multiple);
 
         const { defaultRules } = useOptionRules(required, isOptionValue, multiple, max, min);
 
@@ -205,8 +209,8 @@ export default defineComponent({
             {
                 modelValue,
                 normalize: (value) => normalize(multiple.value && !Array.isArray(value) ? [] : value),
-                normalizeDeps: options,
-                emptyValue: () => (multiple.value ? [] : null),
+                normalizeDeps,
+                emptyValue,
                 beforeChange,
                 id,
                 disabled,
@@ -285,16 +289,11 @@ export default defineComponent({
             }
         }
 
-        const hiddenInputValues = computed(() => {
-            if (multiple.value) {
-                return Array.isArray(inputValue.value) ? inputValue.value : [];
-            }
-            return inputValue.value === null || inputValue.value === undefined ? [] : [inputValue.value];
-        });
+        const submitValues = computed(() => getSubmitValues(inputValue.value));
 
         const hiddenInputsRef: TemplateRef<HTMLSpanElement> = useTemplateRef('hiddenInputsRef');
 
-        useNativeHiddenInputs(hiddenInputsRef, name, hiddenInputValues, computedDisabled);
+        useNativeHiddenInputs(hiddenInputsRef, name, submitValues, computedDisabled);
 
         const groupRef: TemplateRef<HTMLDivElement> = ref(null);
 
@@ -380,7 +379,7 @@ export default defineComponent({
             if (activeIndex.value === -1) {
                 return;
             }
-            moveFocusTo(activeIndex.value);
+            getOptionInputs()[activeIndex.value]?.focus();
         }
 
         function blur(): void {

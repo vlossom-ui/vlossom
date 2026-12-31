@@ -793,12 +793,21 @@ describe('VsRadioSet', () => {
             wrapper.unmount();
         });
 
-        it('name이 없으면 id를 name으로 써서 FormData에 들어간다', () => {
-            // given, when
+        it('name이 없으면 자동으로 만든 name으로 묶되 제출하지 않는다', async () => {
+            // given
             const wrapper = mount(VsRadioSet, {
-                props: { id: 'fruit', options: ['A', 'B'], modelValue: 'B' },
+                props: { options: ['A', 'B'], modelValue: 'B' },
                 attachTo: form,
             });
+            const [first, second] = wrapper.findAll('input').map((input) => input.element);
+
+            // then
+            expect(first.name).toBeTruthy();
+            expect(first.name).toBe(second.name);
+            expect(getFormEntries(form)).toEqual([]);
+
+            // when
+            await wrapper.setProps({ name: 'fruit' });
 
             // then
             expect(getFormEntries(form)).toEqual([['fruit', 'B']]);

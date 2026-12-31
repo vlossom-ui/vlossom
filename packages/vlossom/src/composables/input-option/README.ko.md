@@ -46,6 +46,8 @@ normalize('cherry'); // null (옵션에 없어 경고를 출력)
 | Ref                  | 타입                    | 설명                                                                          |
 | -------------------- | ----------------------- | ----------------------------------------------------------------------------- |
 | `computedOptionKeys` | `ComputedRef<string[]>` | 각 옵션의 고유한 렌더링 키. 중복된 옵션 값이 있으면 개발 환경에서 경고합니다. |
+| `emptyValue` | `Ref<any>` | 넘긴 `emptyValue` 또는 `multiple`에 맞는 기본값. |
+| `normalizeDeps` | `ComputedRef<unknown[]>` | `normalize`가 의존하는 값의 복사본. `useInput`의 `normalizeDeps`로 넘깁니다. `options.push()` 같은 in-place 변경도 감지합니다. |
 
 ## Return Methods
 
@@ -55,11 +57,12 @@ normalize('cherry'); // null (옵션에 없어 경고를 출력)
 | `getOptionValue`        | `option: any`   | `optionValue` 키 경로를 사용하여 주어진 옵션의 값을 반환합니다.         |
 | `isOptionValue`         | `value: any`    | 값이 현재 옵션에 있는지 반환합니다.                                     |
 | `normalize`             | `value: any`    | `value`를 현재 옵션에 맞게 정리해 반환합니다. 제거한 값이 있으면 경고합니다. |
+| `getSubmitValues` | `value: any` | native form에 제출할 값을 배열로 반환합니다. 빈 값은 제외합니다. |
 | `toggleOptionValue`     | `values: any[], value: any, selected: boolean` | `value`를 중복 없이 추가하거나 제거한 새 배열을 반환합니다. |
 
 ## Cautions
 
-- 옵션이 바뀌어도 값을 자동으로 정리하지 않습니다. `useInput`에 `normalize`와 `normalizeDeps: options`를 넘기면 옵션이 바뀔 때마다 다시 정규화합니다.
+- 옵션이 바뀌어도 값을 자동으로 정리하지 않습니다. `useInput`에 `normalize`와 `normalizeDeps`를 넘기면 옵션이 바뀔 때마다 다시 정규화합니다.
 - `null`, `undefined`, `emptyValue`는 경고 없이 `emptyValue`로 정리됩니다.
 - `multiple`이 `true`이면 옵션에 있는 값만 유지되고, 남는 값이 없으면 `emptyValue`가 됩니다.
 - `options`가 비어 있으면 아직 불러오는 중일 수 있으므로 값을 제거하지 않습니다.

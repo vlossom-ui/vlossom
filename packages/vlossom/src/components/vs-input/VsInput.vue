@@ -30,7 +30,7 @@
                 :style="componentStyleSet.$input"
                 :id="computedId"
                 :type
-                :value="isEmpty ? '' : inputValue"
+                :value="nativeText"
                 :autocomplete="autocomplete ? 'on' : 'off'"
                 :name
                 :disabled="computedDisabled"
@@ -84,12 +84,12 @@ import {
     useColorScheme,
     useStyleSet,
     useInput,
+    useNativeValue,
     useStringModifier,
     useStateClass,
     useSizeClass,
     useMessages,
 } from '@/composables';
-import { useNativeValue } from '@/composables/input/native-value-composable';
 import { getInputProps, getResponsiveProps, getColorSchemeProps, getStyleSetProps, getMinMaxProps } from '@/props';
 
 import type { VsInputType, VsInputValueType, VsInputStyleSet } from './types';
@@ -297,6 +297,7 @@ export default defineComponent({
         }
 
         return {
+            nativeText,
             ariaInvalid,
             ariaDescribedby,
             // Refs

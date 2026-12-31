@@ -24,12 +24,23 @@ import { useInputForm } from '@/composables';
 const id = computed(() => 'my-input-id');
 const valid = ref(true);
 const changed = ref(false);
+const disabled = ref(false);
+const readonly = ref(false);
 
 async function validate() { return valid.value; }
 function clear() { /* 값을 비웁니다 */ }
 function reset() { /* 초기값으로 되돌립니다 */ }
 
-const { formDisabled, formReadonly } = useInputForm({ id, valid, changed, validate, clear, reset });
+const { formDisabled, formReadonly } = useInputForm({
+    id,
+    valid,
+    changed,
+    disabled,
+    readonly,
+    validate,
+    clear,
+    reset,
+});
 </script>
 ```
 
@@ -46,6 +57,8 @@ const { formDisabled, formReadonly } = useInputForm({ id, valid, changed, valida
 | `id`       | `Ref<string>`            | 입력의 id. `VsForm`의 `error` 이벤트로 전달됩니다. |
 | `valid`    | `Ref<boolean>`           | 입력의 반응형 유효성 상태.                         |
 | `changed`  | `Ref<boolean>`           | 값이 초기값과 다른지 나타내는 반응형 ref.          |
+| `disabled` | `Ref<boolean>` | 입력 자신의 disabled 상태. `true`이면 폼 검증에서 빠집니다. |
+| `readonly` | `Ref<boolean>` | 입력 자신의 readonly 상태. `true`이면 폼 검증에서 빠집니다. |
 | `validate` | `() => Promise<boolean>` | 폼이 유효성 검사를 트리거할 때 호출되는 함수.      |
 | `clear`    | `() => void`             | 폼이 비우기를 트리거할 때 호출되는 함수.           |
 | `reset`    | `() => void`             | 폼이 되돌리기를 트리거할 때 호출되는 함수.         |
@@ -57,6 +70,8 @@ interface FormField {
     id: Ref<string>;
     valid: Ref<boolean>;
     changed: Ref<boolean>;
+    disabled: Ref<boolean>;
+    readonly: Ref<boolean>;
     validate: () => Promise<boolean>;
     clear: () => void;
     reset: () => void;

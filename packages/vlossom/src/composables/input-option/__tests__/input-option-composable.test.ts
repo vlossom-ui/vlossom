@@ -186,4 +186,24 @@ describe('useInputOption', () => {
             expect(toggleOptionValue([{ id: 1 }, { id: 2 }], { id: 1 }, false)).toEqual([{ id: 2 }]);
         });
     });
+
+    describe('getSubmitValues', () => {
+        it('선택된 값을 배열로 반환하고, 빈 값은 제외한다', () => {
+            const options = ref(['A', 'B']);
+            const single = useInputOption(options, ref(''), ref(''));
+            const multi = useInputOption(options, ref(''), ref(''), ref(true));
+
+            expect(single.getSubmitValues('A')).toEqual(['A']);
+            expect(single.getSubmitValues(null)).toEqual([]);
+            expect(multi.getSubmitValues(['B', 'A'])).toEqual(['B', 'A']);
+            expect(multi.getSubmitValues([])).toEqual([]);
+        });
+
+        it('options가 비어 있으면 emptyValue가 아닌 값을 그대로 반환한다', () => {
+            const { getSubmitValues } = useInputOption(ref([]), ref(''), ref(''), ref(false), ref('none'));
+
+            expect(getSubmitValues('A')).toEqual(['A']);
+            expect(getSubmitValues('none')).toEqual([]);
+        });
+    });
 });

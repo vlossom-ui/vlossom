@@ -109,8 +109,15 @@ import {
     type TemplateRef,
 } from 'vue';
 import { VsComponent, type Breakpoints } from '@/declaration';
-import { useColorScheme, useFileRules, useStyleSet, useInput, useStateClass, useMessages } from '@/composables';
-import { useNativeFiles } from '@/composables/input/native-files-composable';
+import {
+    useColorScheme,
+    useFileRules,
+    useStyleSet,
+    useInput,
+    useNativeFiles,
+    useStateClass,
+    useMessages,
+} from '@/composables';
 import { getInputProps, getResponsiveProps, getColorSchemeProps, getStyleSetProps, getMinMaxProps } from '@/props';
 import { stringUtil, objectUtil } from '@/utils';
 
@@ -197,9 +204,11 @@ export default defineComponent({
 
         const { defaultRules } = useFileRules(accept, required, max, min);
 
+        const allowsMany = computed(() => multiple.value || directory.value);
+
         function normalizeFiles(files: FileDropValueType | null | undefined): FileDropValueType {
             const next = files ?? [];
-            return multiple.value || directory.value ? next : next.slice(0, 1);
+            return allowsMany.value ? next : next.slice(0, 1);
         }
 
         const {
@@ -222,6 +231,7 @@ export default defineComponent({
             {
                 modelValue,
                 normalize: normalizeFiles,
+                normalizeDeps: allowsMany,
                 emptyValue: () => [],
                 id,
                 disabled,

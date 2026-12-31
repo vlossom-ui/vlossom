@@ -5,7 +5,7 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, onMounted, provide, shallowReactive, toRefs } from 'vue';
+import { computed, defineComponent, nextTick, onMounted, provide, shallowReactive, toRefs } from 'vue';
 import { useStatusEmit } from '@/composables/input/input-status-emit-composable';
 import { FORM_CONTEXT_KEY, type FormField, VsComponent } from '@/declaration';
 import { getGridProps } from '@/props';
@@ -42,14 +42,21 @@ export default defineComponent({
         }
         provide(FORM_CONTEXT_KEY, { disabled, readonly, register });
 
-        const valid = computed(() => [...fields].every((field) => field.valid.value));
+        // native constraint validation처럼, 사용자가 고칠 수 없는 입력은 제출을 막지 않는다
+        const validatableFields = computed(() =>
+            disabled.value || readonly.value
+                ? []
+                : [...fields].filter((field) => !field.disabled.value && !field.readonly.value),
+        );
+
+        const valid = computed(() => validatableFields.value.every((field) => field.valid.value));
         const changed = computed(() => [...fields].some((field) => field.changed.value));
 
         const emitStatus = useStatusEmit(emit, valid, changed);
         onMounted(emitStatus);
 
         async function validate() {
-            const targets = [...fields];
+            const targets = validatableFields.value;
             const results = await Promise.all(targets.map((field) => field.validate()));
             const invalidIds = targets.filter((_, index) => !results[index]).map((field) => field.id.value);
             if (invalidIds.length > 0) {
@@ -65,8 +72,11 @@ export default defineComponent({
         }
 
         // native reset은 DOM 기본값으로 되돌려서 input의 값과 어긋나므로, 막고 이 함수로 대신한다
-        function reset() {
-            [...fields].forEach((field) => field.reset());
+        async function reset() {
+            for (const field of fields) {
+                field.reset();
+                await nextTick(); // 앞 input의 값에 따라 바뀌는 options가 내려온 뒤에 다음 input을 되돌린다
+            }
         }
 
         let isValidating = false;

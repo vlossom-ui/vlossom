@@ -46,7 +46,8 @@
                     :disabled="computedDisabled || isOptionDisabled(option, index)"
                     :readonly="computedReadonly"
                     :state="computedState"
-                    :name="resolvedName"
+                    :name="groupName"
+                    :form="name ? undefined : ''"
                     no-label
                     no-messages
                     :before-change="requestChange"
@@ -76,10 +77,17 @@
 
 <script lang="ts">
 import { computed, defineComponent, ref, toRefs, type TemplateRef, useTemplateRef, type PropType } from 'vue';
-import { useColorScheme, useInput, useInputOption, useOptionRules, useSizeClass, useStyleSet } from '@/composables';
+import {
+    useColorScheme,
+    useInput,
+    useInputOption,
+    useNativeChecked,
+    useOptionRules,
+    useSizeClass,
+    useStyleSet,
+} from '@/composables';
 import { getColorSchemeProps, getOptionsProps, getInputProps, getResponsiveProps, getStyleSetProps } from '@/props';
 import { VsComponent, type Size } from '@/declaration';
-import { useNativeChecked } from '@/composables/input/native-checked-composable';
 import { objectUtil } from '@/utils';
 import type { VsRadioSetStyleSet } from './types';
 
@@ -149,13 +157,8 @@ export default defineComponent({
 
         const { componentStyleSet, componentInlineStyle } = useStyleSet<VsRadioSetStyleSet>(componentName, styleSet);
 
-        const { getOptionLabel, getOptionValue, computedOptionKeys, isOptionValue, normalize } = useInputOption(
-            options,
-            optionLabel,
-            optionValue,
-            multiple,
-            emptyValue,
-        );
+        const { getOptionLabel, getOptionValue, computedOptionKeys, isOptionValue, normalize, normalizeDeps } =
+            useInputOption(options, optionLabel, optionValue, multiple, emptyValue);
 
         const { defaultRules } = useOptionRules(required, isOptionValue);
 
@@ -176,7 +179,7 @@ export default defineComponent({
             {
                 modelValue,
                 normalize,
-                normalizeDeps: options,
+                normalizeDeps,
                 emptyValue,
                 beforeChange,
                 id,
@@ -206,7 +209,8 @@ export default defineComponent({
             'vs-vertical': vertical.value,
         }));
 
-        const resolvedName = computed(() => name.value || computedId.value);
+        // radio는 name이 같아야 한 그룹이 된다. 자동으로 만든 name은 form=""로 form에서 떼어 제출되지 않게 한다
+        const groupName = computed(() => name.value || computedId.value);
 
         function isOptionDisabled(option: any, index: number): boolean {
             return !!optionDisabled.value?.(option, index, options.value);
@@ -261,7 +265,7 @@ export default defineComponent({
             getOptionValue,
             isOptionDisabled,
             optionKeys: computedOptionKeys,
-            resolvedName,
+            groupName,
             requestChange,
             onFocus,
             onBlur,

@@ -142,7 +142,7 @@ async function confirmChange(from, to) {
 | `noMessages`     | `boolean`                                                                | `false`  | -        | 유효성 검사 메시지 숨김                                                   |
 | `required`       | `boolean`                                                                | `false`  | -        | 필수 입력 필드로 지정                                                     |
 | `messages`       | `Message[]`                                                              | `[]`     | -        | 유효성 검사 메시지                                                        |
-| `name`           | `string`                                                                 | `''`     | -        | 모든 라디오가 공유하는 HTML name 속성                                     |
+| `name`           | `string`                                                                 | `''`     | -        | 모든 라디오가 공유하는 HTML name 속성. 비어 있으면 자동 생성한 name으로 묶고, 값은 제출하지 않음                                     |
 | `noDefaultRules` | `boolean`                                                                | `false`  | -        | 내장 유효성 검사 규칙 비활성화                                            |
 | `readonly`       | `boolean`                                                                | `false`  | -        | 모든 라디오를 읽기 전용으로 설정                                          |
 | `rules`          | `Rule[]`                                                                 | `[]`     | -        | 커스텀 유효성 검사 규칙                                                   |

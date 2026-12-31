@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { defineComponent, h, nextTick, ref } from 'vue';
+import { defineComponent, h, nextTick, reactive, ref } from 'vue';
 import { mount, flushPromises, type VueWrapper } from '@vue/test-utils';
 import { useInputForm } from '@/composables';
 import { FORM_CONTEXT_KEY, type FormField } from '@/declaration';
@@ -21,6 +21,8 @@ function createField(id: string, field: Partial<Omit<FormField, 'id'>> = {}) {
                 id: ref(id),
                 valid: ref(true),
                 changed: ref(false),
+                disabled: ref(false),
+                readonly: ref(false),
                 validate: async () => true,
                 clear: () => {},
                 reset: () => {},
@@ -472,7 +474,7 @@ describe('VsForm', () => {
         });
 
         describe('reset', () => {
-            it('reset 호출 시 등록된 모든 input의 reset이 호출된다', () => {
+            it('reset 호출 시 등록된 모든 input의 reset이 호출된다', async () => {
                 // given
                 const reset1 = vi.fn();
                 const reset2 = vi.fn();
@@ -482,7 +484,7 @@ describe('VsForm', () => {
                 );
 
                 // when
-                wrapper.vm.reset();
+                await wrapper.vm.reset();
 
                 // then
                 expect(reset1).toHaveBeenCalledTimes(1);
@@ -505,6 +507,46 @@ describe('VsForm', () => {
                 // then
                 expect(lastEmitted(wrapper, 'update:changed')).toBe(false);
             });
+        });
+    });
+
+    describe('options가 앞 input의 값에 의존하는 input의 reset', () => {
+        it('앞 input부터 되돌려 모두 초기값으로 복원한다', async () => {
+            // given
+            const CITIES: Record<string, string[]> = { 한국: ['서울', '부산'], 일본: ['도쿄'] };
+            const DISTRICTS: Record<string, string[]> = { 서울: ['종로', '강남'], 도쿄: ['시부야'] };
+            const initial = { country: '한국', city: '서울', district: '강남' };
+            const model = reactive<Record<string, string>>({ ...initial });
+            const field = (name: string, options: string[]) =>
+                h(VsSelect, {
+                    options,
+                    modelValue: model[name],
+                    'onUpdate:modelValue': (value: string) => (model[name] = value),
+                });
+            // options가 부모의 렌더를 거쳐 내려가도록 부모 컴포넌트에서 v-model을 연결한다
+            const form = mount(
+                defineComponent({
+                    render: () =>
+                        h(VsForm, null, {
+                            default: () => [
+                                field('country', Object.keys(CITIES)),
+                                field('city', CITIES[model.country]),
+                                field('district', DISTRICTS[model.city] ?? ['없음']),
+                            ],
+                        }),
+                }),
+            ).findComponent(VsForm);
+            await settle();
+            model.country = '일본';
+            await settle();
+            expect(model).toEqual({ country: '일본', city: null, district: null });
+
+            // when
+            await form.vm.reset();
+
+            // then
+            expect(model).toEqual(initial);
+            expect(lastEmitted(form, 'update:changed')).toBe(false);
         });
     });
 
@@ -828,6 +870,40 @@ describe('VsForm', () => {
 
             // then
             expect(getFormEntries(wrapper.find('form').element)).toEqual([]);
+        });
+    });
+
+    describe('disabled, readonly input의 검증 제외', () => {
+        it.each(['disabled', 'readonly'])('%s인 input은 검증에서 빠지고, 풀리면 다시 검증한다', async (prop) => {
+            // given
+            const blocked = ref(true);
+            const wrapper = mount(VsForm, {
+                slots: { default: () => h(VsInput, { required: true, modelValue: '', [prop]: blocked.value }) },
+            });
+            await settle();
+
+            // then
+            expect(lastEmitted(wrapper, 'update:valid')).toBe(true);
+            expect(await wrapper.vm.validate()).toBe(true);
+            expect(wrapper.emitted('error')).toBeUndefined();
+
+            // when
+            blocked.value = false;
+            await settle();
+
+            // then
+            expect(lastEmitted(wrapper, 'update:valid')).toBe(false);
+            expect(await wrapper.vm.validate()).toBe(false);
+        });
+
+        it.each(['disabled', 'readonly'])('form이 %s이면 모든 input이 검증에서 빠진다', async (prop) => {
+            const wrapper = mount(VsForm, {
+                props: { [prop]: true },
+                slots: { default: () => h(VsInput, { required: true, modelValue: '' }) },
+            });
+            await settle();
+
+            expect(await wrapper.vm.validate()).toBe(true);
         });
     });
 });

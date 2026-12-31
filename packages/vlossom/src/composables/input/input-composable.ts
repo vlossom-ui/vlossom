@@ -51,6 +51,8 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
         id: computedId,
         valid,
         changed,
+        disabled,
+        readonly,
         validate,
         clear,
         reset,
@@ -68,11 +70,14 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
     // 같은 tick에 여러 번 commit하면 modelValue prop은 아직 갱신 전이라, 부모가 가진 값을 따로 추적한다
     let outerValue = modelValue.value;
 
+    // --- 값 파이프라인: normalize → compare → write(+ native 동기화) → notify ---
+
     function commit(next: T): boolean {
         const value = normalize(next);
         if (isEqual(value, inputValue.value)) {
             return false;
         }
+        // useNative*가 이 대입에 동기로 반응하므로, notify가 시작될 때 native 요소는 이미 새 값이다
         inputValue.value = detach(value);
         notify();
         return true;
@@ -80,8 +85,7 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
 
     function notify() {
         syncModelValue();
-        evaluate();
-        emitStatus();
+        updateStatus();
         emit('change', detach(inputValue.value));
     }
 
@@ -92,36 +96,20 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
         }
     }
 
-    watch(
-        modelValue,
-        (value) => {
-            outerValue = value;
-            if (commit(value)) {
-                showRuleMessages.value = true;
-            }
-            // 정규화 결과가 내부 값과 같으면 commit이 알리지 않아 부모에 정규화 전 값이 남는다
-            syncModelValue();
-        },
-        { deep: 1 },
-    );
+    function updateStatus() {
+        evaluate();
+        emitStatus();
+    }
 
-    watch(normalizeDeps, (deps, oldDeps) => {
-        // 템플릿에 인라인으로 쓴 options는 렌더마다 새 배열이라 내용으로 비교한다
-        if (!objectUtil.isEqual(deps, oldDeps)) {
-            renormalize();
+    function commitAndShowMessages(next: T): boolean {
+        const committed = commit(next);
+        if (committed) {
+            showRuleMessages.value = true;
         }
-    });
+        return committed;
+    }
 
-    onMounted(() => {
-        // 초기값은 commit을 거치지 않으므로, 정규화로 modelValue와 달라진 경우에만 여기서 값 이벤트를 낸다.
-        // rule이 DOM이나 부모의 mount 이후 상태를 볼 수 있어서 첫 평가를 setup으로 당기지 않는다.
-        if (isEqual(inputValue.value, outerValue)) {
-            evaluate();
-            emitStatus();
-            return;
-        }
-        notify();
-    });
+    // --- 진입점: 사용자 조작 ---
 
     let unmounted = false;
     onBeforeUnmount(() => {
@@ -154,20 +142,13 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
         { optionValue }: { optionValue?: unknown } = {},
     ): boolean | Promise<boolean> {
         // async guard를 기다리는 동안 값이 바뀔 수 있어서 updater는 호출할 때마다 최신 값에 다시 적용한다
-        const propose = () =>
-            normalize(typeof next === 'function' ? (next as (current: T) => T)(inputValue.value) : next);
+        const resolveNext = () => (typeof next === 'function' ? (next as (current: T) => T)(inputValue.value) : next);
 
-        const proposed = propose();
+        const proposed = normalize(resolveNext());
         if (isEqual(proposed, inputValue.value)) {
             return false;
         }
-        return guard(proposed, optionValue, () => {
-            const committed = commit(propose());
-            if (committed) {
-                showRuleMessages.value = true;
-            }
-            return committed;
-        });
+        return guard(proposed, optionValue, () => commitAndShowMessages(resolveNext()));
     }
 
     function clearByUser(): boolean | Promise<boolean> {
@@ -177,15 +158,7 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
         });
     }
 
-    function renormalize() {
-        if (commit(inputValue.value)) {
-            showRuleMessages.value = true;
-            return;
-        }
-        // rule도 options처럼 normalize가 의존하는 값을 볼 수 있어서, 값이 그대로여도 결과가 달라질 수 있다
-        evaluate();
-        emitStatus();
-    }
+    // --- 진입점: 메서드 호출과 VsForm ---
 
     function clear() {
         emit('clear', detach(inputValue.value));
@@ -198,6 +171,40 @@ export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T
         commit(initialValue);
         showRuleMessages.value = false;
     }
+
+    // --- 진입점: prop 변경 ---
+
+    watch(
+        modelValue,
+        (value) => {
+            outerValue = value;
+            commitAndShowMessages(value);
+            // 정규화 결과가 내부 값과 같으면 commit이 알리지 않아 부모에 정규화 전 값이 남는다
+            syncModelValue();
+        },
+        { deep: 1 },
+    );
+
+    watch(normalizeDeps, (deps, oldDeps) => {
+        // 템플릿에 인라인으로 쓴 options는 렌더마다 새 배열이라 내용으로 비교한다
+        if (objectUtil.isEqual(deps, oldDeps)) {
+            return;
+        }
+        if (!commitAndShowMessages(inputValue.value)) {
+            // rule도 options처럼 normalize가 의존하는 값을 볼 수 있어서, 값이 그대로여도 결과가 달라질 수 있다
+            updateStatus();
+        }
+    });
+
+    onMounted(() => {
+        // 초기값은 commit을 거치지 않으므로, 정규화로 modelValue와 달라진 경우에만 여기서 값 이벤트를 낸다.
+        // rule이 DOM이나 부모의 mount 이후 상태를 볼 수 있어서 첫 평가를 setup으로 당기지 않는다.
+        if (isEqual(inputValue.value, outerValue)) {
+            updateStatus();
+        } else {
+            notify();
+        }
+    });
 
     return {
         ariaInvalid,
