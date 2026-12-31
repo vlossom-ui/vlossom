@@ -80,7 +80,7 @@ Each field except `path`, `type` and `formatter` also accepts a function that re
 | --------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `type`          | All                       | Type to use instead of the detected type, for example `'date'` for a timestamp. Ignored for `null` and `undefined` |
 | `style`         | All                       | CSS properties for the value or the table                                                                          |
-| `copy`          | All                       | Whether to show a copy button. It copies the original value, and a table as JSON                                   |
+| `copy`          | All                       | Whether to show a copy button. It copies the original value, and a table or an object array row as JSON            |
 | `title`         | Tables                    | Title in the table header                                                                                          |
 | `open`          | Tables                    | Whether the table starts open                                                                                      |
 | `showMore`      | Tables                    | Same as the `showMore` prop, for this table                                                                        |
@@ -116,6 +116,7 @@ Each field except `path`, `type` and `formatter` also accepts a function that re
 - Text keeps its line breaks. Set `type` to `'multi-line'` (`ValueElement.MultiLine`) to show `<br>` as a line break too. Other HTML is shown as text.
 - Links accept only `http`, `https`, `ftp`, `mailto` and `tel` addresses. A value with another address, such as `javascript:`, is shown as text.
 - `search` shows only the rows that match. It also finds text in folded tables and in rows behind "Show more". It searches the shown text, the original value and the row names, but not the column names.
+- Set `copy` on the path of the items, such as `'[]'`, to copy a row of an object array. The button appears at the end of the row on hover or focus, and also copies the fields that `keys` hides.
 - Click a table header to fold or unfold it.
 
 ## Other Exports

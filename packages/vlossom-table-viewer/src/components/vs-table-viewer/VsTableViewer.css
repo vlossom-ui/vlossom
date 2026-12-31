@@ -73,6 +73,10 @@
     @apply w-px;
 }
 
+.vs-tv-actions {
+    @apply w-px whitespace-nowrap;
+}
+
 .vs-tv-cell:has(> .vs-tv-table) {
     @apply p-1;
 }
@@ -124,16 +128,23 @@
     }
 
     .vs-tv-value > & {
-        @apply absolute top-0 right-0 opacity-0 focus-visible:opacity-100;
+        @apply absolute top-0 right-0;
     }
 
-    .vs-tv-value:hover > & {
+    .vs-tv-value > &,
+    .vs-tv-actions & {
+        @apply opacity-0 focus-visible:opacity-100;
+    }
+
+    .vs-tv-value:hover > &,
+    tr:hover > .vs-tv-actions & {
         @apply opacity-100;
     }
 
     /* 터치 화면에는 hover가 없다 */
     @media (hover: none) {
-        .vs-tv-value > & {
+        .vs-tv-value > &,
+        .vs-tv-actions & {
             @apply opacity-100;
         }
     }

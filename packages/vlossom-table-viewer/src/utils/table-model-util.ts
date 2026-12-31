@@ -10,6 +10,8 @@ export interface TableRow {
     // 검색으로 행이 걸러져도 바뀌지 않는 원래 순서
     index: number;
     label?: string;
+    // 항목 하나를 여러 열로 나눈 행에만 있는 원래 항목
+    item?: TableCell;
     cells: TableCell[];
 }
 
@@ -111,6 +113,7 @@ function createListModel(
         }
         return {
             index,
+            item: { value: item, path: itemPath },
             cells: columns.map((column) => ({
                 // keys로 지정하지 않은 열은 constructor처럼 prototype의 값으로 채워지지 않게 한다
                 value: keys || Object.hasOwn(item, column) ? readKey(item, column) : undefined,

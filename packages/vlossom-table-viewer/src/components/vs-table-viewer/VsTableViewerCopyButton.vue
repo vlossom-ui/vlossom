@@ -1,12 +1,12 @@
 <template>
-    <button type="button" class="vs-tv-copy" :aria-label="isCopied ? 'Copied' : 'Copy'" @click="copy">
+    <button type="button" class="vs-tv-copy" :aria-label="isCopied ? 'Copied' : label" @click="copy">
         <Check v-if="isCopied" aria-hidden="true" />
         <Copy v-else aria-hidden="true" />
     </button>
 </template>
 
 <script lang="ts">
-import { defineComponent, onBeforeUnmount, ref } from 'vue';
+import { defineComponent, onBeforeUnmount, ref, toRefs } from 'vue';
 import { Check, Copy } from '@lucide/vue';
 import { clipboardUtil } from 'vlossom';
 import { toText } from '@/utils/text-util';
@@ -17,14 +17,17 @@ export default defineComponent({
     name: 'VsTableViewerCopyButton',
     components: { Check, Copy },
     props: {
+        label: { type: String, default: 'Copy' },
         value: { required: true },
     },
     setup(props) {
+        const { value } = toRefs(props);
+
         const isCopied = ref(false);
         let timer: ReturnType<typeof setTimeout> | undefined;
 
         async function copy() {
-            if (!(await clipboardUtil.copy(toText(props.value, 2)))) {
+            if (!(await clipboardUtil.copy(toText(value.value, 2)))) {
                 return;
             }
             isCopied.value = true;
