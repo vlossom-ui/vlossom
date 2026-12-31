@@ -14,7 +14,7 @@
             {{ option.linkText || text }}
         </a>
         <template v-else>{{ text }}</template>
-        <vs-table-viewer-copy-button v-if="isCopyable" :value />
+        <vs-table-viewer-copy-button v-if="isCopyable" :color-scheme="context.colorScheme" :value />
     </span>
 
     <table v-else class="vs-tv-table" :style="option.style">
@@ -26,7 +26,7 @@
                             <ChevronDown :class="['vs-tv-toggle-icon', { 'vs-closed': !isOpen }]" aria-hidden="true" />
                             {{ summary }}
                         </button>
-                        <vs-table-viewer-copy-button v-if="isCopyable" :value />
+                        <vs-table-viewer-copy-button v-if="isCopyable" :color-scheme="context.colorScheme" :value />
                         <vs-search-input
                             v-if="option.search"
                             ref="searchInput"
@@ -81,9 +81,11 @@
                     />
                 </td>
                 <td v-if="hasRowActions" class="vs-tv-cell vs-tv-actions" :style="context.styleSet.$cell">
-                    <vs-table-viewer-row-copy-button
+                    <vs-table-viewer-copy-button
                         v-if="row.item && isRowCopyable(row.item)"
                         :color-scheme="context.colorScheme"
+                        label="Copy row"
+                        placement="left"
                         :value="row.item.value"
                     />
                 </td>
@@ -126,14 +128,13 @@ import { createTableModel, getItemCount, isTableType, resolveType, type TableCel
 import { isKeyedObject } from '@/utils/value-type-util';
 import { TABLE_VIEWER_CONTEXT } from './constants';
 import VsTableViewerCopyButton from './VsTableViewerCopyButton.vue';
-import VsTableViewerRowCopyButton from './VsTableViewerRowCopyButton.vue';
 
 // 고정된 헤더가 쌓여 내용을 가리지 않도록 이 깊이부터는 고정하지 않는다
 const STICKY_DEPTH = 3;
 
 export default defineComponent({
     name: 'VsTableViewerNode',
-    components: { ChevronDown, VsSearchInput, VsTableViewerCopyButton, VsTableViewerRowCopyButton },
+    components: { ChevronDown, VsSearchInput, VsTableViewerCopyButton },
     props: {
         value: { required: true },
         path: { type: Array as PropType<string[]>, default: () => [''] },

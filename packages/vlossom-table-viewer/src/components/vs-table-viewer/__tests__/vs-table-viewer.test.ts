@@ -589,16 +589,20 @@ describe('VsTableViewer', () => {
                 expect(cells[0]!.attributes('colspan')).toBe('2');
             });
 
-            it('포커스하면 툴팁을 보여주고, 복사하면 완료로 바꾼다', async () => {
+            it.each([
+                ['', 'Copy'],
+                ['[0]', 'Copy row'],
+                ['[0].name', 'Copy'],
+            ])('%j의 버튼에 포커스하면 툴팁을 보여주고, 복사하면 완료로 바꾼다', async (path, label) => {
                 const wrapper = mount(VsTableViewer, {
                     attachTo: document.body,
-                    props: { value: users, options: [{ path: '[0]', copy: true }], colorScheme: 'blue' },
+                    props: { value: users, options: [{ path, copy: true }], colorScheme: 'blue' },
                 });
                 const button = wrapper.find('.vs-tv-copy');
-                expect(button.attributes('aria-label')).toBe('Copy row');
+                expect(button.attributes('aria-label')).toBe(label);
 
                 await button.trigger('focusin');
-                await vi.waitFor(() => expect(document.querySelector('.vs-tooltip')?.textContent).toBe('Copy row'));
+                await vi.waitFor(() => expect(document.querySelector('.vs-tooltip')?.textContent).toBe(label));
                 expect(document.querySelector('.vs-tooltip')!.classList).toContain('vs-cs-blue');
 
                 await button.trigger('click');

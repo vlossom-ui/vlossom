@@ -127,27 +127,28 @@
         @apply size-3.5;
     }
 
-    .vs-tv-value > & {
-        @apply absolute top-0 right-0;
-    }
-
-    .vs-tv-value > &,
+    .vs-tv-value &,
     .vs-tv-actions & {
         @apply opacity-0 focus-visible:opacity-100;
     }
 
-    .vs-tv-value:hover > &,
+    .vs-tv-value:hover &,
     tr:hover > .vs-tv-actions & {
         @apply opacity-100;
     }
 
     /* 터치 화면에는 hover가 없다 */
     @media (hover: none) {
-        .vs-tv-value > &,
+        .vs-tv-value &,
         .vs-tv-actions & {
             @apply opacity-100;
         }
     }
+}
+
+/* 툴팁은 버튼이 아니라 감싼 요소를 기준으로 뜨므로 감싼 요소를 배치한다 */
+.vs-tv-value > .vs-tooltip-trigger {
+    @apply absolute top-0 right-0 flex;
 }
 
 .vs-tv-more {

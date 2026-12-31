@@ -1,29 +1,35 @@
 <template>
-    <button type="button" class="vs-tv-copy" :aria-label="isCopied ? 'Copied' : label" @click="copy">
-        <Check v-if="isCopied" aria-hidden="true" />
-        <Copy v-else aria-hidden="true" />
-    </button>
+    <vs-tooltip :color-scheme :placement :enter-delay="300">
+        <button type="button" class="vs-tv-copy" :aria-label="tooltip" @click="copy">
+            <Check v-if="isCopied" aria-hidden="true" />
+            <Copy v-else aria-hidden="true" />
+        </button>
+        <template #tooltip>{{ tooltip }}</template>
+    </vs-tooltip>
 </template>
 
 <script lang="ts">
-import { defineComponent, onBeforeUnmount, ref, toRefs } from 'vue';
+import { computed, defineComponent, onBeforeUnmount, ref, toRefs, type PropType } from 'vue';
 import { Check, Copy } from '@lucide/vue';
-import { clipboardUtil } from 'vlossom';
+import { clipboardUtil, getColorSchemeProps, VsTooltip, type Placement } from 'vlossom';
 import { toText } from '@/utils/text-util';
 
 const COPIED_DURATION = 1500;
 
 export default defineComponent({
     name: 'VsTableViewerCopyButton',
-    components: { Check, Copy },
+    components: { Check, Copy, VsTooltip },
     props: {
+        ...getColorSchemeProps(),
         label: { type: String, default: 'Copy' },
+        placement: { type: String as PropType<Placement>, default: 'top' },
         value: { required: true },
     },
     setup(props) {
-        const { value } = toRefs(props);
+        const { label, value } = toRefs(props);
 
         const isCopied = ref(false);
+        const tooltip = computed(() => (isCopied.value ? 'Copied' : label.value));
         let timer: ReturnType<typeof setTimeout> | undefined;
 
         async function copy() {
@@ -39,7 +45,7 @@ export default defineComponent({
 
         onBeforeUnmount(() => clearTimeout(timer));
 
-        return { isCopied, copy };
+        return { isCopied, tooltip, copy };
     },
 });
 </script>
