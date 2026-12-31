@@ -1,6 +1,6 @@
 <template>
     <Transition name="dimmed">
-        <div v-if="isShow" class="vs-dimmed" :style="componentInlineStyle" aria-hidden="true" />
+        <div v-if="isShow" class="vs-dimmed" aria-hidden="true" :style="componentInlineStyle" />
     </Transition>
 </template>
 

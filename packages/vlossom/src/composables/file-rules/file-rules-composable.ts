@@ -1,4 +1,4 @@
-import { computed, type Ref } from 'vue';
+import { computed, type ComputedRef, type Ref } from 'vue';
 import type { Rule } from '@/declaration';
 import { useMessages } from '@/composables/messages/messages-composable';
 
@@ -71,7 +71,7 @@ export function useFileRules(
         return '';
     }
 
-    const defaultRules = computed(() => {
+    const defaultRules: ComputedRef<Rule<File[]>[]> = computed(() => {
         const arr: Rule<File[]>[] = [];
         if (required.value) {
             arr.push(requiredCheck);

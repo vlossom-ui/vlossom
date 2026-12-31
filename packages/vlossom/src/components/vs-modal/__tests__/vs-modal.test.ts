@@ -1,6 +1,6 @@
+import { defineComponent, h, KeepAlive, nextTick, ref } from 'vue';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { defineComponent, h, KeepAlive, nextTick, ref } from 'vue';
 import { createVlossom, useVlossom } from '@/framework';
 import { useModalContainerStore } from '@/stores';
 import VsModal from './../VsModal.vue';

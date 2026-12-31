@@ -1,6 +1,6 @@
 import type { ComponentPublicInstance } from 'vue';
-import type VsThemeButton from './VsThemeButton.vue';
 import type { VsToggleStyleSet } from '@/components/vs-toggle/types';
+import type VsThemeButton from './VsThemeButton.vue';
 
 declare module 'vue' {
     interface GlobalComponents {

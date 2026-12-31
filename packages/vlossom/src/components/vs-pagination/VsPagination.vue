@@ -155,7 +155,7 @@ export default defineComponent({
             baseStyleSet,
         );
 
-        const pageIndexList = computed(() => Array.from({ length: length.value }, (_, i) => i));
+        const pageIndexList: ComputedRef<number[]> = computed(() => Array.from({ length: length.value }, (_, i) => i));
 
         const { selectedIndex, selectIndex, syncIndex, isFirstEdge, isLastEdge } = useIndexSelector(
             pageIndexList,
@@ -186,7 +186,6 @@ export default defineComponent({
                 end = !isOdd ? halfMore - 1 : halfMore;
             }
 
-            // UI 표시를 위해 1-based로 변환 (내부적으로는 0-based 사용)
             for (let i = start; i <= end; i++) {
                 pageArr.push(i + 1);
             }

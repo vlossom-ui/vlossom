@@ -1,5 +1,4 @@
-import { watch } from 'vue';
-import type { ComputedRef } from 'vue';
+import { watch, type ComputedRef } from 'vue';
 
 export function useStatusEmit(
     emit: (event: any, ...args: any[]) => void,

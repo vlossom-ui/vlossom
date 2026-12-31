@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, type Component } from 'vue';
+import { describe, expect, it, vi } from 'vitest';
 import { DIALOG_MODAL_SIZE } from '@/declaration';
 import { useVlossom } from '@/framework';
 import {

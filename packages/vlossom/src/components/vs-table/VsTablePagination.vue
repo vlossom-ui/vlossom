@@ -3,14 +3,14 @@
         <div class="vs-table-pagination-info">
             <vs-select
                 v-if="options.showPageSizeSelect"
+                option-label="label"
+                option-value="value"
                 :options="pageSizeOptions"
                 :model-value="pageSize"
                 :color-scheme
                 :style-set="styleSet.$pageSizeSelect"
                 :disabled="loading"
                 :size
-                option-label="label"
-                option-value="value"
                 no-clear
                 no-label
                 no-messages

@@ -1,12 +1,6 @@
 import { ref, type Ref, computed } from 'vue';
-import {
-    DEFAULT_MESSAGES,
-    type GlobalColorSchemes,
-    type GlobalStyleSets,
-    type Theme,
-    type VlossomMessages,
-    type VsComponent,
-} from '@/declaration';
+import { DEFAULT_MESSAGES } from '@/declaration';
+import type { GlobalColorSchemes, GlobalStyleSets, Theme, VlossomMessages, VsComponent } from '@/declaration';
 import { logUtil, numberUtil } from '@/utils';
 
 export class OptionsStore {

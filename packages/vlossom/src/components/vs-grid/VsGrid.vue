@@ -1,5 +1,5 @@
 <template>
-    <component :is="tag" class="vs-grid" :style="{ ...styleSetVariables, ...componentInlineStyle }">
+    <component class="vs-grid" :is="tag" :style="{ ...styleSetVariables, ...componentInlineStyle }">
         <slot />
     </component>
 </template>

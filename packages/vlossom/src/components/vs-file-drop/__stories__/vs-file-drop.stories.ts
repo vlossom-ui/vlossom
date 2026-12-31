@@ -1,5 +1,5 @@
+import { ref, type Ref } from 'vue';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { ref } from 'vue';
 import {
     colorScheme,
     getColorSchemeTemplate,
@@ -8,9 +8,9 @@ import {
     responsiveArgTypes,
     styleArgTypes,
 } from '@/storybook';
-import VsFileDrop from './../VsFileDrop.vue';
 import VsContainer from '@/components/vs-container/VsContainer.vue';
 import { useVlossom } from '@/framework';
+import VsFileDrop from './../VsFileDrop.vue';
 import type { VsFileDropStyleSet } from './../types';
 
 const meta: Meta<typeof VsFileDrop> = {
@@ -28,7 +28,7 @@ const meta: Meta<typeof VsFileDrop> = {
     render: (args: any) => ({
         components: { VsFileDrop },
         setup() {
-            const files = ref<File[] | null>(null);
+            const files: Ref<File[] | null> = ref(null);
 
             const preDefinedStyleSet: VsFileDropStyleSet = {
                 $dragBackgroundColor: '#e3f2fd',
@@ -118,8 +118,8 @@ export const AcceptFileTypes: Story = {
     render: (args: any) => ({
         components: { VsFileDrop },
         setup() {
-            const imageFiles = ref<File[]>([]);
-            const documentFiles = ref<File[]>([]);
+            const imageFiles: Ref<File[]> = ref([]);
+            const documentFiles: Ref<File[]> = ref([]);
             return { args, imageFiles, documentFiles };
         },
         template: `
@@ -153,8 +153,8 @@ export const SingleFileUpload: Story = {
     render: (args: any) => ({
         components: { VsFileDrop },
         setup() {
-            const singleFile = ref<File[]>([]);
-            const multipleFiles = ref<File[]>([]);
+            const singleFile: Ref<File[]> = ref([]);
+            const multipleFiles: Ref<File[]> = ref([]);
             return { args, singleFile, multipleFiles };
         },
         template: `
@@ -187,10 +187,10 @@ export const States: Story = {
     render: (args: any) => ({
         components: { VsFileDrop },
         setup() {
-            const normalFiles = ref<File[]>([]);
-            const disabledFiles = ref<File[]>([]);
-            const readonlyFiles = ref<File[]>([]);
-            const requiredFiles = ref<File[]>([]);
+            const normalFiles: Ref<File[]> = ref([]);
+            const disabledFiles: Ref<File[]> = ref([]);
+            const readonlyFiles: Ref<File[]> = ref([]);
+            const requiredFiles: Ref<File[]> = ref([]);
             return { args, normalFiles, disabledFiles, readonlyFiles, requiredFiles };
         },
         template: `
@@ -215,11 +215,11 @@ export const ValidationStates: Story = {
     render: (args: any) => ({
         components: { VsFileDrop },
         setup() {
-            const idleFiles = ref<File[]>([]);
-            const successFiles = ref<File[]>([]);
-            const errorFiles = ref<File[]>([]);
-            const infoFiles = ref<File[]>([]);
-            const warningFiles = ref<File[]>([]);
+            const idleFiles: Ref<File[]> = ref([]);
+            const successFiles: Ref<File[]> = ref([]);
+            const errorFiles: Ref<File[]> = ref([]);
+            const infoFiles: Ref<File[]> = ref([]);
+            const warningFiles: Ref<File[]> = ref([]);
             return { args, idleFiles, successFiles, errorFiles, infoFiles, warningFiles };
         },
         template: `
@@ -245,9 +245,9 @@ export const ValidationRules: Story = {
     render: (args: any) => ({
         components: { VsFileDrop },
         setup() {
-            const oneFile = ref<File[]>([]);
-            const multipleFiles = ref<File[]>([]);
-            const requiredFiles = ref<File[]>([]);
+            const oneFile: Ref<File[]> = ref([]);
+            const multipleFiles: Ref<File[]> = ref([]);
+            const requiredFiles: Ref<File[]> = ref([]);
             return { args, oneFile, multipleFiles, requiredFiles };
         },
         template: `
@@ -289,10 +289,10 @@ export const Messages: Story = {
     render: (args: any) => ({
         components: { VsFileDrop },
         setup() {
-            const successFiles = ref<File[]>([]);
-            const errorFiles = ref<File[]>([]);
-            const warningFiles = ref<File[]>([]);
-            const infoFiles = ref<File[]>([]);
+            const successFiles: Ref<File[]> = ref([]);
+            const errorFiles: Ref<File[]> = ref([]);
+            const warningFiles: Ref<File[]> = ref([]);
+            const infoFiles: Ref<File[]> = ref([]);
             return { args, successFiles, errorFiles, warningFiles, infoFiles };
         },
         template: `
@@ -350,7 +350,7 @@ export const CustomSlot: Story = {
     render: (args: any) => ({
         components: { VsFileDrop },
         setup() {
-            const files = ref<File[]>([]);
+            const files: Ref<File[]> = ref([]);
             return { args, files };
         },
         template: `
@@ -390,8 +390,8 @@ export const Grid: Story = {
     render: (args: any) => ({
         components: { VsFileDrop, VsContainer },
         setup() {
-            const files1 = ref<File[]>([]);
-            const files2 = ref<File[]>([]);
+            const files1: Ref<File[]> = ref([]);
+            const files2: Ref<File[]> = ref([]);
             return { args, files1, files2 };
         },
         template: `
@@ -437,7 +437,7 @@ export const StyleSet: Story = {
     render: (args: any) => ({
         components: { VsFileDrop },
         setup() {
-            const files = ref<File[]>([]);
+            const files: Ref<File[]> = ref([]);
             return { args, files };
         },
         template: '<vs-file-drop v-bind="args" v-model="files" />',
@@ -471,7 +471,7 @@ export const PreDefinedStyleSet: Story = {
     render: (args: any) => ({
         components: { VsFileDrop },
         setup() {
-            const files = ref<File[]>([]);
+            const files: Ref<File[]> = ref([]);
             return { args, files };
         },
         template: '<vs-file-drop v-bind="args" v-model="files" />',

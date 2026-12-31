@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
 import { ref } from 'vue';
+import { describe, it, expect } from 'vitest';
 import { useDraggable } from './../draggable-composable';
 
 function createElement(rect: { left: number; top: number; right: number; bottom: number }) {

@@ -1,5 +1,4 @@
-import { toValue } from 'vue';
-import type { MaybeRefOrGetter, Ref } from 'vue';
+import { toValue, type MaybeRefOrGetter, type Ref } from 'vue';
 import { useNativeSync } from '@/composables/input/native-sync-composable';
 
 type CheckableInput = HTMLInputElement | null | undefined;

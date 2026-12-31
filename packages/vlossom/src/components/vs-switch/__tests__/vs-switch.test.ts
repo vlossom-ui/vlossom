@@ -1,6 +1,6 @@
+import { nextTick } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import { getFormEntries, mountWithArrayModel, mountWithRecorder, settle, useTestForm } from '@/test/input-test-util';
 import VsSwitch from './../VsSwitch.vue';
 

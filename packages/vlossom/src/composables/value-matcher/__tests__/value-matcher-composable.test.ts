@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { ref } from 'vue';
+import { describe, expect, it } from 'vitest';
 import { useValueMatcher } from './../value-matcher-composable';
 
 describe('useValueMatcher', () => {
@@ -459,7 +459,7 @@ describe('useValueMatcher', () => {
             multiple.value = true;
 
             // then
-            expect(isMatched(inputValue.value)).toBe(false); // 'A'는 배열이 아니므로 false
+            expect(isMatched(inputValue.value)).toBe(false);
         });
     });
 });

@@ -1,8 +1,8 @@
 <template>
     <vs-input
+        v-model="searchText"
         ref="inputRef"
         class="vs-search-input"
-        v-model="searchText"
         :color-scheme="computedColorScheme"
         :style-set="componentStyleSet"
         :style="styleSetVariables"
@@ -22,17 +22,17 @@
         <template #append>
             <vs-select-button
                 v-if="toggleOptions.length > 0"
-                primary
-                multiple
-                class="vs-search-input-toggles"
                 v-model="activeToggles"
-                :options="toggleOptions"
+                class="vs-search-input-toggles"
                 option-label="label"
                 option-value="value"
+                :options="toggleOptions"
                 :color-scheme="computedColorScheme"
                 :style-set="componentStyleSet.$toggle"
                 :disabled="disabled || readonly"
                 :size
+                primary
+                multiple
             >
                 <template #option="{ option }">
                     <span class="vs-search-input-toggle-text">{{ option.text }}</span>
@@ -43,26 +43,15 @@
 </template>
 
 <script lang="ts">
-import {
-    computed,
-    defineComponent,
-    toRefs,
-    ref,
-    onBeforeUnmount,
-    useTemplateRef,
-    watch,
-    type PropType,
-    type Ref,
-    type TemplateRef,
-    type ComputedRef,
-} from 'vue';
+import { computed, defineComponent, toRefs, ref, onBeforeUnmount, useTemplateRef, watch } from 'vue';
+import type { ComputedRef, PropType, TemplateRef, WritableComputedRef } from 'vue';
 import { VsComponent, type Size, type UIState } from '@/declaration';
 import { useColorScheme, useStyleSet, useMessages } from '@/composables';
 import { getColorSchemeProps, getStyleSetProps, getResponsiveProps } from '@/props';
 import { functionUtil } from '@/utils';
+import type { VsInputRef } from '@/components/vs-input/types';
 import type { VsSearchInputStyleSet } from './types';
 
-import type { VsInputRef } from '@/components/vs-input/types';
 import VsInput from '@/components/vs-input/VsInput.vue';
 import VsSelectButton from '@/components/vs-select-button/VsSelectButton.vue';
 
@@ -92,8 +81,8 @@ export default defineComponent({
         const { colorScheme, styleSet, modelValue, caseSensitive, regex } = toRefs(props);
         const { getMessage } = useMessages();
 
-        const searchText: Ref<string> = ref(modelValue.value);
-        const debouncedText: Ref<string> = ref(modelValue.value);
+        const searchText = ref(modelValue.value);
+        const debouncedText = ref(modelValue.value);
         const inputRef: TemplateRef<VsInputRef> = useTemplateRef('inputRef');
         const isCaseSensitiveOn = ref(caseSensitive.value);
         const isRegexOn = ref(regex.value);
@@ -109,8 +98,7 @@ export default defineComponent({
             };
         });
 
-        // useCaseSensitive/useRegex 여부에 따라 보여줄 옵션만 조립하고,
-        const toggleOptions = computed(() => {
+        const toggleOptions: ComputedRef<{ value: string; label: string; text: string }[]> = computed(() => {
             const options: { value: string; label: string; text: string }[] = [];
             if (props.useCaseSensitive) {
                 options.push({
@@ -133,7 +121,7 @@ export default defineComponent({
             return options;
         });
 
-        const activeToggles = computed<string[]>({
+        const activeToggles: WritableComputedRef<string[]> = computed({
             get: () => {
                 const values: string[] = [];
                 if (isCaseSensitiveOn.value) {
@@ -203,7 +191,6 @@ export default defineComponent({
                 // 여러 텍스트에 재사용하므로 lastIndex 상태가 남는 g 플래그는 쓰지 않는다
                 regexPattern = new RegExp(debouncedText.value, isCaseSensitiveOn.value ? '' : 'i');
             } catch {
-                // 정규식 오류 시 일반 텍스트 검색으로 fallback
                 return matchByText(texts);
             }
             return texts.some((text) => regexPattern.test(text));
@@ -277,7 +264,6 @@ export default defineComponent({
             componentStyleSet,
             styleSetVariables,
             onInputChange,
-            // Methods
             match,
             focus,
             blur,

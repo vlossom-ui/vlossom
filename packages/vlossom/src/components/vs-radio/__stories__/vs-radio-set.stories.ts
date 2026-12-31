@@ -1,8 +1,7 @@
+import { useTemplateRef } from 'vue';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { colorScheme, getColorSchemeTemplate } from '@/storybook';
-
 import VsRadioSet from './../VsRadioSet.vue';
-import { useTemplateRef } from 'vue';
 
 type VsRadioSetArgs = InstanceType<typeof VsRadioSet>['$props'];
 

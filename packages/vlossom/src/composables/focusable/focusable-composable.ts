@@ -15,7 +15,7 @@ export function useFocusable(
     removeMouseMoveListener: () => void;
 } {
     const focusIndex = ref(-1);
-    const currentFocusableElement = ref<HTMLElement | null>(null);
+    const currentFocusableElement: Ref<HTMLElement | null> = ref(null);
 
     const focusedKey = computed(() => focusableKeys?.value[focusIndex.value] ?? null);
 

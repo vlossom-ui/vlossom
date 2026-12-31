@@ -37,10 +37,10 @@
                     <vs-chip
                         v-for="option in visibleOptions"
                         :key="option.id"
+                        size="xs"
                         :color-scheme
                         :closable="closableChips && !loading && !disabled && !readonly"
                         :style-set="$slots['selected-option'] ? slotChipStyleSet : chipStyleSet"
-                        size="xs"
                         @close="$emit('deselect', option.id)"
                     >
                         <slot name="selected-option" v-bind="getSlotProps(option)">{{ option.label }}</slot>
@@ -73,11 +73,12 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, toRefs, useTemplateRef, type PropType, type TemplateRef } from 'vue';
+import { computed, defineComponent, toRefs, useTemplateRef } from 'vue';
+import type { ComputedRef, PropType, TemplateRef } from 'vue';
 import { VsComponent, type ColorScheme, type OptionItem, type UIState } from '@/declaration';
 import { useStateClass, useStyleSet, useMessages } from '@/composables';
-import type { VsSelectStyleSet } from './types';
 import type { VsChipStyleSet } from '@/components/vs-chip/types';
+import type { VsSelectStyleSet } from './types';
 
 import { ChevronDownIcon, XIcon } from '@lucide/vue';
 import VsChip from '@/components/vs-chip/VsChip.vue';
@@ -121,19 +122,19 @@ export default defineComponent({
             styleSet,
         );
 
-        const chipStyleSet = computed<VsChipStyleSet>(() => ({
+        const chipStyleSet: ComputedRef<VsChipStyleSet> = computed(() => ({
             $height: 'var(--vs-select-chip-height)',
             ...componentStyleSet.value.$chip,
         }));
 
         // slot 내용은 높이를 알 수 없어 칩이 내용만큼 늘어나야 한다. slot이 없을 때는 기존 고정 높이를 유지한다
-        const slotChipStyleSet = computed<VsChipStyleSet>(() => ({
+        const slotChipStyleSet: ComputedRef<VsChipStyleSet> = computed(() => ({
             height: 'auto',
             lineHeight: 1.25,
             ...chipStyleSet.value,
         }));
 
-        const visibleOptions = computed(() =>
+        const visibleOptions: ComputedRef<OptionItem[]> = computed(() =>
             collapseChips.value ? selectedOptions.value.slice(0, 1) : selectedOptions.value,
         );
 
@@ -141,7 +142,7 @@ export default defineComponent({
             () => !noClear.value && !readonly.value && !disabled.value && !loading.value && !isEmpty.value,
         );
 
-        const triggerClassObj = computed(() => ({
+        const triggerClassObj: ComputedRef<Record<string, boolean>> = computed(() => ({
             'vs-focusable': !disabled.value && !readonly.value,
             'vs-focus-within': !disabled.value && !readonly.value,
             'vs-loading-state': loading.value,

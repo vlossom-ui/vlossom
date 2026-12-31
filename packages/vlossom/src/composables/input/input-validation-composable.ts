@@ -1,5 +1,4 @@
-import { computed, nextTick, ref } from 'vue';
-import type { Ref } from 'vue';
+import { computed, nextTick, ref, type Ref } from 'vue';
 import type { Message, Rule } from '@/declaration';
 import { useInputMessages } from '@/composables/input-messages/input-messages-composable';
 import { useInputRules } from '@/composables/input-rules/input-rules-composable';

@@ -1,9 +1,9 @@
 import type { ComponentPublicInstance, CSSProperties } from 'vue';
 import type { SizeProp, TextAlignment, VerticalAlignment } from '@/declaration';
-import type VsTable from './VsTable.vue';
 import type { VsSearchInputStyleSet } from '@/components/vs-search-input/types';
 import type { VsPaginationStyleSet } from '@/components/vs-pagination/types';
 import type { VsSelectStyleSet } from '@/components/vs-select/types';
+import type VsTable from './VsTable.vue';
 
 declare module 'vue' {
     interface GlobalComponents {
@@ -92,7 +92,7 @@ export interface VsTableColumnDef<I = VsTableItem> {
 
 export interface VsTableCell<I = VsTableItem> {
     item: I;
-    value: unknown; // display
+    value: unknown;
     colKey: VsTableColumnKey<I>;
     rowIdx: number;
     colIdx: number;

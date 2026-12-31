@@ -42,7 +42,7 @@ export function useTableSelectionComposable(
         return list.filter((item, index) => isSelectable.value(item, index, list));
     }
 
-    const anySelectable: ComputedRef<boolean> = computed(() => filterSelectable(items.value).length > 0);
+    const anySelectable = computed(() => filterSelectable(items.value).length > 0);
     const selectableVisibleItems: ComputedRef<VsTableItem[]> = computed(() => filterSelectable(visibleItems.value));
 
     const selectedAll: ComputedRef<boolean> = computed(

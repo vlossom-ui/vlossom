@@ -21,7 +21,6 @@ export const stringUtil = {
     },
     toStringSize(value: number | string): string {
         const stringValue = String(value);
-        // 단위가 없는 숫자인지 확인 (정수 및 소수점 포함)
         if (/^\d+(\.\d+)?$/.test(stringValue)) {
             return `${stringValue}px`;
         }
@@ -43,7 +42,7 @@ export const stringUtil = {
         for (let i = 0; i < str.length; i++) {
             const char = str.charCodeAt(i);
             hash = (hash << 5) - hash + char;
-            hash = hash & hash; // 32bit 정수로 변환
+            hash = hash & hash;
         }
         return `vs-${Math.abs(hash).toString(36)}`;
     },

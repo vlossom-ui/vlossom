@@ -1,7 +1,7 @@
+import { ref, computed, type Ref } from 'vue';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { colorScheme } from '@/storybook';
 import { useVlossom } from '@/framework';
-import { ref, computed } from 'vue';
 import VsToggle from './../VsToggle.vue';
 import type { VsToggleStyleSet } from './../types';
 
@@ -100,7 +100,7 @@ export const Default: Story = {
         components: { VsToggle },
         setup() {
             const toggleValue = ref(false);
-            const toggleHistory = ref<boolean[]>([]);
+            const toggleHistory: Ref<boolean[]> = ref([]);
 
             const onToggle = (value: boolean) => {
                 toggleHistory.value.push(value);

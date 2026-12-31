@@ -1,10 +1,10 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { nextTick, ref } from 'vue';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import type { OptionItem } from '@/declaration';
 import { useOptionList } from '@/composables';
-import type { VsGroupedListGroup } from './../types';
 import { LIST_ROW_HEIGHT, mockListLayout } from '@/test/layout-test-util';
+import type { VsGroupedListGroup } from './../types';
 import VsGroupedList from './../VsGroupedList.vue';
 
 function createManyOptionItems(count: number): OptionItem[] {

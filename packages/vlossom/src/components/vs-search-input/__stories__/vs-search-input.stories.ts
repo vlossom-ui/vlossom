@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { ref } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { colorScheme, getColorSchemeTemplate } from '@/storybook';
 import VsSearchInput from './../VsSearchInput.vue';
 
@@ -28,7 +28,6 @@ const meta: Meta<typeof VsSearchInput> = {
     }),
     tags: ['autodocs'],
     argTypes: {
-        // 공통 Props
         colorScheme,
         disabled: {
             control: 'boolean',
@@ -51,7 +50,6 @@ const meta: Meta<typeof VsSearchInput> = {
             description: 'Input 상태',
             table: { category: 'Common Props', defaultValue: { summary: 'idle' } },
         },
-        // Layout
         size: {
             control: 'select',
             options: ['xs', 'sm', 'md', 'lg', 'xl'],
@@ -69,14 +67,12 @@ const meta: Meta<typeof VsSearchInput> = {
             table: { category: 'Layout' },
         },
 
-        // Style
         styleSet: {
             control: 'object',
             description: '커스텀 스타일 객체',
             table: { category: 'Style' },
         },
 
-        // Search Props
         useCaseSensitive: {
             control: 'boolean',
             description: '대소문자 구분 토글 버튼 표시 여부',

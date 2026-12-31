@@ -27,7 +27,7 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, toRefs } from 'vue';
+import { computed, defineComponent, toRefs, type ComputedRef } from 'vue';
 import { VsComponent, ANIMATION_DURATION } from '@/declaration';
 import { useModalContainerStore } from '@/stores';
 import type { ModalInfo } from '@/plugins';
@@ -47,7 +47,7 @@ export default defineComponent({
 
         const modalStore = useModalContainerStore();
 
-        const modals = computed((): ModalInfo[] => {
+        const modals: ComputedRef<ModalInfo[]> = computed((): ModalInfo[] => {
             const containerValue = container.value || 'body';
             return modalStore.get(containerValue);
         });

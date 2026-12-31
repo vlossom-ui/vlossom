@@ -1,6 +1,6 @@
+import { defineComponent, nextTick, ref, toRefs, type PropType, type Ref } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { defineComponent, nextTick, ref, toRefs, type PropType } from 'vue';
 import { getInputProps } from '@/props';
 import type { Message, StateMessage } from '@/declaration';
 import { mountWithRecorder, settle } from '@/test/input-test-util';
@@ -701,7 +701,7 @@ describe('useInput', () => {
 
     describe('배열 값', () => {
         function mountWithArrayModel(initial: unknown[] = []) {
-            const model = ref<unknown[]>(initial);
+            const model: Ref<unknown[]> = ref(initial);
             const notEmpty = (v: unknown[]) => (v.length > 0 ? '' : 'required');
             const Parent = defineComponent({
                 components: { ListInput },

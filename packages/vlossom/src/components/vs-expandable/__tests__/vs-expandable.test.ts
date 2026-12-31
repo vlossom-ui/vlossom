@@ -1,6 +1,6 @@
+import { nextTick } from 'vue';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import VsExpandable from './../VsExpandable.vue';
 
 describe('VsExpandable', () => {
@@ -22,7 +22,6 @@ describe('VsExpandable', () => {
                 },
             });
 
-            // 초기 상태 확인
             expect(wrapper.find('.vs-expandable-wrapper').exists()).toBe(false);
 
             // when
@@ -44,7 +43,6 @@ describe('VsExpandable', () => {
                 },
             });
 
-            // 초기 상태 확인
             expect(wrapper.find('.vs-expandable-wrapper').exists()).toBe(true);
 
             // when

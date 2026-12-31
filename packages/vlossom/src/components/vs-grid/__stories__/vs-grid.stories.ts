@@ -63,7 +63,6 @@ function gridItem(num: number) {
     `;
 }
 
-// 기본 그리드
 export const Default: Story = {
     args: {
         gridSize: 3,
@@ -88,7 +87,6 @@ export const Default: Story = {
     }),
 };
 
-// 커스텀 태그 사용
 export const CustomTag: Story = {
     args: {
         tag: 'ul',

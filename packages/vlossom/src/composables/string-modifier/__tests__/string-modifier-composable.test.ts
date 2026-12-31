@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { ref } from 'vue';
+import { describe, expect, it } from 'vitest';
 import { useStringModifier } from './../string-modifier-composable';
 
 describe('useStringModifier', () => {

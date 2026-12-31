@@ -1,6 +1,6 @@
+import { defineComponent, h, nextTick, ref, type Ref } from 'vue';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { DOMWrapper, enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { defineComponent, h, nextTick, ref } from 'vue';
 import { useOverlayCallbackStore } from '@/stores';
 import {
     createEventRecorder,
@@ -11,10 +11,10 @@ import {
     useTestForm,
 } from '@/test/input-test-util';
 import { LIST_ROW_HEIGHT, mockListLayout } from '@/test/layout-test-util';
-import VsSelect from './../VsSelect.vue';
 import VsChip from '@/components/vs-chip/VsChip.vue';
 import VsForm from '@/components/vs-form/VsForm.vue';
 import VsSearchInput from '@/components/vs-search-input/VsSearchInput.vue';
+import VsSelect from './../VsSelect.vue';
 
 describe('VsSelect', () => {
     enableAutoUnmount(afterEach);
@@ -3041,7 +3041,7 @@ describe('VsSelect', () => {
     });
 
     it('options에 push해도 rule을 다시 평가한다', async () => {
-        const options = ref<string[]>([]);
+        const options: Ref<string[]> = ref([]);
         const parent = mount({
             setup: () => () => h(VsSelect, { options: options.value, required: true, modelValue: 'A' }),
         });

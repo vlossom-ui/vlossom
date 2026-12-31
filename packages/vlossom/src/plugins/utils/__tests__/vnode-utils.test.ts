@@ -1,7 +1,6 @@
+import { defineComponent, h } from 'vue';
 import { describe, it, expect, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { defineComponent, h } from 'vue';
-
 import VsButton from '@/components/vs-button/VsButton.vue';
 import { vnodeUtils } from './../vnode-utils';
 

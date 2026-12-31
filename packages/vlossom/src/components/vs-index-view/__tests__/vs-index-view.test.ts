@@ -1,6 +1,6 @@
+import { nextTick } from 'vue';
 import { afterEach, describe, it, expect } from 'vitest';
 import { enableAutoUnmount, mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import VsIndexView from './../VsIndexView.vue';
 
 describe('VsIndexView', () => {
@@ -22,7 +22,7 @@ describe('VsIndexView', () => {
 
             // then - keepAlive일 때는 모든 요소가 존재하지만 display로 제어
             expect(wrapper.find('.item-0').exists()).toBe(true);
-            expect(wrapper.find('.item-0').isVisible()).toBe(false); // display: none
+            expect(wrapper.find('.item-0').isVisible()).toBe(false);
 
             expect(wrapper.find('.item-1').exists()).toBe(true);
             expect(wrapper.find('.item-1').isVisible()).toBe(true);
@@ -52,7 +52,7 @@ describe('VsIndexView', () => {
             const wrapper = mount(VsIndexView, {
                 props: {
                     modelValue: 5,
-                    keepAlive: false, // keepAlive false로 테스트
+                    keepAlive: false,
                 },
                 slots: {
                     default: ['<div class="item-0">첫 번째</div>', '<div class="item-1">두 번째</div>'],
@@ -75,7 +75,7 @@ describe('VsIndexView', () => {
             });
 
             (wrapper.vm as any).updateIndex(1);
-            await nextTick(); // Vue의 반응성 시스템이 업데이트를 완료할 때까지 대기
+            await nextTick();
 
             // then
             expect(wrapper.emitted('update:modelValue')).toBeTruthy();
@@ -103,8 +103,8 @@ describe('VsIndexView', () => {
 
             // then - keepAlive가 false일 때는 현재 인덱스만 DOM에 존재
             const items = wrapper.findAll('.item');
-            expect(items).toHaveLength(1); // 현재 인덱스(1)의 아이템만 표시
-            expect(items[0].text()).toBe('2'); // 두 번째 아이템 (인덱스 1 = "2")
+            expect(items).toHaveLength(1);
+            expect(items[0].text()).toBe('2');
         });
 
         it('v-for로 생성된 여러 요소들이 모두 렌더링되지만 하나만 표시된다 (keepAlive: true)', () => {
@@ -126,14 +126,13 @@ describe('VsIndexView', () => {
 
             // then - keepAlive가 true일 때는 모든 요소가 DOM에 존재
             const items = wrapper.findAll('.item');
-            expect(items).toHaveLength(3); // 모든 아이템이 DOM에 존재
+            expect(items).toHaveLength(3);
 
-            // 하지만 현재 인덱스(1)만 보임
-            expect(items[0].isVisible()).toBe(false); // 인덱스 0: 숨겨짐
-            expect(items[1].isVisible()).toBe(true); // 인덱스 1: 표시됨
-            expect(items[2].isVisible()).toBe(false); // 인덱스 2: 숨겨짐
+            expect(items[0].isVisible()).toBe(false);
+            expect(items[1].isVisible()).toBe(true);
+            expect(items[2].isVisible()).toBe(false);
 
-            expect(items[1].text()).toBe('2'); // 두 번째 아이템 (인덱스 1 = "2")
+            expect(items[1].text()).toBe('2');
         });
 
         it('template 태그로 그룹화된 요소들이 각각의 인덱스로 인식된다', () => {
@@ -157,8 +156,8 @@ describe('VsIndexView', () => {
 
             // then
             const items = wrapper.findAll('.item');
-            expect(items).toHaveLength(1); // 현재 인덱스(2)의 아이템만 표시
-            expect(items[0].text()).toBe('3'); // 세 번째 아이템 (인덱스 2 = "3")
+            expect(items).toHaveLength(1);
+            expect(items[0].text()).toBe('3');
         });
 
         it('조건부 렌더링과 v-for가 혼합된 경우에도 정확히 처리된다', () => {
@@ -173,7 +172,7 @@ describe('VsIndexView', () => {
                 components: { VsIndexView },
                 data() {
                     return {
-                        currentIndex: 1, // 두 번째 요소 (첫 번째 v-for 아이템)
+                        currentIndex: 1,
                         showFirst: true,
                     };
                 },
@@ -186,10 +185,8 @@ describe('VsIndexView', () => {
             const conditionalItems = wrapper.findAll('.conditional');
             const forItems = wrapper.findAll('.item');
 
-            // 조건부 요소는 인덱스 0이므로 숨겨짐
             expect(conditionalItems).toHaveLength(0);
 
-            // v-for의 첫 번째 아이템이 인덱스 1이므로 표시됨
             expect(forItems).toHaveLength(1);
             expect(forItems[0].text()).toBe('1');
         });
@@ -209,7 +206,7 @@ describe('VsIndexView', () => {
                 components: { VsIndexView },
                 data() {
                     return {
-                        currentIndex: 2, // 세 번째 항목
+                        currentIndex: 2,
                         groups: [
                             {
                                 id: 1,
@@ -234,8 +231,8 @@ describe('VsIndexView', () => {
 
             // then - 중첩된 Fragment가 평면화되어 개별 인덱스로 처리됨
             const items = wrapper.findAll('.nested-item');
-            expect(items).toHaveLength(1); // 현재 인덱스(2)의 아이템만 표시
-            expect(items[0].text()).toBe('B-1'); // 세 번째 아이템 (A-1, A-2, B-1 중 B-1)
+            expect(items).toHaveLength(1);
+            expect(items[0].text()).toBe('B-1');
         });
     });
 
@@ -275,7 +272,7 @@ describe('VsIndexView', () => {
                 components: { VsIndexView },
                 data() {
                     return {
-                        currentIndex: 1, // 두 번째 인덱스
+                        currentIndex: 1,
                         showFirst: true,
                         showThird: true,
                     };
@@ -287,12 +284,10 @@ describe('VsIndexView', () => {
 
             // then - v-if="false"인 두 번째 요소는 제외되고, 실제로는 "세 번째" 요소가 인덱스 1에 해당
             const items = wrapper.findAll('div[class*="item"]');
-            expect(items).toHaveLength(1); // 현재 인덱스(1)의 아이템만 표시
+            expect(items).toHaveLength(1);
 
-            // v-if="false"인 요소는 DOM에 존재하지 않음
             expect(wrapper.find('.second-item').exists()).toBe(false);
 
-            // 인덱스 1은 실제로는 "세 번째" 요소를 가리킴 (두 번째는 v-if="false"로 제외됨)
             expect(items[0].classes()).toContain('third-item');
             expect(items[0].text()).toBe('세 번째');
         });
@@ -310,7 +305,7 @@ describe('VsIndexView', () => {
                 `,
                 components: { VsIndexView },
                 data() {
-                    return { currentIndex: 2 }; // 세 번째 인덱스 (실제로는 "C")
+                    return { currentIndex: 2 };
                 },
             };
 
@@ -319,15 +314,13 @@ describe('VsIndexView', () => {
 
             // then - keepAlive가 true이므로 모든 실제 요소(v-if="true")가 DOM에 존재
             const allItems = wrapper.findAll('div[class*="item"]');
-            expect(allItems).toHaveLength(3); // A, B, C만 존재 (숨겨진 요소 제외)
+            expect(allItems).toHaveLength(3);
 
-            // v-if="false"인 요소는 DOM에 존재하지 않음
             expect(wrapper.find('.item-hidden').exists()).toBe(false);
 
-            // 인덱스 2에 해당하는 요소만 표시됨
-            expect(allItems[0].isVisible()).toBe(false); // A (인덱스 0)
-            expect(allItems[1].isVisible()).toBe(false); // B (인덱스 1)
-            expect(allItems[2].isVisible()).toBe(true); // C (인덱스 2)
+            expect(allItems[0].isVisible()).toBe(false);
+            expect(allItems[1].isVisible()).toBe(false);
+            expect(allItems[2].isVisible()).toBe(true);
 
             expect(allItems[2].classes()).toContain('item-2');
             expect(allItems[2].text()).toBe('C');
@@ -356,7 +349,7 @@ describe('VsIndexView', () => {
             expect(vsIndexView.exists()).toBe(true);
 
             const items = wrapper.findAll('div[class*="item"]');
-            expect(items).toHaveLength(0); // 아무 아이템도 없음
+            expect(items).toHaveLength(0);
         });
     });
 });

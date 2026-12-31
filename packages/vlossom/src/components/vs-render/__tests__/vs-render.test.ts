@@ -1,7 +1,7 @@
+import { markRaw, h } from 'vue';
 import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import VsRender from './../VsRender.vue';
-import { markRaw, h } from 'vue';
 
 describe('VsRender', () => {
     describe('문자열 content 렌더링', () => {
@@ -250,10 +250,8 @@ describe('VsRender', () => {
                 },
             });
 
-            // componentProps는 DOM에 새지 않음
             expect(wrapper.find('.text').attributes('id')).toBeUndefined();
             expect(wrapper.find('.text').attributes('message')).toBeUndefined();
-            // attrs는 정상 적용 (자동 상속)
             expect(wrapper.find('.text').attributes('data-test')).toBe('value');
         });
 
@@ -268,7 +266,6 @@ describe('VsRender', () => {
                 },
             });
 
-            // 자동 상속이 class를 머지: btn-primary + size-4
             const classes = wrapper.find('button').classes();
             expect(classes).toContain('btn-primary');
             expect(classes).toContain('size-4');

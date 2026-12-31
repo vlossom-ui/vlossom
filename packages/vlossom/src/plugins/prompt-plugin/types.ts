@@ -1,7 +1,7 @@
 import type { Component, CSSProperties } from 'vue';
-import type { ModalOptions } from './../modal-plugin';
 import type { ColorScheme, PropsOf, VsComponent } from '@/declaration';
 import type { VsButtonStyleSet, VsInputStyleSet, VsInputValueType, VsModalNodeStyleSet } from '@/components';
+import type { ModalOptions } from './../modal-plugin';
 
 export interface VsPromptStyleSet extends VsModalNodeStyleSet {
     $input?: Omit<VsInputStyleSet, '$append' | '$prepend'>;

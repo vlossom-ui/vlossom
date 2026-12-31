@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ref, type Ref, nextTick } from 'vue';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
 import type { Rule } from '@/declaration';
 import { useInputRules } from './../input-rules-composable';

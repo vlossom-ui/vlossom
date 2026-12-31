@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
 import { createApp, defineComponent, h, inject } from 'vue';
+import { describe, it, expect, vi } from 'vitest';
 import { inheritAppContext } from './../overlay-helper';
 
 describe('inheritAppContext', () => {

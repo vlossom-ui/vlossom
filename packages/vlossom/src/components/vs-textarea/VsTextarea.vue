@@ -54,7 +54,8 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, ref, toRefs, useTemplateRef, type TemplateRef, type PropType, type Ref } from 'vue';
+import { computed, defineComponent, ref, toRefs, useTemplateRef } from 'vue';
+import type { ComputedRef, PropType, TemplateRef } from 'vue';
 import { VsComponent, type Size, type StringModifiers } from '@/declaration';
 import { getColorSchemeProps, getInputProps, getMinMaxProps, getResponsiveProps, getStyleSetProps } from '@/props';
 import {
@@ -67,7 +68,6 @@ import {
     useStringModifier,
     useTextRules,
 } from '@/composables';
-
 import type { VsTextareaStyleSet, VsTextareaValueType } from './types';
 
 import VsInputWrapper from '@/components/vs-input-wrapper/VsInputWrapper.vue';
@@ -118,13 +118,21 @@ export default defineComponent({
         } = toRefs(props);
 
         const textareaRef: TemplateRef<HTMLTextAreaElement> = useTemplateRef('textareaRef');
-        const isFocused: Ref<boolean> = ref(false);
+        const isFocused = ref(false);
 
         const { colorSchemeClass } = useColorScheme(componentName, colorScheme);
 
         const { componentStyleSet, componentInlineStyle } = useStyleSet<VsTextareaStyleSet>(componentName, styleSet);
 
         const { modifyStringValue } = useStringModifier(modelModifiers);
+
+        const computedPlaceholder = computed(() => {
+            if (isFocused.value && focusPlaceholder.value) {
+                return focusPlaceholder.value;
+            }
+            return placeholder.value ?? '';
+        });
+
         function isEmptyValue(v: VsTextareaValueType | undefined) {
             return v === undefined || v === null || v === '' || v === emptyValue.value;
         }
@@ -178,20 +186,13 @@ export default defineComponent({
 
         const { sizeClass } = useSizeClass(size);
 
-        const classObj = computed(() => ({
+        const classObj: ComputedRef<Record<string, boolean>> = computed(() => ({
             'vs-focus-visible': !computedDisabled.value && !computedReadonly.value,
             'vs-focus-within': !computedDisabled.value && !computedReadonly.value,
             'vs-disabled': computedDisabled.value,
             'vs-readonly': computedReadonly.value,
             [sizeClass.value]: !!sizeClass.value,
         }));
-
-        const computedPlaceholder = computed(() => {
-            if (isFocused.value && focusPlaceholder.value) {
-                return focusPlaceholder.value;
-            }
-            return placeholder.value ?? '';
-        });
 
         const { stateBoxClasses } = useStateClass(computedState);
 
@@ -227,10 +228,8 @@ export default defineComponent({
             nativeText,
             ariaInvalid,
             ariaDescribedby,
-            // Refs
             textareaRef,
 
-            // Computed
             classObj,
             colorSchemeClass,
             componentStyleSet,
@@ -246,7 +245,6 @@ export default defineComponent({
             isEmpty,
             shake,
 
-            // Methods
             updateValue,
             onFocus,
             onBlur,

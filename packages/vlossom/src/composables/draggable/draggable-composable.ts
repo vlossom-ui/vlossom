@@ -13,7 +13,7 @@ interface DragState {
 }
 
 export function useDraggable(targetRef: Ref<HTMLElement | null>, boundaryRef?: Ref<HTMLElement | null>) {
-    const offset = ref({ x: 0, y: 0 });
+    const offset: Ref<{ x: number; y: number }> = ref({ x: 0, y: 0 });
     const isDragging = ref(false);
     let dragState: DragState | null = null;
 

@@ -62,7 +62,6 @@ export function useGroupedItems(
             }
         }
 
-        // ungrouped('')는 항상 마지막
         const ungroupedItems = groupMap.get('') || [];
         if (ungroupedItems.length > 0) {
             result.push({ name: '', items: ungroupedItems });

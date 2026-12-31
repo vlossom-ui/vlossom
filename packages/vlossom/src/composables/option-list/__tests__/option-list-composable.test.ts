@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
 import { ref } from 'vue';
+import { describe, it, expect } from 'vitest';
 import { useOptionList } from './../option-list-composable';
 
 describe('useOptionList', () => {

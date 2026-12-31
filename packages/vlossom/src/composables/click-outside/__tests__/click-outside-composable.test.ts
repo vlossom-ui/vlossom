@@ -20,7 +20,6 @@ describe('useClickOutside', () => {
         // then
         expect(callback).not.toHaveBeenCalled();
 
-        // cleanup
         removeClickOutsideListener();
         document.body.removeChild(excludedElement);
     });
@@ -43,7 +42,6 @@ describe('useClickOutside', () => {
         // then
         expect(callback).toHaveBeenCalledTimes(1);
 
-        // cleanup
         removeClickOutsideListener();
         document.body.removeChild(normalElement);
     });
@@ -69,7 +67,6 @@ describe('useClickOutside', () => {
         // then - closest로 부모를 찾기 때문에 콜백이 호출되지 않아야 함
         expect(callback).not.toHaveBeenCalled();
 
-        // cleanup
         removeClickOutsideListener();
         document.body.removeChild(excludedParent);
     });
@@ -111,7 +108,6 @@ describe('useClickOutside', () => {
         // then
         expect(callback).toHaveBeenCalledTimes(1);
 
-        // cleanup
         removeClickOutsideListener();
         document.body.removeChild(excludedElement1);
         document.body.removeChild(excludedElement2);
@@ -135,7 +131,6 @@ describe('useClickOutside', () => {
         // then
         expect(callback).toHaveBeenCalledTimes(1);
 
-        // cleanup
         removeClickOutsideListener();
         document.body.removeChild(element);
     });

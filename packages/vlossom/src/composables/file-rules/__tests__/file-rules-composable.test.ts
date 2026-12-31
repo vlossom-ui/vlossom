@@ -1,5 +1,5 @@
+import { ref, type Ref } from 'vue';
 import { describe, it, expect } from 'vitest';
-import { ref } from 'vue';
 import { useFileRules } from './../file-rules-composable';
 
 function createFile(name: string, type = 'image/png'): File {
@@ -135,8 +135,8 @@ describe('useFileRules', () => {
             // given
             const accept = ref('');
             const required = ref(false);
-            const max = ref<number | string>(Number.MAX_SAFE_INTEGER);
-            const min = ref<number | string>(0);
+            const max: Ref<number | string> = ref(Number.MAX_SAFE_INTEGER);
+            const min: Ref<number | string> = ref(0);
             const { requiredCheck, acceptCheck, maxCheck, minCheck, defaultRules } = useFileRules(
                 accept,
                 required,

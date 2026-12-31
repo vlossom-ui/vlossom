@@ -1,5 +1,5 @@
+import { ref, type Ref } from 'vue';
 import { describe, expect, it } from 'vitest';
-import { ref } from 'vue';
 import { DEFAULT_MESSAGES } from '@/declaration';
 import { useOptionRules } from './../option-rules-composable';
 
@@ -89,8 +89,8 @@ describe('useOptionRules', () => {
             // given
             const required = ref(false);
             const multiple = ref(true);
-            const max = ref<number | string>(Number.MAX_SAFE_INTEGER);
-            const min = ref<number | string>(0);
+            const max: Ref<number | string> = ref(Number.MAX_SAFE_INTEGER);
+            const min: Ref<number | string> = ref(0);
             const { requiredCheck, maxCheck, minCheck, defaultRules } = useOptionRules(
                 required,
                 isAnyValue,

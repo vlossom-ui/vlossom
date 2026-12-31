@@ -1,4 +1,4 @@
-import { computed, ref, type Ref } from 'vue';
+import { computed, ref, type ComputedRef, type Ref } from 'vue';
 import { logUtil, objectUtil } from '@/utils';
 import { useOptionLabelValue } from '@/composables/option-label-value/option-label-value-composable';
 
@@ -69,12 +69,7 @@ export function useInputOption(
         return others.length === values.length ? [...values, value] : values;
     }
 
-    /**
-     * 각 option의 렌더링 key 배열을 반환합니다.
-     * 중복 기본 key는 `key#1`, `key#2`, ... 로 고유하게 만듭니다.
-     * dev 환경에서는 중복 option 값에 대해 경고를 출력합니다.
-     */
-    const computedOptionKeys = computed<string[]>(() => {
+    const computedOptionKeys: ComputedRef<string[]> = computed(() => {
         const baseKeys = options.value.map((option) => getOptionKey(option));
         const counts = new Map<string, number>();
         const keys: string[] = [];

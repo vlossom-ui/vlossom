@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
 import { nextTick, ref } from 'vue';
+import { describe, it, expect, vi } from 'vitest';
 import { useIndexSelector } from './../list-index-selector-composable';
 import { useIndexModelSync } from './../index-model-sync-composable';
 

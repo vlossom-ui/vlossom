@@ -1,5 +1,5 @@
+import { effectScope, ref, nextTick, type Ref } from 'vue';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { effectScope, ref, nextTick } from 'vue';
 import { useOverlayCallbackStore } from '@/stores';
 import { ANIMATION_DURATION, type OverlayCallbacks } from '@/declaration';
 import { useOverlayCallback } from './../overlay-callback-composable';
@@ -20,7 +20,7 @@ describe('useOverlayCallback', () => {
         it('isActivated, isUnmounting이 false로 초기화된다', () => {
             // given
             const id = ref('test-id');
-            const callbacks = ref<OverlayCallbacks>({});
+            const callbacks: Ref<OverlayCallbacks> = ref({});
 
             // when
             const { isActivated, isUnmounting } = useOverlayCallback(id, callbacks);
@@ -34,7 +34,7 @@ describe('useOverlayCallback', () => {
             // given
             const testId = 'custom-overlay-id';
             const id = ref(testId);
-            const callbacks = ref<OverlayCallbacks>({});
+            const callbacks: Ref<OverlayCallbacks> = ref({});
 
             // when
             const { overlayId } = useOverlayCallback(id, callbacks);
@@ -46,7 +46,7 @@ describe('useOverlayCallback', () => {
         it('id가 빈 문자열이면 자동 생성된 innerId를 사용한다', () => {
             // given
             const id = ref('');
-            const callbacks = ref<OverlayCallbacks>({});
+            const callbacks: Ref<OverlayCallbacks> = ref({});
 
             // when
             const { overlayId } = useOverlayCallback(id, callbacks);
@@ -61,7 +61,7 @@ describe('useOverlayCallback', () => {
         it('activate를 호출하면 isActivated가 true가 된다', () => {
             // given
             const id = ref('test-id');
-            const callbacks = ref<OverlayCallbacks>({});
+            const callbacks: Ref<OverlayCallbacks> = ref({});
             const { isActivated, activate } = useOverlayCallback(id, callbacks);
 
             // when
@@ -74,7 +74,7 @@ describe('useOverlayCallback', () => {
         it('activate를 호출하면 store에 등록된다', async () => {
             // given
             const id = ref('test-id');
-            const callbacks = ref<OverlayCallbacks>({});
+            const callbacks: Ref<OverlayCallbacks> = ref({});
             const { activate } = useOverlayCallback(id, callbacks);
 
             // when
@@ -90,7 +90,7 @@ describe('useOverlayCallback', () => {
         it('deactivate를 호출하면 isActivated가 false가 된다', () => {
             // given
             const id = ref('test-id');
-            const callbacks = ref<OverlayCallbacks>({});
+            const callbacks: Ref<OverlayCallbacks> = ref({});
             const { isActivated, activate, deactivate } = useOverlayCallback(id, callbacks);
             activate();
 
@@ -105,7 +105,7 @@ describe('useOverlayCallback', () => {
             // given
             vi.useFakeTimers();
             const id = ref('test-id');
-            const callbacks = ref<OverlayCallbacks>({});
+            const callbacks: Ref<OverlayCallbacks> = ref({});
             const { isUnmounting, activate, deactivate } = useOverlayCallback(id, callbacks);
             activate();
             await nextTick();
@@ -117,7 +117,6 @@ describe('useOverlayCallback', () => {
             // then
             expect(isUnmounting.value).toBe(true);
 
-            // 애니메이션 시간이 지나면
             vi.advanceTimersByTime(ANIMATION_DURATION);
             expect(isUnmounting.value).toBe(false);
         });
@@ -125,7 +124,7 @@ describe('useOverlayCallback', () => {
         it('deactivate를 호출하면 store에서 제거된다', async () => {
             // given
             const id = ref('test-id');
-            const callbacks = ref<OverlayCallbacks>({});
+            const callbacks: Ref<OverlayCallbacks> = ref({});
             const { activate, deactivate } = useOverlayCallback(id, callbacks);
 
             activate();
@@ -144,7 +143,7 @@ describe('useOverlayCallback', () => {
         it('isActivated가 true로 바뀌면 store에 등록된다', async () => {
             // given
             const id = ref('test-id');
-            const callbacks = ref<OverlayCallbacks>({});
+            const callbacks: Ref<OverlayCallbacks> = ref({});
             const { isActivated } = useOverlayCallback(id, callbacks);
 
             // when
@@ -158,10 +157,9 @@ describe('useOverlayCallback', () => {
         it('isActivated가 false로 바뀌면 store에서 제거된다', async () => {
             // given
             const id = ref('test-id');
-            const callbacks = ref<OverlayCallbacks>({});
+            const callbacks: Ref<OverlayCallbacks> = ref({});
             const { isActivated } = useOverlayCallback(id, callbacks);
 
-            // 먼저 마운트하고
             isActivated.value = true;
             await nextTick();
 
@@ -179,11 +177,10 @@ describe('useOverlayCallback', () => {
             // given
             vi.useFakeTimers();
             const id = ref('lifecycle-test');
-            const callbacks = ref<OverlayCallbacks>({});
+            const callbacks: Ref<OverlayCallbacks> = ref({});
 
             const { isActivated, isUnmounting, activate, deactivate, overlayId } = useOverlayCallback(id, callbacks);
 
-            // 초기 상태 확인
             expect(isActivated.value).toBe(false);
             expect(isUnmounting.value).toBe(false);
             expect(overlayId.value).toBe('lifecycle-test');

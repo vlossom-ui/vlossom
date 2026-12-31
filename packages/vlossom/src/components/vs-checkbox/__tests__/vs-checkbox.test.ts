@@ -1,6 +1,6 @@
+import { defineComponent, h, nextTick, ref, type Ref } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { defineComponent, h, nextTick, ref } from 'vue';
 import { getFormEntries, mountWithArrayModel, mountWithRecorder, settle, useTestForm } from '@/test/input-test-util';
 import VsCheckbox from './../VsCheckbox.vue';
 
@@ -488,7 +488,7 @@ describe('VsCheckbox', () => {
         function mountSharedArray(beforeChange: (from: unknown, to: unknown, optionValue: string) => Promise<boolean>) {
             const Parent = defineComponent({
                 setup() {
-                    const selected = ref<string[]>([]);
+                    const selected: Ref<string[]> = ref([]);
                     return { selected };
                 },
                 render() {

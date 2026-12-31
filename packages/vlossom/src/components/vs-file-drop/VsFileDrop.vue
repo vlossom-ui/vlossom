@@ -28,10 +28,10 @@
         >
             <input
                 ref="fileDropRef"
-                :aria-invalid
-                :aria-describedby
                 type="file"
                 class="vs-file-drop-ref"
+                :aria-invalid
+                :aria-describedby
                 :id="computedId"
                 :disabled="computedDisabled"
                 :readonly="computedReadonly"
@@ -97,17 +97,8 @@
 </template>
 
 <script lang="ts">
-import {
-    computed,
-    defineComponent,
-    ref,
-    toRefs,
-    useTemplateRef,
-    type ComputedRef,
-    type PropType,
-    type Ref,
-    type TemplateRef,
-} from 'vue';
+import { computed, defineComponent, ref, toRefs, useTemplateRef } from 'vue';
+import type { ComputedRef, PropType, Ref, TemplateRef } from 'vue';
 import { VsComponent, type Breakpoints } from '@/declaration';
 import {
     useColorScheme,
@@ -120,7 +111,6 @@ import {
 } from '@/composables';
 import { getInputProps, getResponsiveProps, getColorSchemeProps, getStyleSetProps, getMinMaxProps } from '@/props';
 import { stringUtil, objectUtil } from '@/utils';
-
 import type { FileDropValueType, VsFileDropStyleSet } from './types';
 
 import { PaperclipIcon, XIcon } from '@lucide/vue';
@@ -177,8 +167,8 @@ export default defineComponent({
         } = toRefs(props);
 
         const fileDropRef: TemplateRef<HTMLInputElement> = useTemplateRef('fileDropRef');
-        const dragging: Ref<boolean> = ref(false);
-        const isDialogOpen: Ref<boolean> = ref(false);
+        const dragging = ref(false);
+        const isDialogOpen = ref(false);
 
         const { colorSchemeClass } = useColorScheme(componentName, colorScheme);
 
@@ -188,7 +178,7 @@ export default defineComponent({
             },
         });
 
-        const additionalStyleSet = computed<Partial<VsFileDropStyleSet>>(() => {
+        const additionalStyleSet: ComputedRef<Partial<VsFileDropStyleSet>> = computed(() => {
             return objectUtil.shake({
                 width: width.value,
                 height: height.value,
@@ -205,6 +195,19 @@ export default defineComponent({
         const { defaultRules } = useFileRules(accept, required, max, min);
 
         const allowsMany = computed(() => multiple.value || directory.value);
+
+        const computedPlaceholder: ComputedRef<string> = computed(() => {
+            if (!focusPlaceholder.value) {
+                return placeholder.value || '';
+            }
+            if (isDialogOpen.value) {
+                return focusPlaceholder.value;
+            }
+            if (dragging.value) {
+                return focusPlaceholder.value;
+            }
+            return placeholder.value || '';
+        });
 
         function normalizeFiles(files: FileDropValueType | null | undefined): FileDropValueType {
             const next = files ?? [];
@@ -246,7 +249,7 @@ export default defineComponent({
 
         const { syncNativeFiles } = useNativeFiles(fileDropRef, inputValue);
 
-        const classObj = computed(() => ({
+        const classObj: ComputedRef<Record<string, boolean>> = computed(() => ({
             'vs-focus-visible': !computedDisabled.value && !computedReadonly.value,
             'vs-focus-within': !computedDisabled.value && !computedReadonly.value,
             'vs-disabled': computedDisabled.value,
@@ -256,18 +259,6 @@ export default defineComponent({
 
         const { stateBoxClasses } = useStateClass(computedState);
         const hasValue = computed(() => inputValue.value.length > 0);
-        const computedPlaceholder: ComputedRef<string> = computed(() => {
-            if (!focusPlaceholder.value) {
-                return placeholder.value || '';
-            }
-            if (isDialogOpen.value) {
-                return focusPlaceholder.value;
-            }
-            if (dragging.value) {
-                return focusPlaceholder.value;
-            }
-            return placeholder.value || '';
-        });
 
         function setDragging(value: boolean) {
             if (computedDisabled.value || computedReadonly.value) {
@@ -359,10 +350,8 @@ export default defineComponent({
         return {
             ariaInvalid,
             ariaDescribedby,
-            // Refs
             fileDropRef,
 
-            // Computed
             computedId,
             computedMessages,
             computedDisabled,
@@ -381,7 +370,6 @@ export default defineComponent({
             hasValue,
             stringUtil,
 
-            // Methods
             setDragging,
             openFileDialog,
             handleFileDialog,

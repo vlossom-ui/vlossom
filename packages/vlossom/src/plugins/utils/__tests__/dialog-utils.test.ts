@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { h } from 'vue';
+import { describe, expect, it } from 'vitest';
 import { useVlossom } from '@/framework';
 import { flushOverlay, getOpenedModals, pressEscape, useVlossomApp } from '@/test/overlay-test-util';
 import { DIALOG_KEEP_OPEN, dialogUtils } from './../dialog-utils';

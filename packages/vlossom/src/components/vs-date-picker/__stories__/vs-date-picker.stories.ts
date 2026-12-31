@@ -1,7 +1,6 @@
+import { ref } from 'vue';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { colorScheme, getColorSchemeTemplate } from '@/storybook';
-import { ref } from 'vue';
-
 import { VsForm, VsButton } from '@/components';
 import VsDatePicker from './../VsDatePicker.vue';
 
@@ -20,7 +19,7 @@ const meta: Meta<typeof VsDatePicker> = {
     render: (args: any) => ({
         components: { VsDatePicker },
         setup() {
-            const value = ref<string>('');
+            const value = ref('');
             return { args, value };
         },
         template: '<vs-date-picker v-bind="args" v-model="value" />',
@@ -144,10 +143,10 @@ export const Types: Story = {
     render: () => ({
         components: { VsDatePicker },
         setup() {
-            const date = ref<string>('');
-            const datetime = ref<string>('');
-            const time = ref<string>('');
-            const month = ref<string>('');
+            const date = ref('');
+            const datetime = ref('');
+            const time = ref('');
+            const month = ref('');
             return { date, datetime, time, month };
         },
         template: `
@@ -201,7 +200,7 @@ export const DisabledReadonly: Story = {
     render: () => ({
         components: { VsDatePicker },
         setup() {
-            const v = ref<string>('2026-05-18');
+            const v = ref('2026-05-18');
             return { v };
         },
         template: `
@@ -258,7 +257,7 @@ export const FormIntegration: Story = {
         components: { VsDatePicker, VsForm, VsButton },
         setup() {
             const formRef = ref();
-            const date = ref<string>('');
+            const date = ref('');
             async function onSubmit() {
                 const valid = await formRef.value?.validate();
                 alert(valid ? `Valid: ${date.value}` : 'Invalid');

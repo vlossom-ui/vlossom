@@ -2,11 +2,11 @@
     <vs-responsive class="vs-input-wrapper" v-shake="shake" :width :grid :style="componentInlineStyle">
         <component :is="groupLabel ? 'fieldset' : 'div'">
             <component
-                :is="groupLabel ? 'legend' : 'label'"
                 v-if="!noLabel && (!!label || !!$slots.label)"
-                :id="id ? `${id}-label` : undefined"
-                :for="!groupLabel && id ? id : undefined"
                 class="vs-label"
+                :is="groupLabel ? 'legend' : 'label'"
+                :id="id ? `${id}-label` : undefined"
+                :for="labelFor"
                 :class="{ 'vs-disabled': disabled }"
                 :style="componentStyleSet.$label"
             >
@@ -27,9 +27,9 @@
         >
             <slot name="messages">
                 <vs-message
-                    class="vs-input-wrapper-message"
                     v-for="({ state, text }, index) in messages"
                     :key="`${text}-${index}`"
+                    class="vs-input-wrapper-message"
                     :state
                     :text
                     :style-set="componentStyleSet.$message"
@@ -67,7 +67,7 @@ export default defineComponent({
         shake: { type: Boolean, default: false },
     },
     setup(props) {
-        const { styleSet } = toRefs(props);
+        const { groupLabel, id, styleSet } = toRefs(props);
 
         const { componentStyleSet, componentInlineStyle } = useStyleSet(
             componentName,
@@ -77,7 +77,9 @@ export default defineComponent({
             })),
         );
 
-        return { componentStyleSet, componentInlineStyle };
+        const labelFor = computed(() => (!groupLabel.value && id.value ? id.value : undefined));
+
+        return { componentStyleSet, componentInlineStyle, labelFor };
     },
 });
 </script>
