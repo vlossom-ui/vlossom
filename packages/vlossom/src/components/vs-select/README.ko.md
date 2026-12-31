@@ -141,6 +141,39 @@ const options = [
 </script>
 ```
 
+### 기본 칩 없이 표시
+
+다중 선택 모드에서는 선택된 옵션마다 기본 칩으로 감쌉니다. `option`이나 `selected-option` 슬롯에서 `vs-chip`을 직접 그리는 경우처럼 기본 칩이 필요 없으면 `noChip`을 사용하세요. 두 슬롯이 모두 없으면 레이블을 쉼표로 구분한 텍스트로 표시합니다. `collapseChips`는 `noChip`과 함께 사용할 수 있지만, `closableChips`는 닫을 기본 칩이 없으므로 효과가 없습니다.
+
+```html live
+<template>
+    <vs-select
+        v-model="selected"
+        :options="options"
+        option-label="name"
+        option-value="id"
+        multiple
+        collapse-chips
+        no-chip
+        label="라벨 선택"
+    >
+        <template #option="{ label, option }">
+            <vs-chip :color-scheme="option.color" size="xs" primary>{{ label }}</vs-chip>
+        </template>
+    </vs-select>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+const selected = ref([1, 2]);
+const options = [
+    { id: 1, name: 'Bug', color: 'red' },
+    { id: 2, name: 'Feature', color: 'blue' },
+    { id: 3, name: 'Docs', color: 'green' },
+];
+</script>
+```
+
 ### 커스텀 선택 영역
 
 `selection` 슬롯을 사용하면 칩 없이 트리거의 선택된 값 영역 전체를 직접 그릴 수 있습니다. 트리거에서는 `selected-option`, `option` 슬롯보다 우선합니다. 선택된 값이 없으면 대신 placeholder가 표시됩니다.
@@ -213,6 +246,7 @@ const options = ['Apple', 'Banana', 'Cherry'];
 | `emptyValue`       | `any`                                                               | -                         | -        | 선택이 없을 때 사용하는 값. 기본값은 `null` (다중 선택은 `[]`)                                 |
 | `loading`          | `boolean`                                                           | `false`                   | -        | 트리거에 로딩 표시를 보여 주고 옵션 목록이 열리지 않게 함                                      |
 | `multiple`         | `boolean`                                                           | `false`                   | -        | 다중 선택 모드 활성화                                                                          |
+| `noChip`           | `boolean`                                                           | `false`                   | -        | 선택된 옵션을 기본 칩 없이 표시 (다중 선택 모드). `closableChips`는 효과 없음                  |
 | `noClear`          | `boolean`                                                           | `false`                   | -        | 초기화 버튼 숨김                                                                               |
 | `noVirtual`        | `boolean`                                                           | `false`                   | -        | 옵션 목록의 자동 가상 스크롤 비활성화                                                          |
 | `selectAll`        | `boolean`                                                           | `false`                   | -        | 전체 선택 체크박스 표시 (다중 선택 모드)                                                       |
@@ -282,17 +316,17 @@ interface SearchOptions {
 
 ## Slots
 
-| Slot              | 설명                                                                                                                                                                                            |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label`           | 커스텀 레이블 콘텐츠                                                                                                                                                                            |
-| `options-header`  | 옵션 목록 위의 커스텀 콘텐츠                                                                                                                                                                    |
-| `options-footer`  | 옵션 목록 아래의 커스텀 콘텐츠                                                                                                                                                                  |
-| `group`           | 커스텀 그룹 헤더; 그룹 슬롯 props 수신                                                                                                                                                          |
-| `option`          | 커스텀 옵션 콘텐츠; `{ id, option, label, value, index, disabled, group, groupIndex, groupedIndex, selected }` 수신. `selected-option`이 없으면 트리거의 선택된 옵션에도 사용                   |
-| `selected-option` | 트리거에 표시되는 선택된 옵션별 커스텀 콘텐츠(다중 모드에서는 각 칩 안); `{ id, option, label, value, index, disabled, selected }` 수신. `option`보다 우선                                      |
-| `selection`       | 칩 없이 트리거의 선택된 값 영역 전체를 그리는 커스텀 콘텐츠; `{ selectedOptions, multiple, deselect, clear }` 수신. 선택된 값이 있을 때만 표시. 트리거에서 `selected-option`, `option`보다 우선 |
-| `empty`           | 표시할 옵션이 없을 때 보여줄 커스텀 콘텐츠                                                                                                                                                      |
-| `messages`        | 커스텀 유효성 검사 메시지                                                                                                                                                                       |
+| Slot              | 설명                                                                                                                                                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`           | 커스텀 레이블 콘텐츠                                                                                                                                                                                                |
+| `options-header`  | 옵션 목록 위의 커스텀 콘텐츠                                                                                                                                                                                        |
+| `options-footer`  | 옵션 목록 아래의 커스텀 콘텐츠                                                                                                                                                                                      |
+| `group`           | 커스텀 그룹 헤더; 그룹 슬롯 props 수신                                                                                                                                                                              |
+| `option`          | 커스텀 옵션 콘텐츠; `{ id, option, label, value, index, disabled, group, groupIndex, groupedIndex, selected }` 수신. `selected-option`이 없으면 트리거의 선택된 옵션에도 사용                                       |
+| `selected-option` | 트리거에 표시되는 선택된 옵션별 커스텀 콘텐츠(다중 모드에서는 각 칩 안, `noChip`이면 칩 없이); `{ id, option, label, value, index, disabled, selected }` 수신. `option`보다 우선                                    |
+| `selection`       | 칩 없이 트리거의 선택된 값 영역 전체를 그리는 커스텀 콘텐츠; `{ selectedOptions, multiple, disabled, readonly, deselect, clear }` 수신. 선택된 값이 있을 때만 표시. 트리거에서 `selected-option`, `option`보다 우선 |
+| `empty`           | 표시할 옵션이 없을 때 보여줄 커스텀 콘텐츠                                                                                                                                                                          |
+| `messages`        | 커스텀 유효성 검사 메시지                                                                                                                                                                                           |
 
 ## Methods
 
@@ -338,4 +372,4 @@ interface SearchOptions {
     - 그동안 검증은 선택된 옵션이 없는 것으로 판단하므로 `required`와 `min`은 실패합니다.
 - `emptyValue`와 같은 값의 옵션이 있으면 그 값은 해당 옵션을 선택합니다. `required`는 옵션이 선택되어 있으면 `''`나 `0` 같은 값이어도 통과합니다.
 - 트리거 안 어디를 클릭해도 옵션 목록이 열리고 닫히며, `selection`과 `selected-option` 슬롯 안의 클릭도 마찬가지입니다. 이 슬롯 안의 상호작용 요소에는 `@click.stop`을 사용하세요.
-- `selection` 슬롯의 `selectedOptions` 항목은 `selected-option` 슬롯 props와 같은 모양입니다. `deselect(id)`와 `clear()`는 disabled, readonly, loading 상태에서는 아무 동작도 하지 않습니다. `noClear`는 clear 버튼만 숨기므로 `clear()`는 그대로 동작합니다.
+- `selection` 슬롯의 `selectedOptions` 항목은 `selected-option` 슬롯 props와 같은 모양입니다. `disabled`와 `readonly`는 `vs-form`에서 내려온 상태까지 반영된 값이므로, 닫기 버튼 같은 조작 요소를 숨길 때 사용하세요. `deselect(id)`와 `clear()`는 disabled, readonly, loading 상태에서는 아무 동작도 하지 않습니다. `noClear`는 clear 버튼만 숨기므로 `clear()`는 그대로 동작합니다.
