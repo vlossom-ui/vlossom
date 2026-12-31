@@ -332,6 +332,26 @@ app.use(
 - `color-scheme` applies a built-in color to a component instance.
     - Available colors: `red` · `orange` · `brown` · `amber` · `yellow` · `lime` · `green` · `emerald` · `teal` · `cyan` · `sky` · `blue` · `indigo` · `violet` · `purple` · `fuchsia` · `pink` · `rose` · `gray` · `none`
 
+### External Components
+
+A package that builds its own components with `useColorScheme` and `useStyleSet` can register them for the global `colorScheme` and `styleSet` options. Add the component name and its style set type to `VlossomExternalStyleSets`:
+
+```ts
+import type { CSSProperties } from 'vue';
+
+export interface MyComponentStyleSet extends CSSProperties {
+    $headerColor?: string;
+}
+
+declare module 'vlossom' {
+    interface VlossomExternalStyleSets {
+        MyComponent: MyComponentStyleSet;
+    }
+}
+```
+
+TypeScript then accepts `MyComponent` in `createVlossom()`, and still reports unknown component names.
+
 ### Messages
 
 Every text Vlossom renders on its own — validation messages, empty states, overlay button labels, aria labels — comes
