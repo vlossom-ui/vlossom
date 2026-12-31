@@ -56,10 +56,10 @@ createApp(App)
 
 ## Slots
 
-| Slot      | Position                                                                  | Shown in      |
-| --------- | ------------------------------------------------------------------------- | ------------- |
-| `toolbar` | Table header, after the title and copy button and before the search input | Every table   |
-| `actions` | Column at the end of each row, after the row copy button                  | Object arrays |
+| Slot      | Position                                                                                         | Shown in      |
+| --------- | ------------------------------------------------------------------------------------------------ | ------------- |
+| `toolbar` | Table header, after the title and copy button and before the `openStep` buttons and search input | Every table   |
+| `actions` | Column at the end of each row, after the row copy button                                         | Object arrays |
 
 Both slots receive the same values as a `path` function. Use `depth` to tell the outermost table from nested tables.
 
@@ -117,6 +117,7 @@ Each field except `path`, `type` and `formatter` also accepts a function that re
 | `search`        | Tables                    | Whether to show a search input in the table header                                                                 |
 | `keys`          | Objects and object arrays | Fields to show, in this order. Can include getters                                                                 |
 | `actions`       | Object arrays             | Whether to show the `actions` slot in the rows. Defaults to `true`                                                 |
+| `openStep`      | Tables                    | Whether to show buttons in the table header that open or close the nested tables one level at a time               |
 | `formatter`     | Values                    | Function that receives the value and returns the text                                                              |
 | `format`        | Dates                     | [Day.js format](https://day.js.org/docs/en/display/format)                                                         |
 | `timezone`      | Dates                     | Time zone name, for example `'Asia/Seoul'`                                                                         |
@@ -149,6 +150,7 @@ Each field except `path`, `type` and `formatter` also accepts a function that re
 - `search` shows only the rows that match. It also finds text in folded tables and in rows behind "Show more". It searches the shown text, the original value and the row names, but not the column names.
 - Set `copy` on the path of the items, such as `'[]'`, to copy a row of an object array. The button appears at the end of the row on hover or focus, and also copies the fields that `keys` hides.
 - Click a table header to fold or unfold it.
+- With `openStep`, the expand button opens the shallowest closed tables, and the collapse button closes the deepest open tables. They apply to the tables on the screen inside that table. Nested tables that appear later follow the last level, not `open` or `openDepth`.
 
 ## Other Exports
 
