@@ -10,7 +10,7 @@
 
 <script lang="ts">
 import { computed, defineComponent, inject, toRefs, type PropType } from 'vue';
-import { ListChevronsDownUp, ListChevronsUpDown } from '@lucide/vue';
+import { SquareMinus, SquarePlus } from '@lucide/vue';
 import { getColorSchemeProps, VsTooltip } from 'vlossom';
 import { TABLE_VIEWER_CONTEXT } from './constants';
 
@@ -74,13 +74,13 @@ export default defineComponent({
         const buttons = computed(() => [
             {
                 label: 'Expand one level',
-                icon: ListChevronsUpDown,
+                icon: SquarePlus,
                 disabled: closedTables.value.length === 0,
                 step: expand,
             },
             {
                 label: 'Collapse one level',
-                icon: ListChevronsDownUp,
+                icon: SquareMinus,
                 disabled: openNestedTables.value.length === 0,
                 step: collapse,
             },

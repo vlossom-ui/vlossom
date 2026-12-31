@@ -32,16 +32,22 @@
                             :render="context.slots.toolbar"
                             :args="{ value, path, depth }"
                         />
-                        <vs-table-viewer-open-step v-if="option.openStep" :color-scheme="context.colorScheme" :path />
-                        <vs-search-input
-                            v-if="option.search"
-                            ref="searchInput"
-                            class="vs-tv-search"
-                            :color-scheme="context.colorScheme"
-                            size="xs"
-                            use-case-sensitive
-                            use-regex
-                        />
+                        <div v-if="option.openStep || option.search" class="vs-tv-header-end">
+                            <vs-table-viewer-open-step
+                                v-if="option.openStep"
+                                :color-scheme="context.colorScheme"
+                                :path
+                            />
+                            <vs-search-input
+                                v-if="option.search"
+                                ref="searchInput"
+                                class="vs-tv-search"
+                                :color-scheme="context.colorScheme"
+                                size="xs"
+                                use-case-sensitive
+                                use-regex
+                            />
+                        </div>
                     </div>
                 </th>
             </tr>
