@@ -1,7 +1,18 @@
 <template>
     <div :style="{ display: 'grid', gap: '1rem', padding: '1rem' }">
         <vs-theme-button />
-        <vs-table-viewer :value="resultSet" :options="resultSetOptions" color-scheme="blue" />
+        <vs-table-viewer :value="resultSet" :options="resultSetOptions" color-scheme="blue">
+            <template #toolbar="{ depth }">
+                <select v-if="depth === 0" v-model="decimal" aria-label="Decimal places">
+                    <option :value="0">0</option>
+                    <option :value="2">2</option>
+                </select>
+            </template>
+            <template #actions="{ value, path }">
+                <button type="button" @click="selected = `${path.join('.')} ${value.Key}`">Select</button>
+            </template>
+        </vs-table-viewer>
+        <p>Selected: {{ selected }}</p>
         <vs-table-viewer :value="mixed" :options="mixedOptions" />
         <vs-table-viewer
             :value="nested"
@@ -19,7 +30,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue';
+import { computed, defineComponent, ref } from 'vue';
 import { ValueElement, VsTableViewer } from '@/index';
 
 class User {
@@ -43,16 +54,20 @@ export default defineComponent({
     setup() {
         const resultSet = [
             { Key: 'US', 15: 1, 16: 0, 17: 0, 18: 2 },
-            { Key: 'EN', 15: 0, 16: 0, 17: 1, 18: 0 },
+            { Key: 'EN', 15: 0, 16: 0, 17: 1.25, 18: 0 },
             { Key: 'RU', 15: 0, 16: 2, 17: 0, 18: 0 },
         ];
 
-        const resultSetOptions = [
+        const decimal = ref(0);
+        const selected = ref('');
+
+        const resultSetOptions = computed(() => [
             { path: '', title: 'Result Set', copy: true, keys: ['Key', '15', '16', '17', '18'] },
             { path: '[].15', style: (value: number) => ({ color: value > 0 ? 'red' : undefined }) },
             { path: '[].16', zeroCharacter: '-' },
             { path: '[]|[].Key|[].18', copy: true },
-        ];
+            { path: '[].17', decimal: decimal.value },
+        ]);
 
         const mixed = {
             text: 'hello\nworld',
@@ -94,6 +109,8 @@ export default defineComponent({
         const largeArray = Array.from({ length: 700 }, (_, index) => ({ id: index + 1, name: `User ${index + 1}` }));
 
         return {
+            decimal,
+            selected,
             resultSet,
             resultSetOptions,
             mixed,

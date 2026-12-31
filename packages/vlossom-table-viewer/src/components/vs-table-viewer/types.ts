@@ -1,4 +1,4 @@
-import type { ComponentPublicInstance, CSSProperties } from 'vue';
+import type { ComponentPublicInstance, CSSProperties, Slot } from 'vue';
 import type { ValueType } from '@/utils/value-type-util';
 import type VsTableViewer from './VsTableViewer.vue';
 
@@ -24,6 +24,11 @@ export interface VsTableViewerPathArgs<T = any> {
     depth: number;
 }
 
+export interface VsTableViewerSlots {
+    toolbar?: Slot<VsTableViewerPathArgs>;
+    actions?: Slot<VsTableViewerPathArgs>;
+}
+
 type ValueOrFunction<R, T> = R | ((value: T) => R);
 
 export interface VsTableViewerOption<T = any> {
@@ -38,6 +43,7 @@ export interface VsTableViewerOption<T = any> {
     showMore?: ValueOrFunction<number, T>;
     search?: ValueOrFunction<boolean, T>;
     keys?: ValueOrFunction<string[], T>;
+    actions?: ValueOrFunction<boolean, T>;
 
     // 값
     formatter?: (value: T) => string;

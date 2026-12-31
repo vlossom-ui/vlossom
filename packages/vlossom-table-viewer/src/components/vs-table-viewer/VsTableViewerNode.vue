@@ -27,6 +27,11 @@
                             {{ summary }}
                         </button>
                         <vs-table-viewer-copy-button v-if="isCopyable" :color-scheme="context.colorScheme" :value />
+                        <slot-content
+                            v-if="context.slots.toolbar"
+                            :render="context.slots.toolbar"
+                            :args="{ value, path, depth }"
+                        />
                         <vs-search-input
                             v-if="option.search"
                             ref="searchInput"
@@ -81,13 +86,20 @@
                     />
                 </td>
                 <td v-if="hasRowActions" class="vs-tv-cell vs-tv-actions" :style="context.styleSet.$cell">
-                    <vs-table-viewer-copy-button
-                        v-if="row.item && isRowCopyable(row.item)"
-                        :color-scheme="context.colorScheme"
-                        label="Copy row"
-                        placement="left"
-                        :value="row.item.value"
-                    />
+                    <div v-if="row.item" class="vs-tv-actions-content">
+                        <vs-table-viewer-copy-button
+                            v-if="isRowCopyable(row.item)"
+                            :color-scheme="context.colorScheme"
+                            label="Copy row"
+                            placement="left"
+                            :value="row.item.value"
+                        />
+                        <slot-content
+                            v-if="actionsSlot"
+                            :render="actionsSlot"
+                            :args="{ ...row.item, depth: depth + 1 }"
+                        />
+                    </div>
                 </td>
             </tr>
             <tr v-if="matchedRows?.length === 0">
@@ -117,6 +129,7 @@ import {
     useTemplateRef,
     watch,
     type CSSProperties,
+    type FunctionalComponent,
     type PropType,
 } from 'vue';
 import { ChevronDown } from '@lucide/vue';
@@ -127,14 +140,21 @@ import { getSearchTexts } from '@/utils/search-util';
 import { createTableModel, getItemCount, isTableType, resolveType, type TableCell } from '@/utils/table-model-util';
 import { isKeyedObject } from '@/utils/value-type-util';
 import { TABLE_VIEWER_CONTEXT } from './constants';
+import type { VsTableViewerPathArgs, VsTableViewerSlots } from './types';
 import VsTableViewerCopyButton from './VsTableViewerCopyButton.vue';
 
 // 고정된 헤더가 쌓여 내용을 가리지 않도록 이 깊이부터는 고정하지 않는다
 const STICKY_DEPTH = 3;
 
+type SlotContentProps = { render: NonNullable<VsTableViewerSlots['toolbar']>; args: VsTableViewerPathArgs };
+
+// slot 함수를 바로 컴포넌트로 쓰면, 함수가 바뀔 때마다 내용이 다시 마운트되어 상태를 잃는다
+const SlotContent: FunctionalComponent<SlotContentProps> = ({ render, args }) => render(args);
+SlotContent.props = ['render', 'args'];
+
 export default defineComponent({
     name: 'VsTableViewerNode',
-    components: { ChevronDown, VsSearchInput, VsTableViewerCopyButton },
+    components: { ChevronDown, SlotContent, VsSearchInput, VsTableViewerCopyButton },
     props: {
         value: { required: true },
         path: { type: Array as PropType<string[]>, default: () => [''] },
@@ -215,15 +235,17 @@ export default defineComponent({
             return !!context.value.resolveOption({ ...item, depth: depth.value + 1 }).copy;
         }
 
+        const actionsSlot = computed(() => (option.value.actions === false ? undefined : context.value.slots.actions));
         const isSplitIntoColumns = computed(() => type.value === 'object-array' && !!model.value?.columns.length);
         // 더 보기나 검색으로 열이 생겼다 사라지지 않도록, 보이는 행이 아니라 전체 항목에서 정한다
         const hasRowActions = computed(
             () =>
                 isSplitIntoColumns.value &&
-                (value.value as unknown[]).some(
-                    (item, index) =>
-                        isKeyedObject(item) && isRowCopyable({ value: item, path: [...path.value, `[${index}]`] }),
-                ),
+                (!!actionsSlot.value ||
+                    (value.value as unknown[]).some(
+                        (item, index) =>
+                            isKeyedObject(item) && isRowCopyable({ value: item, path: [...path.value, `[${index}]`] }),
+                    )),
         );
         const colspan = computed(() => model.value && model.value.colspan + (hasRowActions.value ? 1 : 0));
 
@@ -257,6 +279,7 @@ export default defineComponent({
 
         return {
             context,
+            depth,
             option,
             text,
             moreStep,
@@ -266,6 +289,7 @@ export default defineComponent({
             isMuted,
             isCopyable,
             isRowCopyable,
+            actionsSlot,
             hasRowActions,
             colspan,
             link,

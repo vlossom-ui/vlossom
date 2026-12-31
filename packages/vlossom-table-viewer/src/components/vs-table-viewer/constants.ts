@@ -1,7 +1,7 @@
 import type { ComputedRef, InjectionKey } from 'vue';
 import type { ColorScheme } from 'vlossom';
 import type { OptionResolver } from '@/utils/option-util';
-import type { VsTableViewerStyleSet } from './types';
+import type { VsTableViewerSlots, VsTableViewerStyleSet } from './types';
 
 export const ValueElement = {
     Array: 'array',
@@ -24,6 +24,7 @@ export interface TableViewerContext {
     openDepth: number;
     showMore: number;
     nestedShowMore: number;
+    slots: VsTableViewerSlots;
     styleSet: Pick<VsTableViewerStyleSet, '$header' | '$key' | '$cell'>;
 }
 
