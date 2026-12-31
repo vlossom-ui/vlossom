@@ -25,7 +25,7 @@ describe('VsFocusTrap', () => {
         document.body.innerHTML = '';
     });
 
-    it('컴퍼넌트가 정상적으로 마운트 되기 위해, `slots.default` 속성이 반드시 포함되어야 한다', async () => {
+    it('컴퍼넌트가 정상적으로 마운트 되기 위해, `slots.default` 속성이 반드시 포함된다', async () => {
         // given, when
         const slotsDefault = mountWith({ default: FocusableComponent });
         const slotsUndefined = mountWith(/* empty slots */);
@@ -35,7 +35,7 @@ describe('VsFocusTrap', () => {
         expect(slotsDefault.html()).toBeTruthy();
         expect(slotsUndefined.html()).toBeFalsy();
     });
-    it('컴퍼넌트가 정상적으로 마운트 되면, 컴퍼넌트 내부에 포커스 시작점(anchor) 역할을 하는 요소가 생성되어야 한다', async () => {
+    it('컴퍼넌트가 정상적으로 마운트 되면, 컴퍼넌트 내부에 포커스 시작점(anchor) 역할을 하는 요소가 생성된다', async () => {
         // given, when
         const wrapper = mountWith({ default: FocusableComponent });
         await nextTick();
@@ -45,7 +45,7 @@ describe('VsFocusTrap', () => {
         expect(wrapper.find('#vs-focus-trap-anchor').element).toBe(document.activeElement);
     });
 
-    it('slot 자식 요소에 지정한 template ref가 유지되어야 한다', async () => {
+    it('slot 자식 요소에 지정한 template ref가 유지된다', async () => {
         // given, when
         const wrapper = mount(
             defineComponent({
@@ -177,7 +177,7 @@ describe('VsFocusTrap', () => {
     });
 
     describe('disabled prop', () => {
-        it('disabled가 true일 때, tab 키 이벤트가 포커스 순환을 하지 않아야 한다', async () => {
+        it('disabled가 true일 때, tab 키 이벤트가 포커스 순환을 하지 않는다', async () => {
             // given
             const wrapper = mountWith({ default: FocusableComponent }, { disabled: true });
             const focusTrap = wrapper.find('.vs-focus-trap');
@@ -197,7 +197,7 @@ describe('VsFocusTrap', () => {
             expect(lastFocusable.element).toBe(document.activeElement);
         });
 
-        it('disabled가 false일 때, tab 키 이벤트가 포커스 순환을 해야 한다', async () => {
+        it('disabled가 false일 때, tab 키 이벤트가 포커스 순환을 한다', async () => {
             // given
             const wrapper = mountWith({ default: FocusableComponent }, { disabled: false });
             const focusTrap = wrapper.find('.vs-focus-trap');
@@ -217,7 +217,7 @@ describe('VsFocusTrap', () => {
             expect(firstFocusable.element).toBe(document.activeElement);
         });
 
-        it('disabled가 true에서 false로 변경되면 포커스 순환이 활성화되어야 한다', async () => {
+        it('disabled가 true에서 false로 변경되면 포커스 순환이 활성화된다', async () => {
             // given
             const wrapper = mountWith({ default: FocusableComponent }, { disabled: true });
             const focusTrap = wrapper.find('.vs-focus-trap');
@@ -240,7 +240,7 @@ describe('VsFocusTrap', () => {
             expect(firstFocusable.element).toBe(document.activeElement);
         });
 
-        it('disabled가 false에서 true로 변경되면 포커스 순환이 비활성화되어야 한다', async () => {
+        it('disabled가 false에서 true로 변경되면 포커스 순환이 비활성화된다', async () => {
             // given
             const wrapper = mountWith({ default: FocusableComponent }, { disabled: false });
             const focusTrap = wrapper.find('.vs-focus-trap');
@@ -264,7 +264,7 @@ describe('VsFocusTrap', () => {
     });
 
     describe('catchFocusables filter', () => {
-        it('display: none인 요소는 포커스 가능한 요소에서 제외되어야 한다', async () => {
+        it('display: none인 요소는 포커스 가능한 요소에서 제외된다', async () => {
             // given
             const ComponentWithHidden = defineComponent({
                 template: `
@@ -293,7 +293,7 @@ describe('VsFocusTrap', () => {
             expect(firstFocusable.element).toBe(document.activeElement);
         });
 
-        it('disabled 속성을 가진 요소는 포커스 가능한 요소에서 제외되어야 한다', async () => {
+        it('disabled 속성을 가진 요소는 포커스 가능한 요소에서 제외된다', async () => {
             // given
             const ComponentWithDisabled = defineComponent({
                 template: `
@@ -322,7 +322,7 @@ describe('VsFocusTrap', () => {
             expect(firstFocusable.element).toBe(document.activeElement);
         });
 
-        it('마지막 요소가 disabled이면, 활성화된 마지막 요소에서 tab 시 첫번째 요소로 순환해야 한다', async () => {
+        it('마지막 요소가 disabled이면, 활성화된 마지막 요소에서 tab 시 첫번째 요소로 순환한다', async () => {
             // given
             const ComponentWithLastDisabled = defineComponent({
                 template: `
@@ -345,7 +345,7 @@ describe('VsFocusTrap', () => {
             expect(document.activeElement).toBe(wrapper.find('input').element);
         });
 
-        it('hidden 영역 안의 요소는 포커스 가능한 요소에서 제외되어야 한다', async () => {
+        it('hidden 영역 안의 요소는 포커스 가능한 요소에서 제외된다', async () => {
             // given
             const ComponentWithHidden = defineComponent({
                 template: `
@@ -370,7 +370,7 @@ describe('VsFocusTrap', () => {
     });
 
     describe('return focus', () => {
-        it('컴퍼넌트가 마운트 되기 전에 focus되었던 요소에 focus를 반환해야 한다', async () => {
+        it('컴퍼넌트가 마운트 되기 전에 focus되었던 요소에 focus를 반환한다', async () => {
             // given
             const button = document.createElement('button');
             document.body.appendChild(button);
@@ -385,7 +385,7 @@ describe('VsFocusTrap', () => {
             // then
             expect(button).toBe(document.activeElement);
         });
-        it('focus()를 호출한 시점에 focus되어 있던 요소로 blur() 시 focus를 반환해야 한다', async () => {
+        it('focus()를 호출한 시점에 focus되어 있던 요소로 blur() 시 focus를 반환한다', async () => {
             // given
             const wrapper = mountWith({ default: FocusableComponent });
             await nextTick();
@@ -404,7 +404,7 @@ describe('VsFocusTrap', () => {
     });
 
     describe('late focusables', () => {
-        it('마운트 시점에 포커스 가능한 요소가 없어도, 이후 추가된 요소 사이에서 tab 순환이 동작해야 한다', async () => {
+        it('마운트 시점에 포커스 가능한 요소가 없어도, 이후 추가된 요소 사이에서 tab 순환이 동작한다', async () => {
             // given
             const loaded = ref(false);
             const LateComponent = defineComponent({

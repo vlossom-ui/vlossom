@@ -1,26 +1,26 @@
-import {
-    computed,
-    nextTick,
-    onBeforeMount,
-    onMounted,
-    onBeforeUnmount,
-    onUnmounted,
-    ref,
-    shallowRef,
-    useId,
-    watch,
-} from 'vue';
-import type { InputComponentParams } from '@/declaration';
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, toValue, useId, watch } from 'vue';
+import type { InputParams } from '@/declaration';
 import { useInputForm } from '@/composables/input-form/input-form-composable';
-import { useInputMessages } from '@/composables/input-messages/input-messages-composable';
-import { useInputRules } from '@/composables/input-rules/input-rules-composable';
-import { objectUtil } from '@/utils';
+import { logUtil, objectUtil } from '@/utils';
+import { useStatusEmit } from './input-status-emit-composable';
+import { useValidation } from './input-validation-composable';
 
-export function useInput<T = unknown>(ctx: any, inputParams: InputComponentParams<T>) {
+type Emit = (event: any, ...args: any[]) => void;
+
+// 부모가 v-model 배열을 in-place로 바꿔도 내부 값과 구분되도록 배열 컨테이너는 경계에서 공유하지 않는다
+const detach = objectUtil.copyIfArray;
+
+export function useInput<T = unknown>(ctx: { emit: Emit }, params: InputParams<T>) {
     const { emit } = ctx;
     const {
-        inputValue,
         modelValue,
+        normalize = (value: T) => value,
+        normalizeDeps = ref(),
+        emptyValue,
+        isEqual = objectUtil.isEqualWithFileRef,
+        getInitialValue = () => modelValue.value,
+        beforeChange = ref(null),
+        onClear,
         id = ref(''),
         disabled = ref(false),
         readonly = ref(false),
@@ -29,176 +29,194 @@ export function useInput<T = unknown>(ctx: any, inputParams: InputComponentParam
         defaultRules = ref([]),
         noDefaultRules = ref(false),
         state = ref('idle'),
-        callbacks = {},
-    } = inputParams;
+    } = params;
 
     const innerId = `vs-input-${useId()}`;
     const computedId = computed(() => id.value || innerId);
 
-    const isInitialized = ref(false);
+    const initialValue = detach(normalize(getInitialValue()));
+    const inputValue = shallowRef(detach(initialValue));
+    const changed = computed(() => !isEqual(inputValue.value, initialValue));
 
-    const initialValue = shallowRef(inputValue.value);
-
-    const { ruleMessages, checkRules, waitRules } = useInputRules<T>(inputValue, rules, defaultRules, noDefaultRules);
-
-    const { computedMessages, checkMessages, showRuleMessages } = useInputMessages(inputValue, messages, ruleMessages);
-
-    // File은 own key가 없어서 radash isEqual이 서로 다른 인스턴스끼리도 동등 판정함 → reference 비교.
-    function isInputValueEqual(a: unknown, b: unknown): boolean {
-        if (a instanceof File && b instanceof File) {
-            return a === b;
-        }
-        if (Array.isArray(a) && Array.isArray(b) && a.some((v) => v instanceof File)) {
-            if (a.length !== b.length) {
-                return false;
-            }
-            return a.every((v, i) => v === b[i]);
-        }
-        return objectUtil.isEqual(a, b);
-    }
-
-    const changed = computed(() => isInitialized.value && !isInputValueEqual(inputValue.value, initialValue.value));
-
-    watch(
+    const { valid, computedMessages, showRuleMessages, shake, evaluate, validate } = useValidation(
         inputValue,
-        (value, oldValue) => {
-            if (isInputValueEqual(value, oldValue)) {
-                return;
-            }
-
-            if (!isInputValueEqual(value, modelValue.value)) {
-                emit('update:modelValue', value);
-            }
-            if (callbacks.onChange) {
-                callbacks.onChange(value, oldValue);
-            }
-
-            checkMessages();
-            checkRules();
-
-            if (!isInitialized.value) {
-                return;
-            }
-            showRuleMessages.value = true;
-            emit('change', value);
-        },
-        { deep: true },
+        messages,
+        rules,
+        defaultRules,
+        noDefaultRules,
     );
+    const emitStatus = useStatusEmit(emit, valid, changed);
 
-    watch(
-        modelValue,
-        (value) => {
-            if (isInputValueEqual(value, inputValue.value)) {
-                return;
-            }
-            inputValue.value = value;
-        },
-        { deep: true },
-    );
-
-    const valid = computed(() => ruleMessages.value.length === 0);
-    watch(valid, () => {
-        emit('update:valid', valid.value);
+    const { formDisabled, formReadonly } = useInputForm({
+        id: computedId,
+        valid,
+        changed,
+        disabled,
+        readonly,
+        validate,
+        clear,
+        reset,
     });
-
-    onBeforeMount(() => {
-        if (callbacks.onBeforeMount) {
-            callbacks.onBeforeMount();
-        }
-    });
-
-    onMounted(() => {
-        if (callbacks.onMounted) {
-            callbacks.onMounted();
-        }
-
-        checkMessages();
-        checkRules();
-        // valid는 true로 시작하므로 첫 검사도 통과하면 watch가 emit하지 않는다
-        if (valid.value) {
-            emit('update:valid', true);
-        }
-
-        nextTick(() => {
-            initialValue.value = objectUtil.clone(inputValue.value);
-            isInitialized.value = true;
-        });
-    });
-
-    onBeforeUnmount(() => {
-        if (callbacks.onBeforeUnmount) {
-            callbacks.onBeforeUnmount();
-        }
-    });
-
-    onUnmounted(() => {
-        if (callbacks.onUnmounted) {
-            callbacks.onUnmounted();
-        }
-    });
-
-    const shake = ref(false);
-    async function validate(): Promise<boolean> {
-        showRuleMessages.value = true;
-        await nextTick(); // flush pending value watchers so the latest rule check has started
-        await waitRules();
-        if (!valid.value) {
-            shake.value = false;
-            nextTick(() => {
-                shake.value = true;
-            });
-        }
-        return valid.value;
-    }
-
-    function clear() {
-        const oldValue = inputValue.value;
-
-        if (callbacks.onClear) {
-            callbacks.onClear();
-        }
-
-        emit('clear', oldValue);
-
-        nextTick(() => {
-            showRuleMessages.value = false;
-        });
-    }
-
-    function reset() {
-        inputValue.value = objectUtil.clone(initialValue.value);
-
-        nextTick(() => {
-            showRuleMessages.value = false;
-        });
-    }
-
-    const { formDisabled, formReadonly } = useInputForm(computedId, valid, changed, validate, clear, reset);
-
     const computedDisabled = computed(() => disabled.value || formDisabled.value);
-
     const computedReadonly = computed(() => readonly.value || formReadonly.value);
 
-    watch(changed, () => {
-        emit('update:changed', changed.value);
-    });
-
     const computedState = computed(() => (showRuleMessages.value && !valid.value ? 'error' : state.value));
-
     // VsInputWrapper가 렌더하는 메시지 영역(`${id}-messages`)을 실제 입력 요소와 연결해, 검증 에러를 보조기술이 읽게 한다
     const ariaInvalid = computed(() => computedState.value === 'error' || undefined);
     const ariaDescribedby = computed(() =>
         computedMessages.value.length > 0 ? `${computedId.value}-messages` : undefined,
     );
 
+    // 같은 tick에 여러 번 commit하면 modelValue prop은 아직 갱신 전이라, 부모가 가진 값을 따로 추적한다
+    let outerValue = modelValue.value;
+
+    // --- 값 파이프라인: normalize → compare → write(+ native 동기화) → notify ---
+
+    function commit(next: T): boolean {
+        const value = normalize(next);
+        if (isEqual(value, inputValue.value)) {
+            return false;
+        }
+        // useNative*가 이 대입에 동기로 반응하므로, notify가 시작될 때 native 요소는 이미 새 값이다
+        inputValue.value = detach(value);
+        notify();
+        return true;
+    }
+
+    function notify() {
+        syncModelValue();
+        updateStatus();
+        emit('change', detach(inputValue.value));
+    }
+
+    function syncModelValue() {
+        if (!isEqual(inputValue.value, outerValue)) {
+            outerValue = detach(inputValue.value);
+            emit('update:modelValue', outerValue);
+        }
+    }
+
+    function updateStatus() {
+        evaluate();
+        emitStatus();
+    }
+
+    function commitAndShowMessages(next: T): boolean {
+        const committed = commit(next);
+        if (committed) {
+            showRuleMessages.value = true;
+        }
+        return committed;
+    }
+
+    // --- 진입점: 사용자 조작 ---
+
+    let unmounted = false;
+    onBeforeUnmount(() => {
+        unmounted = true;
+    });
+
+    function isBlocked() {
+        return unmounted || computedDisabled.value || computedReadonly.value;
+    }
+
+    function guard(to: T, optionValue: unknown, proceed: () => boolean): boolean | Promise<boolean> {
+        if (isBlocked()) {
+            return false;
+        }
+        const allowed = beforeChange.value ? beforeChange.value(detach(inputValue.value), to, optionValue) : true;
+        if (!objectUtil.isThenable(allowed)) {
+            return !!allowed && proceed();
+        }
+        return Promise.resolve(allowed).then(
+            (result) => !!result && !isBlocked() && proceed(),
+            (error) => {
+                logUtil.error('useInput', `beforeChange rejected: ${String(error)}`);
+                return false;
+            },
+        );
+    }
+
+    function setValue(
+        next: T | ((current: T) => T),
+        { optionValue }: { optionValue?: unknown } = {},
+    ): boolean | Promise<boolean> {
+        // async guard를 기다리는 동안 값이 바뀔 수 있어서 updater는 호출할 때마다 최신 값에 다시 적용한다
+        const resolveNext = () => (typeof next === 'function' ? (next as (current: T) => T)(inputValue.value) : next);
+
+        const proposed = normalize(resolveNext());
+        if (isEqual(proposed, inputValue.value)) {
+            return false;
+        }
+        return guard(proposed, optionValue, () => commitAndShowMessages(resolveNext()));
+    }
+
+    function clearByUser(): boolean | Promise<boolean> {
+        return guard(normalize(toValue(emptyValue)), undefined, () => {
+            clear();
+            return true;
+        });
+    }
+
+    // --- 진입점: 메서드 호출과 VsForm ---
+
+    function clear() {
+        emit('clear', detach(inputValue.value));
+        commit(toValue(emptyValue));
+        onClear?.();
+        showRuleMessages.value = false;
+    }
+
+    function reset() {
+        commit(initialValue);
+        showRuleMessages.value = false;
+    }
+
+    // --- 진입점: prop 변경 ---
+
+    watch(
+        modelValue,
+        (value) => {
+            outerValue = value;
+            commitAndShowMessages(value);
+            // 정규화 결과가 내부 값과 같으면 commit이 알리지 않아 부모에 정규화 전 값이 남는다
+            syncModelValue();
+        },
+        { deep: 1 },
+    );
+
+    watch(normalizeDeps, (deps, oldDeps) => {
+        // 템플릿에 인라인으로 쓴 options는 렌더마다 새 배열이라 내용으로 비교한다
+        if (objectUtil.isEqual(deps, oldDeps)) {
+            return;
+        }
+        if (!commitAndShowMessages(inputValue.value)) {
+            // rule도 options처럼 normalize가 의존하는 값을 볼 수 있어서, 값이 그대로여도 결과가 달라질 수 있다
+            updateStatus();
+        }
+    });
+
+    onMounted(() => {
+        // 초기값은 commit을 거치지 않으므로, 정규화로 modelValue와 달라진 경우에만 여기서 값 이벤트를 낸다.
+        // rule이 DOM이나 부모의 mount 이후 상태를 볼 수 있어서 첫 평가를 setup으로 당기지 않는다.
+        if (isEqual(inputValue.value, outerValue)) {
+            updateStatus();
+        } else {
+            notify();
+        }
+    });
+
     return {
         ariaInvalid,
         ariaDescribedby,
+        inputValue: computed(() => inputValue.value),
         changed,
         valid,
         shake,
         computedMessages,
         showRuleMessages,
+        setValue,
+        clearByUser,
         validate,
         clear,
         reset,

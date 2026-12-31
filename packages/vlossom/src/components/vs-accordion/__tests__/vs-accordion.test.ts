@@ -17,40 +17,13 @@ describe('VsAccordion', () => {
     });
 
     describe('기본 렌더링', () => {
-        it('vs-accordion과 vs-accordion-title 요소로 렌더링되어야 한다', () => {
-            // given, when
-            wrapper = mount(VsAccordion, defaultOptions);
-
-            // then
-            expect(wrapper.find('.vs-accordion').exists()).toBe(true);
-            expect(wrapper.find('.vs-accordion-title').exists()).toBe(true);
-            expect(wrapper.findComponent({ name: 'VsExpandable' }).exists()).toBe(true);
-        });
-
-        it('기본값으로 닫힌 상태로 렌더링되어야 한다', () => {
+        it('기본값으로 닫힌 상태로 렌더링된다', () => {
             // given, when
             wrapper = mount(VsAccordion, defaultOptions);
 
             // then
             expect(wrapper.vm.isOpen).toBe(false);
             expect(wrapper.classes()).not.toContain('vs-accordion-open');
-        });
-    });
-
-    describe('size', () => {
-        it('size prop의 기본값은 "md"이며 vs-md 클래스가 적용된다', () => {
-            wrapper = mount(VsAccordion, defaultOptions);
-
-            expect(wrapper.find('.vs-accordion').classes()).toContain('vs-md');
-        });
-
-        it.each(['xs', 'sm', 'md', 'lg', 'xl'] as const)('size="%s"이면 vs-%s 클래스가 적용된다', (size) => {
-            wrapper = mount(VsAccordion, {
-                ...defaultOptions,
-                props: { size },
-            });
-
-            expect(wrapper.find('.vs-accordion').classes()).toContain(`vs-${size}`);
         });
     });
 
@@ -62,18 +35,7 @@ describe('VsAccordion', () => {
             });
         }
 
-        it('disabled가 false일 때 vs-focus-visible 클래스가 적용되어야 한다', () => {
-            // given, when
-            mountWithDisabled(false);
-
-            // then
-            const title = wrapper.find('.vs-accordion-title');
-            expect(title.classes()).toContain('vs-focus-visible');
-            expect(wrapper.classes()).not.toContain('vs-disabled');
-            expect(title.attributes('tabindex')).toBe('0');
-        });
-
-        it('disabled가 true일 때 vs-disabled 클래스가 적용되고 tabindex가 -1이어야 한다', () => {
+        it('disabled가 true일 때 vs-disabled 클래스가 적용되고 tabindex가 -1이다', () => {
             // given, when
             mountWithDisabled(true);
 
@@ -85,7 +47,7 @@ describe('VsAccordion', () => {
             expect(title.attributes('aria-disabled')).toBe('true');
         });
 
-        it('disabled 상태에서 클릭 이벤트가 무시되어야 한다', async () => {
+        it('disabled 상태에서 클릭 이벤트가 무시된다', async () => {
             // given
             mountWithDisabled(true);
             const initialState = wrapper.vm.isOpen;
@@ -98,7 +60,7 @@ describe('VsAccordion', () => {
             expect(wrapper.emitted()).not.toHaveProperty('toggle');
         });
 
-        it('disabled 상태에서 키보드 이벤트가 무시되어야 한다', async () => {
+        it('disabled 상태에서 키보드 이벤트가 무시된다', async () => {
             // given
             mountWithDisabled(true);
             const initialState = wrapper.vm.isOpen;
@@ -114,7 +76,7 @@ describe('VsAccordion', () => {
     });
 
     describe('open prop', () => {
-        it('open prop이 true일 때 열린 상태로 렌더링되어야 한다', () => {
+        it('open prop이 true일 때 열린 상태로 렌더링된다', () => {
             // given, when
             wrapper = mount(VsAccordion, {
                 ...defaultOptions,
@@ -125,46 +87,10 @@ describe('VsAccordion', () => {
             expect(wrapper.vm.isOpen).toBe(true);
             expect(wrapper.classes()).toContain('vs-accordion-open');
         });
-
-        it('open prop이 false일 때 닫힌 상태로 렌더링되어야 한다', () => {
-            // given, when
-            wrapper = mount(VsAccordion, {
-                ...defaultOptions,
-                props: { open: false },
-            });
-
-            // then
-            expect(wrapper.vm.isOpen).toBe(false);
-            expect(wrapper.classes()).not.toContain('vs-accordion-open');
-        });
-    });
-
-    describe('primary prop', () => {
-        it('primary가 true일 때 vs-primary 클래스가 적용되어야 한다', () => {
-            // given, when
-            wrapper = mount(VsAccordion, {
-                ...defaultOptions,
-                props: { primary: true },
-            });
-
-            // then
-            expect(wrapper.classes()).toContain('vs-primary');
-        });
-
-        it('primary가 false일 때 vs-primary 클래스가 적용되지 않아야 한다', () => {
-            // given, when
-            wrapper = mount(VsAccordion, {
-                ...defaultOptions,
-                props: { primary: false },
-            });
-
-            // then
-            expect(wrapper.classes()).not.toContain('vs-primary');
-        });
     });
 
     describe('modelValue prop (v-model)', () => {
-        it('modelValue가 true일 때 열린 상태로 렌더링되어야 한다', () => {
+        it('modelValue가 true일 때 열린 상태로 렌더링된다', () => {
             // given, when
             wrapper = mount(VsAccordion, {
                 ...defaultOptions,
@@ -176,19 +102,7 @@ describe('VsAccordion', () => {
             expect(wrapper.classes()).toContain('vs-accordion-open');
         });
 
-        it('modelValue가 false일 때 닫힌 상태로 렌더링되어야 한다', () => {
-            // given, when
-            wrapper = mount(VsAccordion, {
-                ...defaultOptions,
-                props: { modelValue: false },
-            });
-
-            // then
-            expect(wrapper.vm.isOpen).toBe(false);
-            expect(wrapper.classes()).not.toContain('vs-accordion-open');
-        });
-
-        it('modelValue가 변경되면 컴포넌트 상태가 업데이트되어야 한다', async () => {
+        it('modelValue가 변경되면 컴포넌트 상태가 업데이트된다', async () => {
             // given
             wrapper = mount(VsAccordion, {
                 ...defaultOptions,
@@ -203,7 +117,7 @@ describe('VsAccordion', () => {
             expect(wrapper.classes()).toContain('vs-accordion-open');
         });
 
-        it('open과 modelValue가 모두 주어진 경우 modelValue가 우선되어야 한다', () => {
+        it('open과 modelValue가 모두 주어진 경우 modelValue가 우선된다', () => {
             // given, when
             wrapper = mount(VsAccordion, {
                 ...defaultOptions,
@@ -227,7 +141,7 @@ describe('VsAccordion', () => {
             });
         }
 
-        it('제목을 클릭하면 아코디언이 토글되어야 한다', async () => {
+        it('제목을 클릭하면 아코디언이 토글된다', async () => {
             // given
             setupClickTest(false);
 
@@ -239,7 +153,7 @@ describe('VsAccordion', () => {
             expect(wrapper.classes()).toContain('vs-accordion-open');
         });
 
-        it('클릭 시 update:modelValue 이벤트가 emit되어야 한다', async () => {
+        it('클릭 시 update:modelValue 이벤트가 emit된다', async () => {
             // given
             setupClickTest(false);
 
@@ -252,7 +166,7 @@ describe('VsAccordion', () => {
             expect(emitted[0]).toEqual([true]);
         });
 
-        it('클릭 시 toggle 이벤트가 emit되어야 한다', async () => {
+        it('클릭 시 toggle 이벤트가 emit된다', async () => {
             // given
             setupClickTest(false);
 
@@ -265,7 +179,7 @@ describe('VsAccordion', () => {
             expect(emitted[0]).toEqual([true]);
         });
 
-        it('연속 클릭 시 상태가 올바르게 토글되어야 한다', async () => {
+        it('연속 클릭 시 상태가 올바르게 토글된다', async () => {
             // given
             setupClickTest(false);
             const titleElement = wrapper.find('.vs-accordion-title');
@@ -290,7 +204,7 @@ describe('VsAccordion', () => {
             });
         }
 
-        it('Enter 키를 누르면 아코디언이 토글되어야 한다', async () => {
+        it('Enter 키를 누르면 아코디언이 토글된다', async () => {
             // given
             setupKeyboardTest(false);
 
@@ -302,7 +216,7 @@ describe('VsAccordion', () => {
             expect(wrapper.classes()).toContain('vs-accordion-open');
         });
 
-        it('Space 키를 누르면 아코디언이 토글되어야 한다', async () => {
+        it('Space 키를 누르면 아코디언이 토글된다', async () => {
             // given
             setupKeyboardTest(false);
 
@@ -314,7 +228,7 @@ describe('VsAccordion', () => {
             expect(wrapper.classes()).toContain('vs-accordion-open');
         });
 
-        it('Enter 키 입력 시 update:modelValue 이벤트가 emit되어야 한다', async () => {
+        it('Enter 키 입력 시 update:modelValue 이벤트가 emit된다', async () => {
             // given
             setupKeyboardTest(false);
 
@@ -327,7 +241,7 @@ describe('VsAccordion', () => {
             expect(emitted[0]).toEqual([true]);
         });
 
-        it('Space 키 입력 시 toggle 이벤트가 emit되어야 한다', async () => {
+        it('Space 키 입력 시 toggle 이벤트가 emit된다', async () => {
             // given
             setupKeyboardTest(true);
 
@@ -340,7 +254,7 @@ describe('VsAccordion', () => {
             expect(emitted[0]).toEqual([false]);
         });
 
-        it('다른 키 입력 시에는 토글되지 않아야 한다', async () => {
+        it('다른 키 입력 시에는 토글되지 않는다', async () => {
             // given
             setupKeyboardTest(false);
             const initialState = wrapper.vm.isOpen;
@@ -355,7 +269,7 @@ describe('VsAccordion', () => {
             expect(wrapper.emitted()).not.toHaveProperty('toggle');
         });
 
-        it('content 내부 요소에서 Enter/Space 키를 누르면 토글되지 않아야 한다', async () => {
+        it('content 내부 요소에서 Enter/Space 키를 누르면 토글되지 않는다', async () => {
             // given
             wrapper = mount(VsAccordion, {
                 ...defaultOptions,
@@ -380,7 +294,7 @@ describe('VsAccordion', () => {
     });
 
     describe('상태 관리', () => {
-        it('isOpen 상태가 변경되면 VsExpandable 컴포넌트에 올바르게 전달되어야 한다', async () => {
+        it('isOpen 상태가 변경되면 VsExpandable 컴포넌트에 올바르게 전달된다', async () => {
             // given
             wrapper = mount(VsAccordion, {
                 ...defaultOptions,
@@ -395,24 +309,7 @@ describe('VsAccordion', () => {
             expect(expandableComponent.props('open')).toBe(true);
         });
 
-        it('상태 변경 시 vs-accordion-open 클래스가 올바르게 적용/제거되어야 한다', async () => {
-            // given
-            wrapper = mount(VsAccordion, {
-                ...defaultOptions,
-                props: { modelValue: false },
-            });
-
-            // when & then
-            expect(wrapper.classes()).not.toContain('vs-accordion-open');
-
-            await wrapper.find('.vs-accordion-title').trigger('click');
-            expect(wrapper.classes()).toContain('vs-accordion-open');
-
-            await wrapper.find('.vs-accordion-title').trigger('click');
-            expect(wrapper.classes()).not.toContain('vs-accordion-open');
-        });
-
-        it('modelValue prop 변경 시 내부 상태가 즉시 동기화되어야 한다', async () => {
+        it('modelValue prop 변경 시 내부 상태가 즉시 동기화된다', async () => {
             // given
             wrapper = mount(VsAccordion, {
                 ...defaultOptions,

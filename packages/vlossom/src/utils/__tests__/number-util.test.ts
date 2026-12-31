@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { numberUtil } from './../number-util';
 
-describe('number-util', () => {
+describe('numberUtil', () => {
     describe('clamp()', () => {
         it('범위 안의 값은 그대로 반환한다', () => {
             expect(numberUtil.clamp(5, 0, 10)).toBe(5);

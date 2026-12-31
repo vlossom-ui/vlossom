@@ -48,7 +48,7 @@
                 :aria-disabled="computedDisabled || undefined"
                 @click="toggleOpen"
                 @deselect="deselectOption"
-                @clear="clear"
+                @clear="clearByUser"
                 @focus="onFocus"
                 @blur="onBlur"
             >
@@ -164,6 +164,7 @@
                     </template>
                 </vs-grouped-list>
             </vs-floating>
+            <span ref="hiddenInputsRef" hidden></span>
         </div>
 
         <template #messages v-if="!noMessages">
@@ -184,7 +185,6 @@ import {
     watch,
     type ComputedRef,
     type PropType,
-    type Ref,
     type TemplateRef,
     type CSSProperties,
 } from 'vue';
@@ -204,6 +204,7 @@ import {
     useStyleSet,
     useInput,
     useInputOption,
+    useNativeHiddenInputs,
     useOptionList,
     useFocusable,
     useGroupedItems,
@@ -213,7 +214,7 @@ import {
     useMessages,
     useOptionRules,
 } from '@/composables';
-import { logUtil, objectUtil, stringUtil } from '@/utils';
+import { objectUtil, stringUtil } from '@/utils';
 import type { VsSelectStyleSet, VsSelectTriggerRef } from './types';
 import { useSelectValue, useSelectSearch, useSelectKeyboard } from './composables';
 import { SELECT_FOCUS_KEY } from './constants';
@@ -241,6 +242,10 @@ export default defineComponent({
         ...getGroupByProps(),
         ...getMinMaxProps(componentName),
         ...getSearchProps(),
+        beforeChange: {
+            type: Function as PropType<(from: any, to: any, optionValue?: any) => boolean | Promise<boolean>>,
+            default: null,
+        },
         closableChips: { type: Boolean, default: false },
         collapseChips: { type: Boolean, default: false },
         emptyValue: { type: null },
@@ -270,6 +275,7 @@ export default defineComponent({
     setup(props, { emit }) {
         const { getMessage } = useMessages();
         const {
+            beforeChange,
             colorScheme,
             styleSet,
             options,
@@ -287,6 +293,7 @@ export default defineComponent({
             disabled,
             search,
             multiple,
+            name,
             min,
             max,
             size,
@@ -301,7 +308,6 @@ export default defineComponent({
 
         const isOpen = ref(false);
         const isFocused = ref(false);
-        const inputValue: Ref<any> = ref(modelValue.value);
 
         const computedEmptyValue = computed(() => {
             if (emptyValue.value !== undefined) {
@@ -383,8 +389,7 @@ export default defineComponent({
             }
         }
 
-        const { isOptionValue, partitionOptionValues } = useInputOption(
-            inputValue,
+        const { isOptionValue, normalize, normalizeDeps, getSubmitValues, toggleOptionValue } = useInputOption(
             options,
             optionLabel,
             optionValue,
@@ -402,15 +407,22 @@ export default defineComponent({
             computedState,
             computedDisabled,
             computedReadonly,
+            inputValue,
             shake,
+            setValue,
+            clearByUser,
             validate,
             clear,
             reset,
         } = useInput(
             { emit },
             {
-                inputValue,
                 modelValue,
+                normalize,
+                normalizeDeps,
+                emptyValue: computedEmptyValue,
+                beforeChange,
+                onClear: () => searchInputRef.value?.clear(),
                 id,
                 disabled,
                 readonly,
@@ -419,18 +431,6 @@ export default defineComponent({
                 defaultRules,
                 noDefaultRules,
                 state,
-                callbacks: {
-                    onMounted: () => {
-                        inputValue.value = sanitizeValue(modelValue.value);
-                    },
-                    onChange: () => {
-                        inputValue.value = sanitizeValue(inputValue.value);
-                    },
-                    onClear: () => {
-                        clearSelected();
-                        searchInputRef.value?.clear();
-                    },
-                },
             },
         );
 
@@ -439,54 +439,61 @@ export default defineComponent({
         });
 
         const {
-            selectedOptionIds,
             isSelectedAll,
             isEmpty,
             selectedOptions,
-            convertValue,
-            isEmptyValue,
-            deselectOption,
-            toggleSelect,
-            clearSelected,
-            toggleSelectAll,
             isSelected,
+            getSelectedValue,
+            getDeselectedValue,
+            getAllSelectedValue,
+            getAllDeselectedValue,
         } = useSelectValue({
-            isSelectUnavailable,
+            inputValue,
             computedOptions,
             filteredOptions,
             multiple,
             isOptionValue,
-            emptyValue: computedEmptyValue,
+            toggleOptionValue,
         });
 
-        function sanitizeValue(value: any) {
-            if (isEmptyValue(value)) {
-                return convertValue(value);
+        const submitValues = computed(() => getSubmitValues(inputValue.value));
+
+        const hiddenInputsRef: TemplateRef<HTMLSpanElement> = useTemplateRef('hiddenInputsRef');
+
+        useNativeHiddenInputs(hiddenInputsRef, name, submitValues, computedDisabled);
+
+        function selectOption(optionId: string) {
+            setValue((current: any) => getSelectedValue(current, optionId), {
+                optionValue: getOptionValueById(optionId),
+            });
+        }
+
+        function deselectOption(optionId: string) {
+            if (isSelectUnavailable.value) {
+                return;
             }
-            const isArrayMultiple = multiple.value && Array.isArray(value);
-            // options를 비동기로 불러오는 중일 수 있어 정리를 미루고, options가 들어오면 useInputOption이 정리한다
-            if (computedOptions.value.length === 0) {
-                return multiple.value && !isArrayMultiple ? [value] : value;
+            setValue((current: any) => getDeselectedValue(current, optionId), {
+                optionValue: getOptionValueById(optionId),
+            });
+        }
+
+        function getOptionValueById(optionId: string) {
+            return computedOptions.value.find((option) => option.id === optionId)?.value;
+        }
+
+        function toggleOption(optionId: string) {
+            if (multiple.value && isSelected(optionId)) {
+                deselectOption(optionId);
+            } else {
+                selectOption(optionId);
             }
-            const valueArray = isArrayMultiple ? value : [value];
-            const { removed } = partitionOptionValues(valueArray);
-            if (removed.length > 0) {
-                const attempted = JSON.stringify(value);
-                if (isArrayMultiple) {
-                    const missing = JSON.stringify(removed);
-                    logUtil.warning(
-                        'VsSelect',
-                        `Tried to set ${attempted}, but some values are not in options: ${missing}. Removed them.`,
-                    );
-                } else {
-                    const resetTo = JSON.stringify(computedEmptyValue.value);
-                    logUtil.warning(
-                        'VsSelect',
-                        `Tried to set ${attempted}, but it is not in options. Reset to ${resetTo}.`,
-                    );
-                }
+        }
+
+        function toggleSelectAll() {
+            if (isSelectUnavailable.value) {
+                return;
             }
-            return convertValue(value);
+            setValue(isSelectedAll.value ? getAllDeselectedValue : getAllSelectedValue);
         }
 
         const { computedCallbacks } = useSelectKeyboard({
@@ -554,7 +561,7 @@ export default defineComponent({
                 return;
             }
 
-            toggleSelect(optionItem.id);
+            toggleOption(optionItem.id);
 
             if (!multiple.value) {
                 closeOptions();
@@ -654,70 +661,6 @@ export default defineComponent({
             }
         });
 
-        watch(
-            selectedOptionIds,
-            () => {
-                const nextValue = getSelectedValue();
-
-                // emptyValue와 같은 값의 옵션이 있으면 clear 후에도 값이 그대로라 inputValue watch가 돌지 않는다
-                if (objectUtil.isEqual(nextValue, inputValue.value)) {
-                    syncSelectedOptionIds(nextValue);
-                } else {
-                    inputValue.value = nextValue;
-                }
-            },
-            { deep: true },
-        );
-
-        function getSelectedValue() {
-            if (multiple.value) {
-                const values = selectedOptionIds.value
-                    .map((optionId) => {
-                        const option = computedOptions.value.find((o) => o.id === optionId);
-                        return option ? option.value : null;
-                    })
-                    .filter((v) => v !== null);
-                return values.length > 0 ? values : computedEmptyValue.value;
-            }
-
-            const selectedOptionId = selectedOptionIds.value[0];
-            const selectedOption = computedOptions.value.find((o) => o.id === selectedOptionId);
-            return selectedOption ? selectedOption.value : computedEmptyValue.value;
-        }
-
-        function syncSelectedOptionIds(value: any) {
-            const isArrayMultiple = multiple.value && Array.isArray(value);
-            const valueArray = value === undefined || value === null ? [] : isArrayMultiple ? value : [value];
-
-            const nextIds = valueArray
-                .map((v: any) => computedOptions.value.find((option) => objectUtil.isEqual(option.value, v))?.id)
-                .filter((optionId: string | undefined): optionId is string => optionId !== undefined);
-
-            if (!objectUtil.isEqual(nextIds, selectedOptionIds.value)) {
-                selectedOptionIds.value = nextIds;
-            }
-        }
-
-        watch(
-            inputValue,
-            (newInputValue, oldInputValue) => {
-                if (objectUtil.isEqual(newInputValue, oldInputValue)) {
-                    return;
-                }
-                syncSelectedOptionIds(newInputValue);
-            },
-            { immediate: true },
-        );
-
-        // options가 나중에 들어오거나 다시 불러와지면 값은 그대로여도 선택된 옵션 id를 다시 찾아야 한다
-        watch(computedOptions, () => {
-            // 빈 options로 동기화하면 선택이 비워지면서 값까지 emptyValue로 덮어쓰게 된다
-            if (computedOptions.value.length === 0) {
-                return;
-            }
-            syncSelectedOptionIds(inputValue.value);
-        });
-
         watch([computedDisabled, computedReadonly, loading], () => {
             closeOptions();
         });
@@ -780,6 +723,7 @@ export default defineComponent({
             blur,
             validate,
             clear,
+            clearByUser,
             reset,
             isEmpty,
             selectedOptions,

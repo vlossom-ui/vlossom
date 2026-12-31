@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { deviceUtil } from '@/utils';
 import { ScrollLockStore } from './../scroll-lock-store';
 
-describe('scroll-lock-store', () => {
+describe('ScrollLockStore', () => {
     let store: ScrollLockStore;
     let element: HTMLElement;
 
@@ -14,10 +14,9 @@ describe('scroll-lock-store', () => {
 
     afterEach(() => {
         element.remove();
-        vi.restoreAllMocks();
     });
 
-    it('lock 시 element의 스크롤을 잠그고, 마지막 unlock 시 원래 상태로 복원해야 한다', () => {
+    it('lock 시 element의 스크롤을 잠그고, 마지막 unlock 시 원래 상태로 복원한다', () => {
         // given
         element.style.overflow = 'auto';
 
@@ -34,7 +33,7 @@ describe('scroll-lock-store', () => {
         expect(element.style.overflow).toBe('auto');
     });
 
-    it('같은 element를 여러 owner가 잠그면, 모든 owner가 unlock 할 때까지 잠금이 유지되어야 한다', () => {
+    it('같은 element를 여러 owner가 잠그면, 모든 owner가 unlock 할 때까지 잠금이 유지된다', () => {
         // given
         store.lock('owner-1', element);
         store.lock('owner-2', element);
@@ -53,7 +52,7 @@ describe('scroll-lock-store', () => {
         expect(element.style.overflow).toBe('');
     });
 
-    it('원본 상태는 첫 lock 시점에만 캡처되어 stacking 시에도 오염되지 않아야 한다', () => {
+    it('원본 상태는 첫 lock 시점에만 캡처되어 stacking 시에도 오염되지 않는다', () => {
         // given
         element.style.overflow = 'scroll';
 
@@ -67,7 +66,7 @@ describe('scroll-lock-store', () => {
         expect(element.style.overflow).toBe('scroll');
     });
 
-    it('같은 element를 잠그는 모달을 연속 전환해도 마지막 unlock 시 원래 상태로 복원되어야 한다', () => {
+    it('같은 element를 잠그는 모달을 연속 전환해도 마지막 unlock 시 원래 상태로 복원된다', () => {
         // given
         element.style.overflow = 'auto';
 
@@ -89,7 +88,7 @@ describe('scroll-lock-store', () => {
         expect(element.style.overflow).toBe('auto');
     });
 
-    it('동일 owner가 중복 lock/unlock 해도 일관되게 동작해야 한다', () => {
+    it('동일 owner가 중복 lock/unlock 해도 일관되게 동작한다', () => {
         // given
         store.lock('owner-1', element);
         store.lock('owner-1', element);
@@ -101,7 +100,7 @@ describe('scroll-lock-store', () => {
         expect(element.style.overflow).toBe('');
     });
 
-    it('서로 다른 element는 독립적으로 잠금/복원되어야 한다', () => {
+    it('서로 다른 element는 독립적으로 잠금/복원된다', () => {
         // given
         const other = document.createElement('div');
         document.body.appendChild(other);
@@ -116,7 +115,7 @@ describe('scroll-lock-store', () => {
         other.remove();
     });
 
-    it('clear 시 잠긴 모든 element를 원래 상태로 복원해야 한다', () => {
+    it('clear 시 잠긴 모든 element를 원래 상태로 복원한다', () => {
         // given
         element.style.overflow = 'auto';
         store.lock('owner-1', element);
@@ -129,7 +128,7 @@ describe('scroll-lock-store', () => {
         expect(element.style.overflow).toBe('auto');
     });
 
-    it('기존 padding을 유지한 채 실제 스크롤바 폭만큼 더하고, unlock 시 원래 padding으로 복원해야 한다', () => {
+    it('기존 padding을 유지한 채 실제 스크롤바 폭만큼 더하고, unlock 시 원래 padding으로 복원한다', () => {
         // given
         vi.spyOn(deviceUtil, 'isTouchDevice').mockReturnValue(false);
         element.style.paddingRight = '24px';

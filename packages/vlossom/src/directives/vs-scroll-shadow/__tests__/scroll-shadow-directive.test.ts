@@ -28,14 +28,22 @@ function createScrollableElement(): HTMLElement {
     return el;
 }
 
+// jsdom은 container-type을 계산 스타일로 돌려주지 않는다
+function mockContainerType(containerType: string) {
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+        overflowX: '',
+        overflowY: 'scroll',
+        getPropertyValue: (prop: string) => (prop === 'container-type' ? containerType : ''),
+    } as any);
+}
+
 describe('v-scroll-shadow', () => {
     beforeEach(() => {
-        vi.clearAllMocks();
         document.body.innerHTML = '';
     });
 
     describe('mounted', () => {
-        it('value가 없을 때 vs-scroll-shadow 클래스가 추가되어야 한다', () => {
+        it('value가 없을 때 vs-scroll-shadow 클래스가 추가된다', () => {
             // given
             const el = createScrollableElement();
 
@@ -46,7 +54,7 @@ describe('v-scroll-shadow', () => {
             expect(el.classList.contains(SCROLL_SHADOW_CLASS)).toBe(true);
         });
 
-        it('value가 true일 때 vs-scroll-shadow 클래스가 추가되어야 한다', () => {
+        it('value가 true일 때 vs-scroll-shadow 클래스가 추가된다', () => {
             // given
             const el = createScrollableElement();
 
@@ -57,7 +65,7 @@ describe('v-scroll-shadow', () => {
             expect(el.classList.contains(SCROLL_SHADOW_CLASS)).toBe(true);
         });
 
-        it('value가 false일 때 vs-scroll-shadow 클래스가 추가되지 않아야 한다', () => {
+        it('value가 false일 때 vs-scroll-shadow 클래스가 추가되지 않는다', () => {
             // given
             const el = createScrollableElement();
 
@@ -68,7 +76,7 @@ describe('v-scroll-shadow', () => {
             expect(el.classList.contains(SCROLL_SHADOW_CLASS)).toBe(false);
         });
 
-        it('container-type에 scroll-state가 설정되어야 한다', () => {
+        it('container-type에 scroll-state가 설정된다', () => {
             // given
             const el = createScrollableElement();
 
@@ -79,19 +87,10 @@ describe('v-scroll-shadow', () => {
             expect(el.style.containerType).toContain(SCROLL_STATE_VALUE);
         });
 
-        it('기존 container-type이 있는 경우 scroll-state가 추가되어야 한다', () => {
+        it('기존 container-type이 있는 경우 scroll-state가 추가된다', () => {
             // given
             const el = createScrollableElement();
-            vi.spyOn(window, 'getComputedStyle').mockReturnValue({
-                overflowX: '',
-                overflowY: 'scroll',
-                getPropertyValue: (prop: string) => {
-                    if (prop === 'container-type') {
-                        return 'inline-size';
-                    }
-                    return '';
-                },
-            } as any);
+            mockContainerType('inline-size');
 
             // when
             directive.mounted!(el, createBinding(undefined), null as any, null as any);
@@ -103,7 +102,7 @@ describe('v-scroll-shadow', () => {
     });
 
     describe('updated', () => {
-        it('value가 true에서 false로 변경되면 vs-scroll-shadow 클래스가 제거되어야 한다', () => {
+        it('value가 true에서 false로 변경되면 vs-scroll-shadow 클래스가 제거된다', () => {
             // given
             const el = createScrollableElement();
             directive.mounted!(el, createBinding(true), null as any, null as any);
@@ -116,7 +115,7 @@ describe('v-scroll-shadow', () => {
             expect(el.classList.contains(SCROLL_SHADOW_CLASS)).toBe(false);
         });
 
-        it('value가 false에서 true로 변경되면 vs-scroll-shadow 클래스가 추가되어야 한다', () => {
+        it('value가 false에서 true로 변경되면 vs-scroll-shadow 클래스가 추가된다', () => {
             // given
             const el = createScrollableElement();
             directive.mounted!(el, createBinding(false), null as any, null as any);
@@ -131,7 +130,7 @@ describe('v-scroll-shadow', () => {
     });
 
     describe('unmounted', () => {
-        it('unmounted 시 vs-scroll-shadow 클래스가 제거되어야 한다', () => {
+        it('unmounted 시 vs-scroll-shadow 클래스가 제거된다', () => {
             // given
             const el = createScrollableElement();
             directive.mounted!(el, createBinding(undefined), null as any, null as any);
@@ -144,7 +143,7 @@ describe('v-scroll-shadow', () => {
             expect(el.classList.contains(SCROLL_SHADOW_CLASS)).toBe(false);
         });
 
-        it('unmounted 시 container-type이 복구되어야 한다', () => {
+        it('unmounted 시 container-type이 복구된다', () => {
             // given
             const el = createScrollableElement();
             directive.mounted!(el, createBinding(undefined), null as any, null as any);
@@ -157,22 +156,12 @@ describe('v-scroll-shadow', () => {
             expect(el.style.containerType).not.toContain(SCROLL_STATE_VALUE);
         });
 
-        it('원래 container-type이 있던 경우 복구되어야 한다', () => {
+        it('원래 container-type이 있던 경우 복구된다', () => {
             // given
             const el = createScrollableElement();
             el.style.containerType = 'inline-size';
-            vi.spyOn(window, 'getComputedStyle').mockReturnValue({
-                overflowX: '',
-                overflowY: 'scroll',
-                getPropertyValue: (prop: string) => {
-                    if (prop === 'container-type') {
-                        return 'inline-size';
-                    }
-                    return '';
-                },
-            } as any);
+            mockContainerType('inline-size');
             directive.mounted!(el, createBinding(undefined), null as any, null as any);
-            vi.restoreAllMocks();
 
             // when
             directive.unmounted!(el, null as any, null as any, null as any);
@@ -181,7 +170,7 @@ describe('v-scroll-shadow', () => {
             expect(el.style.containerType).toBe('inline-size');
         });
 
-        it('value가 false였던 경우에도 unmounted 시 에러 없이 동작해야 한다', () => {
+        it('value가 false였던 경우에도 unmounted 시 에러 없이 동작한다', () => {
             // given
             const el = createScrollableElement();
             directive.mounted!(el, createBinding(false), null as any, null as any);

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { compareUtil } from './../compare-util';
 
-describe('compare-util', () => {
+describe('compareUtil', () => {
     describe('compareValues()', () => {
         it('같은 문자열이면 0을 반환한다', () => {
             expect(compareUtil.compareValues('a', 'a')).toBe(0);

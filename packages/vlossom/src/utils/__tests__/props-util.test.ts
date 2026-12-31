@@ -1,11 +1,7 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { propsUtil } from './../props-util';
 
-describe('props-util', () => {
-    afterEach(() => {
-        vi.restoreAllMocks();
-    });
-
+describe('propsUtil', () => {
     describe('checkValidNumber()', () => {
         it.each([0, 10, '42', -3.5, Number.MAX_SAFE_INTEGER])('안전한 숫자(%j)면 true를 반환한다', (value) => {
             expect(propsUtil.checkValidNumber('VsTest', 'size', value)).toBe(true);

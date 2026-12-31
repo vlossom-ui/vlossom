@@ -1,13 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import * as stores from '@/stores';
 import { Vlossom } from '@/framework/vlossom-class';
 
 describe('global stores', () => {
-    // test-setup이 테스트마다 새 OptionsStore로 mock하므로, 싱글톤 동작은 mock을 풀고 검증한다
-    beforeEach(() => {
-        vi.mocked(stores.useOptionsStore).mockRestore();
-    });
-
     it('use*Store는 호출할 때마다 같은 인스턴스를 반환한다', () => {
         expect(stores.useOptionsStore()).toBe(stores.useOptionsStore());
         expect(stores.useOverlayCallbackStore()).toBe(stores.useOverlayCallbackStore());

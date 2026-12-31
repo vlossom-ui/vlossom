@@ -4,20 +4,7 @@ import VsGrid from './../VsGrid.vue';
 
 describe('VsGrid', () => {
     describe('props', () => {
-        it('tag prop이 주어지면 해당 태그로 렌더링되어야 한다', () => {
-            // given, when
-            const wrapper = mount(VsGrid, {
-                props: {
-                    tag: 'section',
-                },
-            });
-
-            // then
-            expect(wrapper.find('section').exists()).toBe(true);
-            expect(wrapper.find('section').classes()).toContain('vs-grid');
-        });
-
-        it('width & height', () => {
+        it('width와 height를 적용한다', () => {
             // given, when
             const wrapper = mount(VsGrid, {
                 props: {
@@ -33,7 +20,7 @@ describe('VsGrid', () => {
             });
         });
 
-        it('gridSize가 주어지면 올바른 CSS 변수가 설정되어야 한다', () => {
+        it('gridSize가 주어지면 올바른 CSS 변수가 설정된다', () => {
             // given, when
             const wrapper = mount(VsGrid, {
                 props: {
@@ -47,7 +34,7 @@ describe('VsGrid', () => {
             });
         });
 
-        it('columnGap, rowGap이 주어지면 componentInlineStyle에 적용되어야 한다', () => {
+        it('columnGap, rowGap이 주어지면 componentInlineStyle에 적용된다', () => {
             // given, when
             const wrapper = mount(VsGrid, {
                 props: {

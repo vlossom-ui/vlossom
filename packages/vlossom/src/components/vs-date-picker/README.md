@@ -63,7 +63,7 @@ const date = ref('');
 ## Format Validation
 
 - When the user types or programmatically sets `modelValue`, the string is checked against the regex for the current `type`.
-- A mismatched format emits `invalid` (`{ input }`) and the displayed input is blanked out; `modelValue` itself is **not** auto-rewritten.
+- A mismatched format emits `invalid` (`{ input }`) and the displayed input is blanked out (text typed by the user reverts to the current value on blur); `modelValue` itself is **not** auto-rewritten.
 
 ## Type Switching
 
@@ -106,7 +106,7 @@ The picker closes when a value is selected or the field loses focus. When `disab
         v-model="date"
         type="date"
         required
-        :rules="[v => (!!v && new Date(v).getUTCDay() !== 0) || 'Sunday is not allowed']"
+        :rules="[v => (v && new Date(v).getUTCDay() === 0 ? 'Sunday is not allowed' : '')]"
     />
 </template>
 ```
@@ -119,7 +119,7 @@ Default rules can be turned off via `noDefaultRules`.
 | ---------------- | ------------------------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------- |
 | `colorScheme`    | `string`                                          | -           | -        | Color scheme.                                                                               |
 | `styleSet`       | `string \| VsDatePickerStyleSet`                  | -           | -        | Custom style set.                                                                           |
-| `modelValue`     | `string`                                          | `''`        | -        | v-model — format-validated string.                                                          |
+| `modelValue`     | `string`                                          | `''`        | -        | v-model — format-validated string. `null` is normalized to `''`.                            |
 | `type`           | `'date' \| 'datetime-local' \| 'time' \| 'month'` | `'date'`    | -        | Native input type; also determines the `modelValue` format.                                 |
 | `min`            | `string \| undefined`                             | `undefined` | -        | Earliest valid value (rule-based, string comparison — e.g., `'2026-05-18' < '2026-12-31'`). |
 | `max`            | `string \| undefined`                             | `undefined` | -        | Latest valid value (rule-based, string comparison — e.g., `'2026-05-18' < '2026-12-31'`).   |

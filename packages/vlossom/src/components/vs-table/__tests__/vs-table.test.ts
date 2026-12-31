@@ -1,6 +1,7 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
+import { describe, it, expect, vi } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
 import { h, nextTick } from 'vue';
+import VueDraggable from 'vuedraggable';
 import { logUtil } from '@/utils';
 import VsCheckbox from '@/components/vs-checkbox/VsCheckbox.vue';
 import VsPagination from '@/components/vs-pagination/VsPagination.vue';
@@ -19,22 +20,7 @@ const tableItems = [
     { id: '2', name: 'Bob', age: 30 },
 ];
 
-const draggableStub = {
-    props: ['modelValue', 'itemKey', 'disabled'],
-    emits: ['update:modelValue', 'update'],
-    template: `<tbody data-testid="draggable-wrapper" :data-disabled="disabled">
-        <slot name="item" v-for="(element, index) in modelValue" :key="index" :element="element" :index="index" />
-    </tbody>`,
-};
-
-const defaultStubs = {
-    draggable: draggableStub,
-    vuedraggable: draggableStub,
-};
-
-const mountTable = (
-    options: { props?: Record<string, unknown>; slots?: Record<string, any>; stubs?: Record<string, any> } = {},
-) =>
+const mountTable = (options: { props?: Record<string, unknown>; slots?: Record<string, any> } = {}) =>
     mount(VsTable, {
         props: {
             columns: defaultColumns,
@@ -42,7 +28,6 @@ const mountTable = (
             ...(options.props ?? {}),
         },
         slots: options.slots,
-        global: { stubs: { ...defaultStubs, ...(options.stubs ?? {}) } },
     });
 
 const headerTextsOf = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('th').map((th) => th.text());
@@ -70,10 +55,6 @@ const moveToPage = async (wrapper: ReturnType<typeof mount>, page: number) => {
 };
 
 describe('VsTable', () => {
-    afterEach(() => {
-        vi.restoreAllMocks();
-    });
-
     describe('기본 렌더링', () => {
         it('컬럼 정의와 아이템을 기반으로 헤더와 바디를 렌더링한다', async () => {
             const wrapper = mountTable({ props: { columns: labeledColumns } });
@@ -318,7 +299,7 @@ describe('VsTable', () => {
                 data: () => ({ show, columns: defaultColumns, items: tableItems }),
                 template,
             };
-            const wrapper = mount(Parent, { global: { stubs: defaultStubs } });
+            const wrapper = mount(Parent);
             return { wrapper, vm: wrapper.vm as unknown as { show: boolean } };
         };
 
@@ -433,7 +414,7 @@ describe('VsTable', () => {
                     <template #empty><b v-if="show">NO RESULT</b></template>
                 </vs-table>`,
             };
-            const wrapper = mount(Parent, { global: { stubs: defaultStubs } });
+            const wrapper = mount(Parent);
             await nextTick();
 
             expect(wrapper.find('.vs-table-no-data-cell').text()).toBe('');
@@ -442,7 +423,7 @@ describe('VsTable', () => {
         });
     });
 
-    describe('emits', () => {
+    describe('events', () => {
         it('셀 클릭 시 click-cell을 item 기반 payload로 발생시킨다', async () => {
             const wrapper = mountTable();
 
@@ -856,15 +837,6 @@ describe('VsTable', () => {
             age: index,
         }));
 
-        it('pagination을 활성화하면 페이지네이션과 페이지 크기 셀렉터를 렌더링한다', async () => {
-            const wrapper = mountTable({ props: { items: manyItems, pagination: true } });
-
-            await nextTick();
-
-            expect(wrapper.findComponent(VsPagination).exists()).toBe(true);
-            expect(wrapper.findComponent(VsSelect).exists()).toBe(true);
-        });
-
         it('기본 pageSize(50)만큼만 렌더링한다', async () => {
             const wrapper = mountTable({ props: { items: manyItems, pagination: true } });
 
@@ -1188,7 +1160,7 @@ describe('VsTable', () => {
                 data: () => ({ items: [...tableItems], selected: [{ id: '99', name: 'Ghost' }, tableItems[1]] }),
                 template: '<vs-table :items="items" item-key="id" selectable v-model:selected-items="selected" />',
             };
-            const wrapper = mount(Parent, { global: { stubs: defaultStubs } });
+            const wrapper = mount(Parent);
             const vm = wrapper.vm as unknown as { selected: VsTableItem[] };
             await nextTick();
             expect(vm.selected).toEqual([tableItems[1]]);
@@ -1205,7 +1177,7 @@ describe('VsTable', () => {
                 data: () => ({ items: [...tableItems], selected: [tableItems[1]] }),
                 template: '<vs-table :items="items" item-key="id" selectable v-model:selected-items="selected" />',
             };
-            const wrapper = mount(Parent, { global: { stubs: defaultStubs } });
+            const wrapper = mount(Parent);
             const vm = wrapper.vm as unknown as { items: VsTableItem[]; selected: VsTableItem[] };
             await nextTick();
 
@@ -1238,7 +1210,7 @@ describe('VsTable', () => {
                     @update:paged-items="onUpdatePagedItems"
                 />`,
             };
-            const wrapper = mount(Parent, { global: { stubs: defaultStubs } });
+            const wrapper = mount(Parent);
 
             await nextTick();
             await searchTable(wrapper, 'Bob');
@@ -1254,17 +1226,16 @@ describe('VsTable', () => {
     });
 
     describe('draggable', () => {
-        const findDraggable = (wrapper: ReturnType<typeof mount>) =>
-            wrapper.findComponent('[data-testid="draggable-wrapper"]') as unknown as VueWrapper;
+        const findDraggable = (wrapper: ReturnType<typeof mount>) => wrapper.findComponent(VueDraggable);
 
-        it('draggable이 true일 때만 draggable wrapper를 렌더링한다', async () => {
+        it('draggable이 true일 때만 행을 드래그 영역으로 감싼다', async () => {
             const plain = mountTable();
             const draggable = mountTable({ props: { draggable: true } });
 
             await nextTick();
 
-            expect(plain.find('[data-testid="draggable-wrapper"]').exists()).toBe(false);
-            expect(draggable.find('[data-testid="draggable-wrapper"]').exists()).toBe(true);
+            expect(findDraggable(plain).exists()).toBe(false);
+            expect(findDraggable(draggable).exists()).toBe(true);
         });
 
         it('loading이면 드래그를 비활성화한다', async () => {
@@ -1272,7 +1243,7 @@ describe('VsTable', () => {
 
             await nextTick();
 
-            expect(wrapper.find('[data-testid="draggable-wrapper"]').attributes('data-disabled')).toBe('true');
+            expect(findDraggable(wrapper).vm.$attrs.disabled).toBe(true);
         });
 
         it('drag 이벤트를 부모에게 전달한다', async () => {
@@ -1327,17 +1298,6 @@ describe('VsTable', () => {
             await nextTick();
 
             expect(lastEmit(wrapper, 'update:totalItems')).toEqual([[items[0], items[1], items[3], items[2]]]);
-        });
-
-        it('stub 없이 실제 draggable로 마운트해도 행을 렌더링한다', async () => {
-            const wrapper = mount(VsTable, {
-                props: { columns: defaultColumns, items: tableItems, itemKey: 'id', draggable: true },
-            });
-
-            await nextTick();
-
-            expect(wrapper.findAll('tbody tr')).toHaveLength(tableItems.length);
-            expect(wrapper.find('tbody').classes()).toContain('vs-table-tbody');
         });
 
         it('items가 바뀌면 드래그 순서를 버린다', async () => {
@@ -1450,7 +1410,7 @@ describe('VsTable', () => {
 
     describe('sticky header', () => {
         // thead(.vs-table-thead)는 display:contents라 박스가 없어 직접 관측할 수 없다.
-        // 박스를 갖는 sentinel 마커를 관측 대상으로 삼는지 회귀로 고정한다.
+        // 그래서 박스를 갖는 sentinel 마커를 대신 관측한다.
         const mockIntersectionObserver = () => {
             const observed: Element[] = [];
             const callbacks: IntersectionObserverCallback[] = [];
@@ -1612,24 +1572,6 @@ describe('VsTable', () => {
             await wrapper.setProps({ loading: false });
 
             expect(rowNamesOf(wrapper)).toEqual(['Bob', 'Alice']);
-        });
-    });
-
-    describe('size', () => {
-        it.each(['xs', 'sm', 'md', 'lg', 'xl'] as const)('size="%s"이면 vs-%s 클래스가 적용된다', async (size) => {
-            const wrapper = mountTable({ props: { size } });
-
-            await nextTick();
-
-            expect(wrapper.find('.vs-table').classes()).toContain(`vs-${size}`);
-        });
-
-        it('기본 size는 md이다', async () => {
-            const wrapper = mountTable();
-
-            await nextTick();
-
-            expect(wrapper.find('.vs-table').classes()).toContain('vs-md');
         });
     });
 

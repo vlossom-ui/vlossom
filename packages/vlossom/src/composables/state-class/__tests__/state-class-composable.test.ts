@@ -3,9 +3,9 @@ import { useStateClass } from '@/composables';
 import { ref } from 'vue';
 import type { UIState } from '@/declaration';
 
-describe('state-class-composable', () => {
-    describe('stateBoxClasses class', () => {
-        it('stated', () => {
+describe('useStateClass', () => {
+    describe('stateBoxClasses', () => {
+        it('state가 있으면 상태 클래스를 반환한다', () => {
             // given
             const stated: UIState[] = ['info', 'success', 'error', 'warning'];
 
@@ -21,7 +21,7 @@ describe('state-class-composable', () => {
             ]);
         });
 
-        it('not stated', () => {
+        it('state가 idle이면 상태 클래스를 반환하지 않는다', () => {
             // given
             const notStated: UIState[] = ['idle'];
 

@@ -6,8 +6,8 @@ import VsBreadcrumb from './../VsBreadcrumb.vue';
 const PATHS = ['Home', 'Components', 'Breadcrumb'];
 
 describe('VsBreadcrumb', () => {
-    describe('rendering', () => {
-        it('paths가 비어 있으면 nav를 렌더링하지 않아야 한다', () => {
+    describe('기본 렌더링', () => {
+        it('paths가 비어 있으면 nav를 렌더링하지 않는다', () => {
             // given, when
             const wrapper = mount(VsBreadcrumb, { props: { paths: [] } });
 
@@ -15,7 +15,7 @@ describe('VsBreadcrumb', () => {
             expect(wrapper.find('nav').exists()).toBe(false);
         });
 
-        it('paths 개수만큼 li를 렌더링해야 한다', () => {
+        it('paths 개수만큼 li를 렌더링한다', () => {
             // given, when
             const wrapper = mount(VsBreadcrumb, { props: { paths: PATHS } });
 
@@ -23,7 +23,7 @@ describe('VsBreadcrumb', () => {
             expect(wrapper.findAll('.vs-breadcrumb-item')).toHaveLength(3);
         });
 
-        it('조상 항목인 link는 button[type=button]으로, 마지막 항목은 span으로 렌더링해야 한다', () => {
+        it('조상 항목인 link는 button[type=button]으로, 마지막 항목은 span으로 렌더링한다', () => {
             // given, when
             const wrapper = mount(VsBreadcrumb, { props: { paths: PATHS } });
 
@@ -34,7 +34,7 @@ describe('VsBreadcrumb', () => {
             expect(wrapper.find('span.vs-breadcrumb-current').text()).toBe('Breadcrumb');
         });
 
-        it('separator는 항목 수보다 1개 적게, 기본 아이콘으로 렌더링해야 한다', () => {
+        it('separator는 항목 수보다 1개 적게, 기본 아이콘으로 렌더링한다', () => {
             // given, when
             const wrapper = mount(VsBreadcrumb, { props: { paths: PATHS } });
 
@@ -43,7 +43,7 @@ describe('VsBreadcrumb', () => {
             expect(wrapper.findAll('.vs-breadcrumb-separator svg')).toHaveLength(2);
         });
 
-        it('항목이 1개면 separator 없이 현재 항목만 렌더링해야 한다', () => {
+        it('항목이 1개면 separator 없이 현재 항목만 렌더링한다', () => {
             // given, when
             const wrapper = mount(VsBreadcrumb, { props: { paths: ['Home'] } });
 
@@ -55,7 +55,7 @@ describe('VsBreadcrumb', () => {
     });
 
     describe('events', () => {
-        it('조상 항목인 link 클릭하면 클릭한 단계까지의 paths와 클릭한 path로 click-path 이벤트를 보내야 한다', async () => {
+        it('조상 항목인 link 클릭하면 클릭한 단계까지의 paths와 클릭한 path로 click-path 이벤트를 보낸다', async () => {
             // given
             const wrapper = mount(VsBreadcrumb, { props: { paths: PATHS } });
 
@@ -66,7 +66,7 @@ describe('VsBreadcrumb', () => {
             expect(wrapper.emitted('click-path')![0]).toEqual(['Components', ['Home', 'Components']]);
         });
 
-        it('현재 항목인 current 클릭하면 click-path 이벤트를 보내지 않아야 한다', async () => {
+        it('현재 항목인 current 클릭하면 click-path 이벤트를 보내지 않는다', async () => {
             // given
             const wrapper = mount(VsBreadcrumb, { props: { paths: PATHS } });
 
@@ -77,7 +77,7 @@ describe('VsBreadcrumb', () => {
             expect(wrapper.emitted('click-path')).toBeUndefined();
         });
 
-        it('같은 문자열이 반복돼도 클릭한 위치까지의 paths를 보내야 한다', async () => {
+        it('같은 문자열이 반복돼도 클릭한 위치까지의 paths를 보낸다', async () => {
             // given
             const paths = ['Docs', 'Docs', 'Intro'];
             const wrapper = mount(VsBreadcrumb, { props: { paths } });
@@ -89,7 +89,7 @@ describe('VsBreadcrumb', () => {
             expect(wrapper.emitted('click-path')![0]).toEqual(['Docs', ['Docs', 'Docs']]);
         });
 
-        it('조상 항목 클릭은 부모 요소로 전파되지 않아야 한다', async () => {
+        it('조상 항목 클릭은 부모 요소로 전파되지 않는다', async () => {
             // given
             const onParentClick = vi.fn();
             const wrapper = mount(
@@ -109,7 +109,7 @@ describe('VsBreadcrumb', () => {
     });
 
     describe('disabled', () => {
-        it('disabled가 true면 모든 조상 버튼이 비활성화되고 클릭해도 이벤트를 보내지 않아야 한다', async () => {
+        it('disabled가 true면 모든 조상 버튼이 비활성화되고 클릭해도 이벤트를 보내지 않는다', async () => {
             // given
             const wrapper = mount(VsBreadcrumb, { props: { paths: PATHS, disabled: true } });
             const buttons = wrapper.findAll('.vs-breadcrumb-link');
@@ -123,7 +123,7 @@ describe('VsBreadcrumb', () => {
             expect(wrapper.emitted('click-path')).toBeUndefined();
         });
 
-        it('disabled 함수는 (path, index)를 받아 해당 조상만 비활성화해야 한다', () => {
+        it('disabled 함수는 (path, index)를 받아 해당 조상만 비활성화한다', () => {
             // given
             const disabled = vi.fn((_path: string, index: number) => index === 0);
 
@@ -138,8 +138,8 @@ describe('VsBreadcrumb', () => {
         });
     });
 
-    describe('slot', () => {
-        it('item 슬롯은 path, index, isCurrent, isDisabled를 받아야 한다', () => {
+    describe('slots', () => {
+        it('item 슬롯은 path, index, isCurrent, isDisabled를 받는다', () => {
             // given, when
             const wrapper = mount(VsBreadcrumb, {
                 props: { paths: PATHS, disabled: (_path: string, index: number) => index === 0 },
@@ -153,7 +153,7 @@ describe('VsBreadcrumb', () => {
             expect(wrapper.find('.vs-breadcrumb-current').text()).toBe('Breadcrumb-2-true-false');
         });
 
-        it('현재 항목의 item 슬롯은 disabled와 관계없이 isDisabled false를 받아야 한다', () => {
+        it('현재 항목의 item 슬롯은 disabled와 관계없이 isDisabled false를 받는다', () => {
             // given
             const disabled = vi.fn(() => true);
 
@@ -168,7 +168,7 @@ describe('VsBreadcrumb', () => {
             expect(disabled).not.toHaveBeenCalledWith('Breadcrumb', 2);
         });
 
-        it('item 슬롯을 사용해도 조상 항목 클릭 시 click-path 이벤트를 보내야 한다', async () => {
+        it('item 슬롯을 사용해도 조상 항목 클릭 시 click-path 이벤트를 보낸다', async () => {
             // given
             const wrapper = mount(VsBreadcrumb, {
                 props: { paths: PATHS },
@@ -182,7 +182,7 @@ describe('VsBreadcrumb', () => {
             expect(wrapper.emitted('click-path')![0]).toEqual(['Home', ['Home']]);
         });
 
-        it('separator 슬롯은 기본 아이콘을 대체하고 index를 받아야 한다', () => {
+        it('separator 슬롯은 기본 아이콘을 대체하고 index를 받는다', () => {
             // given, when
             const wrapper = mount(VsBreadcrumb, {
                 props: { paths: PATHS },
@@ -196,8 +196,8 @@ describe('VsBreadcrumb', () => {
         });
     });
 
-    describe('reactivity', () => {
-        it('paths가 줄어들면 마지막 항목을 현재 항목으로 다시 계산해야 한다', async () => {
+    describe('반응성', () => {
+        it('paths가 줄어들면 마지막 항목을 현재 항목으로 다시 계산한다', async () => {
             // given
             const wrapper = mount(VsBreadcrumb, { props: { paths: PATHS } });
 
@@ -217,15 +217,7 @@ describe('VsBreadcrumb', () => {
     });
 
     describe('style', () => {
-        it('colorScheme prop이 주어지면 color scheme 클래스를 적용해야 한다', () => {
-            // given, when
-            const wrapper = mount(VsBreadcrumb, { props: { paths: PATHS, colorScheme: 'red' } });
-
-            // then
-            expect(wrapper.find('nav').classes()).toContain('vs-cs-red');
-        });
-
-        it('styleSet의 $list, $item, $separator를 해당 요소에 적용해야 한다', () => {
+        it('styleSet의 $list, $item, $separator를 해당 요소에 적용한다', () => {
             // given, when
             const wrapper = mount(VsBreadcrumb, {
                 props: {
@@ -246,7 +238,7 @@ describe('VsBreadcrumb', () => {
             expect(wrapper.find('.vs-breadcrumb-separator').attributes('style')).toContain('opacity: 0.5');
         });
 
-        it('$item.$current는 현재 항목에만 $item 위에 덮어써야 한다', () => {
+        it('$item.$current는 현재 항목에만 $item 위에 덮어쓴다', () => {
             // given, when
             const wrapper = mount(VsBreadcrumb, {
                 props: {

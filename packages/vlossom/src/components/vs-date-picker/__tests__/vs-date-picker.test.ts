@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
 import { nextTick, defineComponent } from 'vue';
+import { getFormEntries, mountWithRecorder, settle, useTestForm } from '@/test/input-test-util';
 import VsDatePicker from '../VsDatePicker.vue';
 import VsForm from '@/components/vs-form/VsForm.vue';
 
@@ -9,7 +10,7 @@ function findDateInput(wrapper: ReturnType<typeof mount>) {
 }
 
 describe('VsDatePicker', () => {
-    describe('datetime 기본 동작', () => {
+    describe('v-model', () => {
         it('type=date에서 클릭으로 picker를 열면 VsInput 내부 input의 type 속성이 date가 된다', async () => {
             const wrapper = mount(VsDatePicker, {
                 props: { modelValue: '', type: 'date' },
@@ -184,40 +185,6 @@ describe('VsDatePicker', () => {
         });
     });
 
-    describe('placeholder', () => {
-        it('빈 값이면 placeholder가 보이도록 input type이 text가 되고 placeholder가 forward된다', () => {
-            const wrapper = mount(VsDatePicker, {
-                props: { modelValue: '', type: 'date', placeholder: 'Select date' },
-            });
-            const input = findDateInput(wrapper);
-            // native date input은 placeholder를 무시하므로 빈 값일 때는 text 타입으로 노출한다.
-            expect(input.attributes('type')).toBe('text');
-            expect(input.attributes('placeholder')).toBe('Select date');
-        });
-
-        it('클릭으로 picker를 열면 native picker type으로 전환되고 blur 후 빈 값이면 다시 text로 돌아간다', async () => {
-            const wrapper = mount(VsDatePicker, {
-                props: { modelValue: '', type: 'date', placeholder: 'Select date' },
-            });
-            const inputEl = findDateInput(wrapper).element as HTMLInputElement & { showPicker?: () => void };
-            inputEl.showPicker = vi.fn();
-
-            await findDateInput(wrapper).trigger('click');
-            await flushPromises();
-            expect(findDateInput(wrapper).attributes('type')).toBe('date');
-
-            await findDateInput(wrapper).trigger('blur');
-            expect(findDateInput(wrapper).attributes('type')).toBe('text');
-        });
-
-        it('값이 있으면 비포커스라도 native picker type을 유지한다', () => {
-            const wrapper = mount(VsDatePicker, {
-                props: { modelValue: '2026-05-18', type: 'date' },
-            });
-            expect(findDateInput(wrapper).attributes('type')).toBe('date');
-        });
-    });
-
     describe('picker open', () => {
         function withShowPicker(wrapper: ReturnType<typeof mount>) {
             const inputEl = findDateInput(wrapper).element as HTMLInputElement & {
@@ -366,6 +333,256 @@ describe('VsDatePicker', () => {
             });
             await wrapper.setProps({ type: 'datetime-local' });
             expect(wrapper.emitted('update:modelValue')).toBeFalsy();
+        });
+    });
+
+    describe('placeholder', () => {
+        it('빈 값이면 placeholder가 보이도록 input type이 text가 되고 placeholder가 forward된다', () => {
+            const wrapper = mount(VsDatePicker, {
+                props: { modelValue: '', type: 'date', placeholder: 'Select date' },
+            });
+            const input = findDateInput(wrapper);
+            // native date input은 placeholder를 무시하므로 빈 값일 때는 text 타입으로 노출한다.
+            expect(input.attributes('type')).toBe('text');
+            expect(input.attributes('placeholder')).toBe('Select date');
+        });
+
+        it('클릭으로 picker를 열면 native picker type으로 전환되고 blur 후 빈 값이면 다시 text로 돌아간다', async () => {
+            const wrapper = mount(VsDatePicker, {
+                props: { modelValue: '', type: 'date', placeholder: 'Select date' },
+            });
+            const inputEl = findDateInput(wrapper).element as HTMLInputElement & { showPicker?: () => void };
+            inputEl.showPicker = vi.fn();
+
+            await findDateInput(wrapper).trigger('click');
+            await flushPromises();
+            expect(findDateInput(wrapper).attributes('type')).toBe('date');
+
+            await findDateInput(wrapper).trigger('blur');
+            expect(findDateInput(wrapper).attributes('type')).toBe('text');
+        });
+
+        it('값이 있으면 비포커스라도 native picker type을 유지한다', () => {
+            const wrapper = mount(VsDatePicker, {
+                props: { modelValue: '2026-05-18', type: 'date' },
+            });
+            expect(findDateInput(wrapper).attributes('type')).toBe('date');
+        });
+    });
+
+    describe('events', () => {
+        const rejectBad = (v: string) => (v === '2024-09-09' ? 'bad' : '');
+
+        function mountRecorded(modelValue: unknown) {
+            return mountWithRecorder(VsDatePicker, { modelValue, rules: [rejectBad] });
+        }
+
+        it('정규화가 필요 없는 초기값으로 mount하면 update:valid만 emit한다', async () => {
+            // given, when
+            const { recorder } = mountRecorded('2024-01-01');
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([['update:valid', true]]);
+        });
+
+        it('null 초기값으로 mount하면 정규화된 값으로 update:modelValue와 change를 emit한다', async () => {
+            // given, when
+            const { recorder } = mountRecorded(null);
+            await settle();
+
+            // then
+            expect(recorder.takeWithoutValid()).toEqual([
+                ['update:modelValue', ''],
+                ['change', ''],
+            ]);
+        });
+
+        it('사용자가 날짜를 입력하면 update:modelValue, update:changed, change 순으로 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('2024-01-01');
+            await settle();
+            recorder.take();
+
+            // when
+            await findDateInput(wrapper).setValue('2024-02-02');
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', '2024-02-02'],
+                ['update:changed', true],
+                ['change', '2024-02-02'],
+            ]);
+        });
+
+        it('사용자가 입력을 비우면 clear를 먼저 emit한 뒤 값 변경 이벤트를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('2024-01-01');
+            await settle();
+            recorder.take();
+
+            // when
+            await findDateInput(wrapper).setValue('');
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['clear', '2024-01-01'],
+                ['update:modelValue', ''],
+                ['update:changed', true],
+                ['change', ''],
+            ]);
+        });
+
+        it('외부에서 정규화가 필요 없는 modelValue가 들어오면 update:modelValue 없이 change를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('2024-01-01');
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.setProps({ modelValue: '2024-03-03' });
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:changed', true],
+                ['change', '2024-03-03'],
+            ]);
+        });
+
+        it('외부에서 null modelValue가 들어오면 정규화된 값으로 한 번만 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('2024-01-01');
+            await settle();
+            recorder.take();
+
+            // when
+            await wrapper.setProps({ modelValue: null as unknown as string });
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', ''],
+                ['update:changed', true],
+                ['change', ''],
+            ]);
+        });
+
+        it('clear()는 clear를 먼저 emit한 뒤 값 변경 이벤트를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('2024-09-09');
+            await settle();
+            recorder.take();
+
+            // when
+            wrapper.vm.clear();
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['clear', '2024-09-09'],
+                ['update:modelValue', ''],
+                ['update:valid', true],
+                ['update:changed', true],
+                ['change', ''],
+            ]);
+        });
+
+        it('reset()은 초기값으로 되돌리며 change를 emit한다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('2024-01-01');
+            await settle();
+            await findDateInput(wrapper).setValue('2024-09-09');
+            await settle();
+            recorder.take();
+
+            // when
+            wrapper.vm.reset();
+            await settle();
+
+            // then
+            expect(recorder.take()).toEqual([
+                ['update:modelValue', '2024-01-01'],
+                ['update:valid', true],
+                ['update:changed', false],
+                ['change', '2024-01-01'],
+            ]);
+        });
+
+        it('validate()는 이벤트를 emit하지 않는다', async () => {
+            // given
+            const { wrapper, recorder } = mountRecorded('2024-09-09');
+            await settle();
+            recorder.take();
+
+            // when
+            const result = await wrapper.vm.validate();
+            await settle();
+
+            // then
+            expect(result).toBe(false);
+            expect(recorder.take()).toEqual([]);
+        });
+    });
+
+    describe('FormData', () => {
+        const form = useTestForm();
+
+        it('name이 있으면 값이 FormData에 들어간다', async () => {
+            // given
+            const wrapper = mount(VsDatePicker, { props: { name: 'date', modelValue: '' }, attachTo: form });
+
+            // when
+            await findDateInput(wrapper).setValue('2024-02-02');
+
+            // then
+            expect(getFormEntries(form)).toEqual([['date', '2024-02-02']]);
+            wrapper.unmount();
+        });
+
+        it('disabled이면 FormData에서 빠진다', () => {
+            // given, when
+            const wrapper = mount(VsDatePicker, {
+                props: { name: 'date', modelValue: '2024-02-02', disabled: true },
+                attachTo: form,
+            });
+
+            // then
+            expect(getFormEntries(form)).toEqual([]);
+            wrapper.unmount();
+        });
+    });
+
+    describe('형식이 맞지 않는 텍스트', () => {
+        async function typeInvalidText() {
+            const wrapper = mount(VsDatePicker, { props: { modelValue: '', type: 'date' } });
+            const input = findDateInput(wrapper);
+            await input.setValue('abc');
+            expect(wrapper.emitted('invalid')?.[0]).toEqual([{ input: 'abc' }]);
+            return { wrapper, element: input.element as HTMLInputElement };
+        }
+
+        it('입력하는 동안은 남아 있고, blur하면 값에 맞춰 지워진다', async () => {
+            const { wrapper, element } = await typeInvalidText();
+            expect(element.value).toBe('abc');
+
+            await findDateInput(wrapper).trigger('blur');
+            await settle();
+
+            expect(element.value).toBe('');
+            expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+            expect(wrapper.emitted('clear')).toBeUndefined();
+        });
+
+        it('clear()로도 지워진다', async () => {
+            const { wrapper, element } = await typeInvalidText();
+
+            wrapper.vm.clear();
+            await settle();
+
+            expect(element.value).toBe('');
         });
     });
 });

@@ -1,12 +1,8 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { useClickOutside } from './../click-outside-composable';
 
 describe('useClickOutside', () => {
-    afterEach(() => {
-        vi.clearAllMocks();
-    });
-
-    it('excludedSelectors에 해당하는 요소를 클릭하면 콜백이 호출되지 않아야 한다', () => {
+    it('excludedSelectors에 해당하는 요소를 클릭하면 콜백이 호출되지 않는다', () => {
         // given
         const excludedElement = document.createElement('div');
         excludedElement.className = 'excluded';
@@ -29,7 +25,7 @@ describe('useClickOutside', () => {
         document.body.removeChild(excludedElement);
     });
 
-    it('excludedSelectors에 해당하지 않는 요소를 클릭하면 콜백이 호출되어야 한다', () => {
+    it('excludedSelectors에 해당하지 않는 요소를 클릭하면 콜백이 호출된다', () => {
         // given
         const normalElement = document.createElement('div');
         normalElement.className = 'normal';
@@ -52,7 +48,7 @@ describe('useClickOutside', () => {
         document.body.removeChild(normalElement);
     });
 
-    it('excludedSelectors의 자식 요소를 클릭하면 콜백이 호출되지 않아야 한다', () => {
+    it('excludedSelectors의 자식 요소를 클릭하면 콜백이 호출되지 않는다', () => {
         // given
         const excludedParent = document.createElement('div');
         excludedParent.className = 'excluded';
@@ -78,7 +74,7 @@ describe('useClickOutside', () => {
         document.body.removeChild(excludedParent);
     });
 
-    it('여러 개의 excludedSelectors를 지원해야 한다', () => {
+    it('여러 개의 excludedSelectors를 지원한다', () => {
         // given
         const excludedElement1 = document.createElement('div');
         excludedElement1.className = 'excluded-1';
@@ -122,7 +118,7 @@ describe('useClickOutside', () => {
         document.body.removeChild(normalElement);
     });
 
-    it('excludedSelectors가 빈 배열이면 모든 클릭에서 콜백이 호출되어야 한다', () => {
+    it('excludedSelectors가 빈 배열이면 모든 클릭에서 콜백이 호출된다', () => {
         // given
         const element = document.createElement('div');
         document.body.appendChild(element);

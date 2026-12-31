@@ -63,7 +63,7 @@ const date = ref('');
 ## Format 검증
 
 - 사용자 입력 또는 외부 `modelValue` 주입 시, 현재 `type` 에 해당하는 정규식으로 검증됩니다.
-- format 불일치 시 `invalid` (`{ input }`) 이벤트가 emit 되며 입력창 표시값은 비워집니다. `modelValue` 자체는 자동으로 덮어쓰지 **않습니다**.
+- format 불일치 시 `invalid` (`{ input }`) 이벤트가 emit 되며 입력창 표시값은 비워집니다(직접 입력한 텍스트는 blur 시점에 현재 값으로 되돌아갑니다). `modelValue` 자체는 자동으로 덮어쓰지 **않습니다**.
 
 ## Type 전환
 
@@ -106,7 +106,7 @@ value = '2026-05';
         v-model="date"
         type="date"
         required
-        :rules="[v => (!!v && new Date(v).getUTCDay() !== 0) || '일요일은 선택할 수 없습니다']"
+        :rules="[v => (v && new Date(v).getUTCDay() === 0 ? '일요일은 선택할 수 없습니다' : '')]"
     />
 </template>
 ```
@@ -119,7 +119,7 @@ value = '2026-05';
 | ---------------- | ------------------------------------------------- | ----------- | -------- | -------------------------------------------------------------------------------------- |
 | `colorScheme`    | `string`                                          | -           | -        | 컴포넌트의 색상 스킴.                                                                  |
 | `styleSet`       | `string \| VsDatePickerStyleSet`                  | -           | -        | 커스텀 스타일 셋.                                                                      |
-| `modelValue`     | `string`                                          | `''`        | -        | v-model — format-validated 문자열.                                                     |
+| `modelValue`     | `string`                                          | `''`        | -        | v-model — format-validated 문자열. `null`은 `''`로 정규화됩니다.                       |
 | `type`           | `'date' \| 'datetime-local' \| 'time' \| 'month'` | `'date'`    | -        | 네이티브 input 타입. `modelValue` format 도 함께 결정.                                 |
 | `min`            | `string \| undefined`                             | `undefined` | -        | 가장 빠른 유효 값 (rule 기반, 문자열 사전식 비교 — 예: `'2026-05-18' < '2026-12-31'`). |
 | `max`            | `string \| undefined`                             | `undefined` | -        | 가장 늦은 유효 값 (rule 기반, 문자열 사전식 비교 — 예: `'2026-05-18' < '2026-12-31'`). |

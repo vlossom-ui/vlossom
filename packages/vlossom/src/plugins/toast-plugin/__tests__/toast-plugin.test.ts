@@ -2,11 +2,10 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { useOverlayContainerStore, useToastContainerStore } from '@/stores';
 import { createToastPlugin } from './../toast-plugin';
 
-describe('toast-plugin', () => {
+describe('toastPlugin', () => {
     afterEach(() => {
         useOverlayContainerStore().clear();
         useToastContainerStore().clear();
-        vi.restoreAllMocks();
     });
 
     it('container를 찾지 못하면 ToastView와 toast를 등록하지 않는다', () => {

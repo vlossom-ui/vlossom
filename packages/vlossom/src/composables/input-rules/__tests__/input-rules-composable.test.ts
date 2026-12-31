@@ -17,7 +17,7 @@ describe('useInputRules', () => {
         noDefaultRules = ref(false);
     });
 
-    it('noDefaultRules가 false일 때 defaultRules와 rules가 합쳐져야 한다', async () => {
+    it('noDefaultRules가 false일 때 defaultRules와 rules가 합쳐진다', async () => {
         // given
         const defaultRule: Rule<string> = (value) => (value.length < 3 ? 'default error' : '');
         const customRule: Rule<string> = (value) => (value.includes('@') ? '' : 'custom error');
@@ -34,7 +34,7 @@ describe('useInputRules', () => {
         expect(ruleMessages.value[1].text).toBe('custom error');
     });
 
-    it('noDefaultRules가 true일 때 rules만 사용해야 한다', async () => {
+    it('noDefaultRules가 true일 때 rules만 사용한다', async () => {
         // given
         const defaultRule: Rule<string> = (value) => (value.length < 3 ? 'default error' : '');
         const customRule: Rule<string> = (value) => (value.includes('@') ? '' : 'custom error');
@@ -51,7 +51,7 @@ describe('useInputRules', () => {
         expect(ruleMessages.value[0].text).toBe('custom error');
     });
 
-    it('동기 규칙이 통과하면 ruleMessages가 비어있어야 한다', async () => {
+    it('동기 규칙이 통과하면 ruleMessages가 비어 있다', async () => {
         // given
         const passingRule: Rule<string> = (value) => (value.length >= 3 ? '' : 'error');
         rules.value = [passingRule];
@@ -65,7 +65,7 @@ describe('useInputRules', () => {
         expect(ruleMessages.value.length).toBe(0);
     });
 
-    it('동기 규칙이 실패하면 에러 메시지가 추가되어야 한다', async () => {
+    it('동기 규칙이 실패하면 에러 메시지가 추가된다', async () => {
         // given
         const failingRule: Rule<string> = (value) => (value.length >= 3 ? '' : '최소 3자 이상 입력해주세요');
         rules.value = [failingRule];
@@ -80,7 +80,7 @@ describe('useInputRules', () => {
         expect(ruleMessages.value[0].text).toBe('최소 3자 이상 입력해주세요');
     });
 
-    it('비동기 규칙이 통과하면 ruleMessages가 비어있어야 한다', async () => {
+    it('비동기 규칙이 통과하면 ruleMessages가 비어 있다', async () => {
         // given
         const asyncPassingRule: Rule<string> = async (value) => {
             await new Promise((resolve) => setTimeout(resolve, 10));
@@ -98,7 +98,7 @@ describe('useInputRules', () => {
         expect(ruleMessages.value.length).toBe(0);
     });
 
-    it('비동기 규칙이 실패하면 에러 메시지가 추가되어야 한다', async () => {
+    it('비동기 규칙이 실패하면 에러 메시지가 추가된다', async () => {
         // given
         const asyncFailingRule: Rule<string> = async (value) => {
             await new Promise((resolve) => setTimeout(resolve, 10));
@@ -117,7 +117,7 @@ describe('useInputRules', () => {
         expect(ruleMessages.value[0].text).toBe('비동기 검증 실패');
     });
 
-    it('동기와 비동기 규칙이 섞여있을 때 모두 처리되어야 한다', async () => {
+    it('동기와 비동기 규칙이 섞여있을 때 모두 처리된다', async () => {
         // given
         const syncRule: Rule<string> = (value) => (value.length >= 3 ? '' : '동기 에러');
         const asyncRule: Rule<string> = async (value) => {
@@ -137,7 +137,7 @@ describe('useInputRules', () => {
         expect(ruleMessages.value[1].text).toBe('비동기 에러');
     });
 
-    it('여러 비동기 규칙이 있을 때 모두 처리되어야 한다', async () => {
+    it('여러 비동기 규칙이 있을 때 모두 처리된다', async () => {
         // given
         const asyncRule1: Rule<string> = async (value) => {
             await new Promise((resolve) => setTimeout(resolve, 10));
@@ -160,7 +160,7 @@ describe('useInputRules', () => {
         expect(ruleMessages.value[1].text).toBe('비동기 에러 2');
     });
 
-    it('rules가 변경되면 checkRules가 자동으로 호출되어야 한다', async () => {
+    it('rules가 변경되면 checkRules가 자동으로 호출된다', async () => {
         // given
         const { ruleMessages } = useInputRules(inputValue, rules, defaultRules, noDefaultRules);
 
@@ -174,7 +174,7 @@ describe('useInputRules', () => {
         expect(ruleMessages.value[0].text).toBe('5자 이상 필요');
     });
 
-    it('규칙이 빈 문자열을 반환하면 통과로 처리되어야 한다', async () => {
+    it('규칙이 빈 문자열을 반환하면 통과로 처리된다', async () => {
         // given
         const emptyStringRule: Rule<string> = () => '';
         rules.value = [emptyStringRule];
@@ -187,7 +187,7 @@ describe('useInputRules', () => {
         expect(ruleMessages.value.length).toBe(0);
     });
 
-    it('비동기 규칙이 빈 문자열을 반환하면 통과로 처리되어야 한다', async () => {
+    it('비동기 규칙이 빈 문자열을 반환하면 통과로 처리된다', async () => {
         // given
         const asyncEmptyStringRule: Rule<string> = async () => {
             await new Promise((resolve) => setTimeout(resolve, 10));
@@ -204,7 +204,7 @@ describe('useInputRules', () => {
         expect(ruleMessages.value.length).toBe(0);
     });
 
-    describe('비동기 규칙 경쟁 상태 (#764)', () => {
+    describe('비동기 규칙 경쟁 상태', () => {
         function createDeferredRule() {
             const resolvers: Record<string, (message: string) => void> = {};
             const rule: Rule<string> = (value) =>
@@ -214,7 +214,7 @@ describe('useInputRules', () => {
             return { rule, resolvers };
         }
 
-        it('이전 호출의 결과가 늦게 도착하면 버려져야 한다', async () => {
+        it('이전 호출의 결과가 늦게 도착하면 버려진다', async () => {
             // given
             const { rule, resolvers } = createDeferredRule();
             rules.value = [rule];
@@ -234,7 +234,7 @@ describe('useInputRules', () => {
             expect(ruleMessages.value).toEqual([]);
         });
 
-        it('응답 순서가 뒤바뀌어도 최신 호출의 결과만 남아야 한다', async () => {
+        it('응답 순서가 뒤바뀌어도 최신 호출의 결과만 남는다', async () => {
             // given
             const { rule, resolvers } = createDeferredRule();
             rules.value = [rule];
@@ -254,7 +254,7 @@ describe('useInputRules', () => {
             expect(ruleMessages.value).toEqual([{ state: 'error', text: 'latest error' }]);
         });
 
-        it('비동기 규칙 대기 중에도 동기 규칙 결과는 즉시 반영되어야 한다', async () => {
+        it('비동기 규칙 대기 중에도 동기 규칙 결과는 즉시 반영된다', async () => {
             // given
             const { rule, resolvers } = createDeferredRule();
             rules.value = [(value) => (value.length < 3 ? 'sync error' : ''), rule];
@@ -274,7 +274,7 @@ describe('useInputRules', () => {
             ]);
         });
 
-        it('waitRules는 기다리는 도중 새로 시작된 검사까지 끝나야 resolve되어야 한다', async () => {
+        it('waitRules는 기다리는 도중 새로 시작된 검사까지 끝나야 resolve된다', async () => {
             // given
             const { rule, resolvers } = createDeferredRule();
             rules.value = [rule];
@@ -303,7 +303,7 @@ describe('useInputRules', () => {
             expect(ruleMessages.value).toEqual([{ state: 'error', text: 'latest error' }]);
         });
 
-        it('Promise가 아닌 thenable 결과도 비동기 규칙으로 처리되어야 한다', async () => {
+        it('Promise가 아닌 thenable 결과도 비동기 규칙으로 처리된다', async () => {
             // given
             const thenable = {
                 then: (resolve: (value: string) => void) => resolve('thenable error'),
