@@ -1,8 +1,8 @@
+import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import { describe, it, expect, beforeEach } from 'vitest';
-import VsThemeButton from './../VsThemeButton.vue';
 import { createVlossom } from '@/framework';
-import { nextTick } from 'vue';
+import VsThemeButton from './../VsThemeButton.vue';
 
 describe('VsThemeButton', () => {
     beforeEach(() => {

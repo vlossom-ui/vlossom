@@ -1,11 +1,7 @@
 <template>
     <div :class="['vs-table', colorSchemeClass, classObj]" :style="componentInlineStyle">
         <vs-grid v-if="search || $slots['toolbar']" class="vs-table-toolbar" :column-gap="'1rem'">
-            <vs-responsive
-                class="vs-table-toolbar-start"
-                :grid="{ sm: search ? 7 : 12, md: search ? 9 : 12, lg: search ? 10 : 12 }"
-                :style="componentStyleSet.$toolbar"
-            >
+            <vs-responsive class="vs-table-toolbar-start" :grid="toolbarGrid" :style="componentStyleSet.$toolbar">
                 <slot name="toolbar" />
             </vs-responsive>
             <vs-responsive v-if="search" class="vs-table-search-input" :grid="{ sm: 5, md: 3, lg: 2 }">
@@ -60,9 +56,9 @@
 
                 <draggable
                     v-if="draggable"
+                    v-model="draggableItems"
                     tag="tbody"
                     class="vs-table-tbody"
-                    v-model="draggableItems"
                     v-bind="DEFAULT_SORTABLE_OPTIONS"
                     :item-key="getItemKey"
                     :disabled="loading"
@@ -139,18 +135,14 @@ import {
     toRefs,
     useTemplateRef,
     watch,
-    type ComputedRef,
-    type PropType,
-    type Ref,
-    type TemplateRef,
-    type WritableComputedRef,
 } from 'vue';
+import type { ComputedRef, CSSProperties, PropType, Ref, TemplateRef, WritableComputedRef } from 'vue';
 import { useIntersectionObserver, useResizeObserver } from '@vueuse/core';
-import { VsComponent, type PropsOf, type Size, type UIState } from '@/declaration';
+import { VsComponent, type Breakpoints, type PropsOf, type Size, type UIState } from '@/declaration';
 import { functionUtil, logUtil } from '@/utils';
 import { getColorSchemeProps, getSearchProps, getStyleSetProps } from '@/props';
 import { useColorScheme, useMessages, useSizeClass, useStyleSet } from '@/composables';
-
+import type { VsSearchInputRef } from '@/components/vs-search-input/types';
 import type {
     VsTableCell,
     VsTableColumnDef,
@@ -168,8 +160,6 @@ import { useTablePaginationComposable } from './composables/table-pagination-com
 import { useTableSearchComposable } from './composables/table-search-composable';
 import { useTableSelectionComposable } from './composables/table-selection-composable';
 import { useTableSortComposable } from './composables/table-sort-composable';
-
-import type { VsSearchInputRef } from '@/components/vs-search-input/types';
 
 import draggable from 'vuedraggable';
 import { BanIcon } from '@lucide/vue';
@@ -351,6 +341,15 @@ export default defineComponent({
         const scrollWrapperRef: TemplateRef<HTMLDivElement> = useTemplateRef('scrollWrapperRef');
         const stickyScrollRef: TemplateRef<HTMLDivElement> = useTemplateRef('stickyScrollRef');
 
+        // slots는 반응형이 아니므로 render 직전마다 존재 여부를 ref에 옮겨 조건부 expand slot을 반영한다
+        const hasExpandSlot = ref(!!slots.expand);
+
+        /* ── sticky header ── */
+        const isHeaderOutOfView = ref(true);
+
+        // sticky 헤더는 복제본이라 column의 폭이 실제 table과 달라져서 일치 시키는 작업이 필요
+        const stickyColumnTracks = ref('');
+
         const items: ComputedRef<VsTableItem[]> = computed(() => rawItems.value ?? []);
         const getItemState = computed(() =>
             functionUtil.toCallable<[VsTableItem, number?, VsTableItem[]?], UIState>(state.value),
@@ -374,7 +373,7 @@ export default defineComponent({
                 },
             );
 
-        const isClientPaged: ComputedRef<boolean> = computed(() => !!pagination.value && !serverMode.value);
+        const isClientPaged = computed(() => !!pagination.value && !serverMode.value);
         const displayItems: ComputedRef<VsTableItem[]> = computed(() =>
             isClientPaged.value ? viewItems.value.slice(pageStartIndex.value, pageEndIndex.value) : viewItems.value,
         );
@@ -400,26 +399,8 @@ export default defineComponent({
             displayItems,
             getItemKey,
         );
-        // slots는 반응형이 아니므로 render 직전마다 존재 여부를 ref에 옮겨 조건부 expand slot을 반영한다
-        const hasExpandSlot: Ref<boolean> = ref(!!slots.expand);
-        onBeforeUpdate(() => {
-            hasExpandSlot.value = !!slots.expand;
-        });
-        const showExpand: ComputedRef<boolean> = computed(() => anyExpandable.value && hasExpandSlot.value);
-        const { gridTemplateColumns, isFitContent } = useTableGridTemplateComposable(columns, {
-            drag: isDraggable,
-            select: anySelectable,
-            expand: showExpand,
-        });
 
-        const classObj = computed(() => ({
-            'vs-table-responsive': responsive.value,
-            // responsive는 container-type 때문에 내용 기반 폭을 가질 수 없다
-            'vs-table-fit': isFitContent.value && !responsive.value,
-            'vs-primary': primary.value,
-            [sizeClass.value]: !!sizeClass.value,
-        }));
-        const tableColumnStyle = computed(() => ({ gridTemplateColumns: gridTemplateColumns.value }));
+        const showExpand = computed(() => anyExpandable.value && hasExpandSlot.value);
 
         const headerProps = computed(() => ({
             columns: columns.value,
@@ -435,6 +416,8 @@ export default defineComponent({
             showSelect: anySelectable.value,
             showExpand: showExpand.value,
         }));
+
+        const useStickyHeader = computed(() => stickyHeader.value && isHeaderOutOfView.value);
 
         // slots는 반응형이 아니므로 computed로 캐싱하면 조건부 slot(v-if)이 추가·제거될 때 갱신되지 않는다
         function getSlotNames(prefixes: readonly string[]): string[] {
@@ -475,13 +458,6 @@ export default defineComponent({
             emit('expand-row', item, index, expanded, event);
         }
 
-        const rowListeners = {
-            'click-cell': (cell: VsTableCell, event: MouseEvent) => emit('click-cell', cell, event),
-            'click-row': (item: VsTableItem, index: number, event: MouseEvent) => emit('click-row', item, index, event),
-            'select-row': selectRow,
-            'expand-row': expandRow,
-        };
-
         function searchRows(searchText: string): void {
             emit('search', displayItems.value, searchText);
         }
@@ -494,16 +470,6 @@ export default defineComponent({
             expandItem(displayItems.value[index], index, false);
         }
 
-        /* ── sticky header ── */
-        const isHeaderOutOfView: Ref<boolean> = ref(true);
-        const useStickyHeader: ComputedRef<boolean> = computed(() => stickyHeader.value && isHeaderOutOfView.value);
-
-        // sticky 헤더는 복제본이라 column의 폭이 실제 table과 달라져서 일치 시키는 작업이 필요
-        const stickyColumnTracks: Ref<string> = ref('');
-        const stickyTableColumnStyle = computed(() => ({
-            gridTemplateColumns: stickyColumnTracks.value || gridTemplateColumns.value,
-        }));
-
         function syncStickyColumns() {
             if (contentTableRef.value) {
                 stickyColumnTracks.value = getComputedStyle(contentTableRef.value).gridTemplateColumns;
@@ -515,6 +481,60 @@ export default defineComponent({
                 stickyScrollRef.value.scrollLeft = scrollWrapperRef.value.scrollLeft;
             }
         }
+
+        // 인라인 search/pagination/columns는 부모 렌더마다 새 배열을 만들므로, 직전 emit과 내용이 같으면 생략해 v-model 무한 갱신을 끊는다
+        // prop과 비교하면 v-model 없이 이벤트만 듣는 경우 prop이 늘 기본값 []라서 빈 결과 emit이 빠진다
+        function emitOnItemsChange(source: Ref<VsTableItem[]>, event: 'update:pagedItems' | 'update:totalItems') {
+            let lastItems: VsTableItem[] | null = null;
+            watch(
+                source,
+                (nextItems) => {
+                    if (lastItems && isSameItems(nextItems, lastItems)) {
+                        return;
+                    }
+                    lastItems = nextItems;
+                    emit(event, nextItems);
+                },
+                { immediate: true },
+            );
+        }
+
+        onBeforeUpdate(() => {
+            hasExpandSlot.value = !!slots.expand;
+        });
+
+        const { gridTemplateColumns, isFitContent } = useTableGridTemplateComposable(columns, {
+            drag: isDraggable,
+            select: anySelectable,
+            expand: showExpand,
+        });
+
+        const classObj: ComputedRef<Record<string, boolean>> = computed(() => ({
+            'vs-table-responsive': responsive.value,
+            // responsive는 container-type 때문에 내용 기반 폭을 가질 수 없다
+            'vs-table-fit': isFitContent.value && !responsive.value,
+            'vs-primary': primary.value,
+            [sizeClass.value]: !!sizeClass.value,
+        }));
+
+        const toolbarGrid: ComputedRef<Breakpoints> = computed(() =>
+            rawSearch.value ? { sm: 7, md: 9, lg: 10 } : { sm: 12, md: 12, lg: 12 },
+        );
+
+        const tableColumnStyle: ComputedRef<CSSProperties> = computed(() => ({
+            gridTemplateColumns: gridTemplateColumns.value,
+        }));
+
+        const rowListeners = {
+            'click-cell': (cell: VsTableCell, event: MouseEvent) => emit('click-cell', cell, event),
+            'click-row': (item: VsTableItem, index: number, event: MouseEvent) => emit('click-row', item, index, event),
+            'select-row': selectRow,
+            'expand-row': expandRow,
+        };
+
+        const stickyTableColumnStyle: ComputedRef<CSSProperties> = computed(() => ({
+            gridTemplateColumns: stickyColumnTracks.value || gridTemplateColumns.value,
+        }));
 
         useResizeObserver(contentTableRef, syncStickyColumns);
 
@@ -544,22 +564,6 @@ export default defineComponent({
             emit('update:selectedItems', selectedItems.value);
         }
 
-        // 인라인 search/pagination/columns는 부모 렌더마다 새 배열을 만들므로, 직전 emit과 내용이 같으면 생략해 v-model 무한 갱신을 끊는다
-        // prop과 비교하면 v-model 없이 이벤트만 듣는 경우 prop이 늘 기본값 []라서 빈 결과 emit이 빠진다
-        function emitOnItemsChange(source: Ref<VsTableItem[]>, event: 'update:pagedItems' | 'update:totalItems') {
-            let lastItems: VsTableItem[] | null = null;
-            watch(
-                source,
-                (nextItems) => {
-                    if (lastItems && isSameItems(nextItems, lastItems)) {
-                        return;
-                    }
-                    lastItems = nextItems;
-                    emit(event, nextItems);
-                },
-                { immediate: true },
-            );
-        }
         emitOnItemsChange(displayItems, 'update:pagedItems');
         emitOnItemsChange(viewItems, 'update:totalItems');
         // pageSize 변경은 page를 0으로 리셋하지만 두 변경이 같은 tick에 일어나므로 콜백은 한 번만 실행된다.
@@ -599,6 +603,7 @@ export default defineComponent({
             searchOptions,
             displayItems,
             draggableItems,
+            toolbarGrid,
             tableColumnStyle,
             stickyTableColumnStyle,
             useStickyHeader,

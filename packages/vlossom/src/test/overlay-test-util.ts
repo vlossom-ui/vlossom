@@ -1,5 +1,5 @@
-import { afterEach, beforeEach } from 'vitest';
 import { createApp, h, nextTick, type App } from 'vue';
+import { afterEach, beforeEach } from 'vitest';
 import * as components from '@/components';
 import { createVlossom, useVlossom } from '@/framework';
 import { useModalContainerStore } from '@/stores';

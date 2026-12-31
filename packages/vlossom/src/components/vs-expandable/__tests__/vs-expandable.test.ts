@@ -1,6 +1,6 @@
+import { nextTick } from 'vue';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import VsExpandable from './../VsExpandable.vue';
 
 describe('VsExpandable', () => {

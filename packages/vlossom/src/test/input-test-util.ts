@@ -1,6 +1,6 @@
+import { h, nextTick, ref, type Component, type Ref } from 'vue';
 import { afterEach, beforeEach } from 'vitest';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { h, nextTick, ref, type Component, type Ref } from 'vue';
 
 export type RecordedEvent = [string, ...unknown[]];
 

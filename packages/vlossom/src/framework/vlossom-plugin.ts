@@ -1,7 +1,7 @@
 import type { App, Plugin } from 'vue';
-import { Vlossom } from './vlossom-class';
 import type { VlossomOptions } from '@/declaration';
 import { logUtil } from '@/utils';
+import { Vlossom } from './vlossom-class';
 import { mountOverlayApp } from './overlay-helper';
 
 declare module 'vue' {

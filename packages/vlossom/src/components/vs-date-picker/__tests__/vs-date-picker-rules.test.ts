@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
 import { ref } from 'vue';
-import { useVsDatePickerRules } from '../vs-date-picker-rules';
+import { describe, expect, it } from 'vitest';
+import { useVsDatePickerRules } from './../vs-date-picker-rules';
 
 describe('useVsDatePickerRules', () => {
     function setup(

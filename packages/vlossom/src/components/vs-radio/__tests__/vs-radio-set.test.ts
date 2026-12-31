@@ -1,10 +1,9 @@
+import { defineComponent, nextTick, ref } from 'vue';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { defineComponent, nextTick, ref } from 'vue';
 import { getFormEntries, mountWithRecorder, settle, useTestForm } from '@/test/input-test-util';
-
-import VsRadioSet from './../VsRadioSet.vue';
 import VsForm from '@/components/vs-form/VsForm.vue';
+import VsRadioSet from './../VsRadioSet.vue';
 
 describe('VsRadioSet', () => {
     describe('loading', () => {

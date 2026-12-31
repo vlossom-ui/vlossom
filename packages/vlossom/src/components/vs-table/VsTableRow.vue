@@ -76,12 +76,12 @@ import { computed, defineComponent, toRefs, type ComputedRef, type CSSProperties
 import { objectUtil } from '@/utils';
 import { useMessages, useStateClass } from '@/composables';
 import type { ColorScheme, Size, UIState } from '@/declaration';
+import type { VsButtonStyleSet } from '@/components/vs-button/types';
+import type { VsExpandableStyleSet } from '@/components/vs-expandable/types';
 import type { VsTableColumnDef, VsTableItem, VsTableStyleSet } from './types';
 import { ALIGN_ITEMS, JUSTIFY_CONTENTS, TABLE_DRAG_HANDLE_CLASS } from './constants';
 import { getCellValue } from './composables/table-column-composable';
 
-import type { VsButtonStyleSet } from '@/components/vs-button/types';
-import type { VsExpandableStyleSet } from '@/components/vs-expandable/types';
 import { ChevronDownIcon, GripVerticalIcon } from '@lucide/vue';
 import VsButton from '@/components/vs-button/VsButton.vue';
 import VsCheckbox from '@/components/vs-checkbox/VsCheckbox.vue';

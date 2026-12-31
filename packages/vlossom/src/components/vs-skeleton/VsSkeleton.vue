@@ -1,5 +1,5 @@
 <template>
-    <div :class="['vs-skeleton', colorSchemeClass]" :style="componentInlineStyle" aria-hidden="true">
+    <div aria-hidden="true" :class="['vs-skeleton', colorSchemeClass]" :style="componentInlineStyle">
         <div class="vs-skeleton-bg" :style="componentStyleSet.$background" />
         <div class="vs-skeleton-content" :style="componentStyleSet.$content">
             <slot />

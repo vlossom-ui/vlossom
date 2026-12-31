@@ -1,4 +1,4 @@
-import { ref, type Ref, computed, watch } from 'vue';
+import { ref, computed, watch, type ComputedRef, type Ref } from 'vue';
 import type { Rule, StateMessage } from '@/declaration';
 import { createEvaluator, toErrorText } from '@/composables/input/input-evaluator';
 import { logUtil } from '@/utils';
@@ -9,7 +9,7 @@ export function useInputRules<T>(
     defaultRules: Ref<Rule<T>[]>,
     noDefaultRules: Ref<boolean>,
 ) {
-    const computedRules = computed(() => {
+    const computedRules: ComputedRef<Rule<T>[]> = computed(() => {
         if (noDefaultRules.value) {
             return rules.value;
         }

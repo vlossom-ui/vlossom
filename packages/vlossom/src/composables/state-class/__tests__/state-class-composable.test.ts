@@ -1,6 +1,6 @@
+import { ref } from 'vue';
 import { describe, expect, it } from 'vitest';
 import { useStateClass } from '@/composables';
-import { ref } from 'vue';
 import type { UIState } from '@/declaration';
 
 describe('useStateClass', () => {

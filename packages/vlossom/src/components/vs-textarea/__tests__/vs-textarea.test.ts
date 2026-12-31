@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
 import { nextTick } from 'vue';
+import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { getFormEntries, mountWithRecorder, settle, useTestForm } from '@/test/input-test-util';
 import VsTextarea from './../VsTextarea.vue';

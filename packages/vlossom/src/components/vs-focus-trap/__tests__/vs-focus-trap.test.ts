@@ -1,6 +1,6 @@
+import { nextTick, defineComponent, ref } from 'vue';
 import { describe, expect, it, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { nextTick, defineComponent, ref } from 'vue';
 import VsFocusTrap from './../VsFocusTrap.vue';
 
 const FocusableComponent = defineComponent({

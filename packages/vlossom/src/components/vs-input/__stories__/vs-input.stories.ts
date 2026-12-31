@@ -1,5 +1,5 @@
+import { ref, type Ref } from 'vue';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { ref } from 'vue';
 import { colorScheme, getColorSchemeTemplate } from '@/storybook';
 import VsInput from './../VsInput.vue';
 
@@ -272,7 +272,7 @@ export const InputTypes: Story = {
             const textValue = ref('');
             const emailValue = ref('');
             const passwordValue = ref('');
-            const numberValue = ref<number | null>(null);
+            const numberValue: Ref<number | null> = ref(null);
             const telValue = ref('');
             const urlValue = ref('');
             return { args, textValue, emailValue, passwordValue, numberValue, telValue, urlValue };
@@ -360,7 +360,7 @@ export const ValidationRules: Story = {
         components: { VsInput },
         setup() {
             const textValue = ref('');
-            const numberValue = ref<number | null>(null);
+            const numberValue: Ref<number | null> = ref(null);
             const requiredValue = ref('');
             return { args, textValue, numberValue, requiredValue };
         },
@@ -466,7 +466,7 @@ export const Slots: Story = {
         components: { VsInput },
         setup() {
             const searchValue = ref('');
-            const priceValue = ref<number | null>(null);
+            const priceValue: Ref<number | null> = ref(null);
             const urlValue = ref('');
             return { args, searchValue, priceValue, urlValue };
         },

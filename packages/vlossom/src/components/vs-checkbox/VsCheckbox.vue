@@ -24,9 +24,9 @@
             <label class="vs-checkbox-wrap" :for="computedId">
                 <input
                     ref="checkboxRef"
+                    type="checkbox"
                     :aria-invalid
                     :aria-describedby
-                    type="checkbox"
                     :class="['vs-checkbox-input', stateBoxClasses]"
                     :style="componentStyleSet.$checkbox"
                     :id="computedId"
@@ -58,7 +58,8 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, toRefs, useTemplateRef, type PropType, type TemplateRef } from 'vue';
+import { computed, defineComponent, toRefs, useTemplateRef } from 'vue';
+import type { ComputedRef, PropType, TemplateRef } from 'vue';
 import { VsComponent, type Size } from '@/declaration';
 import { getColorSchemeProps, getInputProps, getResponsiveProps, getStyleSetProps } from '@/props';
 import {
@@ -140,11 +141,11 @@ export default defineComponent({
             falseValue,
         );
 
+        const defaultRules = computed(() => (required.value ? [requiredCheck] : []));
+
         function requiredCheck(value: any) {
             return required.value && !isMatched(value) ? getMessage('VS_VALIDATION_REQUIRED') : '';
         }
-
-        const defaultRules = computed(() => (required.value ? [requiredCheck] : []));
 
         const {
             ariaInvalid,
@@ -188,7 +189,7 @@ export default defineComponent({
 
         const { sizeClass } = useSizeClass(size);
 
-        const classObj = computed(() => ({
+        const classObj: ComputedRef<Record<string, boolean>> = computed(() => ({
             'vs-checked': isChecked.value,
             'vs-disabled': computedDisabled.value,
             'vs-focus-visible': !computedDisabled.value && !computedReadonly.value,

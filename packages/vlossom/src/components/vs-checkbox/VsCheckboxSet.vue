@@ -46,12 +46,12 @@
                     :readonly="computedReadonly"
                     :id="`${computedId}-${index}`"
                     :state="computedState"
-                    multiple
-                    no-label
-                    no-messages
                     :color-scheme
                     :name
                     :size
+                    multiple
+                    no-label
+                    no-messages
                     @focus="onFocus(option, $event)"
                     @blur="onBlur(option, $event)"
                 >
@@ -74,7 +74,8 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, ref, toRefs, type PropType, type TemplateRef, useTemplateRef } from 'vue';
+import { computed, defineComponent, ref, toRefs, useTemplateRef } from 'vue';
+import type { ComputedRef, PropType, TemplateRef } from 'vue';
 import { VsComponent, type Size } from '@/declaration';
 import {
     getColorSchemeProps,
@@ -94,8 +95,7 @@ import {
     useOptionRules,
 } from '@/composables';
 import { objectUtil } from '@/utils';
-
-import type { VsCheckboxSetStyleSet } from './types';
+import type { VsCheckboxSetStyleSet, VsCheckboxStyleSet } from './types';
 
 import VsInputWrapper from '@/components/vs-input-wrapper/VsInputWrapper.vue';
 import VsCheckbox from '@/components/vs-checkbox/VsCheckbox.vue';
@@ -152,7 +152,7 @@ export default defineComponent({
             vertical,
         } = toRefs(props);
 
-        const checkboxRefs: TemplateRef<InstanceType<typeof VsCheckbox>[]> = ref([]);
+        const checkboxRefs: TemplateRef<InstanceType<typeof VsCheckbox>[]> = useTemplateRef('checkboxRefs');
 
         const { colorSchemeClass } = useColorScheme(componentName, colorScheme);
 
@@ -220,13 +220,13 @@ export default defineComponent({
             optionCheckedStates,
         );
 
-        const classObj = computed(() => ({
+        const classObj: ComputedRef<Record<string, boolean>> = computed(() => ({
             'vs-vertical': vertical.value,
             'vs-disabled': computedDisabled.value,
             'vs-readonly': computedReadonly.value,
         }));
 
-        const checkboxStyleSet = computed(() => {
+        const checkboxStyleSet: ComputedRef<Omit<VsCheckboxStyleSet, '$wrapper'>> = computed(() => {
             return componentStyleSet.value?.$checkbox || {};
         });
 

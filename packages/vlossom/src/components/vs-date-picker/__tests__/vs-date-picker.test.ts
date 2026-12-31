@@ -1,9 +1,9 @@
+import { nextTick, defineComponent } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
-import { nextTick, defineComponent } from 'vue';
 import { getFormEntries, mountWithRecorder, settle, useTestForm } from '@/test/input-test-util';
-import VsDatePicker from '../VsDatePicker.vue';
 import VsForm from '@/components/vs-form/VsForm.vue';
+import VsDatePicker from './../VsDatePicker.vue';
 
 function findDateInput(wrapper: ReturnType<typeof mount>) {
     return wrapper.find('.vs-date-picker input');

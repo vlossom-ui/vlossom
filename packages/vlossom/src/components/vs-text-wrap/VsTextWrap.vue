@@ -14,8 +14,8 @@
                 @click.stop="copyInnerText"
             >
                 <component
-                    :is="copied ? CheckIcon : CopyIcon"
                     class="vs-icon-container"
+                    :is="copied ? CheckIcon : CopyIcon"
                     :class="{ copied }"
                     :style="componentStyleSet.$copyIcon"
                 />
@@ -35,14 +35,14 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, ref, toRefs, type ComputedRef, type PropType, type Ref } from 'vue';
+import { computed, defineComponent, ref, toRefs, useTemplateRef } from 'vue';
+import type { ComputedRef, PropType, TemplateRef } from 'vue';
+import { CheckIcon, CopyIcon, LinkIcon } from '@lucide/vue';
 import { VsComponent } from '@/declaration';
 import { getStyleSetProps } from '@/props';
 import { useMessages, useStyleSet } from '@/composables';
 import { clipboardUtil, logUtil, objectUtil, stringUtil } from '@/utils';
 import type { VsTextWrapStyleSet } from './types';
-
-import { CheckIcon, CopyIcon, LinkIcon } from '@lucide/vue';
 
 const componentName = VsComponent.VsTextWrap;
 export default defineComponent({
@@ -58,6 +58,9 @@ export default defineComponent({
     setup(props, { emit }) {
         const { getMessage } = useMessages();
         const { styleSet, link, width } = toRefs(props);
+
+        const contentsRef: TemplateRef<HTMLElement> = useTemplateRef('contentsRef');
+        const copied = ref(false);
 
         const baseStyleSet: ComputedRef<VsTextWrapStyleSet> = computed(() => ({}));
 
@@ -76,9 +79,6 @@ export default defineComponent({
             baseStyleSet,
             additionalStyleSet,
         );
-
-        const contentsRef: Ref<HTMLElement | null> = ref(null);
-        const copied = ref(false);
 
         const contentText = computed(() => {
             return contentsRef.value?.innerText || '';

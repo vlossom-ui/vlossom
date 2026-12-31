@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
 import type { FunctionDirective } from 'vue';
+import { describe, it, expect } from 'vitest';
 import { shake } from './../shake-directive';
 import { SHAKE_CLASS } from './../constants';
 

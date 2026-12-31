@@ -1,6 +1,6 @@
+import { h, nextTick } from 'vue';
 import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { h, nextTick } from 'vue';
 import { mountInLayout } from '@/test/layout-test-util';
 import VsContainer from './../VsContainer.vue';
 

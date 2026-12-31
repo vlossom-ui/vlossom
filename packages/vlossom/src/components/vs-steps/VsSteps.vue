@@ -14,9 +14,9 @@
         >
             <li
                 v-for="(step, index) in steps"
+                :key="step"
                 ref="stepRefs"
                 class="vs-step-item"
-                :key="step"
                 :class="[
                     {
                         'vs-previous': isPrevious(index),
@@ -60,24 +60,16 @@
 </template>
 
 <script lang="ts">
-import {
-    computed,
-    defineComponent,
-    toRefs,
-    ref,
-    watch,
-    type Ref,
-    type PropType,
-    type ComputedRef,
-    type CSSProperties,
-} from 'vue';
+import { computed, defineComponent, toRefs, useTemplateRef, watch } from 'vue';
+import type { ComputedRef, CSSProperties, PropType, TemplateRef } from 'vue';
 import { useColorScheme, useStyleSet, useIndexSelector } from '@/composables';
 import { useIndexModelSync } from '@/composables/list-index-selector/index-model-sync-composable';
 import { getResponsiveProps, getColorSchemeProps, getStyleSetProps } from '@/props';
 import { VsComponent } from '@/declaration';
 import { objectUtil, stringUtil } from '@/utils';
-import VsResponsive from '@/components/vs-responsive/VsResponsive.vue';
 import type { VsStepsStyleSet } from './types';
+
+import VsResponsive from '@/components/vs-responsive/VsResponsive.vue';
 
 const componentName = VsComponent.VsSteps;
 export default defineComponent({
@@ -107,6 +99,8 @@ export default defineComponent({
         const { colorScheme, styleSet, height, disabled, steps, modelValue, vertical } = toRefs(props);
         const { colorSchemeClass } = useColorScheme(componentName, colorScheme);
 
+        const stepRefs: TemplateRef<HTMLElement[]> = useTemplateRef('stepRefs');
+
         const baseStyleSet: ComputedRef<VsStepsStyleSet> = computed(() => ({}));
 
         const additionalStyleSet: ComputedRef<Partial<VsStepsStyleSet>> = computed(() => {
@@ -122,7 +116,6 @@ export default defineComponent({
             additionalStyleSet,
         );
 
-        const stepRefs: Ref<HTMLElement[]> = ref([]);
         const gapCount = computed(() => steps.value.length - 1);
 
         const {
@@ -176,7 +169,7 @@ export default defineComponent({
         }
 
         watch(selectedIndex, (index: number) => {
-            stepRefs.value[index]?.focus();
+            stepRefs.value?.[index]?.focus();
         });
 
         useIndexModelSync(modelValue, selectedIndex, syncIndex, (index: number) => {

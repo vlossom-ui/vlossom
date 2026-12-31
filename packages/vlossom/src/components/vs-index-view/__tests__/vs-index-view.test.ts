@@ -1,6 +1,6 @@
+import { nextTick } from 'vue';
 import { afterEach, describe, it, expect } from 'vitest';
 import { enableAutoUnmount, mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import VsIndexView from './../VsIndexView.vue';
 
 describe('VsIndexView', () => {

@@ -1,5 +1,5 @@
-import { mount } from '@vue/test-utils';
 import { defineComponent, h, inject, type VNodeChild } from 'vue';
+import { mount } from '@vue/test-utils';
 import { vi } from 'vitest';
 import VsLayout from '@/components/vs-layout/VsLayout.vue';
 import { LAYOUT_STORE_KEY } from '@/declaration';

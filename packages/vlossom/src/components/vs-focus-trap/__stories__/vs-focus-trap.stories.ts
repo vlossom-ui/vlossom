@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { ref, nextTick } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import VsFocusTrap from './../VsFocusTrap.vue';
 
 const meta: Meta<typeof VsFocusTrap> = {

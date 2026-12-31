@@ -1,8 +1,8 @@
 <template>
     <div
+        role="status"
         :class="['vs-loading', colorSchemeClass]"
         :style="{ ...styleSetVariables, ...componentInlineStyle }"
-        role="status"
         :aria-label="getMessage('VS_ARIA_LOADING')"
     >
         <div class="vs-loading-rect vs-loading-rect1" />

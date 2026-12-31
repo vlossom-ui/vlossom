@@ -6,10 +6,10 @@
         :style="{ ...styleSetVariables, ...componentInlineStyle }"
     >
         <div
+            role="button"
             :id="titleId"
             :class="['vs-accordion-title', { 'vs-focus-visible': !disabled }]"
             :style="componentStyleSet.$title"
-            role="button"
             :tabindex="disabled ? -1 : 0"
             :aria-expanded="isOpen"
             :aria-controls="contentId"
@@ -21,8 +21,8 @@
             <slot name="title" />
         </div>
         <vs-expandable
-            :id="contentId"
             role="region"
+            :id="contentId"
             :aria-labelledby="titleId"
             :open="isOpen"
             :size
@@ -34,7 +34,7 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, ref, toRefs, useId, watch, type PropType } from 'vue';
+import { computed, defineComponent, ref, toRefs, useId, watch, type ComputedRef, type PropType } from 'vue';
 import { getColorSchemeProps, getResponsiveProps, getStyleSetProps } from '@/props';
 import { VsComponent, type Size } from '@/declaration';
 import { useColorScheme, useSizeClass, useStyleSet } from '@/composables';
@@ -77,7 +77,8 @@ export default defineComponent({
         const contentId = `${baseId}-content`;
 
         const { sizeClass } = useSizeClass(size);
-        const classObj = computed(() => ({
+
+        const classObj: ComputedRef<Record<string, boolean>> = computed(() => ({
             'vs-disabled': disabled.value,
             'vs-primary': primary.value,
             [sizeClass.value]: !!sizeClass.value,

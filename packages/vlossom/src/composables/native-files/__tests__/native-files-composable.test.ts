@@ -1,12 +1,12 @@
-import { computed, defineComponent, h, onMounted, ref, shallowRef } from 'vue';
+import { computed, defineComponent, h, onMounted, ref, shallowRef, type Ref, type ShallowRef } from 'vue';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { FakeDataTransfer } from '@/test/input-test-util';
-import { useNativeFiles } from '../native-files-composable';
+import { useNativeFiles } from './../native-files-composable';
 
 describe('useNativeFiles', () => {
     function mountWithFiles(initial: File[]) {
-        const files = shallowRef<File[]>(initial);
+        const files: ShallowRef<File[]> = shallowRef(initial);
         const input = { files: [] as File[] } as unknown as HTMLInputElement;
         let sync = () => {};
         mount(
@@ -42,7 +42,7 @@ describe('useNativeFiles', () => {
         mount(
             defineComponent({
                 setup() {
-                    const inputRef = ref<HTMLInputElement | null>(null);
+                    const inputRef: Ref<HTMLInputElement | null> = ref(null);
                     onMounted(() => {
                         filesOnMounted = Array.from(input.files!);
                     });

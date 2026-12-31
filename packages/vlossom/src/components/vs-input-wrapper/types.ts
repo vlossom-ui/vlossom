@@ -1,6 +1,6 @@
 import type { ComponentPublicInstance, CSSProperties } from 'vue';
-import type VsInputWrapper from './VsInputWrapper.vue';
 import type { VsMessageStyleSet } from '@/components/vs-message/types';
+import type VsInputWrapper from './VsInputWrapper.vue';
 
 declare module 'vue' {
     interface GlobalComponents {

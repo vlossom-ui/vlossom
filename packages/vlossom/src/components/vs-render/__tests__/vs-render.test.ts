@@ -1,7 +1,7 @@
+import { markRaw, h } from 'vue';
 import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
 import VsRender from './../VsRender.vue';
-import { markRaw, h } from 'vue';
 
 describe('VsRender', () => {
     describe('문자열 content 렌더링', () => {

@@ -1,6 +1,6 @@
+import { h, nextTick } from 'vue';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { mount, type DOMWrapper } from '@vue/test-utils';
-import { h, nextTick } from 'vue';
 import { useOverlayCallbackStore } from '@/stores';
 import { mountInLayout } from '@/test/layout-test-util';
 import VsDrawer from './../VsDrawer.vue';

@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
 import { h, nextTick } from 'vue';
+import { describe, it, expect } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { getFormEntries, mountWithRecorder, settle, useTestForm } from '@/test/input-test-util';
 import VsForm from '@/components/vs-form/VsForm.vue';

@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
+import { describe, expect, it, vi } from 'vitest';
 import { useOptionLabelValue } from './../option-label-value-composable';
 
 class User {

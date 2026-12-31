@@ -1,6 +1,6 @@
+import { nextTick } from 'vue';
 import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import VsPagination from './../VsPagination.vue';
 
 describe('VsPagination', () => {

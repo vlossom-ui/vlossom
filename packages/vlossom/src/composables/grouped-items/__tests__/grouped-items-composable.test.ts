@@ -1,5 +1,5 @@
+import { ref, type Ref } from 'vue';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ref } from 'vue';
 import type { OptionItem } from '@/declaration';
 import { useOptionList } from '@/composables/option-list/option-list-composable';
 import { useGroupedItems } from './../grouped-items-composable';
@@ -198,8 +198,8 @@ describe('useGroupedItems', () => {
         it('items, groupBy, groupOrder가 바뀌면 groupedItems가 다시 계산된다', () => {
             // given
             const items = ref(defaultItems);
-            const groupBy = ref<((item: any) => string | null) | null>(null);
-            const groupOrder = ref<string[]>([]);
+            const groupBy: Ref<((item: any) => string | null) | null> = ref(null);
+            const groupOrder: Ref<string[]> = ref([]);
             const { groupedItems } = useGroupedItems(items, groupBy, groupOrder);
             expect(groupedItems.value).toHaveLength(1);
 

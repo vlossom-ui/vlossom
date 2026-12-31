@@ -1,4 +1,4 @@
-import { computed, ref, type Ref } from 'vue';
+import { computed, ref, type ComputedRef, type Ref } from 'vue';
 import type { Rule } from '@/declaration';
 import { useMessages } from '@/composables/messages/messages-composable';
 
@@ -40,7 +40,7 @@ export function useOptionRules(
         return countSelected(value) < limit ? getMessage('VS_VALIDATION_MIN_ITEMS', { value: min.value }) : '';
     }
 
-    const defaultRules = computed(() => {
+    const defaultRules: ComputedRef<Rule[]> = computed(() => {
         const arr: Rule<any>[] = [];
         if (required.value) {
             arr.push(requiredCheck);

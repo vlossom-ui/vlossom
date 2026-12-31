@@ -1,6 +1,6 @@
+import { h, nextTick } from 'vue';
 import { describe, it, expect, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
-import { h, nextTick } from 'vue';
 import VueDraggable from 'vuedraggable';
 import { logUtil } from '@/utils';
 import VsCheckbox from '@/components/vs-checkbox/VsCheckbox.vue';

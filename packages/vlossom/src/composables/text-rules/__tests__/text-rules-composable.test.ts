@@ -1,5 +1,5 @@
+import { ref, type Ref } from 'vue';
 import { describe, expect, it } from 'vitest';
-import { ref } from 'vue';
 import { DEFAULT_MESSAGES } from '@/declaration';
 import { useTextRules } from './../text-rules-composable';
 
@@ -66,8 +66,8 @@ describe('useTextRules', () => {
         it('설정된 조건의 rule만 required, max, min 순서로 담는다', () => {
             // given
             const required = ref(false);
-            const max = ref<number | string>(Number.MAX_SAFE_INTEGER);
-            const min = ref<number | string>(0);
+            const max: Ref<number | string> = ref(Number.MAX_SAFE_INTEGER);
+            const min: Ref<number | string> = ref(0);
             const { requiredCheck, maxCheck, minCheck, defaultRules } = useTextRules(required, max, min, isEmpty);
 
             // then

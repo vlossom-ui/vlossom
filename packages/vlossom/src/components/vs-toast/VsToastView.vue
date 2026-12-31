@@ -8,8 +8,8 @@
             <TransitionGroup name="toasts" appear>
                 <vs-toast
                     v-for="toast in toasts"
-                    class="vs-toast-item"
                     :key="toast.id"
+                    class="vs-toast-item"
                     :color-scheme="toast.colorScheme"
                     :style-set="toast.styleSet"
                     :primary="toast.primary"
@@ -25,13 +25,13 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, toRefs } from 'vue';
+import { computed, defineComponent, toRefs, type ComputedRef } from 'vue';
 import { VsComponent } from '@/declaration';
 import { useToastContainerStore } from '@/stores';
 import type { ToastInfo } from '@/plugins';
 
-import VsToast from './VsToast.vue';
 import VsRender from '@/components/vs-render/VsRender.vue';
+import VsToast from './VsToast.vue';
 
 const componentName = VsComponent.VsToastView;
 export default defineComponent({
@@ -45,7 +45,7 @@ export default defineComponent({
 
         const toastStore = useToastContainerStore();
 
-        const toastsByPosition = computed(() => {
+        const toastsByPosition: ComputedRef<Record<string, ToastInfo[]>> = computed(() => {
             const containerValue = container.value || 'body';
             const toasts = toastStore.get(containerValue);
             return toasts.reduce(

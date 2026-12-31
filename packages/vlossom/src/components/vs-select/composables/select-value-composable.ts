@@ -1,4 +1,4 @@
-import { computed, type Ref } from 'vue';
+import { computed, type ComputedRef, type Ref } from 'vue';
 import { objectUtil } from '@/utils';
 import type { OptionItem } from '@/declaration';
 
@@ -17,7 +17,7 @@ export function useSelectValue({
     isOptionValue: (value: any) => boolean;
     toggleOptionValue: (values: any[], value: any, selected: boolean) => any[];
 }) {
-    const selectedOptions = computed(() => {
+    const selectedOptions: ComputedRef<OptionItem[]> = computed(() => {
         const value = inputValue.value;
         if (value === undefined || value === null) {
             return [];
@@ -28,11 +28,13 @@ export function useSelectValue({
             .filter((option): option is OptionItem => option !== undefined);
     });
 
-    const selectedOptionIds = computed(() => selectedOptions.value.map((option) => option.id));
+    const selectedOptionIds: ComputedRef<string[]> = computed(() => selectedOptions.value.map((option) => option.id));
 
     const isEmpty = computed(() => selectedOptions.value.length === 0);
 
-    const availableOptions = computed(() => filteredOptions.value.filter((option) => !option.disabled));
+    const availableOptions: ComputedRef<OptionItem[]> = computed(() =>
+        filteredOptions.value.filter((option) => !option.disabled),
+    );
 
     const isSelectedAll = computed(
         () =>

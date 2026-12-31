@@ -1,7 +1,7 @@
-import { computed, type Ref } from 'vue';
+import { computed, type ComputedRef, type Ref } from 'vue';
 import type { Rule } from '@/declaration';
-import type { VsInputType, VsInputValueType } from './types';
 import { useMessages, useTextRules } from '@/composables';
+import type { VsInputType, VsInputValueType } from './types';
 
 export function useVsInputRules(
     required: Ref<boolean>,
@@ -31,7 +31,7 @@ export function useVsInputRules(
             : '';
     }
 
-    const defaultRules = computed(() => {
+    const defaultRules: ComputedRef<Rule<VsInputValueType>[]> = computed(() => {
         const arr: Rule<VsInputValueType>[] = [];
         if (required.value) {
             arr.push(textRules.requiredCheck);

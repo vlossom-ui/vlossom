@@ -1,8 +1,7 @@
-import type { App } from 'vue';
-import { createApp, h } from 'vue';
-import OverlayWrapper from './OverlayWrapper.vue';
+import { createApp, h, type App } from 'vue';
 import { domUtil, logUtil } from '@/utils';
 import { useModalContainerStore, useToastContainerStore } from '@/stores';
+import OverlayWrapper from './OverlayWrapper.vue';
 
 let overlayApp: App | null = null;
 let overlayParentApp: App | null = null;

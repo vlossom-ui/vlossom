@@ -1,10 +1,10 @@
 <template>
     <div
-        :class="['vs-toast', colorSchemeClass, { 'vs-toast-primary': primary }]"
-        :style="componentInlineStyle"
         role="status"
         aria-live="polite"
         aria-atomic="true"
+        :class="['vs-toast', colorSchemeClass, { 'vs-toast-primary': primary }]"
+        :style="componentInlineStyle"
         @mouseenter="onMouseEnter"
         @mouseleave="onMouseLeave"
     >
@@ -14,8 +14,8 @@
             :color-scheme="computedColorScheme"
             :primary
             :style-set="componentStyleSet.$closeButton"
-            ghost
             :aria-label="getMessage('VS_ARIA_TOAST_CLOSE')"
+            ghost
             @click="$emit('close')"
         >
             <XIcon class="vs-toast-close-icon" />
@@ -29,8 +29,8 @@ import { VsComponent } from '@/declaration';
 import { useColorScheme, useMessages, useStyleSet } from '@/composables';
 import { getColorSchemeProps, getStyleSetProps } from '@/props';
 import type { VsToastStyleSet } from './types';
-import { XIcon } from '@lucide/vue';
 
+import { XIcon } from '@lucide/vue';
 import VsButton from '@/components/vs-button/VsButton.vue';
 
 const componentName = VsComponent.VsToast;
@@ -50,6 +50,8 @@ export default defineComponent({
 
         const { computedColorScheme, colorSchemeClass } = useColorScheme(componentName, colorScheme);
 
+        const holdToClose = ref(false);
+
         const baseStyleSet: ComputedRef<VsToastStyleSet> = computed(() => {
             return {
                 $closeButton: {
@@ -67,20 +69,7 @@ export default defineComponent({
         );
 
         const { getMessage } = useMessages();
-        const holdToClose = ref(false);
         let timer: any = null;
-
-        onMounted(() => {
-            if (autoClose.value && timeout.value) {
-                timer = setTimeout(() => {
-                    if (!holdToClose.value) {
-                        emitClose();
-                    }
-                    clearTimeout(timer);
-                    timer = null;
-                }, timeout.value);
-            }
-        });
 
         function onMouseEnter() {
             if (autoClose.value) {
@@ -99,6 +88,18 @@ export default defineComponent({
             emit('close');
             holdToClose.value = false;
         }
+
+        onMounted(() => {
+            if (autoClose.value && timeout.value) {
+                timer = setTimeout(() => {
+                    if (!holdToClose.value) {
+                        emitClose();
+                    }
+                    clearTimeout(timer);
+                    timer = null;
+                }, timeout.value);
+            }
+        });
 
         onBeforeUnmount(() => {
             clearTimeout(timer);

@@ -41,10 +41,10 @@
                 <template v-if="hasValue">
                     <template v-if="collapseChips && inputValue.length > 1">
                         <vs-chip
+                            size="xs"
                             :color-scheme
                             :style-set="componentStyleSet.$chip"
                             :closable="!computedReadonly && !computedDisabled"
-                            size="xs"
                             @close="handleFileRemove(inputValue[0])"
                             @click.stop
                         >
@@ -56,10 +56,10 @@
                         <vs-chip
                             v-for="(file, i) in inputValue"
                             :key="`${file.name}-${i}`"
+                            size="xs"
                             :color-scheme
                             :style-set="componentStyleSet.$chip"
                             :closable="!computedReadonly && !computedDisabled"
-                            size="xs"
                             @close="handleFileRemove(file)"
                             @click.stop
                         >
@@ -86,16 +86,16 @@
 
             <input
                 ref="nativeInputRef"
-                :id="computedId"
                 type="file"
                 class="vs-file-input-native"
+                tabindex="-1"
+                :id="computedId"
                 :accept
                 :multiple="multiple || directory"
                 :webkitdirectory="directory ? '' : undefined"
                 :name
                 :aria-required="required"
                 :disabled="computedDisabled"
-                tabindex="-1"
                 @change.stop="handleFileChange"
             />
         </div>
@@ -107,7 +107,8 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, toRefs, useTemplateRef, type PropType, type TemplateRef } from 'vue';
+import { computed, defineComponent, toRefs, useTemplateRef } from 'vue';
+import type { ComputedRef, PropType, TemplateRef } from 'vue';
 import { VsComponent, type Size } from '@/declaration';
 import {
     useColorScheme,
@@ -120,7 +121,6 @@ import {
     useMessages,
 } from '@/composables';
 import { getInputProps, getResponsiveProps, getColorSchemeProps, getStyleSetProps, getMinMaxProps } from '@/props';
-
 import type { FileInputValueType, VsFileInputStyleSet } from './types';
 
 import { PaperclipIcon, XIcon } from '@lucide/vue';
@@ -230,7 +230,7 @@ export default defineComponent({
 
         const hasValue = computed(() => inputValue.value.length > 0);
 
-        const classObj = computed(() => ({
+        const classObj: ComputedRef<Record<string, boolean>> = computed(() => ({
             'vs-focus-visible': !computedDisabled.value && !computedReadonly.value,
             'vs-focus-within': !computedDisabled.value && !computedReadonly.value,
             'vs-disabled': computedDisabled.value,

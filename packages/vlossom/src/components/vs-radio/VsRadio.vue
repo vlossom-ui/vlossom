@@ -21,10 +21,10 @@
             <label class="vs-radio-wrap" :for="computedId">
                 <input
                     ref="radioRef"
-                    :aria-invalid
-                    :aria-describedby
                     type="radio"
                     class="vs-radio-input"
+                    :aria-invalid
+                    :aria-describedby
                     :id="computedId"
                     :disabled="computedDisabled"
                     :aria-readonly="computedReadonly || undefined"
@@ -51,7 +51,8 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, ref, toRefs, useTemplateRef, type TemplateRef, type PropType } from 'vue';
+import { computed, defineComponent, ref, toRefs, useTemplateRef } from 'vue';
+import type { ComputedRef, PropType, TemplateRef } from 'vue';
 import {
     useColorScheme,
     useSizeClass,
@@ -169,7 +170,7 @@ export default defineComponent({
 
         const { sizeClass } = useSizeClass(size);
 
-        const classObj = computed(() => ({
+        const classObj: ComputedRef<Record<string, boolean>> = computed(() => ({
             'vs-disabled': computedDisabled.value,
             'vs-focus-visible': !computedDisabled.value && !computedReadonly.value,
             'vs-readonly': computedReadonly.value,

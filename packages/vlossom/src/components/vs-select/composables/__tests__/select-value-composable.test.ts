@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
 import { computed, ref } from 'vue';
+import { describe, it, expect } from 'vitest';
 import { useInputOption } from '@/composables';
 import type { OptionItem } from '@/declaration';
 import { useSelectValue } from './../select-value-composable';

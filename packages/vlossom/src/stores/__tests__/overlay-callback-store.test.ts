@@ -1,8 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ref, type Ref } from 'vue';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { OVERLAY_OPEN, OVERLAY_CLOSE, type OverlayCallbacks } from '@/declaration';
 import { OverlayCallbackStore } from './../overlay-callback-store';
-import { OVERLAY_OPEN, OVERLAY_CLOSE } from '@/declaration';
-import type { OverlayCallbacks } from '@/declaration';
 
 describe('OverlayCallbackStore', () => {
     let store: OverlayCallbackStore;

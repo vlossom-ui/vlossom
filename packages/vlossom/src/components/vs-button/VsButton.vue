@@ -5,7 +5,7 @@
         :class="['vs-button', colorSchemeClass, classObj]"
         :style="{ ...styleSetVariables, ...componentInlineStyle }"
         :disabled
-        :tabindex="disabled || loading ? -1 : 0"
+        :tabindex="computedTabindex"
     >
         <div v-if="loading" class="vs-button-loading">
             <vs-loading :color-scheme :style-set="componentStyleSet.$loading" />
@@ -59,7 +59,7 @@ export default defineComponent({
 
         const { sizeClass } = useSizeClass(size);
 
-        const classObj = computed(() => ({
+        const classObj: ComputedRef<Record<string, boolean>> = computed(() => ({
             'vs-focus-visible': !disabled.value && !loading.value,
             'vs-circle': circle.value,
             'vs-disabled': disabled.value,
@@ -71,6 +71,8 @@ export default defineComponent({
             [sizeClass.value]: !!sizeClass.value,
         }));
 
+        const computedTabindex = computed(() => (disabled.value || loading.value ? -1 : 0));
+
         watch(loading, () => {
             // focus 상태일 때 loading이 true가 되어도 focus가 유지되는 버그 해결
             if (buttonRef.value && loading.value) {
@@ -78,7 +80,15 @@ export default defineComponent({
             }
         });
 
-        return { colorSchemeClass, styleSetVariables, componentInlineStyle, classObj, buttonRef, componentStyleSet };
+        return {
+            colorSchemeClass,
+            styleSetVariables,
+            componentInlineStyle,
+            classObj,
+            computedTabindex,
+            buttonRef,
+            componentStyleSet,
+        };
     },
 });
 </script>

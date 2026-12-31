@@ -3,9 +3,9 @@ import { PROMPT_CANCEL, PROMPT_OK, VsComponent } from '@/declaration';
 import { useStyleSet, useMessages } from '@/composables';
 import { VsInput, VsRender, type VsInputRef, type VsInputValueType } from '@/components';
 import type { ModalPlugin } from './../modal-plugin';
-import type { PromptModalOptions, PromptPlugin, VsPromptStyleSet } from './types';
 import { vnodeUtils } from './../utils/vnode-utils';
 import { DIALOG_KEEP_OPEN, dialogUtils } from './../utils/dialog-utils';
+import type { PromptModalOptions, PromptPlugin, VsPromptStyleSet } from './types';
 
 export function createPromptPlugin(modalPlugin: ModalPlugin): PromptPlugin {
     const { getMessage } = useMessages();
@@ -23,8 +23,8 @@ export function createPromptPlugin(modalPlugin: ModalPlugin): PromptPlugin {
             } = options;
             const { colorScheme, styleSet, escClose = true } = modalOptions;
 
-            const inputRef = ref<VsInputRef | null>(null);
-            const inputValue = ref<VsInputValueType>(inputOptions?.initialValue ?? null);
+            const inputRef: Ref<VsInputRef | null> = ref(null);
+            const inputValue: Ref<VsInputValueType> = ref(inputOptions?.initialValue ?? null);
 
             const baseStyleSet: Ref<Partial<VsPromptStyleSet>> = ref({
                 $okButton: { minWidth: '8rem', flex: '1' },

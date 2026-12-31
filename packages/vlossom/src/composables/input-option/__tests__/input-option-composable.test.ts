@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref, nextTick } from 'vue';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useInputOption } from './../input-option-composable';
 
 describe('useInputOption', () => {

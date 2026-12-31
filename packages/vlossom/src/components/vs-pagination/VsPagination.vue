@@ -155,7 +155,7 @@ export default defineComponent({
             baseStyleSet,
         );
 
-        const pageIndexList = computed(() => Array.from({ length: length.value }, (_, i) => i));
+        const pageIndexList: ComputedRef<number[]> = computed(() => Array.from({ length: length.value }, (_, i) => i));
 
         const { selectedIndex, selectIndex, syncIndex, isFirstEdge, isLastEdge } = useIndexSelector(
             pageIndexList,

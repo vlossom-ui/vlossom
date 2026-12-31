@@ -1,7 +1,7 @@
 <template>
     <component
-        :is="tag"
         v-if="!target"
+        :is="tag"
         :class="['vs-tooltip-trigger', triggerClass]"
         :style="componentStyleSet.$trigger"
     >
@@ -20,8 +20,8 @@
     >
         <template #default="{ placement: computedPlacement }">
             <div
-                :id="tooltipId"
                 role="tooltip"
+                :id="tooltipId"
                 :class="['vs-tooltip', colorSchemeClass, `vs-placement-${computedPlacement}`, `vs-align-${align}`]"
                 :style="styleSetVariables"
                 @mouseenter.stop="onTooltipEnter"
@@ -36,18 +36,8 @@
 </template>
 
 <script lang="ts">
-import {
-    defineComponent,
-    toRefs,
-    ref,
-    computed,
-    watch,
-    onMounted,
-    onBeforeUnmount,
-    useId,
-    type ComputedRef,
-    type WritableComputedRef,
-} from 'vue';
+import { defineComponent, toRefs, ref, computed, watch, onMounted, onBeforeUnmount, useId } from 'vue';
+import type { ComputedRef, WritableComputedRef } from 'vue';
 import { useColorScheme, useStyleSet, useOverlayCallback } from '@/composables';
 import { VsComponent, type OverlayCallbacks } from '@/declaration';
 import { getColorSchemeProps, getStyleSetProps, getFloatingProps } from '@/props';
@@ -73,13 +63,14 @@ export default defineComponent({
         const { colorScheme, styleSet, target, clickable, contentsHover, escClose } = toRefs(props);
 
         const id = ref(useId());
-        const triggerClass = computed(() => `vs-tooltip-trigger-${id.value}`);
-        const effectiveTarget = computed(() => target.value || `.${triggerClass.value}`);
-        const tooltipId = computed(() => `${id.value}-tooltip`);
         const triggerOver = ref(false);
         const tooltipOver = ref(false);
         const isMovingOut = ref(false);
         const isClickOpened = ref(false);
+
+        const triggerClass = computed(() => `vs-tooltip-trigger-${id.value}`);
+        const effectiveTarget = computed(() => target.value || `.${triggerClass.value}`);
+        const tooltipId = computed(() => `${id.value}-tooltip`);
 
         const { colorSchemeClass } = useColorScheme(componentName, colorScheme);
 
@@ -152,30 +143,6 @@ export default defineComponent({
             }
         }
 
-        watch(computedShow, (show) => {
-            syncDescribedBy(show);
-            if (show) {
-                activate();
-            } else {
-                deactivate();
-                tooltipOver.value = false;
-            }
-        });
-
-        watch(isMovingOut, () => {
-            if (isMovingOut.value) {
-                setTimeout(() => {
-                    isMovingOut.value = false;
-                }, 100);
-            }
-        });
-
-        watch([triggerOver, tooltipOver, isMovingOut], () => {
-            if (!triggerOver.value && !tooltipOver.value && !isMovingOut.value) {
-                isClickOpened.value = false;
-            }
-        });
-
         function onTriggerEnter() {
             triggerOver.value = true;
         }
@@ -205,6 +172,30 @@ export default defineComponent({
             }
             tooltipOver.value = false;
         }
+
+        watch(computedShow, (show) => {
+            syncDescribedBy(show);
+            if (show) {
+                activate();
+            } else {
+                deactivate();
+                tooltipOver.value = false;
+            }
+        });
+
+        watch(isMovingOut, () => {
+            if (isMovingOut.value) {
+                setTimeout(() => {
+                    isMovingOut.value = false;
+                }, 100);
+            }
+        });
+
+        watch([triggerOver, tooltipOver, isMovingOut], () => {
+            if (!triggerOver.value && !tooltipOver.value && !isMovingOut.value) {
+                isClickOpened.value = false;
+            }
+        });
 
         let boundTarget: Element | null = null;
         let targetObserver: MutationObserver | null = null;

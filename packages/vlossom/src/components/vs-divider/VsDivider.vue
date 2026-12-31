@@ -6,11 +6,10 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, toRefs, computed } from 'vue';
+import { defineComponent, toRefs, computed, type ComputedRef } from 'vue';
 import { useColorScheme, useStyleSet } from '@/composables';
 import { getColorSchemeProps, getStyleSetProps } from '@/props';
 import { VsComponent } from '@/declaration';
-
 import type { VsDividerStyleSet } from './types';
 
 const componentName = VsComponent.VsDivider;
@@ -29,7 +28,7 @@ export default defineComponent({
 
         const { styleSetVariables, componentInlineStyle } = useStyleSet<VsDividerStyleSet>(componentName, styleSet);
 
-        const classObj = computed(() => ({
+        const classObj: ComputedRef<Record<string, boolean>> = computed(() => ({
             'vs-vertical': vertical.value,
             'vs-divider-responsive': responsive.value,
         }));
