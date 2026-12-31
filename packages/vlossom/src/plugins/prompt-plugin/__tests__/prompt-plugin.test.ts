@@ -71,6 +71,14 @@ describe('prompt-plugin', () => {
         expect(passedOptions.escClose).toBe(false);
     });
 
+    it('backClose는 기본으로 꺼져 있고, 켜면 모달 옵션으로 전달한다', () => {
+        const plugin = createPromptPlugin(modalPlugin);
+        plugin.open('message');
+        expect(vi.mocked(modalPlugin.open).mock.lastCall?.[1]?.backClose).toBeFalsy();
+        plugin.open('message', { backClose: true });
+        expect(vi.mocked(modalPlugin.open).mock.lastCall?.[1]?.backClose).toBe(true);
+    });
+
     it('size를 지정하지 않으면 기본 다이얼로그 너비로 모달을 연다', () => {
         const promptPlugin = createPromptPlugin(modalPlugin);
         promptPlugin.open('이름을 입력해주세요.');
