@@ -54,6 +54,36 @@ createApp(App)
 
 `VsTableViewerStyleSet` accepts CSS properties for the root element, and `$header` (table title rows), `$key` (column and row names) and `$cell` (value cells).
 
+## Slots
+
+| Slot      | Position                                                                  | Shown in      |
+| --------- | ------------------------------------------------------------------------- | ------------- |
+| `toolbar` | Table header, after the title and copy button and before the search input | Every table   |
+| `actions` | Column at the end of each row, after the row copy button                  | Object arrays |
+
+Both slots receive the same values as a `path` function. Use `depth` to tell the outermost table from nested tables.
+
+| Slot prop | `toolbar`                                   | `actions`                                  |
+| --------- | ------------------------------------------- | ------------------------------------------ |
+| `value`   | Value of the table                          | Item of the row                            |
+| `path`    | Path of the table. `['']` for the outermost | Path of the row, for example `['', '[3]']` |
+| `depth`   | Depth of the table. `0` for the outermost   | Depth of the table + 1                     |
+
+```html
+<vs-table-viewer :value="users" :options="[{ path: '[].orders', actions: false }]">
+    <template #toolbar="{ value, depth }">
+        <button v-if="depth === 0" type="button" @click="openEditor(value)">Edit</button>
+    </template>
+    <template #actions="{ value, path }">
+        <button type="button" @click="openDetail(value, path)">Detail</button>
+    </template>
+</vs-table-viewer>
+```
+
+- The `actions` slot adds a column to every object array, even where the slot renders nothing. Set the `actions` option to `false` for the tables that do not need it.
+- Items that are not objects have no `actions` slot.
+- Table headers are `1.8rem` high and stack at that height while you scroll. For taller content in `toolbar`, set the height on the component: `style="--vs-tv-header-height: 2.5rem"`.
+
 ## Options
 
 When more than one option matches a value, the later option wins.
@@ -86,6 +116,7 @@ Each field except `path`, `type` and `formatter` also accepts a function that re
 | `showMore`      | Tables                    | Same as the `showMore` prop, for this table                                                                        |
 | `search`        | Tables                    | Whether to show a search input in the table header                                                                 |
 | `keys`          | Objects and object arrays | Fields to show, in this order. Can include getters                                                                 |
+| `actions`       | Object arrays             | Whether to show the `actions` slot in the rows. Defaults to `true`                                                 |
 | `formatter`     | Values                    | Function that receives the value and returns the text                                                              |
 | `format`        | Dates                     | [Day.js format](https://day.js.org/docs/en/display/format)                                                         |
 | `timezone`      | Dates                     | Time zone name, for example `'Asia/Seoul'`                                                                         |

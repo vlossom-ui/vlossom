@@ -1,8 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick, reactive } from 'vue';
+import { defineComponent, h, nextTick, reactive, ref, type Slots } from 'vue';
 import { flushPromises, mount, type DOMWrapper } from '@vue/test-utils';
 import { useOptionsStore, type GlobalColorSchemes, type GlobalStyleSets } from 'vlossom';
-import { createVsTableViewer, ValueElement, VsTableViewer, type VsTableViewerOption } from '@/index';
+import {
+    createVsTableViewer,
+    ValueElement,
+    VsTableViewer,
+    type VsTableViewerOption,
+    type VsTableViewerPathArgs,
+} from '@/index';
 
 function render(value: unknown) {
     return mount(VsTableViewer, { props: { value } });
@@ -615,6 +621,111 @@ describe('VsTableViewer', () => {
         });
     });
 
+    describe('slot', () => {
+        const describeArgs = ({ value, path, depth }: VsTableViewerPathArgs) =>
+            h('i', `${JSON.stringify(value)} ${path.join('.')} ${depth}`);
+
+        function readSlots(wrapper: { findAll: (selector: string) => DOMWrapper<Element>[] }) {
+            return wrapper.findAll('i').map((element) => element.text());
+        }
+
+        it('toolbar를 모든 표의 복사 버튼과 검색창 사이에 보여주고, 표의 값, 경로, 깊이를 넘긴다', () => {
+            const wrapper = mount(VsTableViewer, {
+                props: { value: { a: [1] }, options: [{ path: '', copy: true, search: true }] },
+                slots: { toolbar: describeArgs },
+            });
+
+            expect(readSlots(wrapper)).toEqual(['{"a":[1]}  0', '[1] .a 1']);
+            const order = wrapper.findAll('.vs-tv-copy, i, .vs-tv-search').slice(0, 3);
+            expect(order.map((element) => element.element.tagName)).toEqual(['BUTTON', 'I', 'DIV']);
+        });
+
+        it('toolbar를 눌러도 표를 접지 않는다', async () => {
+            const wrapper = mount(VsTableViewer, { props: { value: [1] }, slots: { toolbar: () => h('i') } });
+
+            await wrapper.find('i').trigger('click');
+
+            expect(wrapper.find('.vs-tv-toggle').attributes('aria-expanded')).toBe('true');
+        });
+
+        it('actions를 객체 배열의 행마다 보여주고, 행의 값, 경로, 깊이를 넘긴다', () => {
+            const wrapper = mount(VsTableViewer, {
+                props: { value: { list: [1], rows: [{ id: 1 }, 'text', { id: 2 }] } },
+                slots: { actions: describeArgs },
+            });
+
+            expect(readSlots(wrapper)).toEqual(['{"id":1} .rows.[0] 2', '{"id":2} .rows.[2] 2']);
+        });
+
+        it('actions 옵션이 false인 표에는 slot과 버튼 열을 넣지 않고, 행 복사 버튼은 남긴다', () => {
+            const mountRows = (options: VsTableViewerOption[]) =>
+                mount(VsTableViewer, { props: { value: [{ id: 1 }], options }, slots: { actions: describeArgs } });
+
+            const hidden = mountRows([{ path: '', actions: false }]);
+            expect(readSlots(hidden)).toEqual([]);
+            expect(hidden.find('.vs-tv-actions').exists()).toBe(false);
+
+            const copyOnly = mountRows([
+                { path: '', actions: false },
+                { path: '[]', copy: true },
+            ]);
+            expect(readSlots(copyOnly)).toEqual([]);
+            expect(copyOnly.findAll('.vs-tv-actions .vs-tv-copy')).toHaveLength(1);
+        });
+
+        it('중첩 표에서도 slot이 생기고 사라지는 것과 slot이 쓰는 상태의 변화를 반영한다', async () => {
+            const slotName = ref<'toolbar' | 'actions' | undefined>();
+            const text = ref('a');
+            const value = { rows: [{ id: 1 }] };
+            const wrapper = mount(
+                defineComponent({
+                    setup() {
+                        return () => {
+                            const slots: Slots = slotName.value ? { [slotName.value]: () => [h('i', text.value)] } : {};
+                            return h(VsTableViewer, { value }, slots);
+                        };
+                    },
+                }),
+            );
+            const readNested = () => readSlots(wrapper.find('.vs-tv-table .vs-tv-table'));
+
+            expect(readNested()).toEqual([]);
+            slotName.value = 'toolbar';
+            await nextTick();
+            expect(readNested()).toEqual(['a']);
+            text.value = 'b';
+            await nextTick();
+            expect(readNested()).toEqual(['b']);
+            slotName.value = 'actions';
+            await nextTick();
+            expect(readNested()).toEqual(['b']);
+            expect(wrapper.find('.vs-tv-table .vs-tv-table .vs-tv-header').attributes('colspan')).toBe('2');
+            slotName.value = undefined;
+            await nextTick();
+            expect(readNested()).toEqual([]);
+            expect(wrapper.find('.vs-tv-actions').exists()).toBe(false);
+        });
+
+        it('부모가 다시 그려져도 slot 내용의 상태를 유지한다', async () => {
+            const count = ref(0);
+            const onMounted = vi.fn<() => void>();
+            const Child = defineComponent({ mounted: onMounted, render: () => h('i') });
+            const value = [1];
+            mount(
+                defineComponent({
+                    setup() {
+                        return () => h(VsTableViewer, { value, title: count.value }, { toolbar: () => [h(Child)] });
+                    },
+                }),
+            );
+
+            count.value++;
+            await nextTick();
+
+            expect(onMounted).toHaveBeenCalledOnce();
+        });
+    });
+
     describe('검색', () => {
         beforeEach(() => {
             vi.useFakeTimers();
@@ -720,6 +831,19 @@ describe('VsTableViewer', () => {
             await search(wrapper, 'x');
             expect(wrapper.find('tbody td').attributes('colspan')).toBe('2');
             vi.unstubAllGlobals();
+        });
+
+        it('걸러진 뒤에도 actions에 원래 행을 넘긴다', async () => {
+            const wrapper = mount(VsTableViewer, {
+                props: { value: [{ name: 'Tom' }, { name: 'Mary' }], options: [{ path: '', search: true }] },
+                slots: {
+                    actions: ({ value, path }: VsTableViewerPathArgs) => h('i', `${value.name} ${path.join('.')}`),
+                },
+            });
+
+            await search(wrapper, 'mar');
+
+            expect(wrapper.findAll('i').map((element) => element.text())).toEqual(['Mary .[1]']);
         });
 
         it('걸러진 뒤에도 행마다 중첩 표의 접힘 상태를 유지한다', async () => {

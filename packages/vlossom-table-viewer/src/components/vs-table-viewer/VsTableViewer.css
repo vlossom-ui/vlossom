@@ -77,6 +77,10 @@
     @apply w-px whitespace-nowrap;
 }
 
+.vs-tv-actions-content {
+    @apply flex items-center gap-1;
+}
+
 .vs-tv-cell:has(> .vs-tv-table) {
     @apply p-1;
 }
