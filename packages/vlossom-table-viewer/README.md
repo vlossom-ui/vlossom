@@ -52,7 +52,15 @@ createApp(App)
 | `colorScheme`    | `ColorScheme`                     | -       | -        | Vlossom color scheme                                  |
 | `styleSet`       | `string \| VsTableViewerStyleSet` | -       | -        | Name of a registered style set, or a style set object |
 
-`VsTableViewerStyleSet` accepts CSS properties for the root element, and `$header` (table title rows), `$key` (column and row names) and `$cell` (value cells).
+`VsTableViewerStyleSet` accepts CSS properties for the root element, and these keys.
+
+| Key             | Type                    | Applies to                                                                                           |
+| --------------- | ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| `$header`       | `CSSProperties`         | Table title rows. Use `$headerHeight` for the height                                                 |
+| `$headerHeight` | `string`                | Height of title rows and minimum height of column and row names. Sticky headers stack at this height |
+| `$search`       | `VsSearchInputStyleSet` | Search input. Its default `width` is `15rem`                                                         |
+| `$key`          | `CSSProperties`         | Column and row names                                                                                 |
+| `$cell`         | `CSSProperties`         | Value cells, including the cells that hold a nested table                                            |
 
 ### Global Options
 
@@ -96,7 +104,7 @@ Both slots receive the same values as a `path` function. Use `depth` to tell the
 
 - The `actions` slot adds a column to every object array, even where the slot renders nothing. Set the `actions` option to `false` for the tables that do not need it.
 - Items that are not objects have no `actions` slot.
-- Table headers are `1.8rem` high and stack at that height while you scroll. For taller content in `toolbar`, set the height on the component: `style="--vs-tv-header-height: 2.5rem"`.
+- Table headers are `1.8rem` high and stack at that height while you scroll. For taller content in `toolbar`, set `$headerHeight`: `:style-set="{ $headerHeight: '2.5rem' }"`.
 
 ## Options
 
@@ -170,7 +178,7 @@ Each field except `path`, `type` and `formatter` also accepts a function that re
 
 The package also exports the parts that `VsTableViewer` uses, so that you can build on them.
 
-- **Components:** `VsTableViewerNode` and `VsTableViewerCopyButton`. `VsTableViewerNode` works only inside a component that provides `TABLE_VIEWER_CONTEXT`.
+- **Components:** `VsTableViewerNode`, `VsTableViewerCopyButton` and `VsTableViewerOpenStep`. `VsTableViewerNode` and `VsTableViewerOpenStep` work only inside a component that provides `TABLE_VIEWER_CONTEXT`.
 - **Composable:** `useValuePath(path)` returns `getNextPath` and `isPathInvolved`.
 - **Utilities:** for example `getValueType`, `formatValue`, `toText`, `getLink` and `createTableModel`.
 

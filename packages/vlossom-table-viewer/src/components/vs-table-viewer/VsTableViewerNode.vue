@@ -43,6 +43,7 @@
                                 ref="searchInput"
                                 class="vs-tv-search"
                                 :color-scheme="context.colorScheme"
+                                :style-set="context.styleSet.$search"
                                 size="xs"
                                 use-case-sensitive
                                 use-regex
@@ -214,12 +215,16 @@ export default defineComponent({
         onBeforeUnmount(() => tables.delete(tableState));
 
         const moreStep = computed(() => Math.max(1, option.value.showMore ?? context.value.showMore));
-        const isNestedList = depth.value > 0 && type.value !== 'object';
-        const limit = ref(
-            option.value.showMore === undefined && isNestedList
+        const isNestedList = computed(() => depth.value > 0 && isTable.value && type.value !== 'object');
+        const getInitialLimit = () =>
+            option.value.showMore === undefined && isNestedList.value
                 ? Math.max(1, context.value.nestedShowMore)
-                : moreStep.value,
-        );
+                : moreStep.value;
+        const limit = ref(getInitialLimit());
+        // null이던 값이 나중에 표가 되면 표시 개수를 새 타입에 맞게 다시 정한다
+        watch([isTable, isNestedList], () => {
+            limit.value = getInitialLimit();
+        });
 
         const childAncestors = computed(() => [...ancestors.value, toRaw(value.value)]);
         const itemCount = computed(() =>

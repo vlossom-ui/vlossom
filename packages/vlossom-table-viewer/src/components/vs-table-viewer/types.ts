@@ -1,5 +1,5 @@
 import type { ComponentPublicInstance, CSSProperties, Ref, Slot } from 'vue';
-import type { ColorScheme } from 'vlossom';
+import type { ColorScheme, VsSearchInputStyleSet } from 'vlossom';
 import type { OptionResolver } from '@/utils/option-util';
 import type { ValueType } from '@/utils/value-type-util';
 import type VsTableViewer from './VsTableViewer.vue';
@@ -20,6 +20,8 @@ export interface VsTableViewerRef extends ComponentPublicInstance<typeof VsTable
 
 export interface VsTableViewerStyleSet extends CSSProperties {
     $header?: CSSProperties;
+    $headerHeight?: string;
+    $search?: VsSearchInputStyleSet;
     $key?: CSSProperties;
     $cell?: CSSProperties;
 }
@@ -81,5 +83,5 @@ export interface TableViewerContext {
     nestedShowMore: number;
     slots: VsTableViewerSlots;
     tables: Set<TableState>;
-    styleSet: Pick<VsTableViewerStyleSet, '$header' | '$key' | '$cell'>;
+    styleSet: Pick<VsTableViewerStyleSet, '$header' | '$search' | '$key' | '$cell'>;
 }

@@ -1,7 +1,8 @@
 @reference 'tailwindcss';
 
 .vs-table-viewer {
-    --vs-tv-header-height: 1.8rem;
+    --vs-table-viewer-headerHeight: initial;
+    --vs-tv-header-height: var(--vs-table-viewer-headerHeight, 1.8rem);
 
     @apply isolate w-full overflow-auto;
 
@@ -125,7 +126,7 @@
 }
 
 .vs-tv-search {
-    @apply w-60 font-normal;
+    @apply w-auto shrink-0 font-normal;
 }
 
 .vs-tv-link {

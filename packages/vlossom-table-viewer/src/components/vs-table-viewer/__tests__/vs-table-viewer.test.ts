@@ -44,6 +44,20 @@ describe('VsTableViewer', () => {
         expect(wrapper.attributes('style')).toContain('width: 10rem');
     });
 
+    it('styleSet의 $headerHeight를 CSS 변수로, $search를 검색창에 적용한다', () => {
+        const wrapper = mount(VsTableViewer, {
+            props: {
+                value: [1],
+                options: [{ path: '', search: true }],
+                styleSet: { $headerHeight: '3rem', $search: { $input: { color: 'red' } } },
+            },
+        });
+
+        expect(wrapper.attributes('style')).toContain('--vs-table-viewer-headerHeight: 3rem');
+        expect(wrapper.find('.vs-tv-search .vs-input').attributes('style')).toContain('width: 15rem');
+        expect(wrapper.find('.vs-tv-search input').attributes('style')).toContain('color: red');
+    });
+
     it('VsTableViewer 이름으로 등록한 전역 colorScheme과 styleSet을 적용한다', () => {
         useOptionsStore().setColorScheme({ VsTableViewer: 'green' });
         useOptionsStore().setStyleSet({ narrow: { VsTableViewer: { width: '5rem' } } });
@@ -237,6 +251,15 @@ describe('VsTableViewer', () => {
 
             expect(render({ fields }).findAll('.vs-tv-value')).toHaveLength(12);
         });
+    });
+
+    it('중첩 값이 null에서 객체로 바뀌어도 모든 필드를 보여준다', async () => {
+        const wrapper = render({ user: null });
+        const user = Object.fromEntries(Array.from({ length: 20 }, (_, index) => [`field${index}`, index]));
+
+        await wrapper.setProps({ value: { user } });
+
+        expect(readRows(wrapper.find('table table'))).toHaveLength(20);
     });
 
     describe('헤더 고정', () => {

@@ -10,6 +10,7 @@ import {
     defineComponent,
     onBeforeUpdate,
     provide,
+    ref,
     shallowReactive,
     shallowRef,
     toRefs,
@@ -49,9 +50,11 @@ export default defineComponent({
 
         const { colorSchemeClass, computedColorScheme } = useColorScheme(componentName, colorScheme);
 
+        const baseStyleSet = ref<VsTableViewerStyleSet>({ $search: { width: '15rem' } });
         const { componentStyleSet, styleSetVariables, componentInlineStyle } = useStyleSet<VsTableViewerStyleSet>(
             componentName,
             styleSet,
+            baseStyleSet,
         );
 
         // slots는 반응형이 아니라서, 조건에 따라 slot이 바뀌면 중첩 표까지 알려 줘야 한다
