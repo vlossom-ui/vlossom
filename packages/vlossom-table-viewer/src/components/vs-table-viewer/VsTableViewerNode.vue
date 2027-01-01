@@ -70,7 +70,7 @@
             </tr>
         </thead>
         <tbody v-if="model">
-            <tr v-for="row in model.rows" :key="row.index">
+            <tr v-for="row in model.rows" :key="row.index" :style="row.item && getRowOption(row.item).style">
                 <th
                     v-if="row.label !== undefined"
                     class="vs-tv-key vs-tv-label"
@@ -97,7 +97,7 @@
                 <td v-if="hasRowActions" class="vs-tv-cell vs-tv-actions" :style="context.styleSet.$cell">
                     <div v-if="row.item" class="vs-tv-actions-content">
                         <vs-table-viewer-copy-button
-                            v-if="isRowCopyable(row.item)"
+                            v-if="getRowOption(row.item).copy"
                             :color-scheme="context.colorScheme"
                             label="Copy row"
                             placement="left"
@@ -267,8 +267,8 @@ export default defineComponent({
             return rows ? { ...createModel(0), rows } : createModel(limit.value);
         });
 
-        function isRowCopyable(item: TableCell): boolean {
-            return !!context.value.resolveOption({ ...item, depth: depth.value + 1 }).copy;
+        function getRowOption(item: TableCell) {
+            return context.value.resolveOption({ ...item, depth: depth.value + 1 });
         }
 
         const actionsSlot = computed(() => (option.value.actions === false ? undefined : context.value.slots.actions));
@@ -280,7 +280,8 @@ export default defineComponent({
                 (!!actionsSlot.value ||
                     (value.value as unknown[]).some(
                         (item, index) =>
-                            isKeyedObject(item) && isRowCopyable({ value: item, path: [...path.value, `[${index}]`] }),
+                            isKeyedObject(item) &&
+                            getRowOption({ value: item, path: [...path.value, `[${index}]`] }).copy,
                     )),
         );
         const colspan = computed(() => model.value && model.value.colspan + (hasRowActions.value ? 1 : 0));
@@ -324,7 +325,7 @@ export default defineComponent({
             isCircular,
             isMuted,
             isCopyable,
-            isRowCopyable,
+            getRowOption,
             actionsSlot,
             hasRowActions,
             colspan,

@@ -390,6 +390,25 @@ describe('VsTableViewer', () => {
             expect(renderWith({ a: 1 }, { path: '', type: 'array' }).find('button').text()).toBe('1 key');
         });
 
+        it('timezone, decimal, locales가 잘못되면 에러를 내지 않고 원래 값을 보여준다', () => {
+            const date = new Date(2021, 8, 1);
+
+            expect(renderWith(date, { path: '', timezone: 'Asia/Nowhere' }).text()).toBe(String(date));
+            expect(renderWith(1.5, { path: '', decimal: -1 }).text()).toBe('1.5');
+            expect(renderWith(1.5, { path: '', locales: 'not_a_locale' }).text()).toBe('1.5');
+        });
+
+        it('항목의 경로에 지정한 style을 객체 배열의 행에 적용한다', () => {
+            const wrapper = renderWith([{ id: 1 }, { id: 2 }], {
+                path: '[]',
+                style: ({ id }) => ({ color: id === 2 ? 'red' : undefined }),
+            });
+            const rows = wrapper.findAll('tbody tr');
+
+            expect(rows[0]!.attributes('style')).toBeUndefined();
+            expect(rows[1]!.attributes('style')).toContain('color: red');
+        });
+
         it('숫자를 decimal, locales, zeroCharacter로 표시한다', () => {
             expect(renderWith(1234.5678, { path: '', locales: 'en-US' }).text()).toBe('1,234.5678');
             expect(renderWith(1234.5678, { path: '', locales: 'en-US', decimal: 0 }).text()).toBe('1,235');

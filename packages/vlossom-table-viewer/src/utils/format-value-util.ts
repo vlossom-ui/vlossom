@@ -32,6 +32,15 @@ function formatNumber(value: number | bigint, { decimal, locales, zeroCharacter 
     return new Intl.NumberFormat(locales, { maximumFractionDigits: decimal ?? 20 }).format(value);
 }
 
+// 없는 timezone이나 범위를 벗어난 decimal은 에러를 내므로, 화면 전체가 깨지지 않게 원래 값을 보여준다
+function formatOrOriginal(value: unknown, format: () => string): string {
+    try {
+        return format();
+    } catch {
+        return String(value);
+    }
+}
+
 export function formatValue(value: unknown, type: ValueType, option: ResolvedOption = {}): string {
     if (option.formatter) {
         return option.formatter(value);
@@ -43,12 +52,14 @@ export function formatValue(value: unknown, type: ValueType, option: ResolvedOpt
         return 'Empty';
     }
     if (type === 'date') {
-        return formatDate(value, option);
+        return formatOrOriginal(value, () => formatDate(value, option));
     }
     if (type === 'number') {
         // type 옵션으로 지정한 숫자 문자열도 숫자로 표시한다
-        const number = typeof value === 'bigint' ? value : Number(value);
-        return typeof number === 'number' && Number.isNaN(number) ? String(value) : formatNumber(number, option);
+        return formatOrOriginal(value, () => {
+            const number = typeof value === 'bigint' ? value : Number(value);
+            return Number.isNaN(number) ? String(value) : formatNumber(number, option);
+        });
     }
     if (type === 'multi-line') {
         return toText(value).replace(/<br\s*\/?>/gi, '\n');

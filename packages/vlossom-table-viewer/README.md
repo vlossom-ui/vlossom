@@ -131,7 +131,7 @@ Each field except `path`, `type` and `formatter` also accepts a function that re
 | Field           | Applies to                | Description                                                                                                        |
 | --------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `type`          | All                       | Type to use instead of the detected type, for example `'date'` for a timestamp. Ignored for `null` and `undefined` |
-| `style`         | All                       | CSS properties for the value or the table                                                                          |
+| `style`         | All                       | CSS properties for the value, the table or an object array row                                                     |
 | `copy`          | All                       | Whether to show a copy button. It copies the original value, and a table or an object array row as JSON            |
 | `title`         | Tables                    | Title in the table header                                                                                          |
 | `open`          | Tables                    | Whether the table starts open                                                                                      |
@@ -148,6 +148,8 @@ Each field except `path`, `type` and `formatter` also accepts a function that re
 | `zeroCharacter` | Numbers                   | Text to show for `0`                                                                                               |
 | `url`           | Values                    | Address to open when the value is clicked. Can be a relative path                                                  |
 | `linkText`      | Values                    | Text to show instead of the value when the value is a link                                                         |
+
+A date or number is shown as its original value when `timezone`, `decimal` or `locales` is not valid.
 
 `open` and `showMore` set the initial state. A later change does not affect tables that are already on the screen.
 
