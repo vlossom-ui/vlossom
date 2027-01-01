@@ -181,7 +181,6 @@ A date or number is shown as its original value when `timezone`, `decimal` or `l
 The package also exports the parts that `VsTableViewer` uses, so that you can build on them.
 
 - **Components:** `VsTableViewerNode`, `VsTableViewerCopyButton` and `VsTableViewerOpenStep`. `VsTableViewerNode` and `VsTableViewerOpenStep` work only inside a component that provides `TABLE_VIEWER_CONTEXT`.
-- **Composable:** `useValuePath(path)` returns `getNextPath` and `isPathInvolved`.
 - **Utilities:** for example `getValueType`, `formatValue`, `toText`, `getLink` and `createTableModel`.
 
 ## Local Development

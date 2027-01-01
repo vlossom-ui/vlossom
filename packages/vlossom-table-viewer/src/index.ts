@@ -2,7 +2,6 @@ import type { App, Plugin } from 'vue';
 import VsTableViewer from './components/vs-table-viewer/VsTableViewer.vue';
 import './styles/index.css';
 
-export * from './composables';
 export * from './utils';
 
 export type * from './components/vs-table-viewer/types';
