@@ -1,0 +1,185 @@
+@reference 'tailwindcss';
+
+.vs-table-viewer {
+    --vs-table-viewer-headerHeight: initial;
+    --vs-tv-header-height: var(--vs-table-viewer-headerHeight, 1.8rem);
+
+    @apply isolate w-full overflow-auto;
+
+    color: var(--vs-cs-text);
+    font-size: var(--vs-font-size-sm);
+}
+
+/* border-collapse: collapse는 고정된 헤더의 테두리가 함께 움직이지 않아 쓸 수 없다 */
+.vs-tv-table {
+    @apply w-full border-separate border-spacing-0 text-left;
+
+    border: 1px solid var(--vs-cs-primary);
+    background-color: var(--vs-cs-surface);
+}
+
+.vs-tv-header {
+    @apply p-0 font-semibold;
+
+    background-color: var(--vs-cs-primary);
+    height: var(--vs-tv-header-height);
+    color: var(--vs-cs-text-primary);
+}
+
+.vs-tv-header-content {
+    @apply flex items-center;
+
+    background-color: inherit;
+}
+
+/* 표가 넓어 가로로 스크롤해도 오른쪽 끝에 보이게 한다 */
+.vs-tv-header-end {
+    @apply sticky right-0.5 mr-0.5 ml-auto flex items-center gap-1;
+
+    background-color: inherit;
+}
+
+.vs-tv-toggle {
+    @apply flex cursor-pointer items-center gap-1 px-2 py-0.5 whitespace-nowrap;
+
+    &:only-child {
+        @apply flex-1;
+    }
+}
+
+.vs-tv-toggle-icon {
+    @apply size-4 shrink-0 transition-transform;
+
+    &.vs-closed {
+        @apply -rotate-90;
+    }
+}
+
+.vs-tv-key,
+.vs-tv-cell {
+    @apply px-2 py-0.5 align-top;
+
+    border-right: 1px solid var(--vs-cs-border);
+    border-bottom: 1px solid var(--vs-cs-border);
+
+    &:last-child {
+        @apply border-r-0;
+    }
+
+    tbody > tr:last-child > & {
+        @apply border-b-0;
+    }
+}
+
+.vs-tv-key {
+    @apply font-semibold whitespace-nowrap;
+
+    background-color: var(--vs-cs-bg-tinted);
+    height: var(--vs-tv-header-height);
+}
+
+/* 남는 너비를 값이 쓰도록 행 이름은 글자 너비만 차지한다 */
+.vs-tv-label {
+    @apply w-px;
+}
+
+.vs-tv-actions {
+    @apply w-px whitespace-nowrap;
+}
+
+.vs-tv-actions-content {
+    @apply flex items-center gap-1;
+}
+
+.vs-tv-cell:has(> .vs-tv-table) {
+    @apply p-1;
+}
+
+.vs-tv-value {
+    @apply block whitespace-nowrap;
+
+    &.vs-string,
+    &.vs-multi-line {
+        @apply break-words whitespace-pre-wrap;
+    }
+
+    &.vs-number {
+        @apply text-right tabular-nums;
+    }
+
+    &.vs-boolean {
+        color: var(--vs-red-strong);
+
+        &.vs-true {
+            color: var(--vs-green-strong);
+        }
+    }
+
+    /* 버튼이 나타나도 값을 가리거나 밀지 않도록 자리를 비워 둔다 */
+    &.vs-copyable {
+        @apply relative pr-6;
+    }
+
+    &.vs-muted {
+        @apply italic opacity-50 select-none;
+    }
+}
+
+.vs-tv-search {
+    @apply w-auto shrink-0 font-normal;
+}
+
+.vs-tv-link {
+    @apply underline;
+}
+
+.vs-tv-copy,
+.vs-tv-open-step {
+    @apply cursor-pointer p-0.5;
+
+    svg {
+        @apply size-3.5;
+    }
+}
+
+.vs-tv-open-step svg {
+    @apply size-4;
+}
+
+.vs-tv-open-step[aria-disabled='true'] {
+    @apply cursor-default opacity-40;
+}
+
+.vs-tv-copy {
+    .vs-tv-value &,
+    .vs-tv-actions & {
+        @apply opacity-0 focus-visible:opacity-100;
+    }
+
+    .vs-tv-value:hover &,
+    tr:hover > .vs-tv-actions & {
+        @apply opacity-100;
+    }
+
+    /* 터치 화면에는 hover가 없다 */
+    @media (hover: none) {
+        .vs-tv-value &,
+        .vs-tv-actions & {
+            @apply opacity-100;
+        }
+    }
+}
+
+/* inline이면 버튼 아래에 글자의 여백이 생겨 가운데에서 어긋난다 */
+.vs-tooltip-trigger:has(> .vs-tv-copy, > .vs-tv-open-step) {
+    @apply flex;
+}
+
+/* 툴팁은 버튼이 아니라 감싼 요소를 기준으로 뜨므로 감싼 요소를 배치한다 */
+.vs-tv-value > .vs-tooltip-trigger {
+    @apply absolute top-0 right-0 h-[1lh] items-center;
+}
+
+.vs-tv-more {
+    @apply cursor-pointer underline;
+}

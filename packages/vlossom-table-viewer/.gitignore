@@ -1,0 +1,9 @@
+*.log
+node_modules
+.DS_Store
+dist
+coverage
+*.local
+.idea
+*.tsbuildinfo
+.eslintcache

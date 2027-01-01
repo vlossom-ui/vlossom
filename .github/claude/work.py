@@ -90,7 +90,7 @@ def checks(tree):
     version = (control / ".nvmrc").read_text().strip()
     command = (control / ".github/claude/check.sh").read_text()
     changed = git("diff", "--name-only", "-z", base, tree).decode().split("\0")
-    packages = [p for p in ("vlossom", "vlossom-mcp", "vlossom-docs")
+    packages = [p for p in ("vlossom", "vlossom-mcp", "vlossom-docs", "vlossom-table-viewer")
                 if any(x.startswith(f"packages/{p}/") for x in changed)]
     # README pages are discovered by component directory, independent of edits inside it.
     def component_dirs(revision):
