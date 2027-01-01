@@ -62,7 +62,7 @@
         "dayjs": "^1.11.23"
     },
     "peerDependencies": {
-        "vlossom": "^2.4.1",
+        "vlossom": "^2.5.0",
         "vue": "^3.5.0"
     },
     "devDependencies": {
@@ -95,7 +95,7 @@
         "vite": "^8.4.2",
         "vite-plugin-vue-devtools": "^8.2.1",
         "vitest": "^5.1.2",
-        "vlossom": "^2.4.1",
+        "vlossom": "^2.5.0",
         "vue": "^3.5.47",
         "vue-tsc": "^3.4.1"
     }

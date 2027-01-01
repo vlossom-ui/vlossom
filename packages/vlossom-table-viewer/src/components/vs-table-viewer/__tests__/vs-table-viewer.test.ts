@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, reactive, ref, type Slots } from 'vue';
 import { flushPromises, mount, type DOMWrapper } from '@vue/test-utils';
-import { useOptionsStore, type GlobalColorSchemes, type GlobalStyleSets } from 'vlossom';
+import { useOptionsStore } from 'vlossom';
 import {
     createVsTableViewer,
     ValueElement,
@@ -45,9 +45,8 @@ describe('VsTableViewer', () => {
     });
 
     it('VsTableViewer 이름으로 등록한 전역 colorScheme과 styleSet을 적용한다', () => {
-        // vlossom 타입이 아직 외부 컴포넌트 이름을 받지 않아 단언이 필요하다
-        useOptionsStore().setColorScheme({ VsTableViewer: 'green' } as GlobalColorSchemes);
-        useOptionsStore().setStyleSet({ narrow: { VsTableViewer: { width: '5rem' } } } as GlobalStyleSets);
+        useOptionsStore().setColorScheme({ VsTableViewer: 'green' });
+        useOptionsStore().setStyleSet({ narrow: { VsTableViewer: { width: '5rem' } } });
 
         const wrapper = mount(VsTableViewer, { props: { value: 1, styleSet: 'narrow' } });
 
@@ -934,11 +933,11 @@ describe('VsTableViewer', () => {
             const wrapper = renderSearch(['Tom', 'tom', 'Tim']);
             const [caseSensitive, regex] = wrapper.findAll('.vs-search-input-toggles input');
 
-            await regex!.setValue(true);
+            await regex!.trigger('click');
             await search(wrapper, '^t.m$');
             expect(readRows(wrapper.find('table'))).toEqual([['Tom'], ['tom'], ['Tim']]);
 
-            await caseSensitive!.setValue(true);
+            await caseSensitive!.trigger('click');
             await vi.advanceTimersByTimeAsync(500);
             expect(readRows(wrapper.find('table'))).toEqual([['tom']]);
         });

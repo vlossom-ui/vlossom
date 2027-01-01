@@ -6,7 +6,7 @@ A Vue 3 component that renders any data as nested tables.
 
 The package uses these peer dependencies. The app must also load `vlossom/styles`, because this package has no CSS reset of its own.
 
-- `vlossom` 2.4.1 or later
+- `vlossom` 2.5.0 or later
 - `vue` 3.5 or later
 
 ## Usage
@@ -53,6 +53,20 @@ createApp(App)
 | `styleSet`       | `string \| VsTableViewerStyleSet` | -       | -        | Name of a registered style set, or a style set object |
 
 `VsTableViewerStyleSet` accepts CSS properties for the root element, and `$header` (table title rows), `$key` (column and row names) and `$cell` (value cells).
+
+### Global Options
+
+`createVlossom()` accepts `VsTableViewer` in the global `colorScheme` and `styleSet` options.
+
+```ts
+createVlossom({
+    components: {},
+    colorScheme: { VsTableViewer: 'blue' },
+    styleSet: { compact: { VsTableViewer: { maxHeight: '30rem' } } },
+});
+```
+
+Use a registered style set by its name: `<vs-table-viewer :value="users" style-set="compact" />`.
 
 ## Slots
 

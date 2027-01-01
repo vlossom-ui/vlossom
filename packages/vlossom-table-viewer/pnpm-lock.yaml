@@ -103,8 +103,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.5)(jsdom@31.3.0)(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0))
       vlossom:
-        specifier: ^2.4.1
-        version: 2.4.1(@vueuse/core@15.1.0(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3))
+        specifier: ^2.5.0
+        version: 2.5.0(@vueuse/core@15.1.0(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3))
       vue:
         specifier: ^3.5.47
         version: 3.5.48(typescript@6.0.3)
@@ -2185,8 +2185,8 @@ packages:
       jsdom:
         optional: true
 
-  vlossom@2.4.1:
-    resolution: {integrity: sha512-1TC9AUmT8q6nkKJOgUUFNvbDold2NEat3AGh1iDzexNox5zHdAwwcG3Tj3UH1zUDUTWggQhJHwc7lGzIryhynA==}
+  vlossom@2.5.0:
+    resolution: {integrity: sha512-zAS/MRBKs/v2EmvPI6ABokuXBxSNQOvgagppIbeSp9hO/iDXYNgR+jt5E2JpWnB7e32sOku2/jsIy+f+KyFtTw==}
     peerDependencies:
       '@vueuse/core': ^14.0.0 || ^15.0.0
       vue: ^3.5.0
@@ -4155,7 +4155,7 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  vlossom@2.4.1(@vueuse/core@15.1.0(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3)):
+  vlossom@2.5.0(@vueuse/core@15.1.0(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3)):
     dependencies:
       '@lucide/vue': 1.96.0(vue@3.5.48(typescript@6.0.3))
       '@tanstack/vue-virtual': 3.14.5(vue@3.5.48(typescript@6.0.3))

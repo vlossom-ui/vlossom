@@ -10,6 +10,12 @@ declare module 'vue' {
     }
 }
 
+declare module 'vlossom' {
+    interface VlossomExternalStyleSets {
+        VsTableViewer: VsTableViewerStyleSet;
+    }
+}
+
 export interface VsTableViewerRef extends ComponentPublicInstance<typeof VsTableViewer> {}
 
 export interface VsTableViewerStyleSet extends CSSProperties {
