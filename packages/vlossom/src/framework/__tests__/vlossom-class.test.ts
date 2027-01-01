@@ -1,17 +1,20 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { Vlossom } from './../vlossom-class';
 import { THEME_KEY, type GlobalColorSchemes, type GlobalStyleSets, type VlossomOptions } from '@/declaration';
+import { Vlossom } from './../vlossom-class';
 
 const createDefaultOptions = (): VlossomOptions => ({
     components: {},
 });
 
-describe('Vlossom class', () => {
+function mockSystemDark(matches: boolean) {
+    vi.stubGlobal('matchMedia', () => ({ matches, addEventListener: () => {} }));
+}
+
+describe('Vlossom', () => {
     let vlossom: Vlossom;
 
-    describe('생성자는 기본 설정으로 인스턴스를 생성한다', () => {
+    describe('생성자', () => {
         it('기본 옵션으로 생성할 때 기본값을 사용한다', () => {
-            // given
             // when
             vlossom = new Vlossom(createDefaultOptions());
 
@@ -42,7 +45,7 @@ describe('Vlossom class', () => {
         });
     });
 
-    describe('colorScheme 속성은 색상 스키마를 관리한다', () => {
+    describe('colorScheme', () => {
         beforeEach(() => {
             vlossom = new Vlossom(createDefaultOptions());
         });
@@ -59,7 +62,7 @@ describe('Vlossom class', () => {
         });
     });
 
-    describe('styleSet 속성은 스타일 세트를 관리한다', () => {
+    describe('styleSet', () => {
         beforeEach(() => {
             vlossom = new Vlossom(createDefaultOptions());
         });
@@ -76,37 +79,34 @@ describe('Vlossom class', () => {
         });
     });
 
-    describe('theme 속성은 테마를 관리한다', () => {
+    describe('theme', () => {
         beforeEach(() => {
             vlossom = new Vlossom(createDefaultOptions());
         });
 
         it('theme을 light로 설정하면 dark 클래스가 제거된다', () => {
             // given
-            vi.spyOn(document.documentElement.classList, 'toggle');
+            vlossom.theme = 'dark';
 
             // when
             vlossom.theme = 'light';
 
             // then
             expect(vlossom.theme).toBe('light');
-            expect(document.documentElement.classList.toggle).toHaveBeenCalledWith('vs-dark', false);
+            expect(document.documentElement.classList.contains('vs-dark')).toBe(false);
         });
 
         it('theme을 dark로 설정하면 dark 클래스가 추가된다', () => {
-            // given
-            vi.spyOn(document.documentElement.classList, 'toggle');
-
             // when
             vlossom.theme = 'dark';
 
             // then
             expect(vlossom.theme).toBe('dark');
-            expect(document.documentElement.classList.toggle).toHaveBeenCalledWith('vs-dark', true);
+            expect(document.documentElement.classList.contains('vs-dark')).toBe(true);
         });
     });
 
-    describe('radiusRatio 속성은 반지름 비율을 관리한다', () => {
+    describe('radiusRatio', () => {
         beforeEach(() => {
             vlossom = new Vlossom(createDefaultOptions());
         });
@@ -123,7 +123,6 @@ describe('Vlossom class', () => {
         });
 
         it('radiusRatio가 1보다 크면 1로 보정된다', () => {
-            // given
             // when
             vlossom.radiusRatio = 2;
 
@@ -132,7 +131,6 @@ describe('Vlossom class', () => {
         });
 
         it('radiusRatio가 0보다 작으면 0으로 보정된다', () => {
-            // given
             // when
             vlossom.radiusRatio = -0.5;
 
@@ -141,7 +139,6 @@ describe('Vlossom class', () => {
         });
 
         it('radiusRatio가 0과 1 사이면 그대로 유지된다', () => {
-            // given
             // when
             vlossom.radiusRatio = 0.5;
 
@@ -158,7 +155,7 @@ describe('Vlossom class', () => {
         });
     });
 
-    describe('toggleTheme 메서드는 테마를 토글한다', () => {
+    describe('toggleTheme()', () => {
         beforeEach(() => {
             vlossom = new Vlossom(createDefaultOptions());
         });
@@ -172,7 +169,7 @@ describe('Vlossom class', () => {
 
             // then
             expect(vlossom.theme).toBe('dark');
-            expect(localStorage.setItem).toHaveBeenCalledWith(THEME_KEY, 'dark');
+            expect(localStorage.getItem(THEME_KEY)).toBe('dark');
         });
 
         it('dark 테마에서 호출하면 light 테마로 변경된다', () => {
@@ -184,14 +181,14 @@ describe('Vlossom class', () => {
 
             // then
             expect(vlossom.theme).toBe('light');
-            expect(localStorage.setItem).toHaveBeenCalledWith(THEME_KEY, 'light');
+            expect(localStorage.getItem(THEME_KEY)).toBe('light');
         });
     });
 
-    describe('setDefaultTheme 메서드는 기본 테마를 설정한다', () => {
+    describe('초기 테마', () => {
         it('저장된 테마가 dark이면 dark 테마를 사용한다', () => {
             // given
-            localStorage.getItem = vi.fn().mockReturnValue('dark');
+            localStorage.setItem(THEME_KEY, 'dark');
 
             // when
             vlossom = new Vlossom(createDefaultOptions());
@@ -202,10 +199,7 @@ describe('Vlossom class', () => {
 
         it('저장된 테마가 없고 시스템이 dark 모드면 dark 테마를 사용한다', () => {
             // given
-            localStorage.getItem = vi.fn().mockReturnValue(null);
-            window.matchMedia = vi.fn().mockImplementation(() => ({
-                matches: true,
-            }));
+            mockSystemDark(true);
 
             // when
             vlossom = new Vlossom(createDefaultOptions());
@@ -216,10 +210,7 @@ describe('Vlossom class', () => {
 
         it('저장된 테마가 없고 옵션에서 dark를 지정하면 dark 테마를 사용한다', () => {
             // given
-            localStorage.getItem = vi.fn().mockReturnValue(null);
-            window.matchMedia = vi.fn().mockImplementation(() => ({
-                matches: false,
-            }));
+            mockSystemDark(false);
 
             // when
             vlossom = new Vlossom({ ...createDefaultOptions(), theme: 'dark' });
@@ -230,10 +221,7 @@ describe('Vlossom class', () => {
 
         it('모든 조건이 light를 가리키면 light 테마를 사용한다', () => {
             // given
-            localStorage.getItem = vi.fn().mockReturnValue(null);
-            window.matchMedia = vi.fn().mockImplementation(() => ({
-                matches: false,
-            }));
+            mockSystemDark(false);
 
             // when
             vlossom = new Vlossom({ ...createDefaultOptions(), theme: 'light' });
@@ -244,8 +232,7 @@ describe('Vlossom class', () => {
 
         it('theme 옵션을 light로 지정하면 시스템이 dark 모드여도 light 테마를 사용한다', () => {
             // given
-            localStorage.getItem = vi.fn().mockReturnValue(null);
-            window.matchMedia = vi.fn().mockImplementation(() => ({ matches: true }));
+            mockSystemDark(true);
 
             // when
             vlossom = new Vlossom({ ...createDefaultOptions(), theme: 'light' });
@@ -255,26 +242,17 @@ describe('Vlossom class', () => {
         });
 
         it('초기 테마를 정할 때는 저장하지 않는다', () => {
-            // given
-            localStorage.getItem = vi.fn().mockReturnValue(null);
-            localStorage.setItem = vi.fn();
-
             // when
             vlossom = new Vlossom({ ...createDefaultOptions(), theme: 'dark' });
 
             // then
-            expect(localStorage.setItem).not.toHaveBeenCalled();
+            expect(localStorage.getItem(THEME_KEY)).toBeNull();
         });
 
         it('저장값과 옵션이 없으면 OS 테마 변경을 따라가고, 테마를 직접 바꾸면 더 이상 따라가지 않는다', () => {
             // given
-            const storage: Record<string, string> = {};
-            localStorage.getItem = vi.fn().mockImplementation((key: string) => storage[key] ?? null);
-            localStorage.setItem = vi.fn().mockImplementation((key: string, value: string) => {
-                storage[key] = value;
-            });
             let onSystemChange: (event: { matches: boolean }) => void = () => {};
-            window.matchMedia = vi.fn().mockImplementation(() => ({
+            vi.stubGlobal('matchMedia', () => ({
                 matches: false,
                 addEventListener: (_: string, listener: typeof onSystemChange) => {
                     onSystemChange = listener;
@@ -291,11 +269,11 @@ describe('Vlossom class', () => {
             // then
             expect(followed).toBe('dark');
             expect(vlossom.theme).toBe('light');
-            expect(storage[THEME_KEY]).toBe('light');
+            expect(localStorage.getItem(THEME_KEY)).toBe('light');
         });
     });
 
-    describe('messages 옵션', () => {
+    describe('messages', () => {
         it('기본값이 문자열인 키에 함수를, 함수인 키에 문자열을 넣어 오버라이드할 수 있다', () => {
             // given
             const messages: VlossomOptions['messages'] = {
@@ -319,11 +297,9 @@ describe('Vlossom class', () => {
             const throwing = () => {
                 throw new Error('SecurityError');
             };
-            localStorage.getItem = vi.fn().mockImplementation(throwing);
-            localStorage.setItem = vi.fn().mockImplementation(throwing);
-            window.matchMedia = vi.fn().mockImplementation(() => ({
-                matches: false,
-            }));
+            vi.spyOn(Storage.prototype, 'getItem').mockImplementation(throwing);
+            vi.spyOn(Storage.prototype, 'setItem').mockImplementation(throwing);
+            mockSystemDark(false);
 
             // when
             vlossom = new Vlossom(createDefaultOptions());

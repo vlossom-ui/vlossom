@@ -1,11 +1,5 @@
-import {
-    THEME_KEY,
-    type GlobalColorSchemes,
-    type GlobalStyleSets,
-    type VlossomMessages,
-    type Theme,
-    type VlossomOptions,
-} from '@/declaration';
+import { THEME_KEY } from '@/declaration';
+import type { GlobalColorSchemes, GlobalStyleSets, VlossomMessages, Theme, VlossomOptions } from '@/declaration';
 import { useOptionsStore } from '@/stores';
 import { domUtil, localStorageUtil } from '@/utils';
 import {
@@ -14,12 +8,8 @@ import {
     createAlertPlugin,
     createConfirmPlugin,
     createPromptPlugin,
-    type ToastPlugin,
-    type ModalPlugin,
-    type AlertPlugin,
-    type ConfirmPlugin,
-    type PromptPlugin,
 } from '@/plugins';
+import type { ToastPlugin, ModalPlugin, AlertPlugin, ConfirmPlugin, PromptPlugin } from '@/plugins';
 
 export class Vlossom {
     private _optionsStore = useOptionsStore();

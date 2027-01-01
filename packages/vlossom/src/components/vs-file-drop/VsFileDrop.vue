@@ -28,10 +28,10 @@
         >
             <input
                 ref="fileDropRef"
-                :aria-invalid
-                :aria-describedby
                 type="file"
                 class="vs-file-drop-ref"
+                :aria-invalid
+                :aria-describedby
                 :id="computedId"
                 :disabled="computedDisabled"
                 :readonly="computedReadonly"
@@ -84,7 +84,7 @@
                 class="vs-file-drop-close-button"
                 :style="componentStyleSet.$closeButton"
                 :aria-label="getMessage('VS_ARIA_FILE_DROP_CLEAR')"
-                @click.prevent.stop="clear"
+                @click.prevent.stop="clearByUser"
             >
                 <XIcon class="vs-file-drop-close-icon" />
             </button>
@@ -97,22 +97,20 @@
 </template>
 
 <script lang="ts">
-import {
-    computed,
-    defineComponent,
-    ref,
-    toRefs,
-    useTemplateRef,
-    type ComputedRef,
-    type PropType,
-    type Ref,
-    type TemplateRef,
-} from 'vue';
+import { computed, defineComponent, ref, toRefs, useTemplateRef } from 'vue';
+import type { ComputedRef, PropType, Ref, TemplateRef } from 'vue';
 import { VsComponent, type Breakpoints } from '@/declaration';
-import { useColorScheme, useFileRules, useStyleSet, useInput, useStateClass, useMessages } from '@/composables';
+import {
+    useColorScheme,
+    useFileRules,
+    useStyleSet,
+    useInput,
+    useNativeFiles,
+    useStateClass,
+    useMessages,
+} from '@/composables';
 import { getInputProps, getResponsiveProps, getColorSchemeProps, getStyleSetProps, getMinMaxProps } from '@/props';
 import { stringUtil, objectUtil } from '@/utils';
-
 import type { FileDropValueType, VsFileDropStyleSet } from './types';
 
 import { PaperclipIcon, XIcon } from '@lucide/vue';
@@ -168,10 +166,9 @@ export default defineComponent({
             focusPlaceholder,
         } = toRefs(props);
 
-        const inputValue: Ref<FileDropValueType> = ref([]);
         const fileDropRef: TemplateRef<HTMLInputElement> = useTemplateRef('fileDropRef');
-        const dragging: Ref<boolean> = ref(false);
-        const isDialogOpen: Ref<boolean> = ref(false);
+        const dragging = ref(false);
+        const isDialogOpen = ref(false);
 
         const { colorSchemeClass } = useColorScheme(componentName, colorScheme);
 
@@ -181,7 +178,7 @@ export default defineComponent({
             },
         });
 
-        const additionalStyleSet = computed<Partial<VsFileDropStyleSet>>(() => {
+        const additionalStyleSet: ComputedRef<Partial<VsFileDropStyleSet>> = computed(() => {
             return objectUtil.shake({
                 width: width.value,
                 height: height.value,
@@ -197,56 +194,8 @@ export default defineComponent({
 
         const { defaultRules } = useFileRules(accept, required, max, min);
 
-        const {
-            ariaInvalid,
-            ariaDescribedby,
-            computedId,
-            computedMessages,
-            computedState,
-            computedDisabled,
-            computedReadonly,
-            shake,
-            validate,
-            clear,
-            reset,
-        } = useInput(
-            { emit },
-            {
-                inputValue,
-                modelValue,
-                id,
-                disabled,
-                readonly,
-                messages,
-                rules,
-                defaultRules,
-                noDefaultRules,
-                state,
-                callbacks: {
-                    onMounted: () => {
-                        inputValue.value = modelValue.value ?? [];
-                    },
-                    onClear: () => {
-                        if (fileDropRef.value) {
-                            fileDropRef.value.value = '';
-                        }
+        const allowsMany = computed(() => multiple.value || directory.value);
 
-                        inputValue.value = [];
-                    },
-                },
-            },
-        );
-
-        const classObj = computed(() => ({
-            'vs-focus-visible': !computedDisabled.value && !computedReadonly.value,
-            'vs-focus-within': !computedDisabled.value && !computedReadonly.value,
-            'vs-disabled': computedDisabled.value,
-            'vs-readonly': computedReadonly.value,
-            'vs-dragging': dragging.value,
-        }));
-
-        const { stateBoxClasses } = useStateClass(computedState);
-        const hasValue = computed(() => inputValue.value.length > 0);
         const computedPlaceholder: ComputedRef<string> = computed(() => {
             if (!focusPlaceholder.value) {
                 return placeholder.value || '';
@@ -259,6 +208,57 @@ export default defineComponent({
             }
             return placeholder.value || '';
         });
+
+        function normalizeFiles(files: FileDropValueType | null | undefined): FileDropValueType {
+            const next = files ?? [];
+            return allowsMany.value ? next : next.slice(0, 1);
+        }
+
+        const {
+            ariaInvalid,
+            ariaDescribedby,
+            computedId,
+            computedMessages,
+            computedState,
+            computedDisabled,
+            computedReadonly,
+            inputValue,
+            shake,
+            setValue,
+            clearByUser,
+            validate,
+            clear,
+            reset,
+        } = useInput<FileDropValueType>(
+            { emit },
+            {
+                modelValue,
+                normalize: normalizeFiles,
+                normalizeDeps: allowsMany,
+                emptyValue: () => [],
+                id,
+                disabled,
+                readonly,
+                messages,
+                rules,
+                defaultRules,
+                noDefaultRules,
+                state,
+            },
+        );
+
+        const { syncNativeFiles } = useNativeFiles(fileDropRef, inputValue);
+
+        const classObj: ComputedRef<Record<string, boolean>> = computed(() => ({
+            'vs-focus-visible': !computedDisabled.value && !computedReadonly.value,
+            'vs-focus-within': !computedDisabled.value && !computedReadonly.value,
+            'vs-disabled': computedDisabled.value,
+            'vs-readonly': computedReadonly.value,
+            'vs-dragging': dragging.value,
+        }));
+
+        const { stateBoxClasses } = useStateClass(computedState);
+        const hasValue = computed(() => inputValue.value.length > 0);
 
         function setDragging(value: boolean) {
             if (computedDisabled.value || computedReadonly.value) {
@@ -280,26 +280,15 @@ export default defineComponent({
             fileDropRef.value?.click();
         }
 
-        function setInputValue(files: File[]) {
-            if (!files || files.length === 0) {
-                return;
-            }
-
-            const nextFiles = multiple.value || directory.value ? files : files.slice(0, 1);
-            inputValue.value = nextFiles;
-        }
-
         function handleFileDialog(event: Event) {
             const target = event.target as HTMLInputElement;
             const files = Array.from(target.files || []);
 
-            if (files.length === 0) {
-                return;
+            if (files.length > 0) {
+                setValue(files);
             }
-
-            setInputValue(files);
-
-            target.value = '';
+            // 대화상자를 취소하면 브라우저가 files를 비울 수 있고, 값이 그대로면 watcher가 돌지 않는다
+            syncNativeFiles();
         }
 
         function handleFileDrop(event: DragEvent) {
@@ -311,7 +300,9 @@ export default defineComponent({
 
             emit('drop', files);
             setDragging(false);
-            setInputValue(files);
+            if (files.length > 0) {
+                setValue(files);
+            }
         }
 
         function handleFileRemove(target: File): void {
@@ -319,7 +310,7 @@ export default defineComponent({
                 return;
             }
 
-            inputValue.value = inputValue.value.filter((file) => file !== target);
+            setValue((current) => current.filter((file) => file !== target));
         }
 
         function onClick(): void {
@@ -359,10 +350,8 @@ export default defineComponent({
         return {
             ariaInvalid,
             ariaDescribedby,
-            // Refs
             fileDropRef,
 
-            // Computed
             computedId,
             computedMessages,
             computedDisabled,
@@ -381,7 +370,6 @@ export default defineComponent({
             hasValue,
             stringUtil,
 
-            // Methods
             setDragging,
             openFileDialog,
             handleFileDialog,
@@ -394,6 +382,7 @@ export default defineComponent({
             blur,
             validate,
             clear,
+            clearByUser,
             reset,
         };
     },

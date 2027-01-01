@@ -1,5 +1,5 @@
+import { ref, type Ref } from 'vue';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
-import { ref } from 'vue';
 import { colorScheme, getColorSchemeTemplate } from '@/storybook';
 import VsInput from './../VsInput.vue';
 
@@ -26,7 +26,6 @@ const meta: Meta<typeof VsInput> = {
     }),
     tags: ['autodocs'],
     argTypes: {
-        // Model
         modelValue: {
             control: 'text',
             description: 'v-model 값 (string | number | null)',
@@ -48,7 +47,6 @@ const meta: Meta<typeof VsInput> = {
             table: { category: 'Model' },
         },
 
-        // Input 속성
         type: {
             control: 'select',
             options: ['text', 'email', 'password', 'number', 'tel', 'url', 'search'],
@@ -76,7 +74,6 @@ const meta: Meta<typeof VsInput> = {
             table: { category: 'Input Props' },
         },
 
-        // 공통 Props
         colorScheme,
         label: {
             control: 'text',
@@ -115,7 +112,6 @@ const meta: Meta<typeof VsInput> = {
             table: { category: 'Common Props', defaultValue: { summary: 'idle' } },
         },
 
-        // Validation
         min: {
             control: 'number',
             description: '최소값/길이 (number 타입: 값, 그 외: 길이)',
@@ -137,7 +133,6 @@ const meta: Meta<typeof VsInput> = {
             table: { category: 'Validation' },
         },
 
-        // Message
         messages: {
             control: 'object',
             description: '메시지 배열',
@@ -149,7 +144,6 @@ const meta: Meta<typeof VsInput> = {
             table: { category: 'Message' },
         },
 
-        // Layout
         size: {
             control: 'select',
             options: ['xs', 'sm', 'md', 'lg', 'xl'],
@@ -167,14 +161,12 @@ const meta: Meta<typeof VsInput> = {
             table: { category: 'Layout' },
         },
 
-        // Style
         styleSet: {
             control: 'object',
             description: '커스텀 스타일 객체',
             table: { category: 'Style' },
         },
 
-        // Native HTML
         id: {
             control: 'text',
             description: 'Input ID',
@@ -272,7 +264,7 @@ export const InputTypes: Story = {
             const textValue = ref('');
             const emailValue = ref('');
             const passwordValue = ref('');
-            const numberValue = ref<number | null>(null);
+            const numberValue: Ref<number | null> = ref(null);
             const telValue = ref('');
             const urlValue = ref('');
             return { args, textValue, emailValue, passwordValue, numberValue, telValue, urlValue };
@@ -360,7 +352,7 @@ export const ValidationRules: Story = {
         components: { VsInput },
         setup() {
             const textValue = ref('');
-            const numberValue = ref<number | null>(null);
+            const numberValue: Ref<number | null> = ref(null);
             const requiredValue = ref('');
             return { args, textValue, numberValue, requiredValue };
         },
@@ -466,7 +458,7 @@ export const Slots: Story = {
         components: { VsInput },
         setup() {
             const searchValue = ref('');
-            const priceValue = ref<number | null>(null);
+            const priceValue: Ref<number | null> = ref(null);
             const urlValue = ref('');
             return { args, searchValue, priceValue, urlValue };
         },

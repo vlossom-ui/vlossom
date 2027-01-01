@@ -1,7 +1,7 @@
 import type { Component, CSSProperties } from 'vue';
 import type { ColorScheme } from '@/declaration';
-import type { ModalOptions } from './../modal-plugin';
 import type { VsButtonStyleSet, VsModalNodeStyleSet } from '@/components';
+import type { ModalOptions } from './../modal-plugin';
 
 export interface VsAlertStyleSet extends VsModalNodeStyleSet {
     $buttons?: CSSProperties;

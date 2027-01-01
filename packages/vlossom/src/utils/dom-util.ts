@@ -15,7 +15,6 @@ export const domUtil = {
             return true;
         }
         if (overflowX === 'auto') {
-            // overflow: auto일 때는 실제로 스크롤이 가능한지 확인
             return element.scrollWidth > element.clientWidth;
         }
 
@@ -28,7 +27,6 @@ export const domUtil = {
             return true;
         }
         if (overflowY === 'auto') {
-            // overflow: auto일 때는 실제로 스크롤이 가능한지 확인
             return element.scrollHeight > element.clientHeight;
         }
 

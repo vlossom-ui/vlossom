@@ -10,9 +10,8 @@ import {
     computed,
     nextTick,
     watch,
-    type Ref,
-    type ComponentPublicInstance,
 } from 'vue';
+import type { ComponentPublicInstance, ComputedRef, Ref } from 'vue';
 import { VsComponent } from '@/declaration';
 import { logUtil, stringUtil } from '@/utils';
 
@@ -32,7 +31,7 @@ export default defineComponent({
         const focusTrapAnchorRef: Ref<HTMLElement | null> = ref(null);
         const wrapperRef: Ref<HTMLElement | ComponentPublicInstance | null> = ref(null);
 
-        const wrapperElement = computed(() => {
+        const wrapperElement: ComputedRef<HTMLElement | null> = computed(() => {
             if (!wrapperRef.value) {
                 return null;
             }
@@ -131,6 +130,25 @@ export default defineComponent({
             previousFocused = null;
         }
 
+        function render() {
+            if (!slots.default) {
+                return null;
+            }
+
+            const vNodes = slots.default();
+            if (vNodes.length !== 1) {
+                logUtil.error(VsComponent.VsFocusTrap, 'Focus trap component must contain exactly one child element');
+
+                return vNodes;
+            }
+
+            const className = stringUtil.kebabCase(VsComponent.VsFocusTrap);
+            return h('div', { class: className, ref: focusTrapRef }, [
+                h('div', { id: `${className}-anchor`, tabindex: -1, ref: focusTrapAnchorRef }),
+                cloneVNode(vNodes[0], { ref: wrapperRef }, true),
+            ]);
+        }
+
         onMounted(() => {
             if (!disabled.value) {
                 activateCycle();
@@ -152,25 +170,6 @@ export default defineComponent({
         });
 
         expose({ focus, blur });
-
-        function render() {
-            if (!slots.default) {
-                return null;
-            }
-
-            const vNodes = slots.default();
-            if (vNodes.length !== 1) {
-                logUtil.error(VsComponent.VsFocusTrap, 'Focus trap component must contain exactly one child element');
-
-                return vNodes;
-            }
-
-            const className = stringUtil.kebabCase(VsComponent.VsFocusTrap);
-            return h('div', { class: className, ref: focusTrapRef }, [
-                h('div', { id: `${className}-anchor`, tabindex: -1, ref: focusTrapAnchorRef }),
-                cloneVNode(vNodes[0], { ref: wrapperRef }, true),
-            ]);
-        }
 
         return () => render();
     },

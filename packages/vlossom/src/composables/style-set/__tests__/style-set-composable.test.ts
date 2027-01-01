@@ -1,24 +1,14 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
-import * as stores from '@/stores';
-import { OptionsStore } from '@/stores';
+import { describe, expect, it } from 'vitest';
+import { useOptionsStore } from '@/stores';
 import { VsComponent } from '@/declaration';
 import { useStyleSet } from './../style-set-composable';
 
 describe('useStyleSet', () => {
-    let optionsStore: OptionsStore;
-
-    beforeEach(() => {
-        optionsStore = new OptionsStore();
-        vi.spyOn(stores, 'useOptionsStore').mockReturnValue(optionsStore);
-    });
-
-    afterEach(() => {
-        vi.clearAllMocks();
-    });
+    const optionsStore = useOptionsStore();
 
     describe('componentStyleSet', () => {
-        it('styleSet이 undefined이면 빈 객체를 반환해야 한다', () => {
+        it('styleSet이 undefined이면 빈 객체를 반환한다', () => {
             // given
             const styleSet = ref(undefined);
             const component = VsComponent.VsButton;
@@ -30,7 +20,7 @@ describe('useStyleSet', () => {
             expect(componentStyleSet.value).toEqual({});
         });
 
-        it('문자열 styleSet이 주어지면 옵션스토어에서 해당 컴포넌트의 스타일셋을 가져와야 한다', () => {
+        it('문자열 styleSet이 주어지면 옵션스토어에서 해당 컴포넌트의 스타일셋을 가져온다', () => {
             // given
             const component = VsComponent.VsButton;
             const styles = { color: 'red', fontSize: '14px' };
@@ -45,7 +35,7 @@ describe('useStyleSet', () => {
             expect(componentStyleSet.value).toEqual(styles);
         });
 
-        it('객체 styleSet이 주어지면 해당 객체를 그대로 사용해야 한다', () => {
+        it('객체 styleSet이 주어지면 해당 객체를 그대로 사용한다', () => {
             // given
             const styles = { color: 'green', padding: '10px' };
             const styleSet = ref(styles);
@@ -58,7 +48,7 @@ describe('useStyleSet', () => {
             expect(componentStyleSet.value).toEqual(styles);
         });
 
-        it('추가 스타일셋이 주어지면 기존 스타일셋과 병합되고 추가 스타일셋이 우선되어야 한다', () => {
+        it('추가 스타일셋이 주어지면 기존 스타일셋과 병합되고 추가 스타일셋이 우선된다', () => {
             // given
             const component = VsComponent.VsButton;
             const styles = { color: 'red', fontSize: '14px' };
@@ -78,7 +68,7 @@ describe('useStyleSet', () => {
             });
         });
 
-        it('styleSet이 undefined이고 추가 스타일셋만 주어지면 추가 스타일셋만 반환해야 한다', () => {
+        it('styleSet이 undefined이고 추가 스타일셋만 주어지면 추가 스타일셋만 반환한다', () => {
             // given
             const component = VsComponent.VsButton;
             const styleSet = ref(undefined);
@@ -91,7 +81,7 @@ describe('useStyleSet', () => {
             expect(componentStyleSet.value).toEqual(additionalStyleSet.value);
         });
 
-        it('additionalStyleSet이 중첩된 객체라도 componentStyleSet에 병합되어야 한다', () => {
+        it('additionalStyleSet이 중첩된 객체라도 componentStyleSet에 병합된다', () => {
             // given
             const component = VsComponent.VsButton;
             const styleSet = ref({ padding: '10px', nested: { color: 'blue', backgroundColor: 'green' } });
@@ -108,7 +98,7 @@ describe('useStyleSet', () => {
             });
         });
 
-        it('baseStyleSet이 주어지면 styleSet과 병합되고 styleSet이 우선되어야 한다', () => {
+        it('baseStyleSet이 주어지면 styleSet과 병합되고 styleSet이 우선된다', () => {
             // given
             const component = VsComponent.VsButton;
             const baseStyleSet = ref({ color: 'blue', padding: '5px' });
@@ -125,7 +115,7 @@ describe('useStyleSet', () => {
             });
         });
 
-        it('baseStyleSet, styleSet, additionalStyleSet이 모두 주어지면 올바른 우선순위로 병합되어야 한다', () => {
+        it('baseStyleSet, styleSet, additionalStyleSet이 모두 주어지면 올바른 우선순위로 병합된다', () => {
             // given
             const component = VsComponent.VsButton;
             const baseStyleSet = ref({ color: 'blue', padding: '5px', margin: '10px' });
@@ -145,7 +135,7 @@ describe('useStyleSet', () => {
             });
         });
 
-        it('baseStyleSet, styleSet, additionalStyleSet에 중첩된 객체가 있으면 깊은 병합이 되어야 한다', () => {
+        it('baseStyleSet, styleSet, additionalStyleSet에 중첩된 객체가 있으면 깊은 병합이 된다', () => {
             // given
             const component = VsComponent.VsButton;
             const baseStyleSet = ref({
@@ -188,7 +178,7 @@ describe('useStyleSet', () => {
             });
         });
 
-        it('$ prefix가 붙은 primitive 값도 우선순위대로 병합되어야 한다', () => {
+        it('$ prefix가 붙은 primitive 값도 우선순위대로 병합된다', () => {
             // given
             const component = VsComponent.VsSelect;
             const baseStyleSet = ref({ $height: '2rem', $padding: '0.5rem' });
@@ -218,7 +208,7 @@ describe('useStyleSet', () => {
             });
         });
 
-        it('$ prefix가 붙은 object 슬롯 값도 깊은 병합이 되어야 한다', () => {
+        it('$ prefix가 붙은 object 슬롯 값도 깊은 병합이 된다', () => {
             // given
             const component = VsComponent.VsSelect;
             const baseStyleSet = ref({
@@ -245,7 +235,7 @@ describe('useStyleSet', () => {
     });
 
     describe('styleSetVariables', () => {
-        it('빈 스타일셋에 대해 빈 객체를 반환해야 한다', () => {
+        it('빈 스타일셋에 대해 빈 객체를 반환한다', () => {
             // given
             const component = VsComponent.VsButton;
             const styleSet = ref(undefined);
@@ -257,7 +247,7 @@ describe('useStyleSet', () => {
             expect(styleSetVariables.value).toEqual({});
         });
 
-        it('$ prefix가 붙은 root level primitive 값을 CSS 변수로 emit해야 한다', () => {
+        it('$ prefix가 붙은 root level primitive 값을 CSS 변수로 emit한다', () => {
             // given
             const component = VsComponent.VsSelect;
             const styles = { $height: '2.5rem', $padding: '1rem' };
@@ -273,7 +263,7 @@ describe('useStyleSet', () => {
             });
         });
 
-        it('컴포넌트명을 kebab-case로 변환해야 한다', () => {
+        it('컴포넌트명을 kebab-case로 변환한다', () => {
             // given
             const component = 'VsComplexComponent';
             const styles = { $backgroundColor: 'white' };
@@ -288,7 +278,7 @@ describe('useStyleSet', () => {
             });
         });
 
-        it('$ prefix가 붙어도 값이 객체이면 emit하지 않아야 한다', () => {
+        it('$ prefix가 붙어도 값이 객체이면 emit하지 않는다', () => {
             // given
             const component = VsComponent.VsSelect;
             const styles = {
@@ -307,7 +297,7 @@ describe('useStyleSet', () => {
             });
         });
 
-        it('$ prefix가 없는 root level 키는 emit하지 않아야 한다', () => {
+        it('$ prefix가 없는 root level 키는 emit하지 않는다', () => {
             // given
             const component = VsComponent.VsButton;
             const styles = { color: 'red', fontSize: '14px' };
@@ -322,7 +312,7 @@ describe('useStyleSet', () => {
     });
 
     describe('componentInlineStyle', () => {
-        it('빈 스타일셋에 대해 빈 객체를 반환해야 한다', () => {
+        it('빈 스타일셋에 대해 빈 객체를 반환한다', () => {
             // given
             const component = VsComponent.VsButton;
             const styleSet = ref(undefined);
@@ -334,7 +324,7 @@ describe('useStyleSet', () => {
             expect(componentInlineStyle.value).toEqual({});
         });
 
-        it('$ prefix가 없는 CSSProperties를 inline style로 반환해야 한다', () => {
+        it('$ prefix가 없는 CSSProperties를 inline style로 반환한다', () => {
             // given
             const component = VsComponent.VsButton;
             const styles = { color: 'red', fontSize: '14px', padding: '0.5rem' };
@@ -351,7 +341,7 @@ describe('useStyleSet', () => {
             });
         });
 
-        it('$ prefix가 붙은 키는 inline style에서 제외되어야 한다', () => {
+        it('$ prefix가 붙은 키는 inline style에서 제외된다', () => {
             // given
             const component = VsComponent.VsSelect;
             const styles = {
@@ -369,7 +359,7 @@ describe('useStyleSet', () => {
             expect(componentInlineStyle.value).toEqual({ color: 'red' });
         });
 
-        it('baseStyleSet, styleSet, additionalStyleSet의 CSSProperties가 모두 병합되어야 한다', () => {
+        it('baseStyleSet, styleSet, additionalStyleSet의 CSSProperties가 모두 병합된다', () => {
             // given
             const component = VsComponent.VsButton;
             const baseStyleSet = ref({ color: 'blue', padding: '5px' });
@@ -388,7 +378,7 @@ describe('useStyleSet', () => {
             });
         });
 
-        it('값이 undefined나 null이면 inline style에서 제외되어야 한다', () => {
+        it('값이 undefined나 null이면 inline style에서 제외된다', () => {
             // given
             const component = VsComponent.VsButton;
             const styles = { color: 'red', padding: undefined, margin: null };

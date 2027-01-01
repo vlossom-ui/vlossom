@@ -20,14 +20,13 @@ Returns validation rules for inputs that pick values from `options` — required
 import { ref } from 'vue';
 import { useInputOption, useOptionRules } from '@/composables';
 
-const inputValue = ref([]);
 const options = ref(['A', 'B', 'C']);
 const required = ref(true);
 const multiple = ref(true);
 const max = ref(2);
 const min = ref(1);
 
-const { isOptionValue } = useInputOption(inputValue, options, ref(''), ref(''), multiple);
+const { isOptionValue } = useInputOption(options, ref(''), ref(''), multiple);
 const { defaultRules } = useOptionRules(required, isOptionValue, multiple, max, min);
 </script>
 ```

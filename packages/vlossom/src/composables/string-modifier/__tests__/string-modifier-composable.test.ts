@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
 import { ref } from 'vue';
+import { describe, expect, it } from 'vitest';
 import { useStringModifier } from './../string-modifier-composable';
 
-describe('input-modifier-composable', () => {
+describe('useStringModifier', () => {
     describe('string modifier', () => {
         describe('modifyStringValue()', () => {
             it('modifier를 지정하지 않으면 값이 그대로 반환된다', () => {
@@ -62,16 +62,19 @@ describe('input-modifier-composable', () => {
                 [{ capitalize: true, lower: true }, 'HELLO wORLD', 'hello world'],
                 [{ lower: true, upper: true }, 'Hello', 'HELLO'],
                 [{ upper: true, lower: true }, 'Hello', 'hello'],
-            ])('modifier를 조합하면 선언 순서대로 이전 결과에 이어서 적용된다 (%j)', (modifierFlags, value, expected) => {
-                // given
-                const { modifyStringValue } = useStringModifier(ref(modifierFlags));
+            ])(
+                'modifier를 조합하면 선언 순서대로 이전 결과에 이어서 적용된다 (%j)',
+                (modifierFlags, value, expected) => {
+                    // given
+                    const { modifyStringValue } = useStringModifier(ref(modifierFlags));
 
-                // when
-                const result = modifyStringValue(value);
+                    // when
+                    const result = modifyStringValue(value);
 
-                // then
-                expect(result).toBe(expected);
-            });
+                    // then
+                    expect(result).toBe(expected);
+                },
+            );
 
             it('false인 modifier는 적용하지 않는다', () => {
                 // given

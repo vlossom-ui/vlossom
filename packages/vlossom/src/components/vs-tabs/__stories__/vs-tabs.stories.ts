@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { ref } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { colorScheme, getColorSchemeTemplate } from '@/storybook';
 import { useVlossom } from '@/framework';
-import VsTabs from './../VsTabs.vue';
 import VsGrid from '@/components/vs-grid/VsGrid.vue';
+import VsTabs from './../VsTabs.vue';
 import type { VsTabsStyleSet } from './../types';
 
 const meta: Meta<typeof VsTabs> = {

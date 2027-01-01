@@ -1,6 +1,5 @@
 @reference 'tailwindcss';
 
-/* VsExpandable 기본 구조 스타일 */
 .vs-expandable-wrapper {
     @apply relative w-full overflow-hidden font-normal;
 
@@ -15,7 +14,6 @@
     }
 }
 
-/* VsExpandable 기본 애니메이션 스타일 */
 .vs-expand-enter-active,
 .vs-expand-leave-active {
     transition:
@@ -24,25 +22,21 @@
     overflow: hidden;
 }
 
-/* 확장 시작 상태 */
 .vs-expand-enter-from {
     opacity: 0;
     height: 0;
 }
 
-/* 확장 완료 상태 */
 .vs-expand-enter-to {
     opacity: 1;
     height: auto;
 }
 
-/* 축소 시작 상태 */
 .vs-expand-leave-from {
     opacity: 1;
     height: auto;
 }
 
-/* 축소 완료 상태 */
 .vs-expand-leave-to {
     opacity: 0;
     height: 0;

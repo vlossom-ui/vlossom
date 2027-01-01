@@ -40,7 +40,6 @@ const meta: Meta<typeof VsResponsive> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// 기본 사용법
 export const Default: Story = {
     args: {
         width: '50%',
@@ -65,7 +64,6 @@ export const Default: Story = {
     }),
 };
 
-// 반응형 너비 설정
 export const ResponsiveWidth: Story = {
     args: {
         width: {
@@ -97,7 +95,6 @@ export const ResponsiveWidth: Story = {
     }),
 };
 
-// 반응형 그리드 설정
 export const ResponsiveGrid: Story = {
     args: {
         grid: {

@@ -10,9 +10,7 @@ declare module 'vue' {
 export type { VsForm };
 
 export interface VsFormRef extends ComponentPublicInstance<typeof VsForm> {
-    valid: boolean;
-    changed: boolean;
     clear: () => void;
-    reset: () => void;
+    reset: () => Promise<void>;
     validate: () => Promise<boolean>;
 }

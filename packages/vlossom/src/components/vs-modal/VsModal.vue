@@ -9,15 +9,13 @@ import {
     onBeforeUnmount,
     onDeactivated,
     onMounted,
-    type Component,
-    type PropType,
 } from 'vue';
+import type { Component, PropType } from 'vue';
 import { VsComponent, OVERLAY_CLOSE, type SizeProp } from '@/declaration';
-import { getColorSchemeProps, getStyleSetProps } from '@/props';
-import { getOverlayProps } from '@/props';
-import type { VsModalNodeStyleSet } from './types';
+import { getColorSchemeProps, getStyleSetProps, getOverlayProps } from '@/props';
 import { useVlossom } from '@/framework';
 import { useModalContainerStore, useOverlayCallbackStore } from '@/stores';
+import type { VsModalNodeStyleSet } from './types';
 
 const componentName = VsComponent.VsModal;
 export default defineComponent({
@@ -67,20 +65,6 @@ export default defineComponent({
             };
         });
 
-        watch(modelValue, async (o) => {
-            if (o === isOpen.value) {
-                return;
-            }
-            if (!o) {
-                const closed = await $vs.modal.closeWithId(modalId.value);
-                if (!closed) {
-                    emit('update:modelValue', true);
-                }
-                return;
-            }
-            isOpen.value = true;
-        });
-
         function openModal() {
             if (modalId.value) {
                 return;
@@ -99,6 +83,20 @@ export default defineComponent({
             overlayCallbackStore.remove(id);
             modalStore.remove(modalOptions.value.container, id);
         }
+
+        watch(modelValue, async (o) => {
+            if (o === isOpen.value) {
+                return;
+            }
+            if (!o) {
+                const closed = await $vs.modal.closeWithId(modalId.value);
+                if (!closed) {
+                    emit('update:modelValue', true);
+                }
+                return;
+            }
+            isOpen.value = true;
+        });
 
         // 열린 뒤 바뀐 props도 store의 모달 항목에 반영한다(container와 id는 항목을 찾는 키라 그대로 둔다)
         watch(

@@ -1,5 +1,5 @@
+import { ref, type Ref } from 'vue';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ref } from 'vue';
 import type { OptionItem } from '@/declaration';
 import { useOptionList } from '@/composables/option-list/option-list-composable';
 import { useGroupedItems } from './../grouped-items-composable';
@@ -21,7 +21,7 @@ function getGroupedItems({
     return useGroupedItems(ref(items), ref(groupBy), ref(groupOrder)).groupedItems.value;
 }
 
-describe('grouped-items-composable', () => {
+describe('useGroupedItems', () => {
     let defaultItems: OptionItem[];
 
     beforeEach(() => {
@@ -36,7 +36,7 @@ describe('grouped-items-composable', () => {
     });
 
     describe('groupedItems', () => {
-        it('groupBy가 없으면 모든 아이템을 하나의 그룹으로 반환해야 한다', () => {
+        it('groupBy가 없으면 모든 아이템을 하나의 그룹으로 반환한다', () => {
             // given, when
             const groupedItems = getGroupedItems({
                 items: defaultItems,
@@ -48,7 +48,7 @@ describe('grouped-items-composable', () => {
             expect(groupedItems[0].items).toHaveLength(5);
         });
 
-        it('groupBy가 있으면 그룹별로 아이템이 분류되어야 한다', () => {
+        it('groupBy가 있으면 그룹별로 아이템이 분류된다', () => {
             // given, when
             const groupedItems = getGroupedItems({
                 items: defaultItems,
@@ -65,7 +65,7 @@ describe('grouped-items-composable', () => {
             expect(groupedItems[2].items).toHaveLength(1);
         });
 
-        it('groupBy가 null을 반환하면 ungrouped 그룹에 포함되어야 한다', () => {
+        it('groupBy가 null을 반환하면 ungrouped 그룹에 포함된다', () => {
             // given
             const rawItemsWithNull = [
                 { id: 1, name: '아이템 1', category: 'A' },
@@ -82,13 +82,12 @@ describe('grouped-items-composable', () => {
 
             // then
             expect(groupedItems).toHaveLength(3);
-            // ungrouped는 제일 밑에 있어야 함
             expect(groupedItems[2].name).toBe('');
             expect(groupedItems[2].items).toHaveLength(1);
             expect(groupedItems[2].items[0].item.id).toBe(2);
         });
 
-        it('groupOrder가 있으면 그룹 순서가 지정된 순서대로 정렬되어야 한다', () => {
+        it('groupOrder가 있으면 그룹 순서가 지정된 순서대로 정렬된다', () => {
             // given, when
             const groupedItems = getGroupedItems({
                 items: defaultItems,
@@ -103,7 +102,7 @@ describe('grouped-items-composable', () => {
             expect(groupedItems[2].name).toBe('B');
         });
 
-        it('groupOrder에 없는 그룹은 등장 순서대로 뒤에 추가되어야 한다', () => {
+        it('groupOrder에 없는 그룹은 등장 순서대로 뒤에 추가된다', () => {
             // given
             const rawItems = [
                 { id: 1, name: '아이템 1', category: 'A' },
@@ -124,11 +123,11 @@ describe('grouped-items-composable', () => {
             expect(groupedItems).toHaveLength(4);
             expect(groupedItems[0].name).toBe('C');
             expect(groupedItems[1].name).toBe('A');
-            expect(groupedItems[2].name).toBe('B'); // 등장 순서대로
-            expect(groupedItems[3].name).toBe('D'); // 등장 순서대로
+            expect(groupedItems[2].name).toBe('B');
+            expect(groupedItems[3].name).toBe('D');
         });
 
-        it('groupOrder에 중복된 그룹이 있어도 그룹은 한 번만 나와야 한다', () => {
+        it('groupOrder에 중복된 그룹이 있어도 그룹은 한 번만 나온다', () => {
             // given
             const rawItems = [
                 { id: 1, name: '아이템 1', category: 'A' },
@@ -148,7 +147,7 @@ describe('grouped-items-composable', () => {
             expect(groupedItems.map((group) => group.name)).toEqual(['A', 'B']);
         });
 
-        it('ungrouped 아이템은 항상 제일 밑에 위치해야 한다', () => {
+        it('ungrouped 아이템은 항상 제일 밑에 위치한다', () => {
             // given
             const rawItems = [
                 { id: 1, name: '아이템 1', category: 'A' },
@@ -169,11 +168,11 @@ describe('grouped-items-composable', () => {
             expect(groupedItems).toHaveLength(3);
             expect(groupedItems[0].name).toBe('B');
             expect(groupedItems[1].name).toBe('A');
-            expect(groupedItems[2].name).toBe(''); // ungrouped는 제일 밑
+            expect(groupedItems[2].name).toBe('');
             expect(groupedItems[2].items).toHaveLength(2);
         });
 
-        it('OptionItem의 disabled 속성이 올바르게 반영되어야 한다', () => {
+        it('OptionItem의 disabled 속성이 올바르게 반영된다', () => {
             // given
             const itemsWithDisabled = defaultItems.map((item, index) => ({
                 ...item,
@@ -186,20 +185,20 @@ describe('grouped-items-composable', () => {
             });
 
             // then
-            expect(groupedItems[0].items[0].disabled).toBe(false); // id: 1
-            expect(groupedItems[0].items[1].disabled).toBe(true); // id: 2
-            expect(groupedItems[0].items[2].disabled).toBe(false); // id: 3
-            expect(groupedItems[0].items[3].disabled).toBe(true); // index: 3
-            expect(groupedItems[0].items[4].disabled).toBe(false); // id: 5
+            expect(groupedItems[0].items[0].disabled).toBe(false);
+            expect(groupedItems[0].items[1].disabled).toBe(true);
+            expect(groupedItems[0].items[2].disabled).toBe(false);
+            expect(groupedItems[0].items[3].disabled).toBe(true);
+            expect(groupedItems[0].items[4].disabled).toBe(false);
         });
     });
 
-    describe('reactivity', () => {
-        it('items, groupBy, groupOrder가 바뀌면 groupedItems가 다시 계산되어야 한다', () => {
+    describe('반응성', () => {
+        it('items, groupBy, groupOrder가 바뀌면 groupedItems가 다시 계산된다', () => {
             // given
             const items = ref(defaultItems);
-            const groupBy = ref<((item: any) => string | null) | null>(null);
-            const groupOrder = ref<string[]>([]);
+            const groupBy: Ref<((item: any) => string | null) | null> = ref(null);
+            const groupOrder: Ref<string[]> = ref([]);
             const { groupedItems } = useGroupedItems(items, groupBy, groupOrder);
             expect(groupedItems.value).toHaveLength(1);
 

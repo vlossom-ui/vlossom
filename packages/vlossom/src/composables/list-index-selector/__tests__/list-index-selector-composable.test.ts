@@ -1,10 +1,10 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { nextTick, ref } from 'vue';
+import { nextTick, ref, type Ref } from 'vue';
+import { describe, it, expect } from 'vitest';
 import { useIndexSelector } from './../list-index-selector-composable';
 
-describe('list-index-selector-composable', () => {
+describe('useIndexSelector', () => {
     describe('isSelected', () => {
-        it('선택된 인덱스는 true를 반환해야 한다', () => {
+        it('선택된 인덱스는 true를 반환한다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const { isSelected, selectedIndex } = useIndexSelector(list);
@@ -20,7 +20,7 @@ describe('list-index-selector-composable', () => {
     });
 
     describe('isDisabled', () => {
-        it('disabled가 true이면 모든 인덱스에서 true를 반환해야 한다', () => {
+        it('disabled가 true이면 모든 인덱스에서 true를 반환한다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const disabled = ref(true);
@@ -34,7 +34,7 @@ describe('list-index-selector-composable', () => {
             expect(isDisabled(2)).toBe(true);
         });
 
-        it('disabled가 false이면 모든 인덱스에서 false를 반환해야 한다', () => {
+        it('disabled가 false이면 모든 인덱스에서 false를 반환한다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const disabled = ref(false);
@@ -48,7 +48,7 @@ describe('list-index-selector-composable', () => {
             expect(isDisabled(2)).toBe(false);
         });
 
-        it('disabled가 함수이면 비활성화된 인덱스는 true를 반환해야 한다', () => {
+        it('disabled가 함수이면 비활성화된 인덱스는 true를 반환한다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3', 'item4']);
             const disabled = ref((item: string, index: number) => [1, 3].includes(index));
@@ -65,7 +65,7 @@ describe('list-index-selector-composable', () => {
     });
 
     describe('isPrevious', () => {
-        it('주어진 인덱스가 선택된 인덱스보다 작으면 true를 반환해야 한다', () => {
+        it('주어진 인덱스가 선택된 인덱스보다 작으면 true를 반환한다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const { isPrevious, selectedIndex } = useIndexSelector(list);
@@ -78,7 +78,7 @@ describe('list-index-selector-composable', () => {
             expect(isPrevious(1)).toBe(true);
         });
 
-        it('주어진 인덱스가 선택된 인덱스와 같으면 false를 반환해야 한다', () => {
+        it('주어진 인덱스가 선택된 인덱스와 같으면 false를 반환한다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const { isPrevious, selectedIndex } = useIndexSelector(list);
@@ -90,7 +90,7 @@ describe('list-index-selector-composable', () => {
             expect(isPrevious(1)).toBe(false);
         });
 
-        it('주어진 인덱스가 선택된 인덱스보다 크면 false를 반환해야 한다', () => {
+        it('주어진 인덱스가 선택된 인덱스보다 크면 false를 반환한다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const { isPrevious, selectedIndex } = useIndexSelector(list);
@@ -105,7 +105,7 @@ describe('list-index-selector-composable', () => {
     });
 
     describe('findActiveIndexForwardFrom', () => {
-        it('지정된 인덱스부터 앞으로 활성화된 인덱스를 찾아야 한다', () => {
+        it('지정된 인덱스부터 앞으로 활성화된 인덱스를 찾는다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3', 'item4']);
             const disabled = ref((item: string, index: number) => index === 1);
@@ -117,7 +117,7 @@ describe('list-index-selector-composable', () => {
             expect(findActiveIndexForwardFrom(2)).toBe(2);
         });
 
-        it('범위를 벗어난 인덱스는 NOT_SELECTED를 반환해야 한다', () => {
+        it('범위를 벗어난 인덱스는 NOT_SELECTED를 반환한다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const { findActiveIndexForwardFrom } = useIndexSelector(list);
@@ -127,7 +127,7 @@ describe('list-index-selector-composable', () => {
             expect(findActiveIndexForwardFrom(3)).toBe(-1);
         });
 
-        it('비활성화된 항목만 남은 경우 NOT_SELECTED를 반환해야 한다', () => {
+        it('비활성화된 항목만 남은 경우 NOT_SELECTED를 반환한다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const disabled = ref((item: string, index: number) => index >= 1);
@@ -140,7 +140,7 @@ describe('list-index-selector-composable', () => {
     });
 
     describe('findActiveIndexBackwardFrom', () => {
-        it('지정된 인덱스부터 뒤로 활성화된 인덱스를 찾아야 한다', () => {
+        it('지정된 인덱스부터 뒤로 활성화된 인덱스를 찾는다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3', 'item4']);
             const disabled = ref((item: string, index: number) => index === 1);
@@ -152,7 +152,7 @@ describe('list-index-selector-composable', () => {
             expect(findActiveIndexBackwardFrom(1)).toBe(0);
         });
 
-        it('범위를 벗어난 인덱스는 NOT_SELECTED를 반환해야 한다', () => {
+        it('범위를 벗어난 인덱스는 NOT_SELECTED를 반환한다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const { findActiveIndexBackwardFrom } = useIndexSelector(list);
@@ -162,7 +162,7 @@ describe('list-index-selector-composable', () => {
             expect(findActiveIndexBackwardFrom(3)).toBe(-1);
         });
 
-        it('비활성화된 항목만 남은 경우 NOT_SELECTED를 반환해야 한다', () => {
+        it('비활성화된 항목만 남은 경우 NOT_SELECTED를 반환한다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const disabled = ref((item: string, index: number) => index <= 1);
@@ -175,7 +175,7 @@ describe('list-index-selector-composable', () => {
     });
 
     describe('selectIndex', () => {
-        it('활성화된 인덱스를 선택하면 selectedIndex가 변경되어야 한다', () => {
+        it('활성화된 인덱스를 선택하면 selectedIndex가 변경된다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const { selectIndex, selectedIndex } = useIndexSelector(list);
@@ -187,7 +187,7 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(1);
         });
 
-        it('비활성화된 인덱스를 선택하면 현재 선택이 유지되어야 한다', () => {
+        it('비활성화된 인덱스를 선택하면 현재 선택이 유지된다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const disabled = ref((item: string, index: number) => index === 1);
@@ -201,7 +201,7 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(0);
         });
 
-        it('범위를 벗어난 인덱스를 선택하면 NOT_SELECTED가 설정되어야 한다', () => {
+        it('범위를 벗어난 인덱스를 선택하면 NOT_SELECTED가 설정된다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const { selectIndex, selectedIndex } = useIndexSelector(list);
@@ -221,7 +221,7 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(-1);
         });
 
-        it('모든 항목이 비활성화된 경우 현재 선택이 유지되어야 한다', () => {
+        it('모든 항목이 비활성화된 경우 현재 선택이 유지된다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const disabled = ref(true);
@@ -237,7 +237,7 @@ describe('list-index-selector-composable', () => {
     });
 
     describe('syncIndex', () => {
-        it('범위 안의 고를 수 있는 인덱스는 그대로 설정해야 한다', () => {
+        it('범위 안의 고를 수 있는 인덱스는 그대로 설정한다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const { syncIndex, selectedIndex } = useIndexSelector(list);
@@ -249,7 +249,7 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(2);
         });
 
-        it('범위를 벗어난 인덱스는 가장 가까운 인덱스로 맞춰야 한다', () => {
+        it('범위를 벗어난 인덱스는 가장 가까운 인덱스로 맞춘다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const { syncIndex, selectedIndex } = useIndexSelector(list);
@@ -261,7 +261,7 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(2);
         });
 
-        it('NOT_SELECTED는 그대로 두어야 한다', () => {
+        it('NOT_SELECTED는 그대로 둔다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const { syncIndex, selectedIndex } = useIndexSelector(list);
@@ -273,7 +273,7 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(-1);
         });
 
-        it('NOT_SELECTED가 아닌 음수는 첫 번째 활성 인덱스로 맞춰야 한다', () => {
+        it('NOT_SELECTED가 아닌 음수는 첫 번째 활성 인덱스로 맞춘다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const { syncIndex, selectedIndex } = useIndexSelector(list);
@@ -285,7 +285,7 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(0);
         });
 
-        it('비활성화된 인덱스는 가장 가까운 활성 인덱스로 맞추고, 거리가 같으면 앞쪽을 골라야 한다', () => {
+        it('비활성화된 인덱스는 가장 가까운 활성 인덱스로 맞추고, 거리가 같으면 앞쪽을 고른다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3', 'item4', 'item5']);
             const disabled = ref((item: string, index: number) => index === 2);
@@ -298,7 +298,7 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(1);
         });
 
-        it('비활성화된 항목을 건너뛰고 가장 가까운 활성 인덱스로 맞춰야 한다', () => {
+        it('비활성화된 항목을 건너뛰고 가장 가까운 활성 인덱스로 맞춘다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3', 'item4', 'item5']);
             const disabled = ref((item: string, index: number) => index >= 3);
@@ -311,9 +311,9 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(2);
         });
 
-        it('list가 비어 있으면 인덱스를 유지해야 한다', () => {
+        it('list가 비어 있으면 인덱스를 유지한다', () => {
             // given
-            const list = ref<string[]>([]);
+            const list: Ref<string[]> = ref([]);
             const { syncIndex, selectedIndex } = useIndexSelector(list);
 
             // when
@@ -323,7 +323,7 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(1);
         });
 
-        it('모든 항목이 비활성화되어 있으면 범위를 벗어나도 인덱스를 유지해야 한다', () => {
+        it('모든 항목이 비활성화되어 있으면 범위를 벗어나도 인덱스를 유지한다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const disabled = ref(true);
@@ -336,7 +336,7 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(5);
         });
 
-        it('disabled 함수가 모든 항목을 비활성화해도 인덱스를 유지해야 한다', () => {
+        it('disabled 함수가 모든 항목을 비활성화해도 인덱스를 유지한다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const disabled = ref(() => true);
@@ -351,7 +351,7 @@ describe('list-index-selector-composable', () => {
     });
 
     describe('list·disabled 변경', () => {
-        it('list가 줄어 선택 인덱스가 범위를 벗어나면 가장 가까운 인덱스로 맞춰야 한다', async () => {
+        it('list가 줄어 선택 인덱스가 범위를 벗어나면 가장 가까운 인덱스로 맞춘다', async () => {
             // given
             const list = ref(['item1', 'item2', 'item3', 'item4', 'item5']);
             const { selectedIndex } = useIndexSelector(list);
@@ -365,7 +365,7 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(1);
         });
 
-        it('list가 늘어나면 선택 인덱스를 유지해야 한다', async () => {
+        it('list가 늘어나면 선택 인덱스를 유지한다', async () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const { selectedIndex } = useIndexSelector(list);
@@ -379,7 +379,7 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(1);
         });
 
-        it('list 배열에서 항목을 직접 제거해도 선택 인덱스를 맞춰야 한다', async () => {
+        it('list 배열에서 항목을 직접 제거해도 선택 인덱스를 맞춘다', async () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const { selectedIndex } = useIndexSelector(list);
@@ -393,7 +393,7 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(1);
         });
 
-        it('list가 비면 인덱스를 유지하고, 다시 채워지면 가장 가까운 인덱스로 맞춰야 한다', async () => {
+        it('list가 비면 인덱스를 유지하고, 다시 채워지면 가장 가까운 인덱스로 맞춘다', async () => {
             // given
             const list = ref(['item1', 'item2', 'item3', 'item4']);
             const { selectedIndex } = useIndexSelector(list);
@@ -414,9 +414,9 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(1);
         });
 
-        it('빈 list에서 받은 인덱스는 list가 채워진 뒤에도 그 자리를 선택해야 한다', async () => {
+        it('빈 list에서 받은 인덱스는 list가 채워진 뒤에도 그 자리를 선택한다', async () => {
             // given
-            const list = ref<string[]>([]);
+            const list: Ref<string[]> = ref([]);
             const { syncIndex, selectedIndex } = useIndexSelector(list);
             syncIndex(1);
 
@@ -428,7 +428,7 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(1);
         });
 
-        it('list가 줄 때 비활성화된 항목을 건너뛰어야 한다', async () => {
+        it('list가 줄 때 비활성화된 항목을 건너뛴다', async () => {
             // given
             const list = ref(['a', 'b', 'c', 'd', 'e']);
             const disabled = ref((item: string) => item === 'd');
@@ -443,10 +443,10 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(2);
         });
 
-        it('선택된 항목이 비활성화되면 가장 가까운 활성 인덱스로 옮겨야 한다', async () => {
+        it('선택된 항목이 비활성화되면 가장 가까운 활성 인덱스로 옮긴다', async () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
-            const disabled = ref<boolean | ((item: string, index: number) => boolean)>(false);
+            const disabled: Ref<boolean | ((item: string, index: number) => boolean)> = ref(false);
             const { selectedIndex } = useIndexSelector(list, disabled);
             selectedIndex.value = 1;
 
@@ -458,7 +458,7 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(0);
         });
 
-        it('길이가 같은 채로 항목이 바뀌어 선택된 항목이 비활성화되면 옮겨야 한다', async () => {
+        it('길이가 같은 채로 항목이 바뀌어 선택된 항목이 비활성화되면 옮긴다', async () => {
             // given
             const list = ref(['a', 'b', 'c']);
             const disabled = ref((item: string) => item === 'x');
@@ -473,7 +473,7 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(1);
         });
 
-        it('disabled 함수가 읽는 값이 바뀌어 선택된 항목이 비활성화되어도 옮겨야 한다', async () => {
+        it('disabled 함수가 읽는 값이 바뀌어 선택된 항목이 비활성화되어도 옮긴다', async () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const blockedIndex = ref(-1);
@@ -489,7 +489,7 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(1);
         });
 
-        it('전체 비활성화 중에는 인덱스를 유지하고, 비활성화가 풀리면 가장 가까운 인덱스로 맞춰야 한다', async () => {
+        it('전체 비활성화 중에는 인덱스를 유지하고, 비활성화가 풀리면 가장 가까운 인덱스로 맞춘다', async () => {
             // given
             const list = ref(['item1', 'item2', 'item3', 'item4', 'item5']);
             const disabled = ref(false);
@@ -512,7 +512,7 @@ describe('list-index-selector-composable', () => {
             expect(selectedIndex.value).toBe(1);
         });
 
-        it('NOT_SELECTED는 list가 바뀌어도 유지해야 한다', async () => {
+        it('NOT_SELECTED는 list가 바뀌어도 유지한다', async () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const { selectedIndex } = useIndexSelector(list);
@@ -528,109 +528,99 @@ describe('list-index-selector-composable', () => {
     });
 
     describe('handleKeydown', () => {
-        let preventDefaultSpy: ReturnType<typeof vi.fn>;
-
-        beforeEach(() => {
-            preventDefaultSpy = vi.fn();
-        });
-
-        function createMockEvent(key: string): KeyboardEvent {
-            return {
-                key,
-                preventDefault: preventDefaultSpy,
-                stopPropagation: vi.fn(),
-            } as unknown as KeyboardEvent;
+        function createKeydown(key: string) {
+            return new KeyboardEvent('keydown', { key, cancelable: true });
         }
 
         describe('수평 모드', () => {
-            it('ArrowRight 키를 누르면 다음 인덱스로 이동해야 한다', () => {
+            it('ArrowRight 키를 누르면 다음 인덱스로 이동한다', () => {
                 // given
                 const list = ref(['item1', 'item2', 'item3']);
                 const { handleKeydown, selectedIndex } = useIndexSelector(list);
                 selectedIndex.value = 0;
-                const event = createMockEvent('ArrowRight');
+                const event = createKeydown('ArrowRight');
 
                 // when
                 handleKeydown(event, false);
 
                 // then
                 expect(selectedIndex.value).toBe(1);
-                expect(preventDefaultSpy).toHaveBeenCalled();
+                expect(event.defaultPrevented).toBe(true);
             });
 
-            it('ArrowLeft 키를 누르면 이전 인덱스로 이동해야 한다', () => {
+            it('ArrowLeft 키를 누르면 이전 인덱스로 이동한다', () => {
                 // given
                 const list = ref(['item1', 'item2', 'item3']);
                 const { handleKeydown, selectedIndex } = useIndexSelector(list);
                 selectedIndex.value = 2;
-                const event = createMockEvent('ArrowLeft');
+                const event = createKeydown('ArrowLeft');
 
                 // when
                 handleKeydown(event, false);
 
                 // then
                 expect(selectedIndex.value).toBe(1);
-                expect(preventDefaultSpy).toHaveBeenCalled();
+                expect(event.defaultPrevented).toBe(true);
             });
 
-            it('첫 번째 항목에서 ArrowLeft 키를 누르면 이동하지 않아야 한다', () => {
+            it('첫 번째 항목에서 ArrowLeft 키를 누르면 이동하지 않는다', () => {
                 // given
                 const list = ref(['item1', 'item2', 'item3']);
                 const { handleKeydown, selectedIndex } = useIndexSelector(list);
                 selectedIndex.value = 0;
-                const event = createMockEvent('ArrowLeft');
+                const event = createKeydown('ArrowLeft');
 
                 // when
                 handleKeydown(event, false);
 
                 // then
                 expect(selectedIndex.value).toBe(0);
-                expect(preventDefaultSpy).not.toHaveBeenCalled();
+                expect(event.defaultPrevented).toBe(false);
             });
 
-            it('마지막 항목에서 ArrowRight 키를 누르면 이동하지 않아야 한다', () => {
+            it('마지막 항목에서 ArrowRight 키를 누르면 이동하지 않는다', () => {
                 // given
                 const list = ref(['item1', 'item2', 'item3']);
                 const { handleKeydown, selectedIndex } = useIndexSelector(list);
                 selectedIndex.value = 2;
-                const event = createMockEvent('ArrowRight');
+                const event = createKeydown('ArrowRight');
 
                 // when
                 handleKeydown(event, false);
 
                 // then
                 expect(selectedIndex.value).toBe(2);
-                expect(preventDefaultSpy).not.toHaveBeenCalled();
+                expect(event.defaultPrevented).toBe(false);
             });
 
-            it('ArrowUp/ArrowDown 키는 동작하지 않아야 한다', () => {
+            it('ArrowUp/ArrowDown 키는 동작하지 않는다', () => {
                 // given
                 const list = ref(['item1', 'item2', 'item3']);
                 const { handleKeydown, selectedIndex } = useIndexSelector(list);
                 selectedIndex.value = 1;
 
                 // when
-                const eventUp = createMockEvent('ArrowUp');
+                const eventUp = createKeydown('ArrowUp');
                 handleKeydown(eventUp, false);
 
                 // then
                 expect(selectedIndex.value).toBe(1);
 
                 // when
-                const eventDown = createMockEvent('ArrowDown');
+                const eventDown = createKeydown('ArrowDown');
                 handleKeydown(eventDown, false);
 
                 // then
                 expect(selectedIndex.value).toBe(1);
             });
 
-            it('비활성화된 인덱스를 건너뛰고 이동해야 한다', () => {
+            it('비활성화된 인덱스를 건너뛰고 이동한다', () => {
                 // given
                 const list = ref(['item1', 'item2', 'item3', 'item4']);
                 const disabled = ref((item: string, index: number) => [1, 2].includes(index));
                 const { handleKeydown, selectedIndex } = useIndexSelector(list, disabled);
                 selectedIndex.value = 0;
-                const event = createMockEvent('ArrowRight');
+                const event = createKeydown('ArrowRight');
 
                 // when
                 handleKeydown(event, false);
@@ -641,94 +631,94 @@ describe('list-index-selector-composable', () => {
         });
 
         describe('수직 모드', () => {
-            it('ArrowDown 키를 누르면 다음 인덱스로 이동해야 한다', () => {
+            it('ArrowDown 키를 누르면 다음 인덱스로 이동한다', () => {
                 // given
                 const list = ref(['item1', 'item2', 'item3']);
                 const { handleKeydown, selectedIndex } = useIndexSelector(list);
                 selectedIndex.value = 0;
-                const event = createMockEvent('ArrowDown');
+                const event = createKeydown('ArrowDown');
 
                 // when
                 handleKeydown(event, true);
 
                 // then
                 expect(selectedIndex.value).toBe(1);
-                expect(preventDefaultSpy).toHaveBeenCalled();
+                expect(event.defaultPrevented).toBe(true);
             });
 
-            it('ArrowUp 키를 누르면 이전 인덱스로 이동해야 한다', () => {
+            it('ArrowUp 키를 누르면 이전 인덱스로 이동한다', () => {
                 // given
                 const list = ref(['item1', 'item2', 'item3']);
                 const { handleKeydown, selectedIndex } = useIndexSelector(list);
                 selectedIndex.value = 2;
-                const event = createMockEvent('ArrowUp');
+                const event = createKeydown('ArrowUp');
 
                 // when
                 handleKeydown(event, true);
 
                 // then
                 expect(selectedIndex.value).toBe(1);
-                expect(preventDefaultSpy).toHaveBeenCalled();
+                expect(event.defaultPrevented).toBe(true);
             });
 
-            it('첫 번째 항목에서 ArrowUp 키를 누르면 이동하지 않아야 한다', () => {
+            it('첫 번째 항목에서 ArrowUp 키를 누르면 이동하지 않는다', () => {
                 // given
                 const list = ref(['item1', 'item2', 'item3']);
                 const { handleKeydown, selectedIndex } = useIndexSelector(list);
                 selectedIndex.value = 0;
-                const event = createMockEvent('ArrowUp');
+                const event = createKeydown('ArrowUp');
 
                 // when
                 handleKeydown(event, true);
 
                 // then
                 expect(selectedIndex.value).toBe(0);
-                expect(preventDefaultSpy).not.toHaveBeenCalled();
+                expect(event.defaultPrevented).toBe(false);
             });
 
-            it('마지막 항목에서 ArrowDown 키를 누르면 이동하지 않아야 한다', () => {
+            it('마지막 항목에서 ArrowDown 키를 누르면 이동하지 않는다', () => {
                 // given
                 const list = ref(['item1', 'item2', 'item3']);
                 const { handleKeydown, selectedIndex } = useIndexSelector(list);
                 selectedIndex.value = 2;
-                const event = createMockEvent('ArrowDown');
+                const event = createKeydown('ArrowDown');
 
                 // when
                 handleKeydown(event, true);
 
                 // then
                 expect(selectedIndex.value).toBe(2);
-                expect(preventDefaultSpy).not.toHaveBeenCalled();
+                expect(event.defaultPrevented).toBe(false);
             });
 
-            it('ArrowLeft/ArrowRight 키는 동작하지 않아야 한다', () => {
+            it('ArrowLeft/ArrowRight 키는 동작하지 않는다', () => {
                 // given
                 const list = ref(['item1', 'item2', 'item3']);
                 const { handleKeydown, selectedIndex } = useIndexSelector(list);
                 selectedIndex.value = 1;
 
                 // when
-                const eventLeft = createMockEvent('ArrowLeft');
+                const eventLeft = createKeydown('ArrowLeft');
                 handleKeydown(eventLeft, true);
 
                 // then
                 expect(selectedIndex.value).toBe(1);
 
                 // when
-                const eventRight = createMockEvent('ArrowRight');
+                const eventRight = createKeydown('ArrowRight');
                 handleKeydown(eventRight, true);
 
                 // then
                 expect(selectedIndex.value).toBe(1);
             });
 
-            it('비활성화된 인덱스를 건너뛰고 이동해야 한다', () => {
+            it('비활성화된 인덱스를 건너뛰고 이동한다', () => {
                 // given
                 const list = ref(['item1', 'item2', 'item3', 'item4']);
                 const disabled = ref((item: string, index: number) => [1, 2].includes(index));
                 const { handleKeydown, selectedIndex } = useIndexSelector(list, disabled);
                 selectedIndex.value = 0;
-                const event = createMockEvent('ArrowDown');
+                const event = createKeydown('ArrowDown');
 
                 // when
                 handleKeydown(event, true);
@@ -739,41 +729,37 @@ describe('list-index-selector-composable', () => {
         });
 
         describe('공통 키', () => {
-            beforeEach(() => {
-                preventDefaultSpy = vi.fn();
-            });
-
-            it('Home 키를 누르면 첫 번째 활성화된 인덱스로 이동해야 한다', () => {
+            it('Home 키를 누르면 첫 번째 활성화된 인덱스로 이동한다', () => {
                 // given
                 const list = ref(['item1', 'item2', 'item3']);
                 const { handleKeydown, selectedIndex } = useIndexSelector(list);
                 selectedIndex.value = 2;
-                const event = createMockEvent('Home');
+                const event = createKeydown('Home');
 
                 // when
                 handleKeydown(event, false);
 
                 // then
                 expect(selectedIndex.value).toBe(0);
-                expect(preventDefaultSpy).toHaveBeenCalled();
+                expect(event.defaultPrevented).toBe(true);
             });
 
-            it('End 키를 누르면 마지막 활성화된 인덱스로 이동해야 한다', () => {
+            it('End 키를 누르면 마지막 활성화된 인덱스로 이동한다', () => {
                 // given
                 const list = ref(['item1', 'item2', 'item3']);
                 const { handleKeydown, selectedIndex } = useIndexSelector(list);
                 selectedIndex.value = 0;
-                const event = createMockEvent('End');
+                const event = createKeydown('End');
 
                 // when
                 handleKeydown(event, false);
 
                 // then
                 expect(selectedIndex.value).toBe(2);
-                expect(preventDefaultSpy).toHaveBeenCalled();
+                expect(event.defaultPrevented).toBe(true);
             });
 
-            it('비활성화된 항목이 있을 때 Home/End 키는 활성화된 인덱스만 고려해야 한다', () => {
+            it('비활성화된 항목이 있을 때 Home/End 키는 활성화된 인덱스만 고려한다', () => {
                 // given
                 const list = ref(['item1', 'item2', 'item3', 'item4', 'item5']);
                 const disabled = ref((item: string, index: number) => [0, 4].includes(index));
@@ -781,54 +767,54 @@ describe('list-index-selector-composable', () => {
                 selectedIndex.value = 2;
 
                 // when - Home
-                const eventHome = createMockEvent('Home');
+                const eventHome = createKeydown('Home');
                 handleKeydown(eventHome, false);
 
                 // then
                 expect(selectedIndex.value).toBe(1);
 
                 // when - End
-                const eventEnd = createMockEvent('End');
+                const eventEnd = createKeydown('End');
                 handleKeydown(eventEnd, false);
 
                 // then
                 expect(selectedIndex.value).toBe(3);
             });
 
-            it('이미 첫 번째 항목에서 Home을 눌러도 preventDefault는 호출되어야 한다', () => {
+            it('이미 첫 번째 항목에서 Home을 눌러도 브라우저 기본 동작을 막는다', () => {
                 // given
                 const list = ref(['item1', 'item2', 'item3']);
                 const { handleKeydown, selectedIndex } = useIndexSelector(list);
                 selectedIndex.value = 0;
-                const event = createMockEvent('Home');
+                const event = createKeydown('Home');
 
                 // when
                 handleKeydown(event, false);
 
                 // then
                 expect(selectedIndex.value).toBe(0);
-                expect(preventDefaultSpy).toHaveBeenCalled();
+                expect(event.defaultPrevented).toBe(true);
             });
 
-            it('이미 마지막 항목에서 End를 눌러도 preventDefault는 호출되어야 한다', () => {
+            it('이미 마지막 항목에서 End를 눌러도 브라우저 기본 동작을 막는다', () => {
                 // given
                 const list = ref(['item1', 'item2', 'item3']);
                 const { handleKeydown, selectedIndex } = useIndexSelector(list);
                 selectedIndex.value = 2;
-                const event = createMockEvent('End');
+                const event = createKeydown('End');
 
                 // when
                 handleKeydown(event, false);
 
                 // then
                 expect(selectedIndex.value).toBe(2);
-                expect(preventDefaultSpy).toHaveBeenCalled();
+                expect(event.defaultPrevented).toBe(true);
             });
         });
     });
 
     describe('isFirstEdge', () => {
-        it('첫 번째 활성화된 인덱스가 선택되면 true를 반환해야 한다', () => {
+        it('첫 번째 활성화된 인덱스가 선택되면 true를 반환한다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const { isFirstEdge, selectedIndex } = useIndexSelector(list);
@@ -840,7 +826,7 @@ describe('list-index-selector-composable', () => {
             expect(isFirstEdge.value).toBe(true);
         });
 
-        it('첫 번째 항목이 비활성화된 경우 다음 활성화된 인덱스에서 true를 반환해야 한다', () => {
+        it('첫 번째 항목이 비활성화된 경우 다음 활성화된 인덱스에서 true를 반환한다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const disabled = ref((item: string, index: number) => index === 0);
@@ -853,7 +839,7 @@ describe('list-index-selector-composable', () => {
             expect(isFirstEdge.value).toBe(true);
         });
 
-        it('첫 번째 활성화된 인덱스가 아니면 false를 반환해야 한다', () => {
+        it('첫 번째 활성화된 인덱스가 아니면 false를 반환한다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const { isFirstEdge, selectedIndex } = useIndexSelector(list);
@@ -867,7 +853,7 @@ describe('list-index-selector-composable', () => {
     });
 
     describe('isLastEdge', () => {
-        it('마지막 활성화된 인덱스가 선택되면 true를 반환해야 한다', () => {
+        it('마지막 활성화된 인덱스가 선택되면 true를 반환한다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const { isLastEdge, selectedIndex } = useIndexSelector(list);
@@ -879,7 +865,7 @@ describe('list-index-selector-composable', () => {
             expect(isLastEdge.value).toBe(true);
         });
 
-        it('마지막 항목이 비활성화된 경우 이전 활성화된 인덱스에서 true를 반환해야 한다', () => {
+        it('마지막 항목이 비활성화된 경우 이전 활성화된 인덱스에서 true를 반환한다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const disabled = ref((item: string, index: number) => index === 2);
@@ -892,7 +878,7 @@ describe('list-index-selector-composable', () => {
             expect(isLastEdge.value).toBe(true);
         });
 
-        it('마지막 활성화된 인덱스가 아니면 false를 반환해야 한다', () => {
+        it('마지막 활성화된 인덱스가 아니면 false를 반환한다', () => {
             // given
             const list = ref(['item1', 'item2', 'item3']);
             const { isLastEdge, selectedIndex } = useIndexSelector(list);

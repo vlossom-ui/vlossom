@@ -97,7 +97,7 @@ const files = ref([]);
 | `min`            | `number \| string`                                      | -        | -        | 최소 파일 수                                                              |
 | `collapseChips`  | `boolean`                                               | `false`  | -        | 파일이 2개 이상일 때 첫 번째 칩만 표시하고 나머지는 +N으로 축약           |
 | `directory`      | `boolean`                                               | `false`  | -        | 폴더 선택 모드 활성화 (webkitdirectory)                                   |
-| `multiple`       | `boolean`                                               | `false`  | -        | 복수 파일 선택 허용                                                       |
+| `multiple`       | `boolean`                                               | `false`  | -        | 복수 파일 선택 허용. false이면 첫 번째 파일만 유지합니다                  |
 | `noClear`        | `boolean`                                               | `false`  | -        | 전체 클리어 버튼 숨김                                                     |
 | `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                  | `'md'`   | -        | 컴포넌트 크기                                                             |
 | `modelValue`     | `File[]`                                                | `[]`     | -        | 선택된 파일 목록 (v-model). [주의사항](#주의사항) 참고.                   |
@@ -137,7 +137,7 @@ interface VsFileInputStyleSet extends CSSProperties {
 | `update:modelValue` | `File[]`     | 선택 파일이 변경될 때 발생                |
 | `update:changed`    | `boolean`    | changed 상태가 업데이트될 때 발생         |
 | `update:valid`      | `boolean`    | 유효성 검사 상태가 업데이트될 때 발생     |
-| `change`            | `File[]`     | 사용자 인터랙션으로 파일이 변경될 때 발생 |
+| `change`            | `File[]`     | 선택된 파일이 변경될 때 발생              |
 | `focus`             | `FocusEvent` | 컴포넌트가 포커스를 받을 때 발생          |
 | `blur`              | `FocusEvent` | 컴포넌트가 포커스를 잃을 때 발생          |
 | `clear`             | `File[]`     | 전체 클리어 시 클리어 직전 값과 함께 발생 |
@@ -172,4 +172,4 @@ interface VsFileInputStyleSet extends CSSProperties {
 
 ## 주의사항
 
-`v-model`에 비어있지 않은 `File[]`을 쓰면 Vlossom UI와 validation에는 반영되지만, 브라우저가 네이티브 `<input type="file">`에 `File` 객체 주입을 허용하지 않아 네이티브 폼 submit에는 포함되지 않습니다. `[]`로 비우는 것은 네이티브까지 반영됩니다.
+네이티브 `<input type="file">`은 항상 `v-model`과 같은 파일을 가집니다. 선택, 드롭, 삭제, 코드로 넣은 값이 모두 반영되므로 `name`이 있으면 네이티브 폼 submit에 현재 값이 포함됩니다. 브라우저의 `DataTransfer` 생성자를 사용합니다.

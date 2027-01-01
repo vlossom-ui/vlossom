@@ -6,7 +6,7 @@
             :style-set="componentStyleSet.$dimmed"
             @click.prevent.stop="onClickDimmed"
         />
-        <vs-focus-trap :disabled="!focusLock" ref="focusTrapRef">
+        <vs-focus-trap ref="focusTrapRef" :disabled="!focusLock">
             <div
                 ref="wrapRef"
                 class="vs-modal-wrap"
@@ -17,8 +17,8 @@
             >
                 <div
                     v-if="draggable"
-                    :class="['vs-modal-drag-handle', { 'vs-dragging': isDragging }]"
                     aria-hidden="true"
+                    :class="['vs-modal-drag-handle', { 'vs-dragging': isDragging }]"
                     @pointerdown="onDragStart"
                     @pointermove="onDragMove"
                     @pointerup="onDragEnd"
@@ -38,7 +38,8 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, onMounted, onUnmounted, ref, toRefs, type ComputedRef, type PropType } from 'vue';
+import { computed, defineComponent, onMounted, onUnmounted, toRefs, useTemplateRef } from 'vue';
+import type { ComputedRef, PropType, TemplateRef } from 'vue';
 import { OVERLAY_CLOSE, SIZES, VsComponent, type Size, type SizeProp } from '@/declaration';
 import {
     useColorScheme,
@@ -48,8 +49,7 @@ import {
     useScrollLock,
     useStyleSet,
 } from '@/composables';
-import { getColorSchemeProps, getStyleSetProps } from '@/props';
-import { getOverlayProps } from '@/props';
+import { getColorSchemeProps, getStyleSetProps, getOverlayProps } from '@/props';
 import { objectUtil, stringUtil } from '@/utils';
 import type { VsModalNodeStyleSet } from './types';
 
@@ -97,6 +97,10 @@ export default defineComponent({
         const { getMessage } = useMessages();
 
         const innerId = stringUtil.createID();
+
+        const nodeRef: TemplateRef<HTMLElement> = useTemplateRef('nodeRef');
+        const wrapRef: TemplateRef<HTMLElement> = useTemplateRef('wrapRef');
+
         const computedId = computed(() => id.value || innerId);
 
         const { colorSchemeClass } = useColorScheme(componentName, colorScheme);
@@ -118,10 +122,6 @@ export default defineComponent({
         };
 
         const INTRINSIC_WIDTHS = ['auto', 'fit-content', 'max-content', 'min-content'];
-
-        function isSize(value: SizeProp): value is Size {
-            return SIZES.includes(value as Size);
-        }
 
         const baseStyleSet: ComputedRef<VsModalNodeStyleSet> = computed(() => ({}));
 
@@ -152,6 +152,32 @@ export default defineComponent({
             return { ...objectUtil.shake(result), $content: { containerType: 'inline-size' } };
         });
 
+        const computedCallbacks = computed(() => {
+            return {
+                ...callbacks.value,
+                [OVERLAY_CLOSE]: () => {
+                    callbacks.value?.[OVERLAY_CLOSE]?.();
+                    emit('close');
+
+                    closeModalNode();
+                },
+                ['key-Escape']: async (event: KeyboardEvent) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    callbacks.value?.['key-Escape']?.(event);
+
+                    if (escClose.value) {
+                        await tryCloseModalNode();
+                    }
+                },
+            };
+        });
+
+        function isSize(value: SizeProp): value is Size {
+            return SIZES.includes(value as Size);
+        }
+
         const { componentStyleSet, componentInlineStyle } = useStyleSet<VsModalNodeStyleSet>(
             componentName,
             styleSet,
@@ -159,8 +185,6 @@ export default defineComponent({
             additionalStyleSet,
         );
 
-        const nodeRef = ref<HTMLElement | null>(null);
-        const wrapRef = ref<HTMLElement | null>(null);
         const { dragStyle, isDragging, onDragStart, onDragMove, onDragEnd } = useDraggable(wrapRef, nodeRef);
 
         function resolveScrollLockTarget(): string | null {
@@ -195,28 +219,6 @@ export default defineComponent({
                 closeModalNode();
             }
         }
-
-        const computedCallbacks = computed(() => {
-            return {
-                ...callbacks.value,
-                [OVERLAY_CLOSE]: () => {
-                    callbacks.value?.[OVERLAY_CLOSE]?.();
-                    emit('close');
-
-                    closeModalNode();
-                },
-                ['key-Escape']: async (event: KeyboardEvent) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-
-                    callbacks.value?.['key-Escape']?.(event);
-
-                    if (escClose.value) {
-                        await tryCloseModalNode();
-                    }
-                },
-            };
-        });
 
         const { activate, deactivate } = useOverlayCallback(computedId, computedCallbacks);
 

@@ -1,7 +1,6 @@
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { getColorSchemeTemplate } from '@/storybook';
 import VsThemeButton from './../VsThemeButton.vue';
-
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
 
 const meta: Meta<typeof VsThemeButton> = {
     title: 'Components/Base Components/VsThemeButton',

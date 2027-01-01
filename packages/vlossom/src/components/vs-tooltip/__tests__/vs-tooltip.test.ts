@@ -1,9 +1,9 @@
-import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { defineComponent } from 'vue';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { mount } from '@vue/test-utils';
 import VsTooltip from './../VsTooltip.vue';
 
-describe('vs-tooltip', () => {
+describe('VsTooltip', () => {
     beforeEach(() => {
         document.body.innerHTML = '';
         vi.useFakeTimers();
@@ -196,28 +196,6 @@ describe('vs-tooltip', () => {
 
             //then
             expect(wrapper.vm.computedShow).toBe(false);
-        });
-    });
-
-    describe('slot 모드 - tag prop', () => {
-        it('tag prop으로 wrapper 엘리먼트의 태그를 변경할 수 있다', () => {
-            //given
-            const wrapper = mount(VsTooltip, {
-                props: { tag: 'div' },
-                slots: {
-                    default: 'Trigger',
-                    tooltip: 'Tooltip',
-                },
-                attachTo: document.body,
-            });
-
-            //then
-            const wrapperEl = wrapper.find('.vs-tooltip-trigger');
-            expect(wrapperEl.element.tagName.toLowerCase()).toBe('div');
-
-            //cleanup
-            wrapper.unmount();
-            cleanupOverlay();
         });
     });
 

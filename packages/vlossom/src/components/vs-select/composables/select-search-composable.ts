@@ -1,4 +1,4 @@
-import { computed, type Ref } from 'vue';
+import { computed, type ComputedRef, type Ref } from 'vue';
 import type { SearchProps } from '@/declaration';
 
 export function useSelectSearch(search: Ref<SearchProps>) {
@@ -29,7 +29,7 @@ export function useSelectSearch(search: Ref<SearchProps>) {
         };
     });
 
-    const extraKeys = computed(() => {
+    const extraKeys: ComputedRef<string[]> = computed(() => {
         if (typeof search.value === 'boolean') {
             return [];
         }

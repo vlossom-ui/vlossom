@@ -1,4 +1,4 @@
-import type { Component, Ref } from 'vue';
+import type { Component, MaybeRefOrGetter, Ref } from 'vue';
 import type { VsComponentRegistry } from '@/components/component-map';
 import type { ALIGNMENTS, COLOR_SCHEMES, PLACEMENTS, SIZES, TEXT_ALIGNMENTS, VERTICAL_ALIGNMENTS } from './constants';
 import type { VsComponent } from './enums';
@@ -8,7 +8,16 @@ export type ColorScheme = (typeof COLOR_SCHEMES)[number];
 
 export type Theme = 'light' | 'dark';
 
-export type GlobalColorSchemes = { [K in VsComponent]?: ColorScheme } & { default?: ColorScheme };
+/**
+ * 외부 패키지가 자기 컴포넌트 이름과 StyleSet 타입을 등록하는 interface.
+ * 등록한 이름은 전역 colorScheme과 styleSet 옵션에서 쓸 수 있다.
+ * @example declare module 'vlossom' { interface VlossomExternalStyleSets { MyComponent: MyComponentStyleSet } }
+ */
+export interface VlossomExternalStyleSets {}
+
+export type GlobalColorSchemes = { [K in VsComponent | keyof VlossomExternalStyleSets]?: ColorScheme } & {
+    default?: ColorScheme;
+};
 
 // 레지스트리에 없는 컴포넌트(plugin 다이얼로그 등)는 StyleSet 타입을 prop에서 얻을 수 없어 넓게 둔다
 type ComponentStyleSet<K extends VsComponent> = K extends keyof VsComponentRegistry
@@ -18,7 +27,7 @@ type ComponentStyleSet<K extends VsComponent> = K extends keyof VsComponentRegis
     : Record<string, any>;
 
 export type GlobalStyleSets = {
-    [styleSetName: string]: { [K in VsComponent]?: ComponentStyleSet<K> };
+    [styleSetName: string]: { [K in VsComponent]?: ComponentStyleSet<K> } & Partial<VlossomExternalStyleSets>;
 };
 
 export interface VlossomOptions {
@@ -97,9 +106,15 @@ export type EmitsOf<K extends keyof VsComponentRegistry> = InstanceType<VsCompon
 
 export type SlotsOf<K extends keyof VsComponentRegistry> = InstanceType<VsComponentRegistry[K]>['$slots'];
 
-export interface InputComponentParams<T = unknown> {
-    inputValue: Ref<T>;
+export interface InputParams<T = unknown> {
     modelValue: Ref<T>;
+    normalize?: (value: T) => T;
+    normalizeDeps?: Ref<unknown>;
+    emptyValue: MaybeRefOrGetter<T>;
+    isEqual?: (a: T, b: T) => boolean;
+    getInitialValue?: () => T;
+    beforeChange?: Ref<((from: T, to: T, optionValue?: any) => unknown) | null | undefined>;
+    onClear?: () => void;
     id?: Ref<string>;
     disabled?: Ref<boolean>;
     readonly?: Ref<boolean>;
@@ -108,14 +123,6 @@ export interface InputComponentParams<T = unknown> {
     defaultRules?: Ref<Rule<T>[]>;
     noDefaultRules?: Ref<boolean>;
     state?: Ref<UIState>;
-    callbacks?: {
-        onBeforeMount?: () => void;
-        onMounted?: () => void;
-        onChange?: (newValue: T, oldValue: T) => void;
-        onClear?: () => void;
-        onBeforeUnmount?: () => void;
-        onUnmounted?: () => void;
-    };
 }
 
 export interface FormChildRef {
@@ -124,9 +131,19 @@ export interface FormChildRef {
     reset: () => void;
 }
 
-export interface FormInputEntry extends FormChildRef {
+export interface FormField extends FormChildRef {
+    id: Ref<string>;
     valid: Ref<boolean>;
     changed: Ref<boolean>;
+    disabled: Ref<boolean>;
+    readonly: Ref<boolean>;
+}
+
+export interface FormContext {
+    disabled: Ref<boolean>;
+    readonly: Ref<boolean>;
+    // 없으면 다른 입력의 안쪽이라는 뜻이다. 바깥 입력이 대표하므로 등록하지 않는다
+    register?: (field: FormField) => () => void;
 }
 
 export interface FocusableRef {

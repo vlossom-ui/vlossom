@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { ref } from 'vue';
+import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { colorScheme, getColorSchemeTemplate, LOREM_IPSUM } from '@/storybook';
-import VsSkeleton from './../VsSkeleton.vue';
 import VsGrid from '@/components/vs-grid/VsGrid.vue';
 import VsButton from '@/components/vs-button/VsButton.vue';
 import VsAvatar from '@/components/vs-avatar/VsAvatar.vue';
+import VsSkeleton from './../VsSkeleton.vue';
 
 const meta: Meta<typeof VsSkeleton> = {
     title: 'Components/Base Components/VsSkeleton',

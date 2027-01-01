@@ -29,7 +29,6 @@
         }
     }
 
-    /* Size variants */
     .vs-xs {
         --vs-size-height: var(--vs-comp-height-xs);
         --vs-size-font: var(--vs-font-size-xs);

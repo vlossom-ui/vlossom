@@ -1,5 +1,7 @@
+import { ref } from 'vue';
 import type { Meta, StoryObj } from '@storybook/vue3-vite';
 import { colorScheme, getColorSchemeTemplate } from '@/storybook';
+import VsChip from '@/components/vs-chip/VsChip.vue';
 import VsSelect from './../VsSelect.vue';
 
 type VsSelectArgs = InstanceType<typeof VsSelect>['$props'];
@@ -255,6 +257,17 @@ export const WithCollapseChips: Story = {
     },
 };
 
+export const NoChip: Story = {
+    args: {
+        label: 'Multiple without Chips',
+        options: basicOptions,
+        placeholder: 'Select options',
+        multiple: true,
+        noChip: true,
+        modelValue: ['Apple', 'Banana', 'Orange'],
+    },
+};
+
 export const Disabled: Story = {
     args: {
         label: 'Disabled Select',
@@ -416,6 +429,43 @@ export const CustomSelectedOption: Story = {
     }),
 };
 
+export const CustomChipOption: Story = {
+    parameters: {
+        docs: {
+            description: {
+                story: 'option slot에서 vs-chip을 직접 그릴 때 noChip을 사용하면 트리거에서 칩이 중첩되지 않습니다.',
+            },
+        },
+    },
+    render: () => ({
+        components: { VsChip, VsSelect },
+        setup() {
+            const labels = [
+                { id: 1, name: 'Bug', color: 'red' },
+                { id: 2, name: 'Feature', color: 'blue' },
+                { id: 3, name: 'Docs', color: 'green' },
+            ];
+            return { labels };
+        },
+        template: `
+            <vs-select
+                label="Select Labels"
+                :options="labels"
+                option-label="name"
+                option-value="id"
+                :model-value="[1, 2]"
+                multiple
+                collapse-chips
+                no-chip
+            >
+                <template #option="{ label, option }">
+                    <vs-chip :color-scheme="option.color" size="xs" primary>{{ label }}</vs-chip>
+                </template>
+            </vs-select>
+        `,
+    }),
+};
+
 export const CustomSelection: Story = {
     render: () => ({
         components: { VsSelect },
@@ -505,4 +555,19 @@ export const WithCustomGroup: Story = {
             </vs-select>
         `,
     }),
+};
+
+export const BeforeChange: Story = {
+    render: (args: VsSelectArgs) => ({
+        components: { VsSelect },
+        setup() {
+            const modelValue = ref('Apple');
+            const beforeChange = (from: any, to: any) => window.confirm(`${from} → ${to}`);
+            return { args, modelValue, beforeChange };
+        },
+        template: '<vs-select v-bind="args" v-model="modelValue" :before-change="beforeChange" />',
+    }),
+    args: {
+        options: ['Apple', 'Banana', 'Orange'],
+    },
 };

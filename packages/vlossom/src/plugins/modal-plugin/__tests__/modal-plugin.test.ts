@@ -1,12 +1,12 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ref } from 'vue';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { useModalContainerStore, useOverlayCallbackStore } from '@/stores';
 import { createModalPlugin } from './../modal-plugin';
 import type { ModalPlugin } from './../types';
 
 const PANEL_SELECTOR = '#panel';
 
-describe('modal-plugin', () => {
+describe('modalPlugin', () => {
     const modalStore = useModalContainerStore();
     const overlayCallbackStore = useOverlayCallbackStore();
     let modal: ModalPlugin;

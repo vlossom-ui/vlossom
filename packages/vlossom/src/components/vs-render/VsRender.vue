@@ -19,15 +19,12 @@ export default defineComponent({
     setup(props) {
         const { content, componentProps } = toRefs(props);
 
-        // 요소를 재귀적으로 렌더링하는 함수 (최상위부터)
         function renderElement(element: Element) {
-            // 요소의 속성들을 객체로 변환
             const attributes: Record<string, any> = {};
             Array.from(element.attributes).forEach((attr) => {
                 attributes[attr.name] = attr.value;
             });
 
-            // 하위 노드들을 처리
             const children: any[] = [];
             Array.from(element.childNodes).forEach((child) => {
                 if (child.nodeType === Node.TEXT_NODE) {
@@ -44,11 +41,9 @@ export default defineComponent({
         }
 
         function renderStringAsComponent(htmlString: string) {
-            // HTML 태그가 없는 경우 텍스트만 렌더링
             if (!htmlString || !/<[^>]*>/.test(htmlString)) {
                 return () => h('span', null, htmlString);
             }
-            // HTML이 있는 경우 파싱하여 적절한 태그로 렌더링
             try {
                 const parser = new DOMParser();
                 const doc = parser.parseFromString(stringUtil.sanitizeHtml(htmlString.trim()), 'text/html');
@@ -64,7 +59,6 @@ export default defineComponent({
 
                 return () => renderElement(element);
             } catch {
-                // 파싱 실패 시 텍스트 렌더링
                 return () => h('span', null, htmlString);
             }
         }

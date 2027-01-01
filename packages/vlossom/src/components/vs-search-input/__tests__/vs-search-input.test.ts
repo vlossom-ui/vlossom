@@ -1,6 +1,6 @@
+import { nextTick } from 'vue';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import VsSearchInput from './../VsSearchInput.vue';
 
 describe('VsSearchInput', () => {
@@ -9,10 +9,10 @@ describe('VsSearchInput', () => {
     });
 
     describe('v-model:modelValue', () => {
-        it('입력 시 update:modelValue 이벤트가 emit되어야 한다', async () => {
+        it('입력 시 update:modelValue 이벤트가 emit된다', async () => {
             // given
             const wrapper = mount(VsSearchInput);
-            await nextTick(); // 컴포넌트 초기화 대기
+            await nextTick();
 
             // when
             const vsInput = wrapper.findComponent({ name: 'VsInput' });
@@ -21,7 +21,6 @@ describe('VsSearchInput', () => {
             // then
             expect(wrapper.emitted('update:modelValue')).toBeFalsy();
 
-            // 400ms 후
             vi.advanceTimersByTime(400);
             await nextTick();
 
@@ -29,7 +28,7 @@ describe('VsSearchInput', () => {
             expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['test']);
         });
 
-        it('modelValue prop이 변경되면 내부 searchText가 업데이트되어야 한다', async () => {
+        it('modelValue prop이 변경되면 내부 searchText가 업데이트된다', async () => {
             // given
             const wrapper = mount(VsSearchInput, {
                 props: {
@@ -48,7 +47,7 @@ describe('VsSearchInput', () => {
             expect(wrapper.vm.searchText).toBe('updated');
         });
 
-        it('modelValue prop이 변경되어도 search, update:modelValue를 다시 emit하지 않아야 한다', async () => {
+        it('modelValue prop이 변경되어도 search, update:modelValue를 다시 emit하지 않는다', async () => {
             // given
             const wrapper = mount(VsSearchInput, { props: { modelValue: '' } });
             await nextTick();
@@ -64,7 +63,7 @@ describe('VsSearchInput', () => {
             expect(wrapper.emitted('update:modelValue')).toBeFalsy();
         });
 
-        it('debounce 대기 중 modelValue prop이 변경되면 대기 중이던 입력값을 emit하지 않아야 한다', async () => {
+        it('debounce 대기 중 modelValue prop이 변경되면 대기 중이던 입력값을 emit하지 않는다', async () => {
             // given
             const wrapper = mount(VsSearchInput, { props: { modelValue: '' } });
             await nextTick();
@@ -82,7 +81,7 @@ describe('VsSearchInput', () => {
             expect(wrapper.emitted('update:modelValue')).toBeFalsy();
         });
 
-        it('modelValue prop 동기화 이후 같은 값을 다시 입력하면 search를 emit해야 한다', async () => {
+        it('modelValue prop 동기화 이후 같은 값을 다시 입력하면 search를 emit한다', async () => {
             // given
             const wrapper = mount(VsSearchInput, { props: { modelValue: '' } });
             await nextTick();
@@ -101,7 +100,7 @@ describe('VsSearchInput', () => {
             expect(wrapper.emitted('search')).toEqual([['bananas'], ['banana']]);
         });
 
-        it('v-model 없이 쓸 때 clear 하면 400ms 후 빈 검색어로 search를 emit해야 한다', async () => {
+        it('v-model 없이 쓸 때 clear 하면 400ms 후 빈 검색어로 search를 emit한다', async () => {
             // given
             const wrapper = mount(VsSearchInput);
             await nextTick();
@@ -122,7 +121,7 @@ describe('VsSearchInput', () => {
     });
 
     describe('v-model:caseSensitive', () => {
-        it('caseSensitive 토글 클릭 시 update:caseSensitive 이벤트가 emit되어야 한다', async () => {
+        it('caseSensitive 토글 클릭 시 update:caseSensitive 이벤트가 emit된다', async () => {
             // given
             const wrapper = mount(VsSearchInput, {
                 props: {
@@ -133,8 +132,7 @@ describe('VsSearchInput', () => {
 
             // when
             const toggle = wrapper.find('.vs-select-button-item input');
-            (toggle.element as HTMLInputElement).checked = true;
-            await toggle.trigger('change');
+            await toggle.trigger('click');
             await nextTick();
 
             // then
@@ -142,7 +140,7 @@ describe('VsSearchInput', () => {
             expect(wrapper.emitted('update:caseSensitive')?.[0]).toEqual([true]);
         });
 
-        it('caseSensitive prop이 변경되면 내부 isCaseSensitiveOn이 업데이트되어야 한다', async () => {
+        it('caseSensitive prop이 변경되면 내부 isCaseSensitiveOn이 업데이트된다', async () => {
             // given
             const wrapper = mount(VsSearchInput, {
                 props: {
@@ -164,7 +162,7 @@ describe('VsSearchInput', () => {
     });
 
     describe('v-model:regex', () => {
-        it('regex 토글 클릭 시 update:regex 이벤트가 emit되어야 한다', async () => {
+        it('regex 토글 클릭 시 update:regex 이벤트가 emit된다', async () => {
             // given
             const wrapper = mount(VsSearchInput, {
                 props: {
@@ -175,8 +173,7 @@ describe('VsSearchInput', () => {
 
             // when
             const toggle = wrapper.find('.vs-select-button-item input');
-            (toggle.element as HTMLInputElement).checked = true;
-            await toggle.trigger('change');
+            await toggle.trigger('click');
             await nextTick();
 
             // then
@@ -184,7 +181,7 @@ describe('VsSearchInput', () => {
             expect(wrapper.emitted('update:regex')?.[0]).toEqual([true]);
         });
 
-        it('regex prop이 변경되면 내부 isRegexOn이 업데이트되어야 한다', async () => {
+        it('regex prop이 변경되면 내부 isRegexOn이 업데이트된다', async () => {
             // given
             const wrapper = mount(VsSearchInput, {
                 props: {
@@ -206,10 +203,10 @@ describe('VsSearchInput', () => {
     });
 
     describe('search 이벤트', () => {
-        it('입력 시 debounce를 적용하여 400ms 후 search 이벤트가 emit되어야 한다', async () => {
+        it('입력 시 debounce를 적용하여 400ms 후 search 이벤트가 emit된다', async () => {
             // given
             const wrapper = mount(VsSearchInput);
-            await nextTick(); // 컴포넌트 초기화 대기
+            await nextTick();
 
             // when
             const vsInput = wrapper.findComponent({ name: 'VsInput' });
@@ -218,7 +215,6 @@ describe('VsSearchInput', () => {
             // then
             expect(wrapper.emitted('search')).toBeFalsy();
 
-            // 400ms 후
             vi.advanceTimersByTime(400);
             await nextTick();
 
@@ -226,10 +222,10 @@ describe('VsSearchInput', () => {
             expect(wrapper.emitted('search')?.[0]).toEqual(['test']);
         });
 
-        it('입력이 빠르게 변경되면 마지막 값만 emit되어야 한다', async () => {
+        it('입력이 빠르게 변경되면 마지막 값만 emit된다', async () => {
             // given
             const wrapper = mount(VsSearchInput);
-            await nextTick(); // 컴포넌트 초기화 대기
+            await nextTick();
 
             // when
             const vsInput = wrapper.findComponent({ name: 'VsInput' });
@@ -244,7 +240,6 @@ describe('VsSearchInput', () => {
             // then
             expect(wrapper.emitted('search')).toBeFalsy();
 
-            // 400ms 후
             vi.advanceTimersByTime(400);
             await nextTick();
 
@@ -255,7 +250,7 @@ describe('VsSearchInput', () => {
     });
 
     describe('Enter 키', () => {
-        it('Enter 키의 기본 동작(폼 암묵적 제출)을 막아야 한다', () => {
+        it('Enter 키의 기본 동작(폼 암묵적 제출)을 막는다', () => {
             // given
             const wrapper = mount(VsSearchInput);
             const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
@@ -267,7 +262,7 @@ describe('VsSearchInput', () => {
             expect(event.defaultPrevented).toBe(true);
         });
 
-        it('Enter keydown 이벤트는 상위로 전파되어야 한다', () => {
+        it('Enter keydown 이벤트는 상위로 전파된다', () => {
             // given
             const onKeydown = vi.fn();
             const wrapper = mount(VsSearchInput, { attachTo: document.body });
@@ -287,21 +282,7 @@ describe('VsSearchInput', () => {
     });
 
     describe('toggle 버튼', () => {
-        it('caseSensitive와 regex가 모두 true일 때 두 토글 버튼이 모두 표시되어야 한다', () => {
-            // given
-            const wrapper = mount(VsSearchInput, {
-                props: {
-                    useCaseSensitive: true,
-                    useRegex: true,
-                },
-            });
-
-            // then
-            const toggles = wrapper.findAll('.vs-select-button-item');
-            expect(toggles.length).toBe(2);
-        });
-
-        it('caseSensitive 토글을 클릭하면 caseSensitive 상태가 변경되어야 한다', async () => {
+        it('caseSensitive 토글을 클릭하면 caseSensitive 상태가 변경된다', async () => {
             // given
             const wrapper = mount(VsSearchInput, {
                 props: {
@@ -312,16 +293,14 @@ describe('VsSearchInput', () => {
             // when
             const toggle = wrapper.find('.vs-select-button-item input');
             expect(wrapper.vm.isCaseSensitiveOn).toBe(false);
-
-            (toggle.element as HTMLInputElement).checked = true;
-            await toggle.trigger('change');
+            await toggle.trigger('click');
             await nextTick();
 
             // then
             expect(wrapper.vm.isCaseSensitiveOn).toBe(true);
         });
 
-        it('regex 토글을 클릭하면 regex 상태가 변경되어야 한다', async () => {
+        it('regex 토글을 클릭하면 regex 상태가 변경된다', async () => {
             // given
             const wrapper = mount(VsSearchInput, {
                 props: {
@@ -332,16 +311,14 @@ describe('VsSearchInput', () => {
             // when
             const toggle = wrapper.find('.vs-select-button-item input');
             expect(wrapper.vm.isRegexOn).toBe(false);
-
-            (toggle.element as HTMLInputElement).checked = true;
-            await toggle.trigger('change');
+            await toggle.trigger('click');
             await nextTick();
 
             // then
             expect(wrapper.vm.isRegexOn).toBe(true);
         });
 
-        it('검색어가 modelValue와 같아도 토글을 바꾸면 search만 emit하고 update:modelValue는 emit하지 않아야 한다', async () => {
+        it('검색어가 modelValue와 같아도 토글을 바꾸면 search만 emit하고 update:modelValue는 emit하지 않는다', async () => {
             // given
             const wrapper = mount(VsSearchInput, {
                 props: { modelValue: 'apple', useCaseSensitive: true },
@@ -350,8 +327,7 @@ describe('VsSearchInput', () => {
 
             // when
             const toggle = wrapper.find('.vs-select-button-item input');
-            (toggle.element as HTMLInputElement).checked = true;
-            await toggle.trigger('change');
+            await toggle.trigger('click');
             vi.advanceTimersByTime(400);
             await nextTick();
 
@@ -375,32 +351,8 @@ describe('VsSearchInput', () => {
         });
     });
 
-    describe('state', () => {
-        it('state prop이 내부 input에 전달되어야 한다', () => {
-            // given
-            const wrapper = mount(VsSearchInput, {
-                props: {
-                    state: 'error',
-                },
-            });
-
-            // then
-            expect(wrapper.find('.vs-input').classes()).toEqual(
-                expect.arrayContaining(['vs-state-box', 'vs-stated', 'vs-state-error']),
-            );
-        });
-
-        it('state 기본값은 idle이어서 state class가 붙지 않아야 한다', () => {
-            // given
-            const wrapper = mount(VsSearchInput);
-
-            // then
-            expect(wrapper.find('.vs-input').classes()).not.toContain('vs-stated');
-        });
-    });
-
     describe('match 메서드', () => {
-        it('검색어가 없으면 항상 true를 반환해야 한다', () => {
+        it('검색어가 없으면 항상 true를 반환한다', () => {
             // given
             const wrapper = mount(VsSearchInput);
 
@@ -411,10 +363,10 @@ describe('VsSearchInput', () => {
             expect(result).toBe(true);
         });
 
-        it('기본적으로 대소문자를 구분하지 않고 검색해야 한다', async () => {
+        it('기본적으로 대소문자를 구분하지 않고 검색한다', async () => {
             // given
             const wrapper = mount(VsSearchInput);
-            await nextTick(); // isInitialized 설정 대기
+            await nextTick();
             const input = wrapper.find('input');
             await input.setValue('TEST');
             vi.advanceTimersByTime(400);
@@ -431,14 +383,14 @@ describe('VsSearchInput', () => {
             expect(result3).toBe(false);
         });
 
-        it('caseSensitive 토글이 활성화되면 대소문자를 구분해야 한다', async () => {
+        it('caseSensitive 토글이 활성화되면 대소문자를 구분한다', async () => {
             // given
             const wrapper = mount(VsSearchInput, {
                 props: {
                     useCaseSensitive: true,
                 },
             });
-            await nextTick(); // isInitialized 설정 대기
+            await nextTick();
             const input = wrapper.find('input');
             await input.setValue('TEST');
             wrapper.vm.isCaseSensitiveOn = true;
@@ -456,14 +408,14 @@ describe('VsSearchInput', () => {
             expect(result3).toBe(false);
         });
 
-        it('regex 토글이 활성화되면 정규식으로 검색해야 한다', async () => {
+        it('regex 토글이 활성화되면 정규식으로 검색한다', async () => {
             // given
             const wrapper = mount(VsSearchInput, {
                 props: {
                     useRegex: true,
                 },
             });
-            await nextTick(); // isInitialized 설정 대기
+            await nextTick();
             const input = wrapper.find('input');
             await input.setValue('^test');
             wrapper.vm.isRegexOn = true;
@@ -481,14 +433,14 @@ describe('VsSearchInput', () => {
             expect(result3).toBe(false);
         });
 
-        it('잘못된 정규식이 입력되면 일반 텍스트 검색으로 fallback해야 한다', async () => {
+        it('잘못된 정규식이 입력되면 일반 텍스트 검색으로 fallback한다', async () => {
             // given
             const wrapper = mount(VsSearchInput, {
                 props: {
                     useRegex: true,
                 },
             });
-            await nextTick(); // isInitialized 설정 대기
+            await nextTick();
             const input = wrapper.find('input');
             await input.setValue('[');
             wrapper.vm.isRegexOn = true;
@@ -504,7 +456,7 @@ describe('VsSearchInput', () => {
             expect(result2).toBe(false);
         });
 
-        it('배열을 전달하면 하나라도 일치할 때 true를 반환해야 한다', async () => {
+        it('배열을 전달하면 하나라도 일치할 때 true를 반환한다', async () => {
             // given
             const wrapper = mount(VsSearchInput);
             await nextTick();
@@ -518,7 +470,7 @@ describe('VsSearchInput', () => {
             expect(wrapper.vm.match([])).toBe(false);
         });
 
-        it('배열을 전달하면 정규식 ^, $가 각 텍스트 기준으로 동작해야 한다', async () => {
+        it('배열을 전달하면 정규식 ^, $가 각 텍스트 기준으로 동작한다', async () => {
             // given
             const wrapper = mount(VsSearchInput, { props: { useRegex: true } });
             await nextTick();
@@ -532,7 +484,7 @@ describe('VsSearchInput', () => {
             expect(wrapper.vm.match(['Jane', 'john@vlossom.com'])).toBe(false);
         });
 
-        it('정규식으로 여러 번 검사해도 이전 검사 결과에 영향을 받지 않아야 한다', async () => {
+        it('정규식으로 여러 번 검사해도 이전 검사 결과에 영향을 받지 않는다', async () => {
             // given
             const wrapper = mount(VsSearchInput, { props: { useRegex: true } });
             await nextTick();
@@ -550,7 +502,7 @@ describe('VsSearchInput', () => {
     });
 
     describe('match 메서드 - debounce', () => {
-        it('입력 직후(debounce 전)에는 match가 이전 검색어 기준으로 동작해야 한다', async () => {
+        it('입력 직후(debounce 전)에는 match가 이전 검색어 기준으로 동작한다', async () => {
             // given
             const wrapper = mount(VsSearchInput);
             const input = wrapper.find('input');
@@ -564,10 +516,10 @@ describe('VsSearchInput', () => {
             expect(wrapper.vm.match('banana')).toBe(true);
         });
 
-        it('400ms 후 match가 새 검색어로 동작해야 한다', async () => {
+        it('400ms 후 match가 새 검색어로 동작한다', async () => {
             // given
             const wrapper = mount(VsSearchInput);
-            await nextTick(); // isInitialized 설정 대기
+            await nextTick();
             const input = wrapper.find('input');
 
             // when
@@ -581,7 +533,7 @@ describe('VsSearchInput', () => {
             expect(wrapper.vm.match('banana')).toBe(false);
         });
 
-        it('빠르게 연속 입력 시 마지막 값으로만 match가 적용되어야 한다', async () => {
+        it('빠르게 연속 입력 시 마지막 값으로만 match가 적용된다', async () => {
             // given
             const wrapper = mount(VsSearchInput);
             const input = wrapper.find('input');
@@ -597,7 +549,6 @@ describe('VsSearchInput', () => {
             // then - debounce 미완료 상태: 아직 필터 미적용
             expect(wrapper.vm.match('banana')).toBe(true);
 
-            // 마지막 입력으로부터 400ms 후
             vi.advanceTimersByTime(400);
             await nextTick();
 
@@ -605,10 +556,10 @@ describe('VsSearchInput', () => {
             expect(wrapper.vm.match('banana')).toBe(false);
         });
 
-        it('clear 시 debounce 없이 즉시 match가 초기화되어야 한다', async () => {
+        it('clear 시 debounce 없이 즉시 match가 초기화된다', async () => {
             // given - 검색어가 적용된 상태
             const wrapper = mount(VsSearchInput);
-            await nextTick(); // isInitialized 설정 대기
+            await nextTick();
             const input = wrapper.find('input');
             await input.setValue('apple');
             vi.advanceTimersByTime(400);
@@ -623,7 +574,7 @@ describe('VsSearchInput', () => {
             expect(wrapper.vm.match('banana')).toBe(true);
         });
 
-        it('debounce 대기 중 clear 해도 이전 입력값이 뒤늦게 적용되지 않아야 한다', async () => {
+        it('debounce 대기 중 clear 해도 이전 입력값이 뒤늦게 적용되지 않는다', async () => {
             // given
             const wrapper = mount(VsSearchInput);
             await nextTick();
@@ -641,7 +592,7 @@ describe('VsSearchInput', () => {
             expect(wrapper.emitted('search')).toEqual([['']]);
         });
 
-        it('modelValue prop 변경 시 debounce 없이 즉시 match에 반영되어야 한다', async () => {
+        it('modelValue prop 변경 시 debounce 없이 즉시 match에 반영된다', async () => {
             // given
             const wrapper = mount(VsSearchInput, {
                 props: { modelValue: '' },

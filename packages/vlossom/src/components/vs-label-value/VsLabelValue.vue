@@ -14,7 +14,7 @@
     </vs-responsive>
 </template>
 <script lang="ts">
-import { computed, defineComponent, toRefs, type PropType } from 'vue';
+import { computed, defineComponent, toRefs, type ComputedRef, type PropType } from 'vue';
 import { useColorScheme, useSizeClass, useStyleSet } from '@/composables';
 import { getColorSchemeProps, getStyleSetProps, getResponsiveProps } from '@/props';
 import { VsComponent, type Size } from '@/declaration';
@@ -46,7 +46,8 @@ export default defineComponent({
         );
 
         const { sizeClass } = useSizeClass(size);
-        const classObj = computed(() => ({
+
+        const classObj: ComputedRef<Record<string, boolean>> = computed(() => ({
             'vs-primary': primary.value,
             'vs-vertical': vertical.value,
             'vs-responsive-vertical': responsive.value,

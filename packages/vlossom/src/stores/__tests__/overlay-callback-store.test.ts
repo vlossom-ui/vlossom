@@ -1,8 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ref, type Ref } from 'vue';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { OVERLAY_OPEN, OVERLAY_CLOSE, type OverlayCallbacks } from '@/declaration';
 import { OverlayCallbackStore } from './../overlay-callback-store';
-import { OVERLAY_OPEN, OVERLAY_CLOSE } from '@/declaration';
-import type { OverlayCallbacks } from '@/declaration';
 
 describe('OverlayCallbackStore', () => {
     let store: OverlayCallbackStore;
@@ -12,12 +11,12 @@ describe('OverlayCallbackStore', () => {
     });
 
     describe('초기 상태', () => {
-        it('overlays가 빈 배열로 초기화되어야 한다', () => {
+        it('overlays가 빈 배열로 초기화된다', () => {
             // then
             expect(store.overlays.value).toEqual([]);
         });
 
-        it('getLastOverlayId가 빈 문자열을 반환해야 한다', () => {
+        it('getLastOverlayId가 빈 문자열을 반환한다', () => {
             // when
             const result = store.getLastOverlayId();
 
@@ -25,7 +24,7 @@ describe('OverlayCallbackStore', () => {
             expect(result).toBe('');
         });
 
-        it('생성 시점에는 document에 keydown 리스너를 등록하지 않고, 첫 push 시점에 한 번만 등록해야 한다', () => {
+        it('생성 시점에는 document에 keydown 리스너를 등록하지 않고, 첫 push 시점에 한 번만 등록한다', () => {
             // given
             const addEventListenerSpy = vi.spyOn(document, 'addEventListener');
 
@@ -42,13 +41,11 @@ describe('OverlayCallbackStore', () => {
             // then
             const keydownCalls = addEventListenerSpy.mock.calls.filter(([type]) => type === 'keydown');
             expect(keydownCalls).toHaveLength(1);
-
-            addEventListenerSpy.mockRestore();
         });
     });
 
     describe('push', () => {
-        it('overlay를 추가하고 open 콜백을 실행해야 한다', async () => {
+        it('overlay를 추가하고 open 콜백을 실행한다', async () => {
             // given
             const overlayId = 'test-overlay-1';
             const openCallback = vi.fn();
@@ -69,7 +66,7 @@ describe('OverlayCallbackStore', () => {
             expect(openCallback).toHaveBeenCalledTimes(1);
         });
 
-        it('여러 overlay를 순서대로 추가할 수 있어야 한다', async () => {
+        it('여러 overlay를 순서대로 추가할 수 있다', async () => {
             // given
             const overlay1 = 'overlay-1';
             const overlay2 = 'overlay-2';
@@ -86,7 +83,7 @@ describe('OverlayCallbackStore', () => {
             expect(store.overlays.value[1][0]).toBe(overlay2);
         });
 
-        it('open 콜백이 없어도 정상 작동해야 한다', async () => {
+        it('open 콜백이 없어도 정상 작동한다', async () => {
             // given
             const overlayId = 'test-overlay';
             const callbacks: Ref<OverlayCallbacks> = ref({});
@@ -98,7 +95,7 @@ describe('OverlayCallbackStore', () => {
     });
 
     describe('getLastOverlayId', () => {
-        it('마지막에 추가된 overlay의 ID를 반환해야 한다', async () => {
+        it('마지막에 추가된 overlay의 ID를 반환한다', async () => {
             // given
             const overlay1 = 'overlay-1';
             const overlay2 = 'overlay-2';
@@ -112,7 +109,7 @@ describe('OverlayCallbackStore', () => {
             expect(store.getLastOverlayId()).toBe(overlay2);
         });
 
-        it('overlay가 없을 때 빈 문자열을 반환해야 한다', () => {
+        it('overlay가 없을 때 빈 문자열을 반환한다', () => {
             // when
             const result = store.getLastOverlayId();
 
@@ -122,7 +119,7 @@ describe('OverlayCallbackStore', () => {
     });
 
     describe('pop', () => {
-        it('마지막 overlay를 제거하고 close 콜백을 실행해야 한다', async () => {
+        it('마지막 overlay를 제거하고 close 콜백을 실행한다', async () => {
             // given
             const overlayId = 'test-overlay';
             const closeCallback = vi.fn();
@@ -142,7 +139,7 @@ describe('OverlayCallbackStore', () => {
             expect(closeCallback).toHaveBeenCalledTimes(1);
         });
 
-        it('인자를 콜백에 전달해야 한다', async () => {
+        it('인자를 콜백에 전달한다', async () => {
             // given
             const overlayId = 'test-overlay';
             const closeCallback = vi.fn();
@@ -157,7 +154,7 @@ describe('OverlayCallbackStore', () => {
             expect(closeCallback).toHaveBeenCalledWith(...args);
         });
 
-        it('close 콜백이 없어도 정상 작동해야 한다', async () => {
+        it('close 콜백이 없어도 정상 작동한다', async () => {
             // given
             const overlayId = 'test-overlay';
             const callbacks: Ref<OverlayCallbacks> = ref({});
@@ -170,7 +167,7 @@ describe('OverlayCallbackStore', () => {
     });
 
     describe('remove', () => {
-        it('지정된 ID의 overlay를 제거하고 close 콜백을 실행해야 한다', async () => {
+        it('지정된 ID의 overlay를 제거하고 close 콜백을 실행한다', async () => {
             // given
             const overlay1 = 'overlay-1';
             const overlay2 = 'overlay-2';
@@ -192,7 +189,7 @@ describe('OverlayCallbackStore', () => {
             expect(closeCallback2).not.toHaveBeenCalled();
         });
 
-        it('존재하지 않는 ID로 제거를 시도해도 정상 작동해야 한다', async () => {
+        it('존재하지 않는 ID로 제거를 시도해도 정상 작동한다', async () => {
             // given
             const overlayId = 'existing-overlay';
             const callbacks: Ref<OverlayCallbacks> = ref({});
@@ -203,7 +200,7 @@ describe('OverlayCallbackStore', () => {
             expect(store.overlays.value).toHaveLength(1);
         });
 
-        it('인자를 콜백에 전달해야 한다', async () => {
+        it('인자를 콜백에 전달한다', async () => {
             // given
             const overlayId = 'test-overlay';
             const closeCallback = vi.fn();
@@ -220,7 +217,7 @@ describe('OverlayCallbackStore', () => {
     });
 
     describe('clear', () => {
-        it('모든 overlay를 제거해야 한다', async () => {
+        it('모든 overlay를 제거한다', async () => {
             // given
             const overlay1 = 'overlay-1';
             const overlay2 = 'overlay-2';
@@ -246,7 +243,7 @@ describe('OverlayCallbackStore', () => {
             expect(closeCallback3).toHaveBeenCalledTimes(1);
         });
 
-        it('LIFO 순서로 overlay를 제거해야 한다', async () => {
+        it('LIFO 순서로 overlay를 제거한다', async () => {
             // given
             const callOrder: string[] = [];
             const overlay1 = 'overlay-1';
@@ -270,12 +267,12 @@ describe('OverlayCallbackStore', () => {
             expect(callOrder).toEqual(['close-2', 'close-1']);
         });
 
-        it('overlay가 없을 때도 정상 작동해야 한다', async () => {
+        it('overlay가 없을 때도 정상 작동한다', async () => {
             // when & then
             expect(() => store.clear()).not.toThrow();
         });
 
-        it('인자를 모든 콜백에 전달해야 한다', async () => {
+        it('인자를 모든 콜백에 전달한다', async () => {
             // given
             const overlay1 = 'overlay-1';
             const overlay2 = 'overlay-2';
@@ -328,7 +325,7 @@ describe('OverlayCallbackStore', () => {
     });
 
     describe('통합 테스트', () => {
-        it('복합 시나리오에서 올바르게 동작해야 한다', async () => {
+        it('복합 시나리오에서 올바르게 동작한다', async () => {
             // given
             const overlay1 = 'overlay-1';
             const overlay2 = 'overlay-2';
@@ -347,24 +344,20 @@ describe('OverlayCallbackStore', () => {
             });
 
             // when & then
-            // 3개 추가
             await store.push(overlay1, callbacks1);
             await store.push(overlay2, callbacks2);
             await store.push(overlay3, callbacks3);
             expect(store.overlays.value).toHaveLength(3);
             expect(store.getLastOverlayId()).toBe(overlay3);
 
-            // 중간 제거
             await store.remove(overlay2);
             expect(store.overlays.value).toHaveLength(2);
             expect(store.overlays.value.map(([id]) => id)).toEqual([overlay1, overlay3]);
 
-            // 마지막 pop
             await store.pop();
             expect(store.overlays.value).toHaveLength(1);
             expect(store.getLastOverlayId()).toBe(overlay1);
 
-            // 모두 clear
             await store.clear();
             expect(store.overlays.value).toHaveLength(0);
             expect(store.getLastOverlayId()).toBe('');

@@ -1,24 +1,14 @@
 import { ref, type Ref } from 'vue';
-import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import * as stores from '@/stores';
+import { describe, it, expect } from 'vitest';
 import { VsComponent, type ColorScheme, type GlobalColorSchemes } from '@/declaration';
-import { OptionsStore } from '@/stores';
+import { useOptionsStore } from '@/stores';
 import { useColorScheme } from './../color-scheme-composable';
 
 describe('useColorScheme', () => {
-    let optionsStore: OptionsStore;
-
-    beforeEach(() => {
-        optionsStore = new OptionsStore();
-        vi.spyOn(stores, 'useOptionsStore').mockReturnValue(optionsStore);
-    });
-
-    afterEach(() => {
-        vi.clearAllMocks();
-    });
+    const optionsStore = useOptionsStore();
 
     describe('computedColorScheme', () => {
-        it('colorScheme.value가 있을 때 우선적으로 사용해야 함', () => {
+        it('colorScheme.value가 있을 때 우선적으로 사용한다', () => {
             // given
             const colorScheme: Ref<ColorScheme> = ref('red');
             const component = VsComponent.VsButton;
@@ -33,7 +23,7 @@ describe('useColorScheme', () => {
             expect(computedColorScheme.value).toBe('red');
         });
 
-        it('colorScheme.value가 없을 때 옵션 스토어의 컴포넌트별 값을 사용해야 함', () => {
+        it('colorScheme.value가 없을 때 옵션 스토어의 컴포넌트별 값을 사용한다', () => {
             // given
             const colorScheme: Ref<ColorScheme | undefined> = ref(undefined);
             const component = VsComponent.VsButton;
@@ -48,7 +38,7 @@ describe('useColorScheme', () => {
             expect(computedColorScheme.value).toBe('blue');
         });
 
-        it('문자열 컴포넌트 이름으로도 동작해야 함', () => {
+        it('문자열 컴포넌트 이름으로도 동작한다', () => {
             // given
             const colorScheme: Ref<ColorScheme | undefined> = ref(undefined);
             const component = 'CustomComponent';
@@ -64,7 +54,7 @@ describe('useColorScheme', () => {
             expect(computedColorScheme.value).toBe('green');
         });
 
-        it('colorScheme.value가 none일 때 none을 반환해야 함', () => {
+        it('colorScheme.value가 none일 때 none을 반환한다', () => {
             // given
             const colorScheme: Ref<ColorScheme> = ref('none');
             const component = VsComponent.VsButton;
@@ -76,7 +66,7 @@ describe('useColorScheme', () => {
             expect(computedColorScheme.value).toBe('none');
         });
 
-        it('colorScheme.value가 none일 때 옵션 스토어 값이 있어도 none을 반환해야 함', () => {
+        it('colorScheme.value가 none일 때 옵션 스토어 값이 있어도 none을 반환한다', () => {
             // given
             const colorScheme: Ref<ColorScheme> = ref('none');
             const component = VsComponent.VsButton;
@@ -92,7 +82,7 @@ describe('useColorScheme', () => {
             expect(computedColorScheme.value).toBe('none');
         });
 
-        it('옵션 스토어의 컴포넌트별 값이 none일 때 default 값이 있어도 none을 반환해야 함', () => {
+        it('옵션 스토어의 컴포넌트별 값이 none일 때 default 값이 있어도 none을 반환한다', () => {
             // given
             const colorScheme: Ref<ColorScheme | undefined> = ref(undefined);
             const component = VsComponent.VsModalNode;
@@ -109,7 +99,7 @@ describe('useColorScheme', () => {
             expect(colorSchemeClass.value).toBe('vs-cs-default');
         });
 
-        it('옵션 스토어의 default 값이 none일 때 none을 반환해야 함', () => {
+        it('옵션 스토어의 default 값이 none일 때 none을 반환한다', () => {
             // given
             const colorScheme: Ref<ColorScheme | undefined> = ref(undefined);
             const component = VsComponent.VsButton;
@@ -125,7 +115,7 @@ describe('useColorScheme', () => {
             expect(colorSchemeClass.value).toBe('vs-cs-default');
         });
 
-        it('colorScheme.value와 옵션 스토어 값이 모두 없을 때 undefined를 반환해야 함', () => {
+        it('colorScheme.value와 옵션 스토어 값이 모두 없을 때 undefined를 반환한다', () => {
             // given
             const colorScheme: Ref<ColorScheme | undefined> = ref(undefined);
             const component = VsComponent.VsButton;
@@ -137,7 +127,7 @@ describe('useColorScheme', () => {
             expect(computedColorScheme.value).toBe(undefined);
         });
 
-        it('colorScheme.value가 none으로 변경될 때 반응적으로 none을 반환해야 함', () => {
+        it('colorScheme.value가 none으로 변경될 때 반응적으로 none을 반환한다', () => {
             // given
             const colorScheme: Ref<ColorScheme | undefined> = ref('red');
             const component = VsComponent.VsButton;
@@ -157,7 +147,7 @@ describe('useColorScheme', () => {
             expect(computedColorScheme.value).toBe('blue');
         });
 
-        it('colorScheme.value 변경 시 반응적으로 업데이트되어야 함', () => {
+        it('colorScheme.value 변경 시 반응적으로 업데이트된다', () => {
             // given
             const colorScheme: Ref<ColorScheme | undefined> = ref(undefined);
             const component = VsComponent.VsButton;
@@ -177,7 +167,7 @@ describe('useColorScheme', () => {
             expect(computedColorScheme.value).toBe(undefined);
         });
 
-        it('옵션 스토어 값 변경 시 반응적으로 업데이트되어야 함', () => {
+        it('옵션 스토어 값 변경 시 반응적으로 업데이트된다', () => {
             // given
             const colorScheme: Ref<ColorScheme | undefined> = ref(undefined);
             const component = VsComponent.VsBlock;
@@ -201,7 +191,7 @@ describe('useColorScheme', () => {
     });
 
     describe('colorSchemeClass', () => {
-        it('colorScheme 값이 있을 때 올바른 CSS 클래스를 생성해야 함', () => {
+        it('colorScheme 값이 있을 때 올바른 CSS 클래스를 생성한다', () => {
             // given
             const colorScheme: Ref<ColorScheme> = ref('red');
             const component = VsComponent.VsButton;
@@ -213,7 +203,7 @@ describe('useColorScheme', () => {
             expect(colorSchemeClass.value).toBe('vs-cs-red');
         });
 
-        it('colorScheme 값이 없을 때 vs-cs-default 클래스를 생성해야 함', () => {
+        it('colorScheme 값이 없을 때 vs-cs-default 클래스를 생성한다', () => {
             // given
             const colorScheme: Ref<ColorScheme | undefined> = ref(undefined);
             const component = VsComponent.VsButton;
@@ -225,7 +215,7 @@ describe('useColorScheme', () => {
             expect(colorSchemeClass.value).toBe('vs-cs-default');
         });
 
-        it('colorScheme 값이 none일 때 vs-cs-default 클래스를 생성해야 함', () => {
+        it('colorScheme 값이 none일 때 vs-cs-default 클래스를 생성한다', () => {
             // given
             const colorScheme: Ref<ColorScheme> = ref('none');
             const component = VsComponent.VsButton;
@@ -240,7 +230,7 @@ describe('useColorScheme', () => {
             expect(colorSchemeClass.value).toBe('vs-cs-default');
         });
 
-        it('옵션 스토어의 값으로 CSS 클래스를 생성해야 함', () => {
+        it('옵션 스토어의 값으로 CSS 클래스를 생성한다', () => {
             // given
             const colorScheme: Ref<ColorScheme | undefined> = ref(undefined);
             const component = VsComponent.VsBlock;
@@ -255,7 +245,7 @@ describe('useColorScheme', () => {
             expect(colorSchemeClass.value).toBe('vs-cs-emerald');
         });
 
-        it('colorScheme 값 변경 시 CSS 클래스가 반응적으로 업데이트되어야 함', () => {
+        it('colorScheme 값 변경 시 CSS 클래스가 반응적으로 업데이트된다', () => {
             // given
             const colorScheme: Ref<ColorScheme | undefined> = ref(undefined);
             const component = VsComponent.VsButton;
@@ -282,7 +272,7 @@ describe('useColorScheme', () => {
     });
 
     describe('통합 테스트', () => {
-        it('우선순위가 올바르게 적용되어야 함 (colorScheme.value > 옵션 스토어)', () => {
+        it('우선순위가 올바르게 적용된다 (colorScheme.value > 옵션 스토어)', () => {
             // given
             const colorScheme: Ref<ColorScheme | undefined> = ref(undefined);
             const component = VsComponent.VsButton;

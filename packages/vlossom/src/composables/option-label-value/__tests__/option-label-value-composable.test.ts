@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
+import { describe, expect, it, vi } from 'vitest';
 import { useOptionLabelValue } from './../option-label-value-composable';
 
 class User {
@@ -13,7 +13,7 @@ class User {
     }
 }
 
-describe('useInputOption', () => {
+describe('useOptionLabelValue', () => {
     describe('class instance 옵션', () => {
         it('optionLabel, optionValue로 속성과 getter 값을 읽는다', () => {
             // given
@@ -142,7 +142,6 @@ describe('useInputOption', () => {
                 // then
                 expect(label).toBe(expected);
                 expect(errorSpy).not.toHaveBeenCalled();
-                errorSpy.mockRestore();
             });
 
             it('라벨 속성이 없으면 에러를 기록하고 객체를 JSON 문자열로 반환한다', () => {
@@ -156,7 +155,6 @@ describe('useInputOption', () => {
                 // then
                 expect(label).toBe('{"value":"zero"}');
                 expect(errorSpy).toHaveBeenCalledTimes(1);
-                errorSpy.mockRestore();
             });
         });
     });
@@ -191,7 +189,7 @@ describe('useInputOption', () => {
             it('optionValue 경로의 값이 원시값이면 참조가 바뀌어도 키가 안정적이다', () => {
                 const { getOptionKey } = useOptionLabelValue(ref('name'), ref('id'));
                 const key1 = getOptionKey({ id: 42, name: 'A' });
-                const key2 = getOptionKey({ id: 42, name: 'A' }); // 다른 참조, 같은 내용
+                const key2 = getOptionKey({ id: 42, name: 'A' });
                 expect(key1).toBe(key2);
             });
         });
@@ -214,7 +212,7 @@ describe('useInputOption', () => {
                 const { getOptionKey } = useOptionLabelValue(ref('name'), ref(''));
                 const obj = { name: 'A' };
                 const key1 = getOptionKey(obj);
-                const key2 = getOptionKey(obj); // 재호출
+                const key2 = getOptionKey(obj);
                 expect(key1).toBe(key2);
             });
         });

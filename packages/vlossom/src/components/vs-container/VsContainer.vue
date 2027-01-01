@@ -26,21 +26,6 @@ export default defineComponent({
 
         const { header, footer, drawers } = inject(LAYOUT_STORE_KEY, LayoutStore.getDefaultLayoutStore());
 
-        function isPushing({ size, isOpen, pushContainer }: DrawerLayout) {
-            return !!pushContainer && isOpen && !!size;
-        }
-
-        function isResponsivePush(drawer: DrawerLayout) {
-            return isPushing(drawer) && drawer.pushContainer === 'responsive';
-        }
-
-        function getDrawerPadding(drawer: DrawerLayout, barPadding?: string) {
-            if (!isPushing(drawer)) {
-                return undefined;
-            }
-            return barPadding ? `calc(${barPadding} + ${drawer.size})` : drawer.size;
-        }
-
         const layoutStyles = computed(() => {
             if (!isLayoutChild.value) {
                 return {};
@@ -86,6 +71,21 @@ export default defineComponent({
                 'vs-container-push-bottom-responsive': isResponsivePush(bottom),
             };
         });
+
+        function isPushing({ size, isOpen, pushContainer }: DrawerLayout) {
+            return !!pushContainer && isOpen && !!size;
+        }
+
+        function isResponsivePush(drawer: DrawerLayout) {
+            return isPushing(drawer) && drawer.pushContainer === 'responsive';
+        }
+
+        function getDrawerPadding(drawer: DrawerLayout, barPadding?: string) {
+            if (!isPushing(drawer)) {
+                return undefined;
+            }
+            return barPadding ? `calc(${barPadding} + ${drawer.size})` : drawer.size;
+        }
 
         return { layoutStyles, layoutClasses };
     },

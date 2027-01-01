@@ -1,71 +1,59 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { defineComponent, h, inject, nextTick, ref, type Ref } from 'vue';
+import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { defineComponent, inject, nextTick, ref } from 'vue';
-import VsLayout from './../VsLayout.vue';
-import VsHeader from '@/components/vs-header/VsHeader.vue';
-import VsFooter from '@/components/vs-footer/VsFooter.vue';
-import VsDrawer from '@/components/vs-drawer/VsDrawer.vue';
+import { LAYOUT_PROVIDED_KEY } from '@/declaration';
 import { LayoutStore } from '@/stores';
-import { LAYOUT_PROVIDED_KEY, LAYOUT_STORE_KEY } from '@/declaration';
+import { mountInLayout } from '@/test/layout-test-util';
+import VsDrawer from '@/components/vs-drawer/VsDrawer.vue';
+import VsFooter from '@/components/vs-footer/VsFooter.vue';
+import VsHeader from '@/components/vs-header/VsHeader.vue';
+import VsLayout from './../VsLayout.vue';
 
 describe('VsLayout', () => {
-    let layoutStore: LayoutStore;
+    describe('provide', () => {
+        it('레이아웃마다 별도의 LayoutStore를 제공한다', () => {
+            // given, when
+            const first = mountInLayout(() => null);
+            const second = mountInLayout(() => null);
 
-    beforeEach(() => {
-        layoutStore = new LayoutStore();
+            // then
+            expect(first.layoutStore).toBeInstanceOf(LayoutStore);
+            expect(second.layoutStore).toBeInstanceOf(LayoutStore);
+            expect(first.layoutStore).not.toBe(second.layoutStore);
+        });
 
-        vi.spyOn(LayoutStore, 'getDefaultLayoutStore').mockImplementation(() => layoutStore);
-    });
-
-    describe('LayoutStore 제공', () => {
-        it('LAYOUT_STORE_KEY로 LayoutStore 인스턴스를 제공해야 한다', () => {
+        it('자식에게 레이아웃 안에 있음을 알린다', () => {
             // given
-            const ChildComponent = defineComponent({
-                name: 'TestChild',
-                setup() {
-                    const injectedLayoutStore = inject(LAYOUT_STORE_KEY);
-                    return { injectedLayoutStore };
-                },
-                template: '<div>test</div>',
+            const Child = defineComponent({
+                setup: () => ({ isInLayout: inject<boolean>(LAYOUT_PROVIDED_KEY, false) }),
+                template: '<div />',
             });
 
             // when
-            const wrapper = mount(VsLayout, {
-                slots: {
-                    default: ChildComponent,
-                },
-            });
-
-            const childWrapper = wrapper.findComponent(ChildComponent);
+            const wrapper = mount(VsLayout, { slots: { default: Child } });
 
             // then
-            expect(childWrapper.vm.injectedLayoutStore).toBeDefined();
-            expect(childWrapper.vm.injectedLayoutStore).toBe(layoutStore);
-            expect(childWrapper.vm.injectedLayoutStore).toBeInstanceOf(LayoutStore);
+            expect(wrapper.findComponent(Child).vm.isInLayout).toBe(true);
         });
     });
 
-    describe('레이아웃 자식 언마운트', () => {
-        it('header/footer/drawer가 언마운트되면 layout store의 해당 항목이 기본값으로 돌아간다', async () => {
+    describe('자식 변경', () => {
+        it('header/footer/drawer가 언마운트되면 layoutStore의 해당 항목이 기본값으로 돌아간다', async () => {
             // given
             const shown = ref(true);
-            mount(
-                defineComponent({
-                    components: { VsLayout, VsHeader, VsFooter, VsDrawer },
-                    setup: () => ({ shown }),
-                    template: `
-                        <vs-layout>
-                            <template v-if="shown">
-                                <vs-header layout position="fixed" />
-                                <vs-footer layout position="fixed" />
-                                <vs-drawer layout :model-value="true" placement="left" />
-                            </template>
-                        </vs-layout>
-                    `,
-                }),
-            );
+            const { layoutStore } = mountInLayout(() => {
+                if (!shown.value) {
+                    return null;
+                }
+                return [
+                    h(VsHeader, { layout: true, position: 'fixed' }),
+                    h(VsFooter, { layout: true, position: 'fixed' }),
+                    h(VsDrawer, { layout: true, modelValue: true, placement: 'left' }),
+                ];
+            });
             await nextTick();
             expect(layoutStore.header.value.position).toBe('fixed');
+            expect(layoutStore.footer.value.position).toBe('fixed');
             expect(layoutStore.drawers.value.left.isOpen).toBe(true);
 
             // when
@@ -80,13 +68,9 @@ describe('VsLayout', () => {
 
         it('drawer의 placement가 바뀌면 이전 placement 항목이 기본값으로 돌아간다', async () => {
             // given
-            const placement = ref<'left' | 'right'>('left');
-            mount(
-                defineComponent({
-                    components: { VsLayout, VsDrawer },
-                    setup: () => ({ placement }),
-                    template: '<vs-layout><vs-drawer layout :model-value="true" :placement /></vs-layout>',
-                }),
+            const placement: Ref<'left' | 'right'> = ref('left');
+            const { layoutStore } = mountInLayout(() =>
+                h(VsDrawer, { layout: true, modelValue: true, placement: placement.value }),
             );
             await nextTick();
 
@@ -97,32 +81,6 @@ describe('VsLayout', () => {
             // then
             expect(layoutStore.drawers.value.left.isOpen).toBe(false);
             expect(layoutStore.drawers.value.right.isOpen).toBe(true);
-        });
-    });
-
-    describe('LAYOUT_PROVIDED 마커 제공', () => {
-        it('LAYOUT_PROVIDED_KEY로 true를 provide해야 한다', () => {
-            // given
-            const ChildComponent = defineComponent({
-                name: 'TestChild',
-                setup() {
-                    const injectedFlag = inject<boolean>(LAYOUT_PROVIDED_KEY, false);
-                    return { injectedFlag };
-                },
-                template: '<div>test</div>',
-            });
-
-            // when
-            const wrapper = mount(VsLayout, {
-                slots: {
-                    default: ChildComponent,
-                },
-            });
-
-            const childWrapper = wrapper.findComponent(ChildComponent);
-
-            // then
-            expect(childWrapper.vm.injectedFlag).toBe(true);
         });
     });
 });

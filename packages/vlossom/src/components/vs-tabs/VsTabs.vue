@@ -8,12 +8,12 @@
         <vs-button
             v-if="showControls"
             class="vs-tab-control"
+            tabindex="-1"
             :aria-label="
                 vertical ? getMessage('VS_ARIA_TABS_PREVIOUS_VERTICAL') : getMessage('VS_ARIA_TABS_PREVIOUS_HORIZONTAL')
             "
             :disabled="isFirstEdge || isAllDisabled()"
             :style-set="componentStyleSet.$control"
-            tabindex="-1"
             :size
             @click.prevent.stop="goPrev"
         >
@@ -25,22 +25,22 @@
                 <li
                     v-for="(tab, index) in tabs"
                     :key="tab"
+                    role="tab"
                     :style="tabStyleSet"
                     :class="['vs-tab-item', { 'vs-selected': isSelected(index), 'vs-disabled': isDisabled(index) }]"
-                    role="tab"
                     :aria-selected="isSelected(index)"
                     :aria-disabled="isDisabled(index)"
                     :tabindex="isSelected(index) ? 0 : -1"
                     @click.stop="selectTab(index)"
                     @keydown="(e) => handleKeydown(e, vertical)"
                 >
-                    <span :style="getTabActiveStyleSet(index)" class="vs-tab-fill" aria-hidden="true" />
+                    <span class="vs-tab-fill" aria-hidden="true" :style="getTabActiveStyleSet(index)" />
                     <span class="vs-tab-label">
                         <slot name="tab" :tab :index>
                             {{ tab }}
                         </slot>
                     </span>
-                    <span :style="getTabIndicatorStyleSet(index)" class="vs-tab-indicator" aria-hidden="true" />
+                    <span class="vs-tab-indicator" aria-hidden="true" :style="getTabIndicatorStyleSet(index)" />
                 </li>
             </ul>
         </div>
@@ -48,12 +48,12 @@
         <vs-button
             v-if="showControls"
             class="vs-tab-control"
+            tabindex="-1"
             :aria-label="
                 vertical ? getMessage('VS_ARIA_TABS_NEXT_VERTICAL') : getMessage('VS_ARIA_TABS_NEXT_HORIZONTAL')
             "
             :disabled="isLastEdge || isAllDisabled()"
             :style-set="componentStyleSet.$control"
-            tabindex="-1"
             :size
             @click.prevent.stop="goNext"
         >
@@ -63,19 +63,8 @@
 </template>
 
 <script lang="ts">
-import {
-    computed,
-    defineComponent,
-    toRefs,
-    ref,
-    watch,
-    onMounted,
-    onUnmounted,
-    type Ref,
-    type PropType,
-    type ComputedRef,
-    type CSSProperties,
-} from 'vue';
+import { computed, defineComponent, toRefs, ref, useTemplateRef, watch, onMounted, onUnmounted } from 'vue';
+import type { ComputedRef, CSSProperties, PropType, TemplateRef } from 'vue';
 import { useColorScheme, useSizeClass, useStyleSet, useIndexSelector, useMessages } from '@/composables';
 import { useIndexModelSync } from '@/composables/list-index-selector/index-model-sync-composable';
 import { getColorSchemeProps, getStyleSetProps, getResponsiveProps } from '@/props';
@@ -125,7 +114,7 @@ export default defineComponent({
             toRefs(props);
         const { colorSchemeClass } = useColorScheme(componentName, colorScheme);
 
-        const tabsRef: Ref<HTMLElement | null> = ref(null);
+        const tabsRef: TemplateRef<HTMLElement> = useTemplateRef('tabsRef');
         const visibleTabCount = ref(0);
 
         let resizeObserver: ResizeObserver | null = null;
@@ -167,7 +156,8 @@ export default defineComponent({
         } = useIndexSelector(tabs, disabled);
 
         const { sizeClass } = useSizeClass(size);
-        const classObj = computed(() => ({
+
+        const classObj: ComputedRef<Record<string, boolean>> = computed(() => ({
             'vs-primary': primary.value,
             'vs-vertical': vertical.value,
             [sizeClass.value]: !!sizeClass.value,
@@ -180,7 +170,7 @@ export default defineComponent({
             return controls.value === 'show';
         });
 
-        const tabStyleSet = computed<CSSProperties>(() => {
+        const tabStyleSet: ComputedRef<CSSProperties> = computed(() => {
             const base = objectUtil.omit({ ...(componentStyleSet.value.$tab ?? {}) }, ['$active']);
             return base;
         });
@@ -249,11 +239,9 @@ export default defineComponent({
             }
 
             if (resizeFrame !== null) {
-                // 예약되었지만 아직 실행되지 않은 이전 작업을 취소해 중복 계산을 방지합니다.
                 cancelAnimationFrame(resizeFrame);
             }
 
-            // requestAnimationFrame은 예약된 작업의 ID를 반환합니다.
             resizeFrame = requestAnimationFrame(() => {
                 resizeFrame = null;
                 calculateVisibleTabCount();
@@ -299,7 +287,6 @@ export default defineComponent({
         watch([tabs, controls], scheduleVisibleTabCountCalculation, { deep: true, flush: 'post' });
 
         return {
-            // Style
             colorSchemeClass,
             componentStyleSet,
             styleSetVariables,
@@ -309,7 +296,6 @@ export default defineComponent({
             getTabActiveStyleSet,
             getTabIndicatorStyleSet,
 
-            // Selection
             isSelected,
             isDisabled,
             isAllDisabled,
@@ -319,13 +305,10 @@ export default defineComponent({
             isLastEdge,
             getMessage,
 
-            // DOM Refs
             tabsRef,
 
-            // Event Handlers
             handleKeydown,
 
-            // Controls
             showControls,
             goPrev,
             goNext,

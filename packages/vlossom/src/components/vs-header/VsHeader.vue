@@ -61,7 +61,7 @@ export default defineComponent({
             additionalStyleSet,
         );
 
-        const classObj = computed(() => ({
+        const classObj: ComputedRef<Record<string, boolean>> = computed(() => ({
             'vs-primary': primary.value,
         }));
 

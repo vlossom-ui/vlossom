@@ -1,5 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
 import { createApp, defineComponent, h } from 'vue';
+import { describe, it, expect, vi } from 'vitest';
 import { createVlossom, useVlossom } from './../vlossom-plugin';
 import { Vlossom } from './../vlossom-class';
 
@@ -26,6 +26,5 @@ describe('createVlossom', () => {
         // when, then
         expect(() => app.use(createVlossom({} as any))).not.toThrow();
         expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('components option is missing'));
-        warnSpy.mockRestore();
     });
 });

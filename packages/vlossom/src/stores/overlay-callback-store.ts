@@ -2,7 +2,6 @@ import { ref, type Ref, readonly } from 'vue';
 import { type OverlayTuple, type OverlayCallbacks, OVERLAY_CLOSE, OVERLAY_OPEN } from '@/declaration';
 
 export class OverlayCallbackStore {
-    // overlay tuple: [id, { [eventName: callback }]
     private _overlays: Ref<OverlayTuple[]> = ref([]);
 
     public overlays = readonly(this._overlays);

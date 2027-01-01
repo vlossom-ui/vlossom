@@ -1,18 +1,17 @@
 <template>
     <div :class="['vs-message', 'vs-cs-default', stateClasses]" :style="componentInlineStyle" :role="ariaRole">
-        <component :is="icon" class="vs-message-icon" aria-hidden="true" />
+        <component class="vs-message-icon" aria-hidden="true" :is="icon" />
         <span class="vs-message-text">{{ text }}</span>
     </div>
 </template>
 
 <script lang="ts">
-import { type Component, type PropType, computed, defineComponent, toRefs } from 'vue';
+import { computed, defineComponent, toRefs, type Component, type ComputedRef, type PropType } from 'vue';
+import { CircleAlertIcon, CircleCheckIcon, InfoIcon, MessageSquareIcon, TriangleAlertIcon } from '@lucide/vue';
 import { VsComponent, type UIState } from '@/declaration';
 import { getStyleSetProps } from '@/props';
 import { useStateClass, useStyleSet } from '@/composables';
 import type { VsMessageStyleSet } from './types';
-
-import { CircleAlertIcon, CircleCheckIcon, InfoIcon, MessageSquareIcon, TriangleAlertIcon } from '@lucide/vue';
 
 const componentName = VsComponent.VsMessage;
 export default defineComponent({
@@ -32,7 +31,7 @@ export default defineComponent({
 
         const { componentInlineStyle } = useStyleSet<VsMessageStyleSet>(componentName, styleSet);
 
-        const icon = computed<Component>(() => {
+        const icon: ComputedRef<Component> = computed(() => {
             const iconMap: Record<UIState, Component> = {
                 idle: MessageSquareIcon,
                 info: InfoIcon,

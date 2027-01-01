@@ -15,18 +15,18 @@
         </template>
 
         <div
-            ref="listRef"
             :key="isVirtual ? 'virtual' : 'static'"
-            :class="['vs-grouped-list-list', { 'vs-virtual': isVirtual }]"
-            :style="isVirtual ? { height: `${virtualizer.getTotalSize()}px` } : undefined"
+            ref="listRef"
             tabindex="-1"
+            :class="['vs-grouped-list-list', { 'vs-virtual': isVirtual }]"
+            :style="listStyle"
         >
             <template v-for="{ row, index, style } in renderedRows" :key="row.key">
                 <div
                     v-if="row.type === 'group'"
+                    class="vs-grouped-list-group"
                     :ref="measureRow"
                     :data-index="index"
-                    class="vs-grouped-list-group"
                     :style="[componentStyleSet.$group, style]"
                 >
                     <slot name="group" :group="row.group.name" :groupIndex="row.groupIndex" :items="row.group.items">
@@ -59,7 +59,7 @@
             </template>
         </div>
 
-        <slot name="empty" v-if="items.length === 0" />
+        <slot v-if="items.length === 0" name="empty" />
 
         <template #footer v-if="$slots.footer">
             <slot name="footer" />
@@ -68,28 +68,16 @@
 </template>
 
 <script lang="ts">
-import {
-    computed,
-    defineComponent,
-    nextTick,
-    ref,
-    toRefs,
-    useTemplateRef,
-    type ComponentPublicInstance,
-    type ComputedRef,
-    type CSSProperties,
-    type PropType,
-    type TemplateRef,
-} from 'vue';
+import { computed, defineComponent, nextTick, ref, toRefs, useTemplateRef } from 'vue';
+import type { ComponentPublicInstance, ComputedRef, CSSProperties, PropType, TemplateRef } from 'vue';
 import { useVirtualizer } from '@tanstack/vue-virtual';
-import type { OptionItem } from '@/declaration';
-import { VsComponent } from '@/declaration';
+import { VsComponent, type OptionItem } from '@/declaration';
 import { getColorSchemeProps, getGroupByProps, getStyleSetProps } from '@/props';
 import { useColorScheme, useStyleSet, useMessages, useGroupedItems } from '@/composables';
+import type { VsInnerScrollRef } from '@/components/vs-inner-scroll/types';
 import type { VsGroupedListGroup, VsGroupedListRow, VsGroupedListStyleSet } from './types';
 import { ESTIMATED_ROW_HEIGHT, VIRTUAL_THRESHOLD } from './constants';
 
-import type { VsInnerScrollRef } from '@/components/vs-inner-scroll/types';
 import VsInnerScroll from '@/components/vs-inner-scroll/VsInnerScroll.vue';
 
 const componentName = VsComponent.VsGroupedList;
@@ -116,6 +104,8 @@ export default defineComponent({
 
         const innerScrollRef: TemplateRef<VsInnerScrollRef> = useTemplateRef('innerScrollRef');
         const listRef: TemplateRef<HTMLElement> = useTemplateRef('listRef');
+
+        const scrollPaddingStart = ref(0);
 
         const baseStyleSet: ComputedRef<VsGroupedListStyleSet> = computed(() => ({
             $header: { padding: 0 },
@@ -149,7 +139,6 @@ export default defineComponent({
         );
 
         const isVirtual = computed(() => !noVirtual.value && items.value.length > VIRTUAL_THRESHOLD);
-        const scrollPaddingStart = ref(0);
 
         const virtualizer = useVirtualizer<HTMLElement, HTMLElement>(
             computed(() => ({
@@ -168,15 +157,15 @@ export default defineComponent({
                 if (!isVirtual.value) {
                     return rows.value.map((row, index) => ({ row, index }));
                 }
-                return virtualizer.value
-                    .getVirtualItems()
-                    .filter((virtualItem) => !!rows.value[virtualItem.index])
-                    .map((virtualItem) => ({
-                        row: rows.value[virtualItem.index]!,
-                        index: virtualItem.index,
-                        style: { transform: `translateY(${virtualItem.start}px)` },
-                    }));
+                return virtualizer.value.getVirtualItems().flatMap(({ index, start }) => {
+                    const row = rows.value[index];
+                    return row ? [{ row, index, style: { transform: `translateY(${start}px)` } }] : [];
+                });
             },
+        );
+
+        const listStyle: ComputedRef<CSSProperties | undefined> = computed(() =>
+            isVirtual.value ? { height: `${virtualizer.value.getTotalSize()}px` } : undefined,
         );
 
         function measureRow(el: Element | ComponentPublicInstance | null) {
@@ -245,6 +234,7 @@ export default defineComponent({
             isVirtual,
             virtualizer,
             renderedRows,
+            listStyle,
             measureRow,
             emitClickItem,
             scrollToItem,

@@ -1,8 +1,10 @@
+import type { InjectionKey } from 'vue';
+import type { FormContext } from './types';
+
 export const THEME_KEY = 'vlossom:theme-mode';
 export const LAYOUT_STORE_KEY = 'vlossom:layout-store';
 export const LAYOUT_PROVIDED_KEY = 'vlossom:layout-provided';
-export const FORM_STORE_KEY = 'vlossom:form-store';
-export const FORM_INNER_INPUT_KEY = 'vlossom:form-inner-input';
+export const FORM_CONTEXT_KEY: InjectionKey<FormContext> = Symbol('vlossom:form-context');
 
 export const OVERLAY_OPEN = 'vlossom:overlay-open';
 export const OVERLAY_CLOSE = 'vlossom:overlay-close';

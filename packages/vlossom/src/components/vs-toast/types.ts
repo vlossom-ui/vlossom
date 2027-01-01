@@ -1,7 +1,7 @@
 import type { ComponentPublicInstance, CSSProperties } from 'vue';
+import type { VsButtonStyleSet } from '@/components/vs-button/types';
 import type VsToast from './VsToast.vue';
 import type VsToastView from './VsToastView.vue';
-import type { VsButtonStyleSet } from '@/components/vs-button/types';
 
 declare module 'vue' {
     interface GlobalComponents {

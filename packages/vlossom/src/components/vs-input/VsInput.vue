@@ -30,7 +30,7 @@
                 :style="componentStyleSet.$input"
                 :id="computedId"
                 :type
-                :value="isEmpty ? '' : inputValue"
+                :value="nativeText"
                 :autocomplete="autocomplete ? 'on' : 'off'"
                 :name
                 :disabled="computedDisabled"
@@ -68,29 +68,20 @@
 </template>
 
 <script lang="ts">
-import {
-    computed,
-    defineComponent,
-    toRefs,
-    useTemplateRef,
-    ref,
-    type PropType,
-    type Ref,
-    type TemplateRef,
-    type ComputedRef,
-} from 'vue';
+import { computed, defineComponent, toRefs, useTemplateRef, ref } from 'vue';
+import type { ComputedRef, PropType, TemplateRef } from 'vue';
 import { VsComponent, type Size, type StringModifiers } from '@/declaration';
 import {
     useColorScheme,
     useStyleSet,
     useInput,
+    useNativeValue,
     useStringModifier,
     useStateClass,
     useSizeClass,
     useMessages,
 } from '@/composables';
 import { getInputProps, getResponsiveProps, getColorSchemeProps, getStyleSetProps, getMinMaxProps } from '@/props';
-
 import type { VsInputType, VsInputValueType, VsInputStyleSet } from './types';
 import { useVsInputRules } from './vs-input-rules';
 
@@ -151,10 +142,13 @@ export default defineComponent({
             focusPlaceholder,
         } = toRefs(props);
 
-        const inputValue: Ref<VsInputValueType> = ref(modelValue.value);
-        const focused: Ref<boolean> = ref(false);
+        const focused = ref(false);
 
         const inputRef: TemplateRef<HTMLInputElement> = useTemplateRef('inputRef');
+
+        // number input: non-numeric text makes target.value '' while the text stays visible
+        const hasBadInput = ref(false);
+
         const isNumberInput = computed(() => type.value === 'number');
 
         const { colorSchemeClass } = useColorScheme(componentName, colorScheme);
@@ -172,14 +166,16 @@ export default defineComponent({
             return isNumberInput.value ? null : '';
         });
 
+        const computedPlaceholder: ComputedRef<string> = computed(() => {
+            if (focused.value && focusPlaceholder.value) {
+                return focusPlaceholder.value;
+            }
+            return placeholder.value || '';
+        });
+
         function isEmptyValue(v: VsInputValueType | undefined) {
             return v === undefined || v === null || v === '' || v === computedEmptyValue.value;
         }
-
-        const isEmpty = computed(() => isEmptyValue(inputValue.value));
-        // number input: non-numeric text makes target.value '' while the text stays visible
-        const hasBadInput = ref(false);
-        const hasContent = computed(() => !isEmpty.value || hasBadInput.value);
 
         const { defaultRules } = useVsInputRules(required, max, min, type, isEmptyValue);
 
@@ -203,15 +199,23 @@ export default defineComponent({
             computedState,
             computedDisabled,
             computedReadonly,
+            inputValue,
             shake,
+            setValue,
+            clearByUser,
             validate,
             clear,
             reset,
         } = useInput(
             { emit },
             {
-                inputValue,
                 modelValue,
+                normalize: convertValue,
+                emptyValue: computedEmptyValue,
+                onClear: () => {
+                    hasBadInput.value = false;
+                    clearNativeValue();
+                },
                 id,
                 disabled,
                 readonly,
@@ -220,27 +224,20 @@ export default defineComponent({
                 defaultRules,
                 noDefaultRules,
                 state,
-                callbacks: {
-                    onMounted: () => {
-                        inputValue.value = convertValue(inputValue.value);
-                    },
-                    onChange: () => {
-                        inputValue.value = convertValue(inputValue.value);
-                    },
-                    onClear: () => {
-                        inputValue.value = computedEmptyValue.value;
-                        hasBadInput.value = false;
-                        if (inputRef.value) {
-                            inputRef.value.value = '';
-                        }
-                    },
-                },
             },
         );
 
+        const isEmpty = computed(() => isEmptyValue(inputValue.value));
+
+        const nativeText = computed(() => (isEmpty.value ? '' : String(inputValue.value)));
+
+        const { syncNativeValue, clearNativeValue } = useNativeValue(inputRef, nativeText);
+
+        const hasContent = computed(() => !isEmpty.value || hasBadInput.value);
+
         const { sizeClass } = useSizeClass(size);
 
-        const classObj = computed(() => ({
+        const classObj: ComputedRef<Record<string, boolean>> = computed(() => ({
             'vs-focus-visible': !computedDisabled.value && !computedReadonly.value,
             'vs-focus-within': !computedDisabled.value && !computedReadonly.value,
             'vs-disabled': computedDisabled.value,
@@ -254,18 +251,14 @@ export default defineComponent({
             () => hasContent.value && !noClear.value && !computedReadonly.value && !computedDisabled.value,
         );
 
-        const computedPlaceholder: ComputedRef<string> = computed(() => {
-            if (focused.value && focusPlaceholder.value) {
-                return focusPlaceholder.value;
-            }
-            return placeholder.value || '';
-        });
-
         function onInput(event: Event) {
             const target = event.target as HTMLInputElement;
             hasBadInput.value = !!target.validity?.badInput;
-            const value = target.value || '';
-            inputValue.value = convertValue(value);
+            setValue(target.value);
+            // number는 1.0처럼 값이 같은 표기를 덮어쓰면 1.05를 입력할 수 없다
+            if (!isNumberInput.value) {
+                syncNativeValue(event);
+            }
         }
 
         function focus() {
@@ -291,17 +284,16 @@ export default defineComponent({
         }
 
         function clearWithFocus() {
-            clear();
+            clearByUser();
             focus();
         }
 
         return {
+            nativeText,
             ariaInvalid,
             ariaDescribedby,
-            // Refs
             inputRef,
 
-            // Computed
             classObj,
             colorSchemeClass,
             componentStyleSet,
@@ -320,7 +312,6 @@ export default defineComponent({
             stateBoxClasses,
             computedId,
 
-            // Methods
             onInput,
             focus,
             blur,

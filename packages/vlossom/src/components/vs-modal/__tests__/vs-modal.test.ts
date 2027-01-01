@@ -1,6 +1,6 @@
+import { defineComponent, h, KeepAlive, nextTick, ref } from 'vue';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { defineComponent, h, KeepAlive, nextTick, ref } from 'vue';
 import { createVlossom, useVlossom } from '@/framework';
 import { useModalContainerStore } from '@/stores';
 import VsModal from './../VsModal.vue';
@@ -16,7 +16,7 @@ describe('VsModal', () => {
         useVlossom().modal.clear();
     });
 
-    it('modelValue가 처음부터 true이면 마운트 시 모달이 열려야 한다', () => {
+    it('modelValue가 처음부터 true이면 마운트 시 모달이 열린다', () => {
         // given, when
         const wrapper = mount(VsModal, { props: { modelValue: true } });
 
@@ -25,7 +25,7 @@ describe('VsModal', () => {
         expect(wrapper.emitted('open')).toHaveLength(1);
     });
 
-    it('열린 뒤 props가 바뀌면 스토어의 모달 항목에도 반영되어야 한다', async () => {
+    it('열린 뒤 props가 바뀌면 스토어의 모달 항목에도 반영된다', async () => {
         // given
         const wrapper = mount(VsModal, { props: { modelValue: true, size: 'sm', dimClose: false } });
         expect(modalStore.get('body')[0]).toMatchObject({ size: 'sm', dimClose: false });
@@ -38,7 +38,7 @@ describe('VsModal', () => {
         expect(modalStore.get('body')[0]).toMatchObject({ size: 'lg', dimClose: true });
     });
 
-    it('열린 상태로 언마운트되면 모달이 스토어에서 제거되어야 한다', async () => {
+    it('열린 상태로 언마운트되면 모달이 스토어에서 제거된다', async () => {
         // given
         const wrapper = mount(VsModal, { props: { modelValue: false } });
         await wrapper.setProps({ modelValue: true });
@@ -51,7 +51,7 @@ describe('VsModal', () => {
         expect(modalStore.get('body')).toHaveLength(0);
     });
 
-    it('beforeClose가 false를 반환해도 언마운트 시에는 모달이 제거되어야 한다', () => {
+    it('beforeClose가 false를 반환해도 언마운트 시에는 모달이 제거된다', () => {
         // given
         const wrapper = mount(VsModal, { props: { modelValue: true, beforeClose: () => false } });
 
@@ -62,7 +62,7 @@ describe('VsModal', () => {
         expect(modalStore.get('body')).toHaveLength(0);
     });
 
-    it('KeepAlive에서 비활성화되면 모달이 제거되고, 다시 활성화되면 열려야 한다', async () => {
+    it('KeepAlive에서 비활성화되면 모달이 제거되고, 다시 활성화되면 열린다', async () => {
         // given
         const show = ref(true);
         const isOpen = ref(true);

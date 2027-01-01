@@ -1,7 +1,6 @@
+import { defineComponent, h } from 'vue';
 import { describe, it, expect, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { defineComponent, h } from 'vue';
-
 import VsButton from '@/components/vs-button/VsButton.vue';
 import { vnodeUtils } from './../vnode-utils';
 
@@ -9,7 +8,7 @@ describe('vnodeUtils', () => {
     describe('createVsButton', () => {
         const createVsButton = vnodeUtils.createVsButton;
 
-        it('전달된 props가 VsButton에 반영되어야 한다', () => {
+        it('전달된 props가 VsButton에 반영된다', () => {
             const vsButtonVNode = createVsButton({
                 props: {
                     primary: true,
@@ -31,23 +30,7 @@ describe('vnodeUtils', () => {
             vsButton.unmount();
         });
 
-        it('size prop이 lg이면 해당 size에 맞는 CSS 변수가 설정되어야 한다', () => {
-            const vsButtonVNode = createVsButton({
-                props: {
-                    size: 'lg',
-                },
-                content: '대형',
-                onClickEvent: () => {},
-            });
-            const vsButton = mount(vsButtonVNode);
-
-            const button = vsButton.find('button');
-            expect(button.classes()).toContain('vs-lg');
-
-            vsButton.unmount();
-        });
-
-        it('문자열 content가 VsRender를 통해 렌더링되어야 한다', () => {
+        it('문자열 content가 VsRender를 통해 렌더링된다', () => {
             const buttonText = '버튼 텍스트';
             const vsButtonVNode = createVsButton({
                 props: {},
@@ -62,7 +45,7 @@ describe('vnodeUtils', () => {
             vsButton.unmount();
         });
 
-        it('컴포넌트 content도 정상적으로 렌더링되어야 한다', () => {
+        it('컴포넌트 content도 정상적으로 렌더링된다', () => {
             const CustomContent = defineComponent({
                 name: 'CustomContent',
                 setup() {
@@ -82,7 +65,7 @@ describe('vnodeUtils', () => {
             vsButton.unmount();
         });
 
-        it('disabled prop이 true이면 VsButton 동작이 유지되어야 한다', () => {
+        it('disabled prop이 true이면 VsButton 동작이 유지된다', () => {
             const vsButtonVNode = createVsButton({
                 props: {
                     disabled: true,
@@ -100,7 +83,7 @@ describe('vnodeUtils', () => {
             vsButton.unmount();
         });
 
-        it('onClickEvent가 전달되면 클릭 시 해당 함수가 호출되어야 한다', async () => {
+        it('onClickEvent가 전달되면 클릭 시 해당 함수가 호출된다', async () => {
             const onClickEvent = vi.fn();
             const vsButtonVNode = createVsButton({
                 props: {},

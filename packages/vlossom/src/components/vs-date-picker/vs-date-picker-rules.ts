@@ -1,4 +1,4 @@
-import { computed, type Ref } from 'vue';
+import { computed, type ComputedRef, type Ref } from 'vue';
 import type { Rule } from '@/declaration';
 import { useMessages } from '@/composables';
 
@@ -29,7 +29,7 @@ export function useVsDatePickerRules(
         return v <= max.value ? '' : getMessage('VS_VALIDATION_DATE_MAX', { value: max.value });
     }
 
-    const defaultRules = computed(() => {
+    const defaultRules: ComputedRef<Rule<string>[]> = computed(() => {
         const arr: Rule<string>[] = [];
         if (required.value) {
             arr.push(requiredCheck);

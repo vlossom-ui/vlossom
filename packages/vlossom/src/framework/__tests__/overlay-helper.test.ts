@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
 import { createApp, defineComponent, h, inject, nextTick, type App } from 'vue';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import * as components from '@/components';
 import { createVlossom } from './../vlossom-plugin';
 
@@ -22,7 +22,6 @@ describe('overlay app', () => {
 
     afterEach(() => {
         apps.splice(0).forEach((app) => app.unmount());
-        vi.restoreAllMocks();
     });
 
     it('설치한 앱을 unmount하면 overlay 앱과 container도 함께 제거된다', () => {

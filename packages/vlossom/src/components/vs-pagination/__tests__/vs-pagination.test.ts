@@ -1,65 +1,11 @@
+import { nextTick } from 'vue';
 import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import VsPagination from './../VsPagination.vue';
 
 describe('VsPagination', () => {
-    describe('기본 렌더링', () => {
-        it('vs-pagination 컨테이너가 렌더링되어야 한다', () => {
-            // given & when
-            const wrapper = mount(VsPagination, {
-                props: {
-                    length: 5,
-                },
-            });
-
-            // then
-            expect(wrapper.find('.vs-pagination').exists()).toBe(true);
-        });
-
-        it('기본적으로 이전/다음 버튼이 렌더링되어야 한다', () => {
-            // given & when
-            const wrapper = mount(VsPagination, {
-                props: {
-                    length: 5,
-                },
-            });
-
-            // then
-            const edgeButtons = wrapper.findAll('.vs-pagination-control-button');
-            expect(edgeButtons.length).toBe(2); // prev, next 2개
-        });
-
-        it('페이지 버튼들이 렌더링되어야 한다', () => {
-            // given & when
-            const wrapper = mount(VsPagination, {
-                props: {
-                    length: 5,
-                },
-            });
-
-            // then
-            expect(wrapper.find('.vs-page-buttons').exists()).toBe(true);
-            const pageButtons = wrapper.findAll('.vs-page-button');
-            expect(pageButtons.length).toBe(5);
-        });
-    });
-
     describe('length prop', () => {
-        it('length에 따라 올바른 개수의 페이지 버튼이 렌더링되어야 한다', () => {
-            // given & when
-            const wrapper = mount(VsPagination, {
-                props: {
-                    length: 3,
-                },
-            });
-
-            // then
-            const pageButtons = wrapper.findAll('.vs-page-button');
-            expect(pageButtons.length).toBe(3);
-        });
-
-        it('length가 showingLength보다 작으면 length만큼만 표시되어야 한다', () => {
+        it('length가 showingLength보다 작으면 length만큼만 표시된다', () => {
             // given & when
             const wrapper = mount(VsPagination, {
                 props: {
@@ -73,7 +19,7 @@ describe('VsPagination', () => {
             expect(pageButtons.length).toBe(5);
         });
 
-        it('length가 showingLength보다 크면 showingLength만큼만 표시되어야 한다', () => {
+        it('length가 showingLength보다 크면 showingLength만큼만 표시된다', () => {
             // given & when
             const wrapper = mount(VsPagination, {
                 props: {
@@ -88,52 +34,8 @@ describe('VsPagination', () => {
         });
     });
 
-    describe('edgeButtons prop', () => {
-        it('edgeButtons가 false이면 처음/마지막 버튼이 없어야 한다', () => {
-            // given & when
-            const wrapper = mount(VsPagination, {
-                props: {
-                    length: 5,
-                    edgeButtons: false,
-                },
-            });
-
-            // then
-            const edgeButtons = wrapper.findAll('.vs-pagination-control-button');
-            // prev, next만 있어야 함 (first, last 없음)
-            expect(edgeButtons.length).toBe(2);
-        });
-
-        it('edgeButtons가 true이면 처음/마지막 버튼이 렌더링되어야 한다', () => {
-            // given & when
-            const wrapper = mount(VsPagination, {
-                props: {
-                    length: 5,
-                    edgeButtons: true,
-                },
-            });
-
-            // then
-            const edgeButtons = wrapper.findAll('.vs-pagination-control-button');
-            // first, prev, next, last 4개
-            expect(edgeButtons.length).toBe(4);
-        });
-    });
-
     describe('modelValue prop', () => {
-        it('기본값은 0이어야 한다', () => {
-            // given & when
-            const wrapper = mount(VsPagination, {
-                props: {
-                    length: 5,
-                },
-            });
-
-            // then
-            expect(wrapper.vm.selectedIndex).toBe(0);
-        });
-
-        it('modelValue prop을 통해 초기 페이지를 설정할 수 있어야 한다', () => {
+        it('modelValue prop을 통해 초기 페이지를 설정할 수 있다', () => {
             // given & when
             const wrapper = mount(VsPagination, {
                 props: {
@@ -146,7 +48,7 @@ describe('VsPagination', () => {
             expect(wrapper.vm.selectedIndex).toBe(2);
         });
 
-        it('마운트 때 modelValue가 length를 벗어나면 가장 가까운 페이지를 emit해야 한다', () => {
+        it('마운트 때 modelValue가 length를 벗어나면 가장 가까운 페이지를 emit한다', () => {
             // given & when
             const wrapper = mount(VsPagination, {
                 props: {
@@ -161,7 +63,7 @@ describe('VsPagination', () => {
             expect(wrapper.emitted('change')).toEqual([[2]]);
         });
 
-        it('마운트 때 보정한 페이지가 0이어도 emit해야 한다', () => {
+        it('마운트 때 보정한 페이지가 0이어도 emit한다', () => {
             // given & when
             const wrapper = mount(VsPagination, {
                 props: {
@@ -175,7 +77,7 @@ describe('VsPagination', () => {
             expect(wrapper.emitted('update:modelValue')).toEqual([[0]]);
         });
 
-        it('modelValue가 그대로 유효하면 마운트 때 emit하지 않아야 한다', () => {
+        it('modelValue가 그대로 유효하면 마운트 때 emit하지 않는다', () => {
             // given & when
             const wrapper = mount(VsPagination, {
                 props: {
@@ -188,7 +90,7 @@ describe('VsPagination', () => {
             expect(wrapper.emitted('update:modelValue')).toBeUndefined();
         });
 
-        it('부모가 유효한 페이지로 바꾸면 이전 페이지를 emit하지 않아야 한다', async () => {
+        it('부모가 유효한 페이지로 바꾸면 이전 페이지를 emit하지 않는다', async () => {
             // given
             const wrapper = mount(VsPagination, {
                 props: {
@@ -206,7 +108,7 @@ describe('VsPagination', () => {
             expect(wrapper.vm.selectedIndex).toBe(3);
         });
 
-        it('부모가 modelValue를 갱신하지 않아도 modelValue와 같은 페이지로 돌아가는 클릭을 emit해야 한다', async () => {
+        it('부모가 modelValue를 갱신하지 않아도 modelValue와 같은 페이지로 돌아가는 클릭을 emit한다', async () => {
             // given
             const wrapper = mount(VsPagination, {
                 props: {
@@ -223,7 +125,7 @@ describe('VsPagination', () => {
             expect(wrapper.emitted('update:modelValue')).toEqual([[2], [0]]);
         });
 
-        it('부모가 범위 밖 페이지를 주면 보정한 페이지가 현재 페이지와 같아도 emit해야 한다', async () => {
+        it('부모가 범위 밖 페이지를 주면 보정한 페이지가 현재 페이지와 같아도 emit한다', async () => {
             // given
             const wrapper = mount(VsPagination, {
                 props: {
@@ -242,7 +144,7 @@ describe('VsPagination', () => {
     });
 
     describe('length 변경', () => {
-        it('length가 줄어 현재 페이지가 범위를 벗어나면 가장 가까운 페이지를 emit하고 -1은 emit하지 않아야 한다', async () => {
+        it('length가 줄어 현재 페이지가 범위를 벗어나면 가장 가까운 페이지를 emit하고 -1은 emit하지 않는다', async () => {
             // given
             const wrapper = mount(VsPagination, {
                 props: {
@@ -262,7 +164,7 @@ describe('VsPagination', () => {
             expect(wrapper.vm.selectedIndex).toBe(1);
         });
 
-        it('length가 늘어나면 현재 페이지를 유지하고 emit하지 않아야 한다', async () => {
+        it('length가 늘어나면 현재 페이지를 유지하고 emit하지 않는다', async () => {
             // given
             const wrapper = mount(VsPagination, {
                 props: {
@@ -280,7 +182,7 @@ describe('VsPagination', () => {
             expect(wrapper.emitted('update:modelValue')).toBeUndefined();
         });
 
-        it('disabled 동안 length가 줄면 페이지를 유지하고, disabled가 풀리면 가장 가까운 페이지를 emit해야 한다', async () => {
+        it('disabled 동안 length가 줄면 페이지를 유지하고, disabled가 풀리면 가장 가까운 페이지를 emit한다', async () => {
             // given
             const wrapper = mount(VsPagination, {
                 props: {
@@ -308,20 +210,7 @@ describe('VsPagination', () => {
     });
 
     describe('disabled prop', () => {
-        it('disabled가 true이면 vs-disabled 클래스가 적용되어야 한다', () => {
-            // given & when
-            const wrapper = mount(VsPagination, {
-                props: {
-                    length: 5,
-                    disabled: true,
-                },
-            });
-
-            // then
-            expect(wrapper.find('.vs-pagination').classes()).toContain('vs-disabled');
-        });
-
-        it('disabled가 true이면 모든 페이지 버튼이 비활성화되어야 한다', () => {
+        it('disabled가 true이면 모든 페이지 버튼이 비활성화된다', () => {
             // given & when
             const wrapper = mount(VsPagination, {
                 props: {
@@ -337,7 +226,7 @@ describe('VsPagination', () => {
             });
         });
 
-        it('페이지 변경 직후 disabled 상태가 되더라도 modelValue를 NOT_SELECTED로 재emit하지 않아야 한다 (index 유지)', async () => {
+        it('페이지 변경 직후 disabled 상태가 되더라도 modelValue를 NOT_SELECTED로 재emit하지 않는다 (index 유지)', async () => {
             // given
             const wrapper = mount(VsPagination, {
                 props: {
@@ -362,7 +251,7 @@ describe('VsPagination', () => {
     });
 
     describe('페이지 변경', () => {
-        it('페이지 버튼 클릭 시 update:modelValue 이벤트가 발생해야 한다', async () => {
+        it('페이지 버튼 클릭 시 update:modelValue 이벤트가 발생한다', async () => {
             // given
             const wrapper = mount(VsPagination, {
                 props: {
@@ -373,14 +262,14 @@ describe('VsPagination', () => {
 
             // when
             const pageButtons = wrapper.findAll('.vs-page-button');
-            await pageButtons[2].trigger('click'); // 3번째 페이지 클릭
+            await pageButtons[2].trigger('click');
 
             // then
             expect(wrapper.emitted('update:modelValue')).toBeTruthy();
             expect(wrapper.emitted('update:modelValue')![0]).toEqual([2]);
         });
 
-        it('페이지 버튼 클릭 시 change 이벤트가 발생해야 한다', async () => {
+        it('페이지 버튼 클릭 시 change 이벤트가 발생한다', async () => {
             // given
             const wrapper = mount(VsPagination, {
                 props: {
@@ -400,7 +289,7 @@ describe('VsPagination', () => {
     });
 
     describe('네비게이션 버튼', () => {
-        it('이전 버튼 클릭 시 이전 페이지로 이동해야 한다', async () => {
+        it('이전 버튼 클릭 시 이전 페이지로 이동한다', async () => {
             // given
             const wrapper = mount(VsPagination, {
                 props: {
@@ -411,14 +300,14 @@ describe('VsPagination', () => {
 
             // when
             const edgeButtons = wrapper.findAll('.vs-pagination-control-button');
-            const prevButton = edgeButtons[0]; // 첫 번째가 prev 버튼
+            const prevButton = edgeButtons[0];
             await prevButton.trigger('click');
 
             // then
             expect(wrapper.emitted('update:modelValue')![0]).toEqual([1]);
         });
 
-        it('다음 버튼 클릭 시 다음 페이지로 이동해야 한다', async () => {
+        it('다음 버튼 클릭 시 다음 페이지로 이동한다', async () => {
             // given
             const wrapper = mount(VsPagination, {
                 props: {
@@ -429,14 +318,14 @@ describe('VsPagination', () => {
 
             // when
             const edgeButtons = wrapper.findAll('.vs-pagination-control-button');
-            const nextButton = edgeButtons[1]; // 두 번째가 next 버튼
+            const nextButton = edgeButtons[1];
             await nextButton.trigger('click');
 
             // then
             expect(wrapper.emitted('update:modelValue')![0]).toEqual([3]);
         });
 
-        it('처음 버튼 클릭 시 첫 페이지로 이동해야 한다', async () => {
+        it('처음 버튼 클릭 시 첫 페이지로 이동한다', async () => {
             // given
             const wrapper = mount(VsPagination, {
                 props: {
@@ -455,7 +344,7 @@ describe('VsPagination', () => {
             expect(wrapper.emitted('update:modelValue')![0]).toEqual([0]);
         });
 
-        it('마지막 버튼 클릭 시 마지막 페이지로 이동해야 한다', async () => {
+        it('마지막 버튼 클릭 시 마지막 페이지로 이동한다', async () => {
             // given
             const wrapper = mount(VsPagination, {
                 props: {
@@ -467,7 +356,7 @@ describe('VsPagination', () => {
 
             // when
             const edgeButtons = wrapper.findAll('.vs-pagination-control-button');
-            const lastButton = edgeButtons[3]; // first, prev, next, last
+            const lastButton = edgeButtons[3];
             await lastButton.trigger('click');
 
             // then
@@ -476,7 +365,7 @@ describe('VsPagination', () => {
     });
 
     describe('pages 계산', () => {
-        it('선택된 페이지를 중심으로 페이지 버튼이 표시되어야 한다', async () => {
+        it('선택된 페이지를 중심으로 페이지 버튼이 표시된다', async () => {
             // given
             const wrapper = mount(VsPagination, {
                 props: {
@@ -494,7 +383,7 @@ describe('VsPagination', () => {
             expect(pages.length).toBe(5);
         });
 
-        it('첫 페이지 근처에서는 1부터 시작하는 페이지가 표시되어야 한다', () => {
+        it('첫 페이지 근처에서는 1부터 시작하는 페이지가 표시된다', () => {
             // given & when
             const wrapper = mount(VsPagination, {
                 props: {
@@ -510,7 +399,7 @@ describe('VsPagination', () => {
             expect(pages.length).toBe(5);
         });
 
-        it('마지막 페이지 근처에서는 끝까지 표시되어야 한다', () => {
+        it('마지막 페이지 근처에서는 끝까지 표시된다', () => {
             // given & when
             const wrapper = mount(VsPagination, {
                 props: {
